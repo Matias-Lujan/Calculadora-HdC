@@ -16,7 +16,13 @@ export const GRAPH_SYNC_MS = 15 * 60 * 1000
  */
 export const LATEST_SAVE_MS = 5 * 60 * 1000
 
-/** Only the last 24 hours are kept. */
+/**
+ * Only the last 24 hours are saved and kept, except the readings from 1 h
+ * before to 4 h after a meal that is not deleted (docs/decisiones.md #123):
+ * those are not deleted. The 1 h and 4 h live in the SQL function
+ * prune_glucose_readings, not here; whatever shows the readings of a meal
+ * (M11, batch 3) has to use the same ones.
+ */
 export const KEEP_MS = 24 * 60 * 60 * 1000
 
 /** A reading a little ahead of the server clock is kept; more, it is not. */
@@ -134,7 +140,10 @@ export function coveredByGraph(
   })
 }
 
-/** Readings measured before this time (ISO) are deleted. */
+/**
+ * Readings measured before this time (ISO) are deleted, except the window of
+ * each meal (prune_glucose_readings, #123).
+ */
 export function cutoffIso(now: number): string {
   return new Date(now - KEEP_MS).toISOString()
 }

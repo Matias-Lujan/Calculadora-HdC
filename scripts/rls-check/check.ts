@@ -569,6 +569,40 @@ console.log('\nglucose_readings: cada uno lee las suyas y nadie escribe')
   check('glucose_readings: A no puede borrar', remove.error !== null)
 }
 
+// --- prune_glucose_readings: only the function --------------------------------
+// It deletes the readings older than the cutoff outside the window of each
+// meal (#123), and only glucose-latest (service_role) may call it. The cutoff
+// is far in the past, so even if a call got through it would delete nothing.
+
+console.log('\nprune_glucose_readings: solo la función')
+{
+  const cutoff = '1970-01-01T00:00:00Z'
+  const own = await a.supabase.rpc('prune_glucose_readings', {
+    target_user: a.id,
+    cutoff,
+  })
+  check(
+    'prune_glucose_readings: A no puede llamarla con su id',
+    own.error !== null,
+  )
+  const other = await a.supabase.rpc('prune_glucose_readings', {
+    target_user: b.id,
+    cutoff,
+  })
+  check(
+    'prune_glucose_readings: A no puede llamarla con el id de B',
+    other.error !== null,
+  )
+  const anonymous = await anon.rpc('prune_glucose_readings', {
+    target_user: a.id,
+    cutoff,
+  })
+  check(
+    'prune_glucose_readings: sin sesión no se puede llamar',
+    anonymous.error !== null,
+  )
+}
+
 // --- glucose-latest without a user --------------------------------------------
 // It is deployed without the platform's JWT check (spec §9.8): only the
 // secret key is the scheduled sync, so the publishable key alone gets a 401.

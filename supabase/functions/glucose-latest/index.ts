@@ -193,7 +193,8 @@ async function deleteCovered(
 
 /**
  * Saves the graph of LibreLinkUp, deletes the live readings it covers and
- * what is older than 24 h.
+ * what is older than 24 h, except the window of each meal
+ * (prune_glucose_readings, #123).
  */
 async function syncGraph(
   admin: SupabaseClient,
@@ -227,11 +228,10 @@ async function syncGraph(
       return
     }
   }
-  const { error: deleteError } = await admin
-    .from('glucose_readings')
-    .delete()
-    .eq('user_id', userId)
-    .lt('measured_at', cutoffIso(now))
+  const { error: deleteError } = await admin.rpc('prune_glucose_readings', {
+    target_user: userId,
+    cutoff: cutoffIso(now),
+  })
   if (deleteError !== null) {
     console.error('glucose-latest: GRAPH_SAVE_FAILED')
     return
@@ -249,8 +249,8 @@ const newestSchema = z.object({ measured_at: z.string() }).nullable()
 
 /**
  * Saves the live reading if the newest saved one is 15 min or more older
- * (#110), and deletes what is older than 24 hours, as the graph does
- * (#98). It uses what was already read: no call to LibreLinkUp.
+ * (#110), and deletes what is older than 24 hours except the window of
+ * each meal, as the graph does (#98, #123). It uses what was already read: no call to LibreLinkUp.
  */
 async function saveLatest(
   admin: SupabaseClient,
@@ -282,11 +282,10 @@ async function saveLatest(
     console.error('glucose-latest: LATEST_SAVE_FAILED')
     return
   }
-  const { error: deleteError } = await admin
-    .from('glucose_readings')
-    .delete()
-    .eq('user_id', userId)
-    .lt('measured_at', cutoffIso(now))
+  const { error: deleteError } = await admin.rpc('prune_glucose_readings', {
+    target_user: userId,
+    cutoff: cutoffIso(now),
+  })
   if (deleteError !== null) console.error('glucose-latest: LATEST_SAVE_FAILED')
 }
 
