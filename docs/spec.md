@@ -24,7 +24,7 @@ Usuario: una persona con diabetes tipo 1, que usa la app desde Safari en iPhone 
 6. **Cálculo de dosis**: solo bolo por hidratos, con un ratio configurable. Se muestra **el valor exacto, sin redondear**, con el desglose completo.
 7. **Historial inmutable**: cada registro guarda los valores que se usaron en ese momento.
 8. **Configuración**: ratio y umbrales de alerta.
-9. **Glucosa del sensor en Inicio** (después del MVP, M8): el último valor de un sensor FreeStyle Libre, vía la API no oficial de LibreLinkUp, **solo como referencia**: nunca entra al cálculo ni se guarda con la comida (§6.9, §9.8, §13). Desde M10, tocándolo se abre un gráfico de las últimas 24 horas (§6.10).
+9. **Glucosa del sensor en Inicio** (después del MVP, M8): el último valor de un sensor FreeStyle Libre, vía la API no oficial de LibreLinkUp, **solo como referencia**: nunca entra al cálculo ni se guarda en el registro de la comida (§6.9, §9.8, §13). Desde M10, tocándolo se abre un gráfico de las últimas 24 horas (§6.10). Desde M11, las lecturas se guardan en su propia tabla: las de las últimas 24 horas y, sin límite de días, las de 1 h antes a 4 h después de cada comida (§7.1, #121, #123).
 
 ### 2.2 Fuera del MVP (el diseño no debe bloquearlos)
 
@@ -472,7 +472,7 @@ No se puede actualizar ni borrar, así el tope diario no se puede resetear.
 
 Check: la sesión está completa o vacía (`api_url`, `token`, `account_id_hash` y `expires_at`, todos o ninguno). Ningún usuario la lee ni la escribe, ni siquiera la propia (tiene un pase de su cuenta de LibreLink): solo la función, con la key secreta (§7.3). Nunca guarda glucosa.
 
-**`glucose_readings`** (M10): las lecturas del sensor de las últimas 24 horas, para el gráfico. Son solo referencia: no entran al cálculo ni se guardan con la comida. Las escribe solo la función `glucose-latest` (§9.8), con la key secreta; el usuario lee las suyas.
+**`glucose_readings`** (M10, M11): las lecturas del sensor de las últimas 24 horas, para el gráfico, y las de alrededor de cada comida, para ver cómo fue (#121, #123). Son solo referencia: no entran al cálculo ni se guardan en el registro de la comida. Las escribe solo la función `glucose-latest` (§9.8), con la key secreta; el usuario lee las suyas.
 
 | Columna | Tipo | Notas |
 |---|---|---|
@@ -480,7 +480,7 @@ Check: la sesión está completa o vacía (`api_url`, `token`, `account_id_hash`
 | `measured_at` | timestamptz not null | La hora de la lectura (UTC, como la da el sensor) |
 | `mgdl` | integer not null | check > 0; entero, como lo da el sensor |
 
-PK `(user_id, measured_at)`: una lectura por usuario y hora. Guarda solo 24 horas: cada vez que la función guarda, borra lo más viejo. No se actualiza nunca.
+PK `(user_id, measured_at)`: una lectura por usuario y hora. Guarda 24 horas: cada vez que la función guarda, borra lo de más de 24 horas, **salvo las lecturas de 1 h antes a 4 h después (bordes incluidos) de alguna comida no borrada del mismo usuario**, que se conservan sin límite de días (#123). Las 4 h posteriores se completan solas: se guardan como cualquier lectura y el borrado las saltea. Una comida borrada deja de proteger su ventana (corregir una comida crea una nueva y borra la vieja, #85: cuenta solo la nueva). Lo que se borró antes de M11 no vuelve. No se actualiza nunca.
 
 ### 7.2 Integridad
 
@@ -506,7 +506,7 @@ En las políticas se usa `(select auth.uid())`, que Postgres evalúa una vez por
 | `meal_items` | propias | `with check` propias | — | — |
 | `vision_requests` | propias | `with check` propias | — | — (el tope no se resetea) |
 | `libre_sessions` | — | — | — | — (solo la función `glucose-latest`, con la key secreta, que no pasa por RLS; `select`, `insert` y `update` solo para `service_role`) |
-| `glucose_readings` | propias | — | — | — (escribe y borra solo la función `glucose-latest`, con la key secreta; `select`, `insert` y `delete` para `service_role`) |
+| `glucose_readings` | propias | — | — | — (escribe y borra solo la función `glucose-latest`, con la key secreta; `select`, `insert` y `delete` para `service_role`. Lo viejo lo borra con la función SQL `prune_glucose_readings`, que solo puede ejecutar `service_role`; para eso `service_role` lee `user_id`, `eaten_at` y `deleted_at` de `meals`, #123) |
 
 Las fotos tienen sus propias políticas (§7.4).
 
@@ -523,7 +523,7 @@ Además de las políticas, cada migración da los **permisos de tabla explícito
 ### 7.5 Índices iniciales
 
 - `foods (user_id, name)` con `archived_at is null`.
-- `meals (user_id, eaten_at desc)` con `deleted_at is null`.
+- `meals (user_id, eaten_at desc)` con `deleted_at is null`. También sirve para buscar, al borrar lecturas viejas, si una lectura cae en la ventana de alguna comida (#123).
 - `meal_items (meal_id)`.
 - `meal_items (food_id, user_id)`: la FK hacia `foods`.
 - `vision_requests (user_id, created_at desc)`: para contar las lecturas del día.
@@ -972,8 +972,8 @@ supabase/functions/glucose-latest/
 
 **Lecturas de 24 horas** (`glucose_readings`, §7.1, M10): LibreLinkUp da solo ~12 horas, así que se guardan.
 - Después de una lectura que salió bien, si pasaron 15 min o más desde el último guardado (`libre_sessions.graph_synced_at`; también si nunca se guardó o si esa hora está en el futuro), lee el gráfico y lo guarda. **Nunca en una llamada que entró** (con login, salga bien o mal): así ninguna llamada pasa de las cuatro de siempre ni entra más de lo que ya permite la sesión.
-- Guarda los puntos del gráfico de las últimas 24 horas, hasta 5 min en el futuro, una vez por hora; una lectura que ya estaba no se cambia. Después borra las de ese usuario de más de 24 horas y anota la hora del guardado.
-- **La lectura actual también se guarda** (#110), porque el gráfico de LibreLinkUp llega con 15 a 30 min de atraso: después de una lectura que salió bien y con valor, si cae en esas mismas 24 horas (hasta 5 min en el futuro) y la más nueva guardada de ese usuario es de 5 min o más antes que ella (o no hay ninguna), se guarda su valor y su hora, de la misma forma. Así se guarda como mucho una cada 5 min, aunque la app consulte cada minuto: con la app abierta todo el día, unas 288 más las ~96 del historial, lejos del tope de 1000 filas de una lectura. Va después del gráfico, en los dos modos, y también en una llamada que entró, porque no hace ningún pedido a LibreLinkUp. Los puntos del gráfico que llegan después se guardan igual, aunque queden a pocos minutos de ella.
+- Guarda los puntos del gráfico de las últimas 24 horas, hasta 5 min en el futuro, una vez por hora; una lectura que ya estaba no se cambia. Después borra las de ese usuario de más de 24 horas, salvo las que caen en la ventana de una comida no borrada (de 1 h antes a 4 h después, #123), y anota la hora del guardado.
+- **La lectura actual también se guarda** (#110), porque el gráfico de LibreLinkUp llega con 15 a 30 min de atraso: después de una lectura que salió bien y con valor, si cae en esas mismas 24 horas (hasta 5 min en el futuro) y la más nueva guardada de ese usuario es de 5 min o más antes que ella (o no hay ninguna), se guarda su valor y su hora, de la misma forma. Así se guarda como mucho una cada 5 min, aunque la app consulte cada minuto: con la app abierta todo el día, unas 288 más las ~96 del historial, lejos del tope de 1000 filas de una lectura. Después borra lo viejo de la misma forma. Va después del gráfico, en los dos modos, y también en una llamada que entró, porque no hace ningún pedido a LibreLinkUp. Los puntos del gráfico que llegan después se guardan igual, aunque queden a pocos minutos de ella.
 - **El historial reemplaza a las lecturas actuales que cubre** (#115): el historial viene suavizado y la lectura actual no, y mezclados el gráfico hace serrucho. Después de guardar el historial, se borran las lecturas guardadas de ese usuario cuya hora no es la de ningún punto recibido y que quedan entre dos puntos seguidos del historial separados por 20 min o menos. Las de un hueco real del historial (más de 20 min entre puntos) y las más nuevas que su último punto se conservan, así no se pierde información.
 - Si el gráfico o un guardado fallan, solo se loguea el código: la respuesta a la app no cambia y se vuelve a probar en la próxima llamada. Un 401 del gráfico no hace otro login: lo hará la próxima lectura, si hace falta.
 - **Tarea programada**: como la app puede quedar cerrada más de 12 horas, `pg_cron` llama a la función cada 3 horas (minuto 17) con la key secreta `default` del proyecto en el header `apikey`, por `pg_net`. Ese pedido no lleva usuario: la función hace lo mismo que con el usuario habilitado (`LIBRE_APP_USER_ID`) y responde `200 { "ok": true }`, sin la glucosa, o el error de siempre (`GLUCOSE_NOT_CONFIGURED` si faltan los secrets de LibreLink). La URL y la key están en Vault (`glucose_sync_url` y `glucose_sync_key`), que el usuario carga a mano en cada proyecto (§12.1); la tarea está en una migración, sin ningún secret. Cada corrida borra además el registro de corridas de más de 7 días.
@@ -1019,7 +1019,7 @@ Los mensajes de la app están en §6.9. La función hace a lo sumo cuatro llamad
 - **RLS activada en todas las tablas**, y con políticas en todas salvo `libre_sessions`, que usa solo `glucose-latest` con la key secreta: sin políticas ni `grant` a `anon` ni `authenticated`, así ningún usuario la lee ni la escribe (§7.3, #90).
 - **La key anon/publishable de Supabase va en el frontend y es pública por diseño.** La protección la dan RLS y el registro deshabilitado.
 - **Nunca** en el frontend ni en el repo: la `service_role` key, `GEMINI_API_KEY` ni las credenciales de LibreLink (`LIBRE_EMAIL`, `LIBRE_PASSWORD`). Esas van solo en los secrets de Supabase, con `LIBRE_APP_USER_ID` (§9.8); el pase de LibreLinkUp, en `libre_sessions`, que ningún usuario puede leer (§7.3).
-- La glucosa no se loguea. Desde M10 se guardan solo las lecturas de las últimas 24 horas, en una tabla propia (`glucose_readings`, que cada usuario lee solo para sí y escribe solo la función), nunca junto con la comida; lo más viejo se borra en cada guardado. La key secreta que usa la tarea programada va en Vault, no en el repo ni en una migración (§9.8). Excepción a no usar datos reales en `dev` (#89): sus secrets tienen una cuenta real de LibreLink, porque no hay sensor de prueba.
+- La glucosa no se loguea. Desde M10 se guardan las lecturas de las últimas 24 horas, en una tabla propia (`glucose_readings`, que cada usuario lee solo para sí y escribe solo la función), nunca en el registro de la comida; lo más viejo se borra en cada guardado, salvo desde M11 las de 1 h antes a 4 h después de cada comida no borrada (#123). La key secreta que usa la tarea programada va en Vault, no en el repo ni en una migración (§9.8). Excepción a no usar datos reales en `dev` (#89): sus secrets tienen una cuenta real de LibreLink, porque no hay sensor de prueba.
 - A Gemini solo se envía la foto de la etiqueta. En la capa gratuita, Google puede usar esos datos para mejorar sus productos (§9.1).
 - `.env.local` está en `.gitignore`. Tiene las variables del frontend, la key de Gemini para los scripts locales y las credenciales de los usuarios de prueba descartables de `scripts/rls-check/`. **Nunca** tiene credenciales de usuarios reales: para entrar a la app, el usuario escribe su contraseña en el login. Se versiona un `.env.example` sin valores.
 - **El repo es privado por ahora**, y se va a hacer público sin fecha definida. Por eso, todo lo que se commitea se trata como si ya fuera público.
@@ -1101,7 +1101,7 @@ Tiene que incluir:
 
 ## 13. Futuro: notas para no bloquear
 
-- **LibreLinkUp**: hecho en M8 (§6.9, §9.8): la Edge Function `glucose-latest` lee el último valor y la UI lo muestra **como referencia** en Inicio. El módulo de cálculo **no recibe** la glucemia como parámetro. Falta: (1) **M9**, imprescindible antes de abrir el registro: cada usuario carga su propia cuenta de LibreLink en Configuración (guardada cifrada en la base) y ve solo su glucosa, en lugar de los secrets de un solo usuario; (2) hecho en M10: se guardan las lecturas de las últimas 24 horas en `glucose_readings` (§7.1, §9.8) y se muestran en un gráfico (§6.10), siempre fuera de la comida y del cálculo; (3) si algún día se quiere guardar junto al registro, se agregan `glucose_reference_mgdl` y `glucose_reference_at` (opcionales) a `meals`.
+- **LibreLinkUp**: hecho en M8 (§6.9, §9.8): la Edge Function `glucose-latest` lee el último valor y la UI lo muestra **como referencia** en Inicio. El módulo de cálculo **no recibe** la glucemia como parámetro. Falta: (1) **M9**, imprescindible antes de abrir el registro: cada usuario carga su propia cuenta de LibreLink en Configuración (guardada cifrada en la base) y ve solo su glucosa, en lugar de los secrets de un solo usuario; (2) hecho en M10: se guardan las lecturas de las últimas 24 horas en `glucose_readings` (§7.1, §9.8) y se muestran en un gráfico (§6.10), siempre fuera de la comida y del cálculo; en M11 se guarda además la glucosa de 1 h antes a 4 h después de cada comida no borrada, sin límite de días, para mostrar cómo fue (#120, #121, #123): en la misma tabla, nunca en el registro de la comida y también fuera del cálculo; (3) si algún día se quiere guardar junto al registro, se agregan `glucose_reference_mgdl` y `glucose_reference_at` (opcionales) a `meals`.
 - **Código de barras**: columna `barcode` en `foods` y un lector en el cliente.
 - **Corrección, insulina activa, ratios por franja horaria**: se extiende el módulo de cálculo con una nueva `CALC_VERSION`. Los registros viejos conservan su versión y su ratio.
 - **Recetas**: tablas `recipes` y `recipe_ingredients`, de las que sale un `food` con `source = recipe`.

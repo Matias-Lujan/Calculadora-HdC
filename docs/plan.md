@@ -2,7 +2,7 @@
 
 Este documento ordenó la construcción del MVP descrito en [spec.md](spec.md), por etapas, y ahora lleva las **mejoras** que siguen. El spec define **qué** hace la app; este plan define **en qué orden** se construye y **cómo se sabe que cada parte está terminada**. Se actualiza a medida que se avanza.
 
-**Estado: MVP terminado (etapas 0 a 7, PR #1 a #4, #7, #8 y #10 a #15). La app está publicada sobre `prod`. Ahora se trabaja por mejoras: ver [Después del MVP](#después-del-mvp). M1 (revisión de UI/UX) terminada, PR #17. M7 (aviso de uso) terminada, PR #20. M2 (sesión que el servidor no reconoce) terminada, PR #22. M6 (pendientes del spec §15) descartada. M3, M4 y M5 (comida que no se guarda dos veces y fotos sueltas) terminadas, PR #25. M8 (glucosa del sensor en vivo) terminada, PR #27. M10 (gráfico de 24 horas) en `prod` (PR #30 a #37); falta confirmar 24 h sin huecos. Definición del `ux-designer` revisada (PR #34). Próximo: M11, repensar el diseño de la app, en una sesión nueva. M9 (cada usuario con su cuenta de LibreLink) es imprescindible antes de abrir el registro.** Última actualización: 2026-11-28.
+**Estado: MVP terminado (etapas 0 a 7, PR #1 a #4, #7, #8 y #10 a #15). La app está publicada sobre `prod`. Ahora se trabaja por mejoras: ver [Después del MVP](#después-del-mvp). M1 (revisión de UI/UX) terminada, PR #17. M7 (aviso de uso) terminada, PR #20. M2 (sesión que el servidor no reconoce) terminada, PR #22. M6 (pendientes del spec §15) descartada. M3, M4 y M5 (comida que no se guarda dos veces y fotos sueltas) terminadas, PR #25. M8 (glucosa del sensor en vivo) terminada, PR #27. M10 (gráfico de 24 horas) en `prod` (PR #30 a #37); falta confirmar 24 h sin huecos. Definición del `ux-designer` revisada (PR #34). M11 (repensar la app) en curso en `mejora-repensar-app`: análisis de producto hecho (`docs/producto/analisis-m11.md`, camino B "comida y respuesta", #120 a #122); revisión 3 de UX hecha (`docs/ux/revision-3.md`; el usuario eligió las 22 propuestas, UX-53 a UX-74); tanda 1 (guardar la glucosa de cada comida, #121 y #123) hecha y en `prod`; próxima, la tanda 2 (coherencia y colores), en una sesión nueva. M9 (cada usuario con su cuenta de LibreLink) es imprescindible antes de abrir el registro.** Última actualización: 2026-11-28.
 
 ---
 
@@ -351,7 +351,7 @@ Desde el cierre de la etapa 7 la app está publicada sobre `prod`. Lo que sigue 
 | M8 | Glucosa del sensor en vivo en Inicio (FreeStyle Libre, vía LibreLinkUp), solo como referencia: no entra al cálculo ni se guarda | Pedido del usuario (2026-11-27); spec §2.2 y §13 | ✅ PR #27 |
 | M9 | **Imprescindible antes de abrir el registro**: cada usuario carga su propia cuenta de LibreLink en Ajustes (guardada cifrada en la base) y ve solo su glucosa. Reemplaza los secrets de un solo usuario de M8 | Pedido del usuario al acordar M8 (2026-11-27) | Pendiente |
 | M10 | Gráfico de glucosa de las últimas 24 horas, para ver de un vistazo cómo viene el día. Las lecturas se guardan (solo 24 h) cuando la app consulta y con una tarea programada de respaldo | Pedido del usuario al probar M8 (2026-11-28) | En `prod` (PR #30 a #37); falta confirmar 24 h sin huecos |
-| M11 | Repensar la app: un análisis de producto a fondo de cómo era la app antes de la glucosa y cómo es ahora, y qué hay que cambiar. Cómo se navega y dónde va cada cosa (Inicio, glucosa, gráfico, historial), pensando en la "todo en uno". Puede mover el gráfico de M10 | Pedido del usuario al acordar M10 (2026-11-28); ampliado el 2026-11-28 | Pendiente |
+| M11 | Repensar la app: un análisis de producto a fondo de cómo era la app antes de la glucosa y cómo es ahora, y qué hay que cambiar. Cómo se navega y dónde va cada cosa (Inicio, glucosa, gráfico, historial), pensando en la "todo en uno". Puede mover el gráfico de M10 | Pedido del usuario al acordar M10 (2026-11-28); ampliado el 2026-11-28 | En curso (`mejora-repensar-app`) |
 | M12 | Rango de glucosa configurable: cada usuario elige en Configuración la franja verde (hoy fija en 80-170) y el límite debajo del cual la línea va en rojo (hoy fijo en 70), decisiones #119 | Pedido del usuario al pedir la línea roja (2026-11-28) | Pendiente |
 
 ### M1 — Revisión de UI/UX
@@ -528,3 +528,32 @@ Hecho por el implementer, parte 2 (pantalla y gráfico, #100 a #104): `glucoseCh
 - [x] La tabla tiene RLS probada con `rls-check` y guarda solo 24 h.
 - [x] Spec y `docs/decisiones.md` al día.
 - [ ] Migración, función y tarea en `prod` antes de mergear, con `rls-check` contra `prod`; se confirmó en el iPhone.
+
+### M11 — Repensar la app
+
+Rama: `mejora-repensar-app` (alcance acordado con el usuario, 2026-11-28).
+
+**Objetivo**: que la app deje de ser una calculadora con la glucosa agregada al costado y pase a conectar **qué comiste, cuánto te pusiste y cómo te fue** (camino B, #120). La glucosa sigue siendo solo referencia de lo que ya pasó: nunca entra al cálculo ni sugiere una dosis (regla 7).
+
+Hecho: el análisis de producto, [docs/producto/analisis-m11.md](producto/analisis-m11.md) (antes y después de la glucosa, comparación con otras apps, tres caminos y qué cambiar). El usuario eligió el camino B (#120), guardar la glucosa de la ventana de cada comida (#121) y diseñar para un usuario sin cerrar la puerta a abrir el registro (#122).
+
+Incluye:
+1. **Revisión 3 de UX de toda la app** (`docs/ux/revision-3.md`), con el `ux-designer` y el análisis como base: navegación y dónde va cada cosa (la propuesta de partida es la sección 5.2 del análisis: Hoy, Comida, Historial y Alimentos, con Configuración arriba en Hoy), la glucosa mientras se carga la comida (revisar #118) y los colores de la glucosa como familia propia. El usuario elige qué propuestas se hacen.
+2. **Las propuestas elegidas**, en tandas (cada una en una sesión nueva), con el ciclo que corresponda. El usuario eligió las 22, de UX-53 a UX-74 (2026-11-28). Orden:
+   1. **Guardar la glucosa de cada comida** (#121, la base del punto 3): migración con RLS, función, tarea y `rls-check`, sin pantalla. Ciclo completo, con planner, y a `prod` antes de mergear. Va primero porque esa glucosa solo se guarda desde que esto existe. **Hecho** (#123): migración `glucose_meal_windows` con la función `prune_glucose_readings` (solo `service_role`), que `glucose-latest` usa para borrar lo de más de 24 h salteando la ventana de cada comida no borrada; sin tabla, columna ni índice nuevos, y la tarea programada no cambia. Casos nuevos en `rls-check` y un SQL de prueba en `scripts/rls-check/prune-glucose.sql`. Probada en `dev` (los casos del SQL de prueba y `rls-check`) y llevada a `prod` antes de mergear: migración, `glucose-latest` y `rls-check` contra `prod` (2026-11-28).
+   2. **Coherencia y colores**: UX-58, UX-61, UX-62, UX-64, UX-65, UX-66, UX-70, UX-72, UX-73 y UX-74. Implementer, más reviewer por UX-62.
+   3. **Glucosa antes y después** (la pantalla del punto 3): UX-56 y UX-57. Implementer y reviewer.
+   4. **Navegación y Hoy**: UX-53, UX-54, UX-55, UX-59, UX-63 y UX-71. Implementer y reviewer, con el spec y las decisiones al día.
+   5. **La comida y Alimentos**: UX-60, UX-67, UX-68 y UX-69. Implementer, tester (por la cuenta nueva de UX-68) y reviewer.
+
+   Para verificar las tandas 3 y 4 hacen falta estados nuevos en `scripts/ux-screens/` (revisión 3, "Tandas sugeridas").
+3. **"Cómo te fue" en cada comida**: guardar la glucosa de 1 h antes a 4 h después de cada comida (#121; migración, función y `rls-check`) y mostrarla en el detalle de la comida, y las marcas de comida del gráfico que abren la comida (cambia UX-33). Su ciclo y su lugar entre las tandas se deciden después de la revisión 3. La parte de guardar quedó hecha con la tanda 1 (#123); falta mostrarla (tanda 3), con la misma ventana de 1 h antes a 4 h después.
+
+No incluye: alarmas, corrección por glucemia, insulina activa, informes ni predicciones (análisis, 5.3). M12 va después de M11; M9, antes de abrir el registro.
+
+**Terminada cuando**:
+- [x] El análisis de producto está escrito y el usuario eligió el camino.
+- [x] El usuario vio la revisión 3 y eligió qué se hace (las 22 propuestas).
+- [ ] Lo elegido está implementado, verificado con capturas y probado en el iPhone.
+- [ ] Una comida guardada muestra su glucosa de antes y después, también pasadas las 24 h.
+- [ ] Spec y `docs/decisiones.md` al día.

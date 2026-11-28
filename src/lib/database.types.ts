@@ -369,6 +369,10 @@ export type Database = {
     }
     Functions: {
       create_meal: { Args: { payload: Json }; Returns: string }
+      prune_glucose_readings: {
+        Args: { cutoff: string; target_user: string }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never
