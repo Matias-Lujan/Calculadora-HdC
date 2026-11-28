@@ -68,13 +68,12 @@ const RIGHT = 16
 const TOP = 40
 const BOTTOM = 26
 const FONT = 13
-// The numbers of the lowest and the highest, a step down so they do not
-// compete with the line.
-const EXTREME_FONT = 12
-// 80 and 170, smaller and lighter than the other numbers of the axis (#116).
-// The light ink at 70 % keeps about 3.4:1 on the light panel and 4.5:1 on
-// the dark one.
-const BAND_FONT = 11
+// The 11 px step of the scale (revision 3, UX-72): 80 and 170, smaller and
+// lighter than the other numbers of the axis (#116; the light ink at 70 %
+// keeps about 3.4:1 on the light panel and 4.5:1 on the dark one), and the
+// numbers of the lowest and the highest, so they do not compete with the
+// line.
+const SMALL_FONT = 11
 const BAND_OPACITY = 0.7
 const ICON_Y = 20
 const ICON_R = 11
@@ -208,7 +207,7 @@ export function GlucoseChart({ readings, mealTimes, now, windowMs }: Props) {
   // Under 70 the line goes red (#119): drawn twice, each cut at 70.
   const lowY = y(LOW_MGDL)
   const pointFill = (mgdl: number) =>
-    mgdl < LOW_MGDL ? 'fill-glucose-low' : 'fill-accent'
+    mgdl < LOW_MGDL ? 'fill-glucose-low' : 'fill-glucose-line'
   // Inside the plot, like everything else of the drawing (UX-51).
   const icons = spreadMarks(
     marks.map(x),
@@ -424,7 +423,7 @@ export function GlucoseChart({ readings, mealTimes, now, windowMs }: Props) {
             y={bandTop}
             width={plotW}
             height={bandBottom - bandTop}
-            className="fill-range"
+            className="fill-glucose-range"
           />
           {[bandTop, bandBottom].map((at) => (
             <line
@@ -434,7 +433,7 @@ export function GlucoseChart({ readings, mealTimes, now, windowMs }: Props) {
               y1={at}
               y2={at}
               strokeWidth={1.5}
-              className="stroke-range-line"
+              className="stroke-glucose-range-line"
             />
           ))}
 
@@ -619,7 +618,9 @@ export function GlucoseChart({ readings, mealTimes, now, windowMs }: Props) {
                     strokeLinejoin="round"
                     strokeLinecap="round"
                     className={
-                      side === 'above' ? 'stroke-accent' : 'stroke-glucose-low'
+                      side === 'above'
+                        ? 'stroke-glucose-line'
+                        : 'stroke-glucose-low'
                     }
                   />
                 ),
@@ -659,7 +660,7 @@ export function GlucoseChart({ readings, mealTimes, now, windowMs }: Props) {
                     Math.max(LEFT + 12, x(point.time)),
                   )}
                   y={labelAbove ? at - 8 : at + 18}
-                  fontSize={EXTREME_FONT}
+                  fontSize={SMALL_FONT}
                   textAnchor="middle"
                   className="fill-ink-soft tabular-nums"
                 >
@@ -700,7 +701,7 @@ export function GlucoseChart({ readings, mealTimes, now, windowMs }: Props) {
                   cy={pickY}
                   r={7}
                   strokeWidth={2}
-                  className={`${pickY > lowY ? 'fill-glucose-low' : 'fill-accent'} stroke-surface`}
+                  className={`${pickY > lowY ? 'fill-glucose-low' : 'fill-glucose-line'} stroke-surface`}
                 />
               ) : null}
             </g>
@@ -751,7 +752,7 @@ function AxisLabel({ y, children, soft = false }: AxisLabelProps) {
     <text
       x={AXIS_X}
       y={y}
-      fontSize={soft ? BAND_FONT : FONT}
+      fontSize={soft ? SMALL_FONT : FONT}
       fillOpacity={soft ? BAND_OPACITY : undefined}
       textAnchor="start"
       dominantBaseline="middle"

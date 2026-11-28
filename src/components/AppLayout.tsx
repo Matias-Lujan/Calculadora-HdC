@@ -46,7 +46,7 @@ export function AppLayout() {
                 to={to}
                 end={to === '/'}
                 className={({ isActive }) =>
-                  `flex min-h-16 flex-col items-center justify-center gap-0.5 px-1 text-[11px] leading-[13px] font-medium ${
+                  `flex min-h-16 flex-col items-center justify-center gap-0.5 px-1 text-2xs font-medium ${
                     marked(to, isActive) ? 'text-ink' : 'text-ink-soft'
                   }`
                 }

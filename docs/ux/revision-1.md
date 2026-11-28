@@ -93,12 +93,11 @@ Los contrastes de las tablas los calculé a mano con la fórmula de WCAG; convie
 | `on-display-warning` | `#FFD27A` | Advertencia dentro del visor | 11,3:1 sobre `display` |
 | `success` | `#1E6B3C` | Texto de "guardado" | 5,7:1 sobre `success-soft`; 6,1:1 sobre `paper` |
 | `success-soft` | `#E5F3E8` | Fondo de avisos de éxito | — |
-| `range` | `#D6ECD6` | Franja de 80 a 170 de los gráficos de glucosa (agregado en la revisión 2, UX-34; rango cambiado en decisiones #119) | 1,25:1 sobre `surface`; `accent` encima: 8,4:1 |
-| `range-line` | `#4E8A5A` | Bordes de esa franja | 4,1:1 sobre `surface` |
+| `glucose-*` | — | La familia de la glucosa (curva, franja de 80 a 170, sus bordes y la línea debajo de 70), solo en los gráficos: valores y contrastes en la revisión 3, §2.3 (UX-58, decisiones #125; antes `range`, `range-line` y `glucose-low`) | — |
 
 Reglas de uso:
 
-- **Rojo, ámbar y verde significan siempre lo mismo** (error, advertencia, guardado) y no se usan para decorar. Las únicas excepciones son la franja verde suave de 80 a 170 mg/dL de los gráficos de glucosa (revisión 2, UX-34), con sus propios tokens (`range` y `range-line`), y la línea roja debajo de 70 (decisiones #119), con el suyo (`glucose-low`: `#D32F2F` en claro, `#FF6B6B` en oscuro). Por eso el color de la app es berenjena: no se confunde con ninguno de los tres.
+- **Rojo, ámbar y verde significan siempre lo mismo** (error, advertencia, guardado) y no se usan para decorar. La única excepción es la familia de la glucosa (`glucose-*`), solo en los gráficos: la franja verde agua de 80 a 170 mg/dL y la línea roja debajo de 70 (revisión 3, §2.3, UX-58; decisiones #125).
 - Un aviso nunca depende solo del color: lleva ícono y texto (WCAG 1.4.1, "el color no es el único medio").
 - Si la berenjena no te convence, la alternativa es **petróleo** `#0F4C5C` (azul verdoso oscuro): 8,8:1 sobre `paper` y 9,5:1 con blanco encima. Todo lo demás queda igual.
 
@@ -120,9 +119,11 @@ Reglas de uso:
 | `danger` / `danger-soft` | `#FFB3A8` / `#3D1512` | 9,3:1 |
 | `warning` / `warning-soft` | `#FFD27A` / `#3A2A00` | 9,8:1 |
 | `success` / `success-soft` | `#9EDDB0` / `#12301C` | 9,2:1 |
-| `range` / `range-line` | `#203A28` / `#6AA877` | `range-line` 6,0:1 sobre `surface`; `accent` sobre `range`: 6,3:1 |
+| `glucose-*` | revisión 3, §2.3 | — |
 
 ### 2.4 Tipografía
+
+> La escala de tamaños quedó cerrada en la revisión 3, §2.4 (UX-72, decisiones #125).
 
 - **Sin fuentes nuevas, 0 KB**. El texto sigue en la letra del sistema (en el iPhone, San Francisco). Los **títulos y los números** pasan a la variante redondeada del sistema, con la familia `ui-rounded` de CSS (Safari la tiene desde la versión 13.1, [WebKit](https://webkit.org/blog/10247/new-webkit-features-in-safari-13-1/); Apple describe las variantes redondeadas como una forma de dar "otra voz" al texto, [HIG, Typography](https://developer.apple.com/design/human-interface-guidelines/typography)). Token: `--font-display: ui-rounded, system-ui, sans-serif`.
 - **Números tabulares** (`tabular-nums`): todos los dígitos ocupan el mismo ancho, así las columnas de números quedan alineadas y un número no "baila" cuando cambia.

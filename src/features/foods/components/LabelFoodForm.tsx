@@ -217,7 +217,7 @@ export function LabelFoodForm({
     // stuck to the top (a third of the screen, UX-16).
     <form
       ref={formRef}
-      className="flex flex-col gap-5 [&_:is(input,button,select,textarea)]:scroll-mt-[calc(22svh+2rem+env(safe-area-inset-top))]"
+      className="flex flex-col gap-6 [&_:is(input,button,select,textarea)]:scroll-mt-[calc(22svh+2rem+env(safe-area-inset-top))]"
       onSubmit={handleSubmit}
       noValidate
     >
@@ -310,7 +310,7 @@ export function LabelFoodForm({
       {fiberShown && (
         <Notice tone="warning">
           <p>
-            {`La etiqueta dice "${carbsRowText(transcription)}". En ese formato los HC pueden incluir la fibra. Si la etiqueta trae la fibra, cargala y la app la resta.`}
+            {`La etiqueta dice “${carbsRowText(transcription)}”. En ese formato los HC pueden incluir la fibra. Si la etiqueta trae la fibra, cargala y la app la resta.`}
           </p>
           {numberField(
             'fiber',

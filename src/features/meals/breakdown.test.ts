@@ -22,7 +22,7 @@ import {
   itemCalculationLines,
   itemCarbsText,
   ratioText,
-  savedDoseNoteText,
+  savedDoseNoteLines,
   savedMealText,
   savedItemLines,
   savedItemQuantityText,
@@ -93,11 +93,11 @@ describe('the breakdown of spec §8.3, line by line', () => {
     } as const
     expect(foodLines(food)).toEqual([
       '78,0 g de HC cada 100 g en crudo',
-      '100 g crudo rinden 260 g cocido',
+      '100 g crudos rinden 260 g cocidos',
     ])
     expect(lines(rice)).toEqual([
       'Cocido: 78,0 × 100 ÷ 260 = 30,0 g de HC cada 100 g',
-      '250 g cocido × 30,0 ÷ 100 = 75,0 g HC',
+      '250 g cocidos × 30,0 ÷ 100 = 75,0 g de HC',
     ])
     expect(itemCarbsText(success(rice).carbsG)).toBe('75,0 g de HC')
   })
@@ -110,14 +110,14 @@ describe('the breakdown of spec §8.3, line by line', () => {
         cooking_factor: null,
       }),
     ).toEqual(['20,2 g de HC cada 100 g'])
-    expect(lines(banana)).toEqual(['120 g × 20,2 ÷ 100 = 24,2 g HC'])
+    expect(lines(banana)).toEqual(['120 g × 20,2 ÷ 100 = 24,2 g de HC'])
     expect(itemCarbsText(success(banana).carbsG)).toBe('24,2 g de HC')
   })
 
   it('alfajor (1 unit of 50 g)', () => {
     expect(lines(alfajor)).toEqual([
       '1 × unidad de 50 g = 50 g',
-      '50 g × 58,0 ÷ 100 = 29,0 g HC',
+      '50 g × 58,0 ÷ 100 = 29,0 g de HC',
     ])
   })
 
@@ -139,7 +139,7 @@ describe('itemCalculationLines, units', () => {
   it('0,5 units of 45 g', () => {
     expect(lines(half)).toEqual([
       '0,5 × unidad de 45 g = 22,5 g',
-      '22,5 g × 58,0 ÷ 100 = 13,1 g HC',
+      '22,5 g × 58,0 ÷ 100 = 13,1 g de HC',
     ])
   })
 
@@ -156,7 +156,7 @@ describe('itemCalculationLines, units', () => {
   it('with the name of the unit: "0,5 × alfajor de 45 g = 22,5 g"', () => {
     expect(itemCalculationLines(half, success(half), 'alfajor')).toEqual([
       '0,5 × alfajor de 45 g = 22,5 g',
-      '22,5 g × 58,0 ÷ 100 = 13,1 g HC',
+      '22,5 g × 58,0 ÷ 100 = 13,1 g de HC',
     ])
     expect(
       itemCalculationLines(
@@ -198,22 +198,22 @@ describe('itemCalculationLines, grams', () => {
     expect(lines({ ...banana, quantity: 250.25 })[0]).toMatch(/^250,3 g × /)
   })
 
-  it('a food without carbs gives "0,0 g HC"', () => {
+  it('a food without carbs gives "0,0 g de HC"', () => {
     expect(lines({ ...banana, carbsPer100g: 0 })).toEqual([
-      '120 g × 0,0 ÷ 100 = 0,0 g HC',
+      '120 g × 0,0 ÷ 100 = 0,0 g de HC',
     ])
   })
 
   it('an as_eaten food ignores a cooking factor it carries', () => {
     expect(lines({ ...banana, cookingFactor: 2 })).toEqual([
-      '120 g × 20,2 ÷ 100 = 24,2 g HC',
+      '120 g × 20,2 ÷ 100 = 24,2 g de HC',
     ])
   })
 
   it('a cooked item with decimals in the grams', () => {
     expect(lines({ ...rice, quantity: 0.1 })).toEqual([
       'Cocido: 78,0 × 100 ÷ 260 = 30,0 g de HC cada 100 g',
-      '0,1 g cocido × 30,0 ÷ 100 = 0,0 g HC',
+      '0,1 g cocidos × 30,0 ÷ 100 = 0,0 g de HC',
     ])
   })
 })
@@ -250,11 +250,11 @@ describe('foodCarbsLine', () => {
 
 describe('foodYieldLine', () => {
   it.each([
-    [2.6, '100 g crudo rinden 260 g cocido'],
-    [8 / 3, '100 g crudo rinden 266,7 g cocido'],
-    [0.9, '100 g crudo rinden 90 g cocido'],
-    [1, '100 g crudo rinden 100 g cocido'],
-    [4.5, '100 g crudo rinden 450 g cocido'],
+    [2.6, '100 g crudos rinden 260 g cocidos'],
+    [8 / 3, '100 g crudos rinden 266,7 g cocidos'],
+    [0.9, '100 g crudos rinden 90 g cocidos'],
+    [1, '100 g crudos rinden 100 g cocidos'],
+    [4.5, '100 g crudos rinden 450 g cocidos'],
   ])('raw_cooked with %s → %j', (factor, text) => {
     expect(foodYieldLine({ state: 'raw_cooked', cooking_factor: factor })).toBe(
       text,
@@ -403,8 +403,8 @@ describe('the lines show the numbers of calculateMeal', () => {
     const effective = formatCarbs(result.effectiveCarbsPer100g)
     expect(last).toBe(
       input.foodState === 'raw_cooked'
-        ? `${grams} g cocido × ${effective} ÷ 100 = ${formatCarbs(result.carbsG)} g HC`
-        : `${grams} g × ${effective} ÷ 100 = ${formatCarbs(result.carbsG)} g HC`,
+        ? `${grams} g cocidos × ${effective} ÷ 100 = ${formatCarbs(result.carbsG)} g de HC`
+        : `${grams} g × ${effective} ÷ 100 = ${formatCarbs(result.carbsG)} g de HC`,
     )
     if (input.foodState === 'raw_cooked') {
       expect(out).toHaveLength(2)
@@ -440,7 +440,7 @@ describe('itemCalculationLines: bordes', () => {
   it('a factor below 1 that is still valid (100 g rinden 80 g)', () => {
     expect(lines({ ...rice, carbsPer100g: 50, cookingFactor: 0.8 })).toEqual([
       'Cocido: 50,0 × 100 ÷ 80 = 62,5 g de HC cada 100 g',
-      '250 g cocido × 62,5 ÷ 100 = 156,3 g HC',
+      '250 g cocidos × 62,5 ÷ 100 = 156,3 g de HC',
     ])
   })
 
@@ -450,7 +450,7 @@ describe('itemCalculationLines: bordes', () => {
     expect(success(input).effectiveCarbsPer100g).toBe(50 / 1e307)
     expect(lines(input)).toEqual([
       'Cocido: 0,0 g de HC cada 100 g',
-      '250 g cocido × 0,0 ÷ 100 = 0,0 g HC',
+      '250 g cocidos × 0,0 ÷ 100 = 0,0 g de HC',
     ])
   })
 
@@ -462,7 +462,7 @@ describe('itemCalculationLines: bordes', () => {
 
   it('a food with 100 g/100 g of carbs', () => {
     expect(lines({ ...banana, carbsPer100g: 100, quantity: 10 })).toEqual([
-      '10 g × 100,0 ÷ 100 = 10,0 g HC',
+      '10 g × 100,0 ÷ 100 = 10,0 g de HC',
     ])
   })
 
@@ -634,16 +634,16 @@ describe('savedItemLines: the breakdown of spec §8.3, saved', () => {
   it('rice (raw, eaten cooked)', () => {
     expect(savedItemLines(savedRice)).toEqual([
       '78,0 g de HC cada 100 g en crudo',
-      '100 g crudo rinden 260 g cocido',
+      '100 g crudos rinden 260 g cocidos',
       'Cocido: 78,0 × 100 ÷ 260 = 30,0 g de HC cada 100 g',
-      '250 g cocido × 30,0 ÷ 100 = 75,0 g HC',
+      '250 g cocidos × 30,0 ÷ 100 = 75,0 g de HC',
     ])
   })
 
   it('banana (as eaten, grams)', () => {
     expect(savedItemLines(savedBanana)).toEqual([
       '20,2 g de HC cada 100 g',
-      '120 g × 20,2 ÷ 100 = 24,2 g HC',
+      '120 g × 20,2 ÷ 100 = 24,2 g de HC',
     ])
   })
 
@@ -651,7 +651,7 @@ describe('savedItemLines: the breakdown of spec §8.3, saved', () => {
     expect(savedItemLines(savedAlfajor)).toEqual([
       '58,0 g de HC cada 100 g',
       '1 × unidad de 50 g = 50 g',
-      '50 g × 58,0 ÷ 100 = 29,0 g HC',
+      '50 g × 58,0 ÷ 100 = 29,0 g de HC',
     ])
   })
 
@@ -667,7 +667,7 @@ describe('savedItemLines: the breakdown of spec §8.3, saved', () => {
     ).toEqual([
       '58,0 g de HC cada 100 g',
       '0,5 × unidad de 45 g = 22,5 g',
-      '22,5 g × 58,0 ÷ 100 = 13,1 g HC',
+      '22,5 g × 58,0 ÷ 100 = 13,1 g de HC',
     ])
   })
 
@@ -687,7 +687,7 @@ describe('savedItemLines: does not calculate again', () => {
 
   it('shows the saved grams and carbs', () => {
     expect(savedItemLines({ ...savedBanana, grams: 100, carbs_g: 50 })[1]).toBe(
-      '100 g × 20,2 ÷ 100 = 50,0 g HC',
+      '100 g × 20,2 ÷ 100 = 50,0 g de HC',
     )
   })
 
@@ -698,7 +698,7 @@ describe('savedItemLines: does not calculate again', () => {
     ).toEqual([
       '58,0 g de HC cada 100 g',
       '1 × unidad de 50 g = 52 g',
-      '52 g × 58,0 ÷ 100 = 30,2 g HC',
+      '52 g × 58,0 ÷ 100 = 30,2 g de HC',
     ])
   })
 
@@ -708,9 +708,9 @@ describe('savedItemLines: does not calculate again', () => {
       savedItemLines({ ...savedRice, carbs_per_100g: 80, cooking_factor: 2.5 }),
     ).toEqual([
       '80,0 g de HC cada 100 g en crudo',
-      '100 g crudo rinden 250 g cocido',
+      '100 g crudos rinden 250 g cocidos',
       'Cocido: 80,0 × 100 ÷ 250 = 30,0 g de HC cada 100 g',
-      '250 g cocido × 30,0 ÷ 100 = 75,0 g HC',
+      '250 g cocidos × 30,0 ÷ 100 = 75,0 g de HC',
     ])
   })
 
@@ -726,7 +726,7 @@ describe('savedItemLines: does not calculate again', () => {
     ).toEqual([
       '50,0 g de HC cada 100 g en crudo',
       'Cocido: 0,0 g de HC cada 100 g',
-      '250 g cocido × 0,0 ÷ 100 = 0,0 g HC',
+      '250 g cocidos × 0,0 ÷ 100 = 0,0 g de HC',
     ])
   })
 
@@ -931,9 +931,9 @@ describe('the texts in sight: -0', () => {
 
 describe('foodYieldLine: bounds of the usual range', () => {
   it.each([
-    [4.0004, '100 g crudo rinden 400 g cocido'],
-    [3.999, '100 g crudo rinden 399,9 g cocido'],
-    [0.999, '100 g crudo rinden 99,9 g cocido'],
+    [4.0004, '100 g crudos rinden 400 g cocidos'],
+    [3.999, '100 g crudos rinden 399,9 g cocidos'],
+    [0.999, '100 g crudos rinden 99,9 g cocidos'],
   ])('%s → %j', (factor, text) => {
     expect(foodYieldLine({ state: 'raw_cooked', cooking_factor: factor })).toBe(
       text,
@@ -958,8 +958,8 @@ describe('savedItemQuantityText', () => {
     expect(savedItemQuantityText(savedBanana)).toBe('120 g')
   })
 
-  it('in units: the units exact and the weight of the unit', () => {
-    expect(savedItemQuantityText(savedAlfajor)).toBe('1 × unidad de 50 g')
+  it('in units: the units exact and the weight of the unit (UX-66)', () => {
+    expect(savedItemQuantityText(savedAlfajor)).toBe('1 unidad de 50 g')
     expect(
       savedItemQuantityText({
         ...savedAlfajor,
@@ -967,7 +967,19 @@ describe('savedItemQuantityText', () => {
         unit_weight_g: 9.5,
         grams: 2.375,
       }),
-    ).toBe('0,25 × unidad de 9,5 g')
+    ).toBe('0,25 unidad de 9,5 g')
+  })
+
+  it.each([
+    [0.5, '0,5 unidad de 50 g'],
+    [1, '1 unidad de 50 g'],
+    [1.5, '1,5 unidades de 50 g'],
+    [2, '2 unidades de 50 g'],
+    [1500, '1.500 unidades de 50 g'],
+  ])('in units, %s: the word agrees with the number', (units, text) => {
+    expect(
+      savedItemQuantityText({ ...savedAlfajor, units, grams: units * 50 }),
+    ).toBe(text)
   })
 
   it('the grams with up to 1 decimal, without a trailing ",0"', () => {
@@ -986,14 +998,16 @@ describe('savedItemQuantityText', () => {
   })
 })
 
-describe('savedDoseNoteText', () => {
-  it('the calculated dose with 2 decimals and the ratio exact', () => {
-    expect(savedDoseNoteText(80.84 / 15, 15)).toBe(
-      'Calculada: 5,39 unidades · Ratio: 1 unidad cada 15 g de HC',
-    )
-    expect(savedDoseNoteText(1, 12.5)).toBe(
-      'Calculada: 1,00 unidades · Ratio: 1 unidad cada 12,5 g de HC',
-    )
+describe('savedDoseNoteLines', () => {
+  it('the calculated dose with 2 decimals and the ratio exact, in two lines (UX-66)', () => {
+    expect(savedDoseNoteLines(80.84 / 15, 15)).toEqual([
+      'Calculada: 5,39 unidades',
+      'Ratio: 1 unidad cada 15 g de HC',
+    ])
+    expect(savedDoseNoteLines(1, 12.5)).toEqual([
+      'Calculada: 1,00 unidades',
+      'Ratio: 1 unidad cada 12,5 g de HC',
+    ])
   })
 })
 

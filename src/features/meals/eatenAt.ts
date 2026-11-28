@@ -149,20 +149,22 @@ export function todayAndYesterday(now: Date): [string, string] {
   return [today, yesterday.toISOString().slice(0, 10)]
 }
 
+// With a capital: the title of a day starts a line (UX-66). Inside a phrase
+// (ofMealMoment, ofMealDateTime), it goes in lowercase.
 const WEEKDAYS = [
-  'domingo',
-  'lunes',
-  'martes',
-  'miércoles',
-  'jueves',
-  'viernes',
-  'sábado',
+  'Domingo',
+  'Lunes',
+  'Martes',
+  'Miércoles',
+  'Jueves',
+  'Viernes',
+  'Sábado',
 ]
 
 /**
  * The title of a day of the history: "Hoy", "Ayer", or the day of the week
- * and the date ("lunes 09/11"), with the year if it is not the current one
- * ("viernes 31/12/2027"). `day` is "YYYY-MM-DD" (eatenDay); today is the day
+ * and the date ("Lunes 09/11"), with the year if it is not the current one
+ * ("Viernes 31/12/2027"). `day` is "YYYY-MM-DD" (eatenDay); today is the day
  * of Buenos Aires at `now`. A future day is shown with its date.
  */
 export function formatDayTitle(day: string, now: Date): string {
@@ -182,7 +184,7 @@ export function formatDayTitle(day: string, now: Date): string {
 
 /**
  * When a saved meal was eaten, for a row of Inicio: "Ayer 08:30", "Hoy
- * 13:05", "lunes 09/11 08:30" (the day as formatDayTitle names it and the
+ * 13:05", "Lunes 09/11 08:30" (the day as formatDayTitle names it and the
  * time, Buenos Aires).
  */
 export function formatMealMoment(iso: string, now: Date): string {
@@ -190,23 +192,36 @@ export function formatMealMoment(iso: string, now: Date): string {
 }
 
 /**
- * When a saved meal was eaten, for its detail: "Ayer, 21:00", "Hoy, 13:05",
- * "sábado 14/11, 13:05" (the day as formatDayTitle names it, a comma and the
- * time, Buenos Aires).
+ * When a saved meal was eaten, the title of its detail (UX-66): "Ayer,
+ * 21:00", "Hoy, 13:05", "Sábado 14/11, 13:05" (the day as formatDayTitle
+ * names it, a comma and the time, Buenos Aires).
  */
 export function formatMealDateTime(iso: string, now: Date): string {
   return `${formatDayTitle(eatenDay(iso), now)}, ${formatEatenTime(iso)}`
 }
 
 /**
- * The same, after "la comida": "de ayer 08:30", "de hoy 13:05", "del lunes
- * 09/11 08:30".
+ * The day of a meal inside a phrase, in lowercase: "de hoy", "de ayer",
+ * "del lunes 09/11".
+ */
+function ofDay(iso: string, now: Date): string {
+  const title = formatDayTitle(eatenDay(iso), now)
+  const lower = title.toLowerCase()
+  return title === 'Hoy' || title === 'Ayer' ? `de ${lower}` : `del ${lower}`
+}
+
+/**
+ * formatMealMoment after "la comida": "de ayer 08:30", "de hoy 13:05", "del
+ * lunes 09/11 08:30".
  */
 export function ofMealMoment(iso: string, now: Date): string {
-  const title = formatDayTitle(eatenDay(iso), now)
-  const time = formatEatenTime(iso)
-  if (title === 'Hoy' || title === 'Ayer') {
-    return `de ${title.toLowerCase()} ${time}`
-  }
-  return `del ${title} ${time}`
+  return `${ofDay(iso, now)} ${formatEatenTime(iso)}`
+}
+
+/**
+ * formatMealDateTime after "Comida", the name of the title of the detail
+ * for VoiceOver (UX-66): "de hoy, 13:05", "del sábado 14/11, 13:05".
+ */
+export function ofMealDateTime(iso: string, now: Date): string {
+  return `${ofDay(iso, now)}, ${formatEatenTime(iso)}`
 }

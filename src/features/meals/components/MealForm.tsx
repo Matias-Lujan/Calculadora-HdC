@@ -32,6 +32,7 @@ import {
   formatUserNumber,
   parseNonNegativeUserNumber,
   unitsWord,
+  withUnitsWord,
   type NonNegativeNumberError,
   type PositiveNumberError,
   type QuantityMode,
@@ -240,6 +241,8 @@ export function MealForm({
   // sessionStorage).
   const [removed, setRemoved] = useState<RemovedItem | null>(null)
   const undoButtonRef = useRef<HTMLButtonElement>(null)
+  const penShortcutsRef = useRef<HTMLDivElement>(null)
+  const appliedDoseGroupRef = useRef<HTMLDivElement>(null)
   // The meal just saved ("Comida guardada." or "Comida corregida.", and its
   // link to the history), until the next change.
   const [saved, setSaved] = useState<SavedNotice | null>(null)
@@ -693,6 +696,12 @@ export function MealForm({
   const shortcuts = appliedDoseShortcuts(
     result.ok ? result.doseUnits : Number.NaN,
   )
+  // "Volver a 8,55" (#124): only while the field does not follow the
+  // calculated dose, and only when no pen value already says it.
+  const backToCalculated =
+    appliedDoseText !== null && shortcuts.showCalculated && result.ok
+      ? formatDose(result.doseUnits)
+      : null
   // The shortcuts of an empty Inicio (UX-08, UX-09), from the last meals and
   // today's catalog.
   const recents = useMemo(
@@ -750,7 +759,8 @@ export function MealForm({
   return (
     // What gets the focus scrolls into view below the dose display, which
     // stays stuck to the top (WCAG 2.4.11): the display is at most about
-    // 13rem tall, and 5rem more leave the name of a food in grams (or the
+    // 13rem tall, plus 20 px of its band (8 over it and the 12 of the fade
+    // under it), and 5rem more leave the name of a food in grams (or the
     // "1 alfajor = 50 g" hint of one in units) in sight.
     <>
       {items.length === 0 && glucose}
@@ -764,7 +774,7 @@ export function MealForm({
       {/* While the search is open over the whole screen, the rest of the
           page is inert (the bar too, in an effect). */}
       <fieldset
-        className="flex min-w-0 flex-col gap-4 [&_:is(input,button,a,select)]:scroll-mt-[calc(18rem+env(safe-area-inset-top))]"
+        className="flex min-w-0 flex-col gap-4 [&_:is(input,button,a,select)]:scroll-mt-[calc(18rem+20px+env(safe-area-inset-top))]"
         disabled={saving}
         inert={searchOpen}
       >
@@ -777,7 +787,7 @@ export function MealForm({
               </p>
               {correcting.skipped.length > 0 && (
                 <p>
-                  {`Al guardar, la comida nueva no va a tener: ${correcting.skipped.map((item) => `"${item.foodName}"`).join(', ')}.`}
+                  {`Al guardar, la comida nueva no va a tener: ${correcting.skipped.map((item) => `“${item.foodName}”`).join(', ')}.`}
                 </p>
               )}
               <button
@@ -863,7 +873,7 @@ export function MealForm({
         {notUsableFood !== null && (
           <Notice tone="warning">
             <p role="status">
-              {`Guardaste "${notUsableFood.name}". Para usarlo en una comida, cargá cuánto rinde al cocinarlo.`}
+              {`Guardaste “${notUsableFood.name}”. Para usarlo en una comida, cargá cuánto rinde al cocinarlo.`}
             </p>
             <Link
               to={`/foods/${notUsableFood.id}/edit`}
@@ -941,27 +951,21 @@ export function MealForm({
             {photoButton}
           </div>
         ) : (
-          <div className="flex flex-col gap-5">
-            <div className="flex flex-col gap-1">
-              <span className={fieldLabel}>Agregar alimento</span>
-              <div className="flex gap-3">
-                <button
-                  id={SEARCH_FIELD_ID}
-                  type="button"
-                  aria-haspopup="dialog"
-                  className={`${field} flex min-w-0 flex-1 items-center gap-2 text-left`}
-                  onClick={() => openSearch(SEARCH_FIELD_ID)}
-                >
-                  <Search
-                    aria-hidden="true"
-                    className="shrink-0 text-ink-soft"
-                  />
-                  <span className="truncate text-ink-soft">
-                    Buscar alimento
-                  </span>
-                </button>
-                {photoButton}
-              </div>
+          <div className="flex flex-col gap-6">
+            {/* Without a label above (UX-65): the field already says
+                "Buscar alimento", which is also its name for VoiceOver. */}
+            <div className="flex gap-3">
+              <button
+                id={SEARCH_FIELD_ID}
+                type="button"
+                aria-haspopup="dialog"
+                className={`${field} flex min-w-0 flex-1 items-center gap-2 text-left`}
+                onClick={() => openSearch(SEARCH_FIELD_ID)}
+              >
+                <Search aria-hidden="true" className="shrink-0 text-ink-soft" />
+                <span className="truncate text-ink-soft">Buscar alimento</span>
+              </button>
+              {photoButton}
             </div>
             <RecentFoods foods={recents} onPick={handlePick} />
             {suggestions !== null && (
@@ -976,8 +980,20 @@ export function MealForm({
 
         {items.length > 0 && (
           <div className="flex flex-col gap-4">
-            <div className="flex flex-col gap-1">
-              <label htmlFor={APPLIED_DOSE_ID} className={fieldLabel}>
+            {/* A group named by its label, focusable only from code: where
+                "Volver a…" leaves the focus when there are no pen values. */}
+            <div
+              ref={appliedDoseGroupRef}
+              role="group"
+              aria-labelledby={`${APPLIED_DOSE_ID}-label`}
+              tabIndex={-1}
+              className="flex flex-col gap-1 outline-none"
+            >
+              <label
+                id={`${APPLIED_DOSE_ID}-label`}
+                htmlFor={APPLIED_DOSE_ID}
+                className={fieldLabel}
+              >
                 Me apliqué
                 {/* "unidades" is written inside the field, only seen. */}
                 <span className="sr-only"> (unidades)</span>
@@ -1013,56 +1029,64 @@ export function MealForm({
                   {appliedDoseErrorMessage(appliedDoseShownError)}
                 </FieldMessage>
               )}
-              {/* Pen values around the calculated dose, and the calculated
-                one (spec §6.6, #71). None starts chosen: until one is
-                tapped (or something is typed), the field follows the
-                calculated dose, exact. */}
-              {shortcuts.penUnits.length > 0 && (
-                <div
-                  id={`${APPLIED_DOSE_ID}-shortcuts`}
-                  role="group"
-                  aria-label="Valores de la lapicera"
-                  className="flex flex-wrap gap-2 pt-1"
-                >
-                  {shortcuts.penUnits.map((units) => {
-                    const text = formatDoseCompact(units)
-                    return (
-                      <button
-                        key={units}
-                        type="button"
-                        aria-pressed={isAppliedDoseShortcut(
-                          appliedDoseText,
-                          units,
-                        )}
-                        className={chip}
-                        onClick={() => {
-                          touch()
-                          setAppliedDoseText(formatUserNumber(units))
-                          setAppliedDoseShownError(null)
-                        }}
-                      >
-                        {text}
-                        <span className="sr-only">{` ${unitsWord(text)}`}</span>
-                      </button>
-                    )
-                  })}
-                  {shortcuts.showCalculated && result.ok && (
+              {/* Only the pen values around the calculated dose (spec §6.6,
+                #71, #124). None starts chosen: until one is tapped (or
+                something is typed), the field follows the calculated dose,
+                exact. When it does not, a text button goes back to it. */}
+              {(shortcuts.penUnits.length > 0 || backToCalculated !== null) && (
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  {shortcuts.penUnits.length > 0 && (
+                    <div
+                      ref={penShortcutsRef}
+                      id={`${APPLIED_DOSE_ID}-shortcuts`}
+                      tabIndex={-1}
+                      role="group"
+                      aria-label="Valores de la lapicera"
+                      className="flex flex-wrap gap-2"
+                    >
+                      {shortcuts.penUnits.map((units) => {
+                        const text = formatDoseCompact(units)
+                        return (
+                          <button
+                            key={units}
+                            type="button"
+                            aria-pressed={isAppliedDoseShortcut(
+                              appliedDoseText,
+                              units,
+                            )}
+                            className={chip}
+                            onClick={() => {
+                              touch()
+                              setAppliedDoseText(formatUserNumber(units))
+                              setAppliedDoseShownError(null)
+                            }}
+                          >
+                            {text}
+                            <span className="sr-only">{` ${unitsWord(text)}`}</span>
+                          </button>
+                        )
+                      })}
+                    </div>
+                  )}
+                  {backToCalculated !== null && (
                     <button
                       type="button"
-                      // Never chosen (tapping it goes back to the start, with
-                      // none chosen), but announced like the others.
-                      aria-pressed={false}
-                      className={chip}
+                      aria-label={`Volver a ${withUnitsWord(backToCalculated)}, la dosis calculada`}
+                      className={`${button.text} px-1 text-sm`}
                       onClick={() => {
                         touch()
                         setAppliedDoseText(null)
                         setAppliedDoseShownError(null)
+                        // This button goes away: keep the focus nearby, on
+                        // the pen values group or, without pen values, on
+                        // the group of "Me apliqué" (never the field, which
+                        // would open the keyboard). Both stay on screen.
+                        const target =
+                          penShortcutsRef.current ?? appliedDoseGroupRef.current
+                        target?.focus()
                       }}
                     >
-                      {formatDose(result.doseUnits)}
-                      <span className="sr-only">
-                        {` ${unitsWord(formatDose(result.doseUnits))}, la dosis calculada`}
-                      </span>
+                      Volver a {backToCalculated}
                     </button>
                   )}
                 </div>

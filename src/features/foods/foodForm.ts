@@ -106,8 +106,8 @@ function optionalText(text: string): string | null {
 }
 
 /**
- * The live line of the weights (spec §6.4), "Con estos pesos, 100 g crudo
- * rinden 261,1 g cocido.". null when a weight is missing or not valid, or
+ * The live line of the weights (spec §6.4), "Con estos pesos, 100 g crudos
+ * rinden 261,1 g cocidos.". null when a weight is missing or not valid, or
  * the quotient is not computable.
  */
 export function yieldLine(

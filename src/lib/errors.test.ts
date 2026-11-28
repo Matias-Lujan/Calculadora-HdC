@@ -403,9 +403,9 @@ describe('foodFieldErrorMessage', () => {
 describe('cookingFactorUnusualMessage', () => {
   it('says how much 100 g raw yield, with the formatted grams', () => {
     const message = cookingFactorUnusualMessage('90')
-    expect(message).toContain('90 g cocido')
+    expect(message).toContain('90 g cocidos')
     expect(message).toBe(
-      'Con estos datos, 100 g crudo rinden 90 g cocido, y lo habitual es entre 100 y 400 g. Puede ser un error de tipeo. ¿Lo guardás igual?',
+      'Con estos datos, 100 g crudos rinden 90 g cocidos, y lo habitual es entre 100 y 400 g. Puede ser un error de tipeo. ¿Lo guardás igual?',
     )
   })
 })
@@ -436,15 +436,15 @@ describe('mealItemErrorMessage', () => {
   it.each([
     [
       'INVALID_CARBS',
-      'Los HC cada 100 g de este alimento no son válidos. Revisalo en "Mis alimentos".',
+      'Los HC cada 100 g de este alimento no son válidos. Revisalo en “Mis alimentos”.',
     ],
     [
       'MISSING_COOKING_FACTOR',
-      'Falta cuánto rinde al cocinarlo. Cargalo en "Mis alimentos" para usar este alimento.',
+      'Falta cuánto rinde al cocinarlo. Cargalo en “Mis alimentos” para usar este alimento.',
     ],
     [
       'INVALID_COOKING_FACTOR',
-      'Lo que rinde al cocinarlo no es válido. Revisalo en "Mis alimentos".',
+      'Lo que rinde al cocinarlo no es válido. Revisalo en “Mis alimentos”.',
     ],
     [
       'MISSING_UNIT_WEIGHT',
@@ -456,7 +456,7 @@ describe('mealItemErrorMessage', () => {
     ],
     [
       'EFFECTIVE_CARBS_OVER_100',
-      'Con lo que rinde al cocinarlo, este alimento da más de 100 g de HC cada 100 g. Revisá en "Mis alimentos" cuánto rinde.',
+      'Con lo que rinde al cocinarlo, este alimento da más de 100 g de HC cada 100 g. Revisá en “Mis alimentos” cuánto rinde.',
     ],
   ] as const)('%s says %j', (code, message) => {
     expect(mealItemErrorMessage(code)).toBe(message)
@@ -513,7 +513,7 @@ describe('mealSaveWarningMessage (the confirmation before saving)', () => {
     })
     expect(message.strong).toBe('450 g')
     expect(joined(message)).toBe(
-      'Arroz de prueba: 100 g crudo rinden 450 g cocido, y lo habitual es entre 100 y 400 g.',
+      'Arroz de prueba: 100 g crudos rinden 450 g cocidos, y lo habitual es entre 100 y 400 g.',
     )
   })
 
@@ -591,7 +591,7 @@ describe('mealLiveWarningMessage (in sight, without waiting for "Guardar")', () 
         cookedGrams: '450',
       }),
     ).toBe(
-      '100 g crudo rinden 450 g cocido, y lo habitual es entre 100 y 400 g.',
+      '100 g crudos rinden 450 g cocidos, y lo habitual es entre 100 y 400 g.',
     )
   })
 

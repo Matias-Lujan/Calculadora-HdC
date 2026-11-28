@@ -49,9 +49,13 @@ export function GlucoseChartPage() {
   )
 
   let body
+  // Without a reading in the 24 hours, the period would change nothing: it
+  // is not shown (UX-74). While loading or after an error, it stays.
+  let periodsShown = true
   if (day.data !== undefined && marks.data !== undefined) {
     const readings = withLatest(day.data, latest.data, now)
     if (chartPoints(readings, now, CHART_WINDOW_MS).length === 0) {
+      periodsShown = false
       body = (
         <EmptyChart
           text={GLUCOSE_CHART_EMPTY_TEXT}
@@ -127,27 +131,29 @@ export function GlucoseChartPage() {
       {latest.data !== undefined && latest.data !== null ? (
         <GlucoseNow reading={latest.data} now={now} />
       ) : null}
-      <div
-        role="group"
-        aria-label={GLUCOSE_CHART_PERIODS_LABEL}
-        className={segmented.group}
-      >
-        {CHART_PERIODS_MS.map((period) => {
-          const text = chartPeriodText(period / HOUR_MS)
-          return (
-            <button
-              key={period}
-              type="button"
-              aria-pressed={period === windowMs}
-              className={`${segmented.option} ${segmented.pressed} tabular-nums`}
-              onClick={() => setWindowMs(period)}
-            >
-              <span aria-hidden="true">{text.short}</span>
-              <span className="sr-only">{text.spoken}</span>
-            </button>
-          )
-        })}
-      </div>
+      {periodsShown ? (
+        <div
+          role="group"
+          aria-label={GLUCOSE_CHART_PERIODS_LABEL}
+          className={segmented.group}
+        >
+          {CHART_PERIODS_MS.map((period) => {
+            const text = chartPeriodText(period / HOUR_MS)
+            return (
+              <button
+                key={period}
+                type="button"
+                aria-pressed={period === windowMs}
+                className={`${segmented.option} ${segmented.pressed} tabular-nums`}
+                onClick={() => setWindowMs(period)}
+              >
+                <span aria-hidden="true">{text.short}</span>
+                <span className="sr-only">{text.spoken}</span>
+              </button>
+            )
+          })}
+        </div>
+      ) : null}
       {body}
     </section>
   )

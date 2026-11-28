@@ -213,7 +213,7 @@ export function foodFieldErrorMessage(
 // said as how much 100 g raw yield. Receives the cooked grams already
 // formatted (foodForm.ts, unusualYieldText).
 export function cookingFactorUnusualMessage(cookedGrams: string): string {
-  return `Con estos datos, 100 g crudo rinden ${cookedGrams} g cocido, y lo habitual es entre 100 y 400 g. Puede ser un error de tipeo. ¿Lo guardás igual?`
+  return `Con estos datos, 100 g crudos rinden ${cookedGrams} g cocidos, y lo habitual es entre 100 y 400 g. Puede ser un error de tipeo. ¿Lo guardás igual?`
 }
 
 /**
@@ -225,17 +225,17 @@ export type MealItemFoodError = Exclude<ItemErrorCode, 'INVALID_QUANTITY'>
 
 const MEAL_ITEM_ERRORS: Record<MealItemFoodError, string> = {
   INVALID_CARBS:
-    'Los HC cada 100 g de este alimento no son válidos. Revisalo en "Mis alimentos".',
+    'Los HC cada 100 g de este alimento no son válidos. Revisalo en “Mis alimentos”.',
   MISSING_COOKING_FACTOR:
-    'Falta cuánto rinde al cocinarlo. Cargalo en "Mis alimentos" para usar este alimento.',
+    'Falta cuánto rinde al cocinarlo. Cargalo en “Mis alimentos” para usar este alimento.',
   INVALID_COOKING_FACTOR:
-    'Lo que rinde al cocinarlo no es válido. Revisalo en "Mis alimentos".',
+    'Lo que rinde al cocinarlo no es válido. Revisalo en “Mis alimentos”.',
   MISSING_UNIT_WEIGHT:
     'Este alimento no tiene peso por unidad. Cargá la cantidad en gramos.',
   UNITS_NOT_ALLOWED_FOR_RAW_COOKED:
     'Este alimento se carga en gramos cocidos, no en unidades.',
   EFFECTIVE_CARBS_OVER_100:
-    'Con lo que rinde al cocinarlo, este alimento da más de 100 g de HC cada 100 g. Revisá en "Mis alimentos" cuánto rinde.',
+    'Con lo que rinde al cocinarlo, este alimento da más de 100 g de HC cada 100 g. Revisá en “Mis alimentos” cuánto rinde.',
 }
 
 export function mealItemErrorMessage(code: MealItemFoodError): string {
@@ -297,9 +297,9 @@ export function mealSaveWarningMessage(
             after: '',
           }
         : {
-            before: `${warning.foodName}: 100 g crudo rinden `,
+            before: `${warning.foodName}: 100 g crudos rinden `,
             strong: `${warning.cookedGrams} g`,
-            after: ' cocido, y lo habitual es entre 100 y 400 g.',
+            after: ' cocidos, y lo habitual es entre 100 y 400 g.',
           }
     case 'DOSE_ABOVE_THRESHOLD':
       return {
@@ -322,7 +322,7 @@ export function mealLiveWarningMessage(warning: MealSaveWarning): string {
     case 'COOKING_FACTOR_UNUSUAL':
       return warning.cookedGrams === null
         ? 'Lo que rinde al cocinarlo está muy lejos de lo habitual.'
-        : `100 g crudo rinden ${warning.cookedGrams} g cocido, y lo habitual es entre 100 y 400 g.`
+        : `100 g crudos rinden ${warning.cookedGrams} g cocidos, y lo habitual es entre 100 y 400 g.`
     case 'DOSE_ABOVE_THRESHOLD':
       return `Más que tu alerta de ${withUnitsWord(warning.threshold)}.`
   }
@@ -444,7 +444,7 @@ export function mealCopySkipMessage(
   foodName: string,
   reason: MealCopySkipReason,
 ): string {
-  const start = `No se pudo traer "${foodName}": `
+  const start = `No se pudo traer “${foodName}”: `
   switch (reason) {
     case 'NOT_IN_CATALOG':
       return `${start}ya no está en Mis alimentos.`

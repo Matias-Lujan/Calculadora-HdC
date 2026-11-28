@@ -3,20 +3,20 @@ import { TABLE_VALUE_INFO, cookedPer100gText, isFromTable } from './foodText.ts'
 
 describe('cookedPer100gText', () => {
   it.each([
-    [2.6, '100 g crudo rinden 260 g cocido'],
-    [1.1, '100 g crudo rinden 110 g cocido'],
-    [10 / 3, '100 g crudo rinden 333,3 g cocido'],
-    [8 / 3, '100 g crudo rinden 266,7 g cocido'],
-    [2.6805, '100 g crudo rinden 268,1 g cocido'],
-    [0.9, '100 g crudo rinden 90 g cocido'],
+    [2.6, '100 g crudos rinden 260 g cocidos'],
+    [1.1, '100 g crudos rinden 110 g cocidos'],
+    [10 / 3, '100 g crudos rinden 333,3 g cocidos'],
+    [8 / 3, '100 g crudos rinden 266,7 g cocidos'],
+    [2.6805, '100 g crudos rinden 268,1 g cocidos'],
+    [0.9, '100 g crudos rinden 90 g cocidos'],
     // 1.0045 * 100 is 100.44999999999999: multiplying in binary shows 100,4.
-    [1.0045, '100 g crudo rinden 100,5 g cocido'],
+    [1.0045, '100 g crudos rinden 100,5 g cocidos'],
     // 100.35 / 100 is 1.0034999999999998: normalized, it is shown as 100,4.
-    [100.35 / 100, '100 g crudo rinden 100,4 g cocido'],
-    [4, '100 g crudo rinden 400 g cocido'],
-    [0.001, '100 g crudo rinden 0,1 g cocido'],
+    [100.35 / 100, '100 g crudos rinden 100,4 g cocidos'],
+    [4, '100 g crudos rinden 400 g cocidos'],
+    [0.001, '100 g crudos rinden 0,1 g cocidos'],
     // formatGrams follows the "es" locale: no separator with 4 digits.
-    [12.5, '100 g crudo rinden 1250 g cocido'],
+    [12.5, '100 g crudos rinden 1250 g cocidos'],
   ])('%s → %j', (factor, text) => {
     expect(cookedPer100gText(factor)).toBe(text)
   })
@@ -59,8 +59,8 @@ describe('TABLE_VALUE_INFO', () => {
 describe('cookedPer100gText: more edges', () => {
   it.each([
     [-0, null],
-    [4.0004, '100 g crudo rinden 400 g cocido'],
-    [3.999, '100 g crudo rinden 399,9 g cocido'],
+    [4.0004, '100 g crudos rinden 400 g cocidos'],
+    [3.999, '100 g crudos rinden 399,9 g cocidos'],
   ])('%s → %j', (factor, text) => {
     expect(cookedPer100gText(factor)).toBe(text)
   })

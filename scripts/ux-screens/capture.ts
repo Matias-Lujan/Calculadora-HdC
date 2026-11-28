@@ -876,7 +876,10 @@ function buildStates(
     await go(page, '/history')
     await openDay(page, /^Hoy\b/)
     await page.locator('a[href^="/history/"]').first().click()
-    await page.getByRole('heading', { name: 'Comida', exact: true }).waitFor()
+    // The title is the date (UX-66); its name for VoiceOver starts with "Comida".
+    await page
+      .getByRole('heading', { level: 1, name: /^Comida de hoy, / })
+      .waitFor()
   }
 
   const breadQuery = firstWord(foods.bread?.name ?? 'pan').toLowerCase()
@@ -1017,7 +1020,7 @@ function buildStates(
     {
       name: 'inicio-dosis-editada',
       description:
-        'Inicio con «Me apliqué» cambiado a mano (8,5): los atajos de la lapicera, con el elegido marcado si coincide, y el de la dosis calculada.',
+        'Inicio con «Me apliqué» cambiado a mano (8,5): los atajos de la lapicera, con el elegido marcado si coincide, y «Volver a» la dosis calculada.',
       run: async (page) => {
         await buildMeal(page)
         const dose = page.locator('#meal-applied-dose')

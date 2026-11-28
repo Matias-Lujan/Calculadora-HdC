@@ -28,7 +28,7 @@ export function cookingFactorFromWeights(
 
 /**
  * Cooked grams that 100 g raw yield: factor × 100 (spec §6.4), shown as
- * "100 g crudo rinden 260 g cocido". The factor is first normalized to 15
+ * "100 g crudos rinden 260 g cocidos". The factor is first normalized to 15
  * significant digits, so a quotient like 100.35 / 100 = 1.0034999999999998
  * gives 100.35 and is shown as "100,4", not "100,3". Then the decimal point
  * is moved in the decimal representation instead of multiplying in binary:

@@ -1,5 +1,6 @@
 import {
   cookedGramsPer100gRaw,
+  foodUnitsWord,
   formatCarbs,
   formatDose,
   formatDoseCompact,
@@ -78,7 +79,7 @@ export function foodCarbsLine(
 }
 
 /**
- * How much a food eaten cooked yields, "100 g crudo rinden 260 g cocido".
+ * How much a food eaten cooked yields, "100 g crudos rinden 260 g cocidos".
  * null for an as_eaten food (its factor is ignored), without a factor, or
  * with one whose yield cannot be shown.
  */
@@ -102,12 +103,12 @@ export function foodLines(
 /**
  * The calculation of a valid item, from the typed quantity to its carbs:
  * - eaten cooked: "Cocido: 78,0 × 100 ÷ 260 = 30,0 g de HC cada 100 g" and
- *   "250 g cocido × 30,0 ÷ 100 = 75,0 g HC" (if the yield cannot be shown,
+ *   "250 g cocidos × 30,0 ÷ 100 = 75,0 g de HC" (if the yield cannot be shown,
  *   "Cocido: 30,0 g de HC cada 100 g", without the calculation);
  * - in units: "0,5 × alfajor de 45 g = 22,5 g" (with the name of the unit,
  *   `unitLabel`, or "unidad" without one: "unidades" is kept for insulin)
- *   and "22,5 g × 58,0 ÷ 100 = 13,1 g HC";
- * - in grams: "120 g × 20,2 ÷ 100 = 24,2 g HC".
+ *   and "22,5 g × 58,0 ÷ 100 = 13,1 g de HC";
+ * - in grams: "120 g × 20,2 ÷ 100 = 24,2 g de HC".
  */
 export function itemCalculationLines(
   input: MealItemInput,
@@ -115,7 +116,7 @@ export function itemCalculationLines(
   unitLabel: string | null = null,
 ): string[] {
   const effective = formatCarbs(result.effectiveCarbsPer100g)
-  const carbs = `${formatCarbs(result.carbsG)} g HC`
+  const carbs = `${formatCarbs(result.carbsG)} g de HC`
   const grams = formatGrams(result.grams)
 
   // In a valid raw_cooked item the raw carbs and the factor are loaded; the
@@ -130,7 +131,7 @@ export function itemCalculationLines(
       cookedGrams === null
         ? `Cocido: ${effective} g de HC cada 100 g`
         : `Cocido: ${formatCarbs(input.carbsPer100g)} × 100 ÷ ${formatGrams(cookedGrams)} = ${effective} g de HC cada 100 g`
-    return [cooked, `${grams} g cocido × ${effective} ÷ 100 = ${carbs}`]
+    return [cooked, `${grams} g cocidos × ${effective} ÷ 100 = ${carbs}`]
   }
 
   const lines: string[] = []
@@ -180,8 +181,9 @@ export function savedItemLines(item: SavedMealItem): string[] {
 /**
  * How much of a saved item was eaten, in sight in the history detail
  * (UX-12), from the saved values: "250 g cocidos" (a food eaten cooked),
- * "1 × unidad de 50 g" (in units, with the units exact; the record does not
- * keep the name of the unit) or "120 g".
+ * "1 unidad de 50 g", "0,5 unidad de 50 g", "2 unidades de 50 g" (in units,
+ * with the units exact, UX-66; the record does not keep the name of the
+ * unit) or "120 g".
  */
 export function savedItemQuantityText(
   item: Pick<
@@ -194,22 +196,25 @@ export function savedItemQuantityText(
     item.units !== null &&
     item.unit_weight_g !== null
   ) {
-    return `${formatUserNumber(item.units)} × unidad de ${formatGrams(item.unit_weight_g)} g`
+    return `${formatUserNumber(item.units)} ${foodUnitsWord(item.units)} de ${formatGrams(item.unit_weight_g)} g`
   }
   const grams = `${formatGrams(item.grams)} g`
   return item.food_state === 'raw_cooked' ? `${grams} cocidos` : grams
 }
 
 /**
- * The small line of the summary of a saved meal (UX-12): "Calculada: 5,39
- * unidades · Ratio: 1 unidad cada 15 g de HC", with the ratio saved in the
- * record.
+ * The small lines of the summary of a saved meal (UX-12), one under the
+ * other (UX-66): "Calculada: 5,39 unidades" and "Ratio: 1 unidad cada 15 g
+ * de HC", with the ratio saved in the record.
  */
-export function savedDoseNoteText(
+export function savedDoseNoteLines(
   calculatedDoseUnits: number,
   carbRatioGPerUnit: number,
-): string {
-  return `Calculada: ${withUnitsWord(formatDose(calculatedDoseUnits))} · ${ratioText(carbRatioGPerUnit)}`
+): [string, string] {
+  return [
+    `Calculada: ${withUnitsWord(formatDose(calculatedDoseUnits))}`,
+    ratioText(carbRatioGPerUnit),
+  ]
 }
 
 /**

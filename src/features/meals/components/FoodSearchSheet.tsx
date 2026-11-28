@@ -1,9 +1,9 @@
-import { PencilLine, Search, X } from 'lucide-react'
+import { PencilLine, Search } from 'lucide-react'
 import { useId, useMemo, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { MissingFactorBadge } from '../../../components/MissingFactorBadge.tsx'
 import { PhotoPickerButton } from '../../../components/PhotoPickerButton.tsx'
-import { button, field } from '../../../components/styles.ts'
+import { button, field, press } from '../../../components/styles.ts'
 import { needsCookingFactor } from '../../../domain/dose/index.ts'
 import type { Food } from '../../../lib/foods.ts'
 import { holdLabelPhoto } from '../../../lib/labelPhotoHandoff.ts'
@@ -23,15 +23,15 @@ type Props = {
   /** "Recientes", shown while nothing is written. */
   recents: Food[]
   onPick: (food: MealFood) => void
-  /** ✕ or Escape: closes without picking. */
+  /** "Cancelar" or Escape: closes without picking. */
   onClose: () => void
 }
 
 /**
  * "Agregar alimento" (spec §6.6, UX-08): a panel over the whole screen
- * (also over the dose display and the bar), with the field on top, a ✕ to
- * close and, below, all the height for the results. While nothing is
- * written, the help and "Recientes". It uses the same search as the catalog
+ * (also over the dose display and the bar), with the field on top,
+ * "Cancelar" at its right as in iOS (UX-64) and, below, all the height for
+ * the results. While nothing is written, "Recientes". It uses the same search as the catalog
  * (spec §6.5), over the user's foods and the reference table (#51). A food
  * eaten cooked without how much it yields is listed but cannot be picked
  * (spec §6.4). Without matches, it offers adding the food with a photo or by
@@ -83,7 +83,7 @@ export function FoodSearchSheet({
             <input
               id={FOOD_SEARCH_INPUT_ID}
               type="search"
-              placeholder="Buscar alimento"
+              placeholder="Buscar por nombre o marca"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               enterKeyHint="search"
@@ -91,35 +91,26 @@ export function FoodSearchSheet({
               autoCorrect="off"
               autoCapitalize="none"
               spellCheck={false}
-              aria-describedby={`${FOOD_SEARCH_INPUT_ID}-help`}
               className={`${field} pl-10`}
             />
           </div>
           <button
             type="button"
-            aria-label="Cerrar"
-            className="flex size-11 shrink-0 items-center justify-center rounded-control text-ink"
+            className={`flex min-h-11 shrink-0 items-center px-1 text-base text-accent ${press}`}
             onClick={onClose}
           >
-            <X aria-hidden="true" />
+            Cancelar
           </button>
         </div>
       </div>
 
       <div className="flex-1 overflow-y-auto overscroll-contain">
         <div className="mx-auto flex w-full max-w-md flex-col gap-4 px-4 pt-3 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
-          <p
-            id={`${FOOD_SEARCH_INPUT_ID}-help`}
-            className={trimmed === '' ? 'text-sm text-ink-soft' : 'sr-only'}
-          >
-            Buscá por nombre o marca
-          </p>
-
           {trimmed === '' ? (
             <RecentFoods foods={recents} onPick={onPick} />
           ) : noResults ? (
             <div className="flex flex-col gap-3">
-              <p role="status">{`No hay alimentos que coincidan con "${trimmed}".`}</p>
+              <p role="status">{`No hay alimentos que coincidan con “${trimmed}”.`}</p>
               <PhotoPickerButton
                 label="Agregar con una foto"
                 variant="secondary"
@@ -141,7 +132,9 @@ export function FoodSearchSheet({
               </Link>
             </div>
           ) : (
-            <div className="flex flex-col gap-3">
+            // 24 px between the groups and 8 under each title (UX-64): a new
+            // group needs more air than there is between its rows.
+            <div className="flex flex-col gap-6">
               {results.catalog.length > 0 && (
                 <ResultGroup title="Tus alimentos">
                   {results.catalog.map((food) => (
@@ -195,7 +188,7 @@ function ResultGroup({
 }) {
   return (
     <section className="flex flex-col">
-      <h3 className="text-sm font-medium text-ink-soft">{title}</h3>
+      <h3 className="mb-2 text-sm font-medium text-ink-soft">{title}</h3>
       <ul className="flex flex-col divide-y divide-line">{children}</ul>
     </section>
   )
