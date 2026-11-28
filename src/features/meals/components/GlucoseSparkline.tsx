@@ -46,13 +46,17 @@ export function GlucoseSparkline({ readings, now, windowMs }: Props) {
   // twice, each cut at 70.
   const lowY = y(LOW_MGDL)
   const stroke = (below: boolean) =>
-    stale ? 'stroke-ink-soft' : below ? 'stroke-glucose-low' : 'stroke-accent'
+    stale
+      ? 'stroke-ink-soft'
+      : below
+        ? 'stroke-glucose-low'
+        : 'stroke-glucose-line'
   const fill = (mgdl: number) =>
     stale
       ? 'fill-ink-soft'
       : mgdl < LOW_MGDL
         ? 'fill-glucose-low'
-        : 'fill-accent'
+        : 'fill-glucose-line'
 
   return (
     <svg
@@ -66,7 +70,7 @@ export function GlucoseSparkline({ readings, now, windowMs }: Props) {
         width={WIDTH - 2 * PAD}
         height={y(BAND_LOW_MGDL) - y(BAND_HIGH_MGDL)}
         rx={2}
-        className="fill-range"
+        className="fill-glucose-range"
       />
       <defs>
         <clipPath id={`${clipId}-above`}>

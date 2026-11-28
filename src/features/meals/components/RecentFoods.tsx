@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import { chip } from '../../../components/styles.ts'
+import { press } from '../../../components/styles.ts'
 import type { Food } from '../../../lib/foods.ts'
 
 type Props = {
@@ -19,15 +19,20 @@ export function RecentFoods({ foods, onPick }: Props) {
       <h2 id={titleId} className="text-sm font-medium text-ink-soft">
         Recientes
       </h2>
-      <ul className="flex flex-wrap gap-2">
+      {/* Lighter than the other chips (UX-65): 15 px, medium weight and
+          40 px seen, inside a 44 px tap area (the 2 px above and below are
+          the button, not the chip), so 4 px between rows look like 8. */}
+      <ul className="flex flex-wrap gap-x-2 gap-y-1">
         {foods.map((food) => (
           <li key={food.id} className="max-w-full">
             <button
               type="button"
-              className={`${chip} max-w-full`}
+              className={`flex min-h-11 max-w-full items-center ${press}`}
               onClick={() => onPick(food)}
             >
-              <span className="truncate">{food.name}</span>
+              <span className="flex h-10 max-w-full items-center rounded-full border-[1.5px] border-line-strong bg-surface px-4 text-sm font-medium text-ink">
+                <span className="truncate">{food.name}</span>
+              </span>
             </button>
           </li>
         ))}

@@ -77,13 +77,13 @@ describe('foodDetailSentences', () => {
 
   it('eaten cooked: how much it yields', () => {
     expect(foodDetailSentences(rice)).toEqual([
-      'Al cocinarlo, 100 g crudo rinden 260 g cocido.',
+      'Al cocinarlo, 100 g crudos rinden 260 g cocidos.',
     ])
   })
 
   it('eaten cooked with a yield that cannot be shown', () => {
     expect(foodDetailSentences({ ...rice, cooking_factor: 1e307 })).toEqual([
-      'No se puede mostrar cuánto rinde al cocinarlo. Revisalo con "Editar".',
+      'No se puede mostrar cuánto rinde al cocinarlo. Revisalo con “Editar”.',
     ])
   })
 

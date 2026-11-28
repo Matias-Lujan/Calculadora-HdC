@@ -64,6 +64,15 @@ export function withUnitsWord(numberText: string): string {
 }
 
 /**
+ * The word for a count of units of a food (not insulin), as it is said:
+ * "unidad" up to 1 ("0,5 unidad", "1 unidad") and "unidades" above
+ * ("1,5 unidades", "2 unidades"), UX-66. `units` is the exact value typed.
+ */
+export function foodUnitsWord(units: number): 'unidad' | 'unidades' {
+  return units <= 1 ? 'unidad' : 'unidades'
+}
+
+/**
  * Grams for display (the meal breakdown): up to 1 decimal, without a
  * trailing ",0", decimal comma and no thousands separator (22.5 → "22,5",
  * 250 → "250", 249.96 → "250", 1500 → "1500"). Never shows "-0".

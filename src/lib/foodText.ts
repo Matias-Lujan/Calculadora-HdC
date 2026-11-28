@@ -7,14 +7,14 @@ import type { Food } from './foods.ts'
 // Supabase client, so pure modules and their tests can use them.
 
 /**
- * How much 100 g raw yield cooked, "100 g crudo rinden 260 g cocido" (spec
+ * How much 100 g raw yield cooked, "100 g crudos rinden 260 g cocidos" (spec
  * §6.4), with the grams formatted by formatGrams. Only for display. null
  * when the factor is not valid or its yield overflows.
  */
 export function cookedPer100gText(factor: number): string | null {
   const grams = cookedGramsPer100gRaw(factor)
   if (grams === null) return null
-  return `100 g crudo rinden ${formatGrams(grams)} g cocido`
+  return `100 g crudos rinden ${formatGrams(grams)} g cocidos`
 }
 
 /** The ⓘ of a food that came from the reference table (spec §5.1). */

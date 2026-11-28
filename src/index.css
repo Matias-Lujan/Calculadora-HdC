@@ -37,28 +37,35 @@
   --color-danger: #b3261e;
   --color-danger-soft: #fcedea;
   --color-on-danger: #ffffff;
-  /* The glucose line under 70 mg/dL (#119, like LibreLink): the only red
-     that is not an error, only in the charts of the glucose. 5:1 on
-     surface. */
-  --color-glucose-low: #d32f2f;
   --color-warning: #6b4200;
   --color-warning-soft: #fff0c2;
   --color-warning-line: #b87400;
   --color-on-display-warning: #ffd27a;
   --color-success: #1e6b3c;
   --color-success-soft: #e5f3e8;
-  /* The band from 70 to 180 mg/dL of the glucose chart (revision 2, UX-34):
-     the only green that does not mean "guardado". Its fill is light
-     (1.2:1 on surface, accent on it 8.9:1); its edges, range-line, are
-     what defines it in the sun (5.1:1 on surface). */
-  --color-range: #e0f1e0;
-  --color-range-line: #3f7a4c;
+  /* The family of the glucose (revision 3, §2.3, UX-58), only in the
+     charts of the glucose. glucose-line, the curve and its points: today
+     the same aubergine as accent, with a name of its own. glucose-range,
+     the fill of the band from 80 to 170 mg/dL (#119), light (1.2:1 on
+     surface); glucose-range-line, its edges, what defines it in the sun
+     (4.9:1 on surface): teal, so it is not the green of "guardado".
+     glucose-low, the line and points under 70 mg/dL (like LibreLink): the
+     only red that is not an error (5:1 on surface). */
+  --color-glucose-line: #5b2a6e;
+  --color-glucose-range: #ddefeb;
+  --color-glucose-range-line: #2e7d73;
+  --color-glucose-low: #d32f2f;
 
   /* Titles and numbers: the rounded variant of the system font (§2.4). */
   --font-display: ui-rounded, system-ui, sans-serif;
 
-  /* §2.4, relative to the root letter (17 px by default): 13, 15, 17, 18,
-     20, 24 and 48 px, and the 28 px screen title. */
+  /* The closed scale of revision 3, §2.4 (UX-72), relative to the root
+     letter (17 px by default): 13, 15, 17, 18, 20, 24, 36 and 48 px,
+     the 28 px screen title, and 11 px. No other size is used. */
+  /* 11 px fixed: its only uses, the labels of the tab bar and of the
+     charts, do not grow with the letter (UX-27). */
+  --text-2xs: 11px;
+  --text-2xs--line-height: calc(13 / 11);
   --text-xs: calc(13rem / 17);
   --text-xs--line-height: calc(18 / 13);
   --text-sm: calc(15rem / 17);
@@ -71,6 +78,8 @@
   --text-xl--line-height: calc(28 / 20);
   --text-2xl: calc(24rem / 17);
   --text-2xl--line-height: calc(32 / 24);
+  --text-4xl: calc(36rem / 17);
+  --text-4xl--line-height: calc(40 / 36);
   --text-5xl: calc(48rem / 17);
   --text-5xl--line-height: 1;
   --text-title: calc(28rem / 17);
@@ -197,16 +206,17 @@
       --color-danger: #ffb3a8;
       --color-danger-soft: #3d1512;
       --color-on-danger: #221b1f;
-      /* glucose-low 6.1:1 on surface. */
-      --color-glucose-low: #ff6b6b;
       --color-warning: #ffd27a;
       --color-warning-soft: #3a2a00;
       --color-warning-line: #c99a3a;
       --color-success: #9eddb0;
       --color-success-soft: #12301c;
-      /* range 1.2:1 on surface (accent on it 7.1:1); range-line 7.5:1. */
-      --color-range: #1c3123;
-      --color-range-line: #7dba89;
+      /* On surface: glucose-line 8.6:1, glucose-range 1.25:1,
+         glucose-range-line 8.1:1 and glucose-low 6.1:1. */
+      --color-glucose-line: #d9a8e8;
+      --color-glucose-range: #18332f;
+      --color-glucose-range-line: #6cc3b4;
+      --color-glucose-low: #ff6b6b;
       --shadow-level-1: 0 1px 2px rgb(0 0 0 / 0.3);
       --shadow-level-2: 0 8px 24px rgb(0 0 0 / 0.5);
     }

@@ -2,12 +2,12 @@ import { useState } from 'react'
 import { pageTitle } from '../../../components/styles.ts'
 import {
   itemCarbsText,
-  savedDoseNoteText,
+  savedDoseNoteLines,
   savedItemLines,
   savedItemQuantityText,
 } from '../breakdown.ts'
-import { formatMealDateTime } from '../eatenAt.ts'
-import { appliedDoseText } from '../history.ts'
+import { formatMealDateTime, ofMealDateTime } from '../eatenAt.ts'
+import { appliedDoseParts } from '../history.ts'
 import type { SavedMeal } from '../types.ts'
 import { CalculationDetails } from './CalculationDetails.tsx'
 import { CopyMealSection } from './CopyMealSection.tsx'
@@ -18,7 +18,8 @@ type Props = {
 }
 
 /**
- * A saved meal (spec §6.7, UX-12): first a summary with the look of the dose
+ * A saved meal (spec §6.7, UX-12), titled with its date and time ("Hoy,
+ * 17:39", UX-66): first a summary with the look of the dose
  * display (the carbs, the applied dose, and the calculated dose and the
  * ratio, small), then each food with how much was eaten and its carbs in
  * sight and its calculation folded under "Ver la cuenta", and at the end
@@ -28,37 +29,44 @@ type Props = {
 export function MealDetail({ meal }: Props) {
   // "Hoy" and "Ayer" are relative to when the detail was opened.
   const [now] = useState(() => new Date())
+  const applied = appliedDoseParts(meal.applied_dose_units)
   return (
     <article className="flex flex-col gap-4">
-      <header className="flex flex-col gap-1">
-        <h1 className={pageTitle}>Comida</h1>
-        <p className="text-ink-soft tabular-nums">
-          {formatMealDateTime(meal.eaten_at, now)}
-        </p>
-      </header>
+      {/* The date is the title; VoiceOver reads "Comida de hoy, 17:39". */}
+      <h1
+        className={`${pageTitle} tabular-nums`}
+        aria-label={`Comida ${ofMealDateTime(meal.eaten_at, now)}`}
+      >
+        {formatMealDateTime(meal.eaten_at, now)}
+      </h1>
 
       <div className="flex flex-col gap-2 rounded-display border border-transparent bg-display p-4 text-on-display shadow-level-2 dark:border-accent">
         <p className="font-display text-2xl font-semibold tabular-nums">
           {itemCarbsText(meal.total_carbs_g)}
         </p>
-        <p className="text-base">
-          {meal.applied_dose_units === null ? (
-            'No anotaste cuánto te aplicaste.'
-          ) : (
-            <>
-              Te aplicaste{' '}
-              <strong className="font-display text-3xl font-bold whitespace-nowrap tabular-nums">
-                {appliedDoseText(meal.applied_dose_units)}
+        {applied === null ? (
+          <p className="text-base">No anotaste cuánto te aplicaste.</p>
+        ) : (
+          // "Te aplicaste" and "unidades" in 17 px, the number in 36 px, on
+          // the same baseline (UX-66).
+          <p className="flex flex-wrap items-baseline gap-x-2 text-base">
+            Te aplicaste
+            <span className="whitespace-nowrap">
+              <strong className="font-display text-4xl font-bold tabular-nums">
+                {applied.number}
               </strong>
-            </>
-          )}
-        </p>
-        <p className="text-xs text-on-display-soft tabular-nums">
-          {savedDoseNoteText(
+              {` ${applied.word}`}
+            </span>
+          </p>
+        )}
+        <div className="flex flex-col text-xs text-on-display-soft tabular-nums">
+          {savedDoseNoteLines(
             meal.calculated_dose_units,
             meal.carb_ratio_g_per_unit,
-          )}
-        </p>
+          ).map((line) => (
+            <p key={line}>{line}</p>
+          ))}
+        </div>
       </div>
 
       <ul className="flex flex-col divide-y divide-line rounded-card border border-line bg-surface px-4 shadow-level-1">

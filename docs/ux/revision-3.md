@@ -642,3 +642,62 @@ Cada tanda en una sesión nueva, con el ciclo que corresponda (CLAUDE.md, "Ciclo
 5. La comida y Alimentos: UX-60, UX-67, UX-68 y UX-69.
 
 Para UX-58 quedó el verde agua, no la alternativa de cambiar solo los nombres.
+
+---
+
+## Verificación de la tanda 2
+
+2026-11-28, sobre los cambios sin commitear de `mejora-repensar-app`. Antes: `scripts/ux-screens/out/revision-3-claro/` y `revision-3-oscuro/`. Después: `scripts/ux-screens/out/tanda-m11-2-claro/` y `tanda-m11-2-oscuro/` (todas las capturas, 79 por modo).
+
+| Propuesta | Resultado | Qué se ve |
+|---|---|---|
+| UX-58 | **Cumplida** | Franja en verde agua y curva en `glucose-line`, en claro y en oscuro (`43-glucosa.png`, `45-glucosa-toque.png`, `42-inicio-glucosa.png`). Contrastes recalculados con los hex de `index.css`: borde de la franja 4,9:1 sobre `surface` y 4,1:1 sobre el relleno (oscuro 8,1:1 y 6,5:1); relleno 1,2:1 (oscuro 1,25:1); curva 8,8:1 sobre el relleno (oscuro 6,9:1); `glucose-low` 4,2:1 sobre el relleno (oscuro 4,9:1). Contra `success` el verde agua sigue cerca en luminosidad (1,3:1), pero el tono se corrió 30° (de 143° a 172°): se separa por el color, no por lo claro. |
+| UX-61 | **Parcial** | Lo que pidió está: los dos "—" iguales y sobre la misma línea (`36-inicio-guardar-con-error.png`), 8 px arriba y ya no asoma "¿Cuándo?" (`08-inicio-advertencias.png`). Dos problemas nuevos: (1) **"Hidratos" quedó 16 px más abajo que "Dosis calculada"** (`05-inicio-items.png`, `08-…`, `10-…`, `36-…`, `40-…`, en los dos modos): al sacar `justify-between`, cada rótulo baja hasta su número. (2) En claro, la sombra del visor ahora se dibuja afuera del anillo de 8 px, y el visor se ve dentro de un marco claro con sombra (`40-inicio-repetir.png`, `05-…`); y abajo la banda solo corre el corte 8 px: en `10-inicio-dosis-editada.png` "Banana" sigue cortado. |
+| UX-62 | **Cumplida** | Solo "8", "8,5" y "9"; "Volver a 8,55" aparece al elegir un chip, a la derecha y centrado con ellos (`10-inicio-dosis-editada.png`), y no está mientras el campo sigue a la calculada (`05-inicio-items-full.png`). `aria-label` "Volver a 8,55 unidades, la dosis calculada": empieza con el texto visible (WCAG 2.5.3). Contraste de `accent` sobre `paper`: 9,7:1 (oscuro 9,4:1). |
+| UX-64 | **Cumplida** | "Cancelar" a la derecha del campo, centrado con él; sin la ayuda; el texto del campo entra entero; 24 px antes de "Tabla de alimentos" (`03-inicio-buscador.png`, `04-inicio-falta-rinde.png`, `39-…`). |
+| UX-65 | **Parcial** | Chips en 15 px medio: de cuatro renglones a tres; sin el rótulo "Agregar alimento"; sugerencias en dos renglones con "…" (`02-inicio-vacio.png`). Pero **"Jueves 26/11 21:00" se corta en dos renglones** ("Jueves 26/11" / "21:00") en la tercera tarjeta: la fecha y los HC no entran juntos al lado de "Repetir". |
+| UX-66 | **Cumplida** | "Jueves 26/11" con mayúscula (`25-historial-hoy-ayer-full.png`); el título del detalle es "Hoy, 19:27"; "Te aplicaste **8,55** unidades" sobre la misma línea base; la calculada y el ratio en dos renglones; "1 unidad de 50 g" (`26-comida-detalle-full.png`, claro y oscuro). |
+| UX-70 | **Cumplida** | "Archivar alimento" / "No archivar" y "Borrar comida" / "No borrar", uno debajo del otro y de ancho completo (`20-alimento-archivar.png`, `28-comida-borrar.png`). |
+| UX-72 | **Cumplida** | Glucosa actual en 36 px (`43-glucosa.png`), dosis aplicada del detalle en 36 px, la más alta y la más baja en 11 px (`45-glucosa-toque.png`), la barra con `text-2xs`; no quedan `gap-5`, `text-3xl` ni `text-[11px]` en `src/`. |
+| UX-73 | **Cumplida, con un resto** | "g de HC" en todas las líneas de la cuenta, "250 g cocidos", "100 g crudos rinden 260 g cocidos" y comillas “ ” (`27-comida-ver-la-cuenta-full.png`, `15-alimentos-sin-resultados.png`, `17-alimento-cocido.png`). Queda: la cuenta del alfajor dice "1 × unidad de 50 g = 50 g" mientras la cantidad, arriba, dice "1 unidad de 50 g". |
+| UX-74 | **Cumplida** | Sin lecturas, no hay selector y el mensaje queda solo (`44-glucosa-sin-lecturas.png`). |
+
+**Lo que hay que corregir** (todo dentro de lo ya elegido; no cambia decisiones):
+
+1. **Rótulos del visor (UX-61)**: los rótulos arriba y alineados entre sí, y los números sobre la misma línea base. En `DoseDisplay.tsx`, la `dl` como grilla de dos filas: los `dt` en la fila 1 y los `dd` en la fila 2 (sin los `div` de cada columna, o con `display: contents`), `grid-cols-[minmax(5.5rem,auto)_1fr] gap-x-6 gap-y-0 items-baseline`. Con la letra más grande, que la dosis baje debajo de los hidratos como hoy (`flex-wrap` dentro de una consulta de tamaño, o la grilla en una columna).
+2. **La banda del visor (UX-61)**: que la sombra quede pegada al visor y que lo que pasa por debajo se desvanezca en lugar de cortarse. En lugar de `ring-8 ring-paper`, un contenedor fijo de ancho completo con fondo `paper` y 8 px arriba (`sticky top-[env(safe-area-inset-top)] bg-paper pt-2 -mx-4 px-4`) que envuelva al visor (con su sombra de siempre) y, debajo, un degradé de 12 px de `paper` a transparente (`after:` con `bg-linear-to-b from-paper`), así "Banana" se desvanece en vez de verse cortado.
+3. **Sugerencias (UX-65)**: la fecha nunca se corta. La fecha y la hora con `whitespace-nowrap`, y el primer renglón con `flex-wrap`: si la fecha y los HC no entran juntos, los HC bajan a su renglón, enteros.
+4. **La cuenta en unidades (UX-73)**: "1 unidad de 50 g = 50 g" (y "0,5 unidad de 45 g", "2 unidades de 50 g"), como la cantidad. Puede ir con UX-60 (tanda 5), que reescribe la cuenta.
+
+No se rompió nada alrededor: el buscador, "Me apliqué", el detalle de la comida y el gráfico se ven bien en los dos modos; en oscuro, la banda del visor no se nota (es `paper` sobre `paper`) y el borde `accent` del visor sigue.
+
+**A probar en el iPhone** (versión de prueba de la rama):
+
+- El visor fijo en la app instalada: los 8 px debajo de la isla y que, al desplazar, no se vea texto cortado ni un marco claro alrededor (con el arreglo 2).
+- "Volver a 8,55" con VoiceOver: que lea "Volver a 8,55 unidades, la dosis calculada" y que, al tocarlo, el foco quede en "Valores de la lapicera" sin abrir el teclado ni dibujar un recuadro de foco con el dedo.
+- La franja verde agua al sol, en claro: que sus bordes se distingan de las guías grises; y que no se confunda con el aviso verde de "Listo, guardada.".
+- Los chips de Recientes con el dedo: 40 px visibles con 4 px entre renglones; que no se toque el de al lado.
+- Con letra grande: "Cancelar" y el texto del campo del buscador, y "Te aplicaste 8,55 unidades" en el detalle.
+
+### Segunda vuelta
+
+2026-11-28, sobre los arreglos 1 a 3. Después: `scripts/ux-screens/out/tanda-m11-2b-claro/` y `tanda-m11-2b-oscuro/` (estados 02, 05, 08, 10, 36, 37 y 40), más `tanda-m11-2b-se/` (Playwright "iPhone SE", 320 px de ancho: 02, 05, 08 y 37) y `tanda-m11-2b-mini/` ("iPhone 13 Mini", 375 px, el ancho del iPhone SE actual: 02, 05 y 37). Comparado con `tanda-m11-2-*` y `revision-3-*`.
+
+| Arreglo | Resultado | Qué se ve |
+|---|---|---|
+| 1. Rótulos del visor (UX-61) | **Cumplido** | "Hidratos" y "Dosis calculada" a la misma altura, y "128,3 g", "8,55" y "unidades" sobre la misma línea base (`05-inicio-items.png`, `10-…`, `37-…`, `40-…`, claro y oscuro); los dos "—" siguen iguales y alineados (`36-inicio-guardar-con-error.png`). A 393 px (iPhone 15) y a 375 px (`tanda-m11-2b-mini/37-…`) quedan dos columnas; a 375 px, con "25,01", "unidades" baja debajo del número, entero. A 320 px (`tanda-m11-2b-se/05-…` y `37-…`) pasa a una columna, que es lo que corresponde: "128,3 g" más "8,55 unidades" no entran en los 254 px del visor. No pasa antes de tiempo. |
+| 2. La banda del visor (UX-61) | **Cumplido** | En claro ya no hay marco claro ni sombra corrida: la sombra queda pegada al visor (`05-…`, `40-inicio-repetir.png`, comparar con `tanda-m11-2-claro/40-…`). Al desplazar, "Banana" entra entero debajo del visor, sin verse cortado (`10-inicio-dosis-editada.png`), y en `08-inicio-advertencias.png` "Ahora" aparece limpio. En oscuro la banda no se nota (es `paper` sobre `paper`) y el borde `accent` sigue. El degradé de 12 px no se puede juzgar en una captura quieta: va a "A probar en el iPhone". |
+| 3. Sugerencias (UX-65) | **Cumplido** | "Jueves 26/11 21:00" entero en un renglón y "80,8 g de HC" debajo, entero (`02-inicio-vacio.png`, claro y oscuro). Las dos primeras tarjetas siguen en dos renglones. |
+
+**Lo nuevo que encontré** (fuera de los tres arreglos; no cambia decisiones):
+
+1. **HC del alimento partidos en pantallas angostas** (Pulido, S): en la fila de un alimento, el resultado se parte entre la unidad y "HC": "375,2 g de" / "HC" a 375 px (`tanda-m11-2b-mini/37-…`) y "375,2" / "g de" / "HC" a 320 px (`tanda-m11-2b-se/37-…`; también "29,0 g" / "de HC" en `05-…`). Lo mismo pasaría a 393 px con la letra agrandada. Un número separado de su unidad se lee peor y es justo el dato que se suma a la dosis. Propuesta: "g de HC" nunca se parte (espacios duros o `whitespace-nowrap` en todo el resultado) y, si no entra al lado del campo, el resultado baja a su propio renglón, debajo del campo y alineado a la derecha, como la dosis en el visor.
+2. **Tarjeta de sugerencia más alta** (Pulido, aceptable): la tercera tarjeta queda de tres renglones y las otras de dos. Es el costo de no cortar la fecha y está bien así; si molesta, la fecha de más de dos días puede ir corta ("Jue 26/11 21:00"), que entra al lado de los HC a 393 px.
+3. A 320 px el buscador muestra "Buscar ali…" (`tanda-m11-2b-se/02-…`). Es un ancho que ya casi no existe (iPhone SE de primera generación); no lo cambiaría, pero con letra agrandada en un iPhone actual podría pasar lo mismo: si pasa, el texto del campo puede ser solo "Buscar".
+
+No se rompió nada alrededor en los estados capturados, en claro ni en oscuro.
+
+**A probar en el iPhone**:
+
+- Al desplazar Inicio con la comida cargada, que lo que pasa por debajo del visor se desvanezca (no un corte seco ni una franja visible), en claro y en oscuro, y que debajo de la isla queden los 8 px.
+- Con la letra más grande (Ajustes > Pantalla > Tamaño del texto), que el visor pase a una columna y que los HC de cada alimento no queden partidos (punto 1 de arriba).

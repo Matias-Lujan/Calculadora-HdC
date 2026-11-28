@@ -1,6 +1,6 @@
 import { useId } from 'react'
 import { button, card } from '../../../components/styles.ts'
-import { formatCarbs } from '../../../domain/dose/index.ts'
+import { itemCarbsText } from '../breakdown.ts'
 import { formatMealMoment, ofMealMoment } from '../eatenAt.ts'
 import { mealFoodsText } from '../history.ts'
 import type { SuggestedMeals } from '../recentMeals.ts'
@@ -13,9 +13,10 @@ type Props = {
 }
 
 /**
- * "A esta hora comiste" or "Tus últimas comidas" (spec §6.6, UX-09): a row
- * per meal, "Ayer 08:30 · Yogur, Pan lactal · 45,5 g de HC", with the carbs
- * and names as they were saved, and "Repetir".
+ * "A esta hora comiste" or "Tus últimas comidas" (spec §6.6, UX-09): a card
+ * per meal in two lines (UX-65), "Ayer 08:30" with "45,5 g de HC" at its
+ * right (under it when both do not fit) and, under them, "Yogur, Pan lactal" cut with "…" in one line, with
+ * the carbs and names as they were saved, and "Repetir" at the right.
  */
 export function MealSuggestions({ suggestions, now, onRepeat }: Props) {
   const titleId = useId()
@@ -32,11 +33,19 @@ export function MealSuggestions({ suggestions, now, onRepeat }: Props) {
               key={meal.id}
               className={`flex items-center justify-between gap-3 ${card}`}
             >
-              <p className="min-w-0 text-sm">
-                <span className="font-semibold tabular-nums">{moment}</span>
-                {` · ${mealFoodsText(meal)} · `}
-                <span className="whitespace-nowrap tabular-nums">{`${formatCarbs(meal.total_carbs_g)} g de HC`}</span>
-              </p>
+              <div className="flex min-w-0 flex-1 flex-col gap-0.5 text-sm">
+                {/* The moment never splits: if it does not fit with the
+                    carbs, the carbs go whole to a line of their own. */}
+                <p className="flex flex-wrap items-baseline justify-between gap-x-3">
+                  <span className="font-semibold whitespace-nowrap tabular-nums">
+                    {moment}
+                  </span>
+                  <span className="shrink-0 whitespace-nowrap text-ink-soft tabular-nums">
+                    {itemCarbsText(meal.total_carbs_g)}
+                  </span>
+                </p>
+                <p className="truncate text-ink">{mealFoodsText(meal)}</p>
+              </div>
               <button
                 type="button"
                 className={`${button.secondary} shrink-0`}

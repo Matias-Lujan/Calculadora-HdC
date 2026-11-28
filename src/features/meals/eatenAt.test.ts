@@ -8,6 +8,7 @@ import {
   formatEatenTime,
   formatMealDateTime,
   formatMealMoment,
+  ofMealDateTime,
   ofMealMoment,
   secondOfDayAt,
   todayAndYesterday,
@@ -453,20 +454,20 @@ describe('formatDayTitle', () => {
   })
 
   it('another day of this year: the day of the week and the date', () => {
-    expect(formatDayTitle('2026-11-14', now)).toBe('sábado 14/11')
-    expect(formatDayTitle('2026-11-09', now)).toBe('lunes 09/11')
-    expect(formatDayTitle('2026-01-01', now)).toBe('jueves 01/01')
-    expect(formatDayTitle('2026-11-11', now)).toBe('miércoles 11/11')
+    expect(formatDayTitle('2026-11-14', now)).toBe('Sábado 14/11')
+    expect(formatDayTitle('2026-11-09', now)).toBe('Lunes 09/11')
+    expect(formatDayTitle('2026-01-01', now)).toBe('Jueves 01/01')
+    expect(formatDayTitle('2026-11-11', now)).toBe('Miércoles 11/11')
   })
 
   it('another year: with the year', () => {
-    expect(formatDayTitle('2025-12-31', now)).toBe('miércoles 31/12/2025')
-    expect(formatDayTitle('2024-02-29', now)).toBe('jueves 29/02/2024')
+    expect(formatDayTitle('2025-12-31', now)).toBe('Miércoles 31/12/2025')
+    expect(formatDayTitle('2024-02-29', now)).toBe('Jueves 29/02/2024')
   })
 
   it('a future day: its date, also tomorrow', () => {
-    expect(formatDayTitle('2026-11-17', now)).toBe('martes 17/11')
-    expect(formatDayTitle('2027-01-01', now)).toBe('viernes 01/01/2027')
+    expect(formatDayTitle('2026-11-17', now)).toBe('Martes 17/11')
+    expect(formatDayTitle('2027-01-01', now)).toBe('Viernes 01/01/2027')
   })
 
   it('today is the day of Buenos Aires, not the one of UTC', () => {
@@ -474,7 +475,7 @@ describe('formatDayTitle', () => {
     const late = new Date('2026-11-17T02:30:00Z')
     expect(formatDayTitle('2026-11-16', late)).toBe('Hoy')
     expect(formatDayTitle('2026-11-15', late)).toBe('Ayer')
-    expect(formatDayTitle('2026-11-17', late)).toBe('martes 17/11')
+    expect(formatDayTitle('2026-11-17', late)).toBe('Martes 17/11')
     // And 00:00 of the 17th.
     const midnight = new Date('2026-11-17T03:00:00Z')
     expect(formatDayTitle('2026-11-17', midnight)).toBe('Hoy')
@@ -485,10 +486,10 @@ describe('formatDayTitle', () => {
     const newYear = new Date('2027-01-01T12:00:00Z')
     expect(formatDayTitle('2027-01-01', newYear)).toBe('Hoy')
     expect(formatDayTitle('2026-12-31', newYear)).toBe('Ayer')
-    expect(formatDayTitle('2026-12-30', newYear)).toBe('miércoles 30/12/2026')
+    expect(formatDayTitle('2026-12-30', newYear)).toBe('Miércoles 30/12/2026')
     const march = new Date('2028-03-01T12:00:00Z')
     expect(formatDayTitle('2028-02-29', march)).toBe('Ayer')
-    expect(formatDayTitle('2028-02-28', march)).toBe('lunes 28/02')
+    expect(formatDayTitle('2028-02-28', march)).toBe('Lunes 28/02')
   })
 })
 
@@ -505,7 +506,7 @@ describe('the days do not depend on the time zone of the device', () => {
       const late = new Date('2026-11-17T02:30:00Z')
       expect(formatDayTitle('2026-11-16', late)).toBe('Hoy')
       expect(formatDayTitle('2026-11-15', late)).toBe('Ayer')
-      expect(formatDayTitle('2026-11-14', late)).toBe('sábado 14/11')
+      expect(formatDayTitle('2026-11-14', late)).toBe('Sábado 14/11')
     },
   )
 })
@@ -519,7 +520,7 @@ describe('formatDayTitle: bordes (added by the tester)', () => {
     const lastMs = new Date('2027-01-01T02:59:59.999Z')
     expect(formatDayTitle('2026-12-31', lastMs)).toBe('Hoy')
     expect(formatDayTitle('2026-12-30', lastMs)).toBe('Ayer')
-    expect(formatDayTitle('2027-01-01', lastMs)).toBe('viernes 01/01/2027')
+    expect(formatDayTitle('2027-01-01', lastMs)).toBe('Viernes 01/01/2027')
   })
 
   it('"Ayer" on 1 March of a year that is not leap is 28 February', () => {
@@ -582,12 +583,12 @@ describe('formatMealMoment and ofMealMoment', () => {
     // 23:30 of Saturday in Buenos Aires, already Sunday in UTC.
     [
       '2026-11-15T02:30:00+00:00',
-      'sábado 14/11 23:30',
+      'Sábado 14/11 23:30',
       'del sábado 14/11 23:30',
     ],
     [
       '2025-12-31T15:00:00+00:00',
-      'miércoles 31/12/2025 12:00',
+      'Miércoles 31/12/2025 12:00',
       'del miércoles 31/12/2025 12:00',
     ],
   ])('%s: "%s", "%s"', (iso, row, notice) => {
@@ -625,9 +626,29 @@ describe('formatMealDateTime', () => {
   it.each([
     ['2026-11-16T16:05:00Z', 'Hoy, 13:05'],
     ['2026-11-16T00:00:00Z', 'Ayer, 21:00'],
-    ['2026-11-14T16:05:00Z', 'sábado 14/11, 13:05'],
-    ['2025-12-31T23:00:00Z', 'miércoles 31/12/2025, 20:00'],
+    ['2026-11-14T16:05:00Z', 'Sábado 14/11, 13:05'],
+    ['2025-12-31T23:00:00Z', 'Miércoles 31/12/2025, 20:00'],
   ])('%s → %s', (iso, text) => {
     expect(formatMealDateTime(iso, now)).toBe(text)
+  })
+})
+
+describe('ofMealDateTime (the name of the title of the detail, UX-66)', () => {
+  const now = new Date('2026-11-16T13:00:00Z')
+
+  it.each([
+    ['2026-11-16T16:05:00Z', 'de hoy, 13:05'],
+    ['2026-11-16T00:00:00Z', 'de ayer, 21:00'],
+    ['2026-11-14T16:05:00Z', 'del sábado 14/11, 13:05'],
+    ['2025-12-31T23:00:00Z', 'del miércoles 31/12/2025, 20:00'],
+  ])('%s → %s', (iso, text) => {
+    expect(ofMealDateTime(iso, now)).toBe(text)
+  })
+
+  it('the day in lowercase inside the phrase, with a capital on its own', () => {
+    const iso = '2026-11-12T16:05:00Z'
+    expect(formatMealDateTime(iso, now)).toBe('Jueves 12/11, 13:05')
+    expect(ofMealDateTime(iso, now)).toBe('del jueves 12/11, 13:05')
+    expect(ofMealMoment(iso, now)).toBe('del jueves 12/11 13:05')
   })
 })

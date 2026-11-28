@@ -88,8 +88,8 @@ export function fieldNote(field: TranscribedField): string {
   }
   const text = (field.text ?? '').trim()
   return startsEmpty(field)
-    ? `En la etiqueta dice "${text}". Completalo vos.`
-    : `En la etiqueta: "${text}"`
+    ? `En la etiqueta dice “${text}”. Completalo vos.`
+    : `En la etiqueta: “${text}”`
 }
 
 /** The note under the name when it was not read from the photo. */
@@ -380,7 +380,7 @@ export function energyWarning(
   ) {
     return null
   }
-  return `Revisá los HC contra el paquete: la etiqueta dice "${energyText.trim()}", y ${texts.labelCarbs.trim()} g de HC ya dan más calorías que eso. Puede ser un número mal leído, por ejemplo una coma que no se vio.`
+  return `Revisá los HC contra el paquete: la etiqueta dice “${energyText.trim()}”, y ${texts.labelCarbs.trim()} g de HC ya dan más calorías que eso. Puede ser un número mal leído, por ejemplo una coma que no se vio.`
 }
 
 /**

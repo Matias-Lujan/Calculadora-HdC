@@ -64,12 +64,13 @@ export function DeleteMealSection({ meal }: Props) {
           <FieldMessage>{DELETE_ERROR_MESSAGE}</FieldMessage>
         </div>
       )}
-      <div className="flex flex-wrap gap-3">
+      {/* One under the other, full width (UX-70). */}
+      <div className="flex flex-col gap-3">
         <button
           type="button"
           onClick={handleConfirm}
           disabled={del.isPending}
-          className={button.danger}
+          className={`${button.danger} w-full`}
         >
           <Trash2 aria-hidden="true" />
           {del.isPending ? 'Borrando…' : 'Borrar comida'}
@@ -80,7 +81,7 @@ export function DeleteMealSection({ meal }: Props) {
           type="button"
           onClick={handleCancel}
           disabled={del.isPending}
-          className={button.secondary}
+          className={`${button.secondary} w-full`}
         >
           No borrar
         </button>

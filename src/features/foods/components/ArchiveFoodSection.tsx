@@ -50,7 +50,7 @@ export function ArchiveFoodSection({ food }: Props) {
   return (
     <div className="flex flex-col gap-3 rounded-card border border-danger bg-danger-soft p-4">
       <p>
-        ¿Archivar {food.name}? Deja de aparecer en "Mis alimentos" y no vas a
+        ¿Archivar {food.name}? Deja de aparecer en “Mis alimentos” y no vas a
         poder volver a usarlo. Las comidas ya registradas no cambian.
       </p>
       {archive.isError && (
@@ -58,12 +58,13 @@ export function ArchiveFoodSection({ food }: Props) {
           <FieldMessage>{ARCHIVE_ERROR_MESSAGE}</FieldMessage>
         </div>
       )}
-      <div className="flex gap-3">
+      {/* One under the other, full width (UX-70). */}
+      <div className="flex flex-col gap-3">
         <button
           type="button"
           onClick={handleConfirm}
           disabled={archive.isPending}
-          className={button.danger}
+          className={`${button.danger} w-full`}
         >
           <Archive aria-hidden="true" />
           {archive.isPending ? 'Archivando…' : 'Archivar alimento'}
@@ -74,7 +75,7 @@ export function ArchiveFoodSection({ food }: Props) {
           type="button"
           onClick={handleCancel}
           disabled={archive.isPending}
-          className={button.secondary}
+          className={`${button.secondary} w-full`}
         >
           No archivar
         </button>

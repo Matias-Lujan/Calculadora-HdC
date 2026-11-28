@@ -199,9 +199,9 @@ describe('labelNumberText y fieldNote', () => {
   })
 
   it('la nota dice el texto original o por qué quedó vacío', () => {
-    expect(fieldNote(legible('50 g'))).toBe('En la etiqueta: "50 g"')
+    expect(fieldNote(legible('50 g'))).toBe('En la etiqueta: “50 g”')
     expect(fieldNote(legible('<0,5'))).toBe(
-      'En la etiqueta dice "<0,5". Completalo vos.',
+      'En la etiqueta dice “<0,5”. Completalo vos.',
     )
     expect(fieldNote(illegible)).toBe('No se lee en la foto. Completalo vos.')
     expect(fieldNote(absent)).toBe('La etiqueta no lo trae. Completalo vos.')
@@ -443,7 +443,7 @@ describe('energyWarning', () => {
   it('avisa con la energía como está impresa y los HC como están en el campo', () => {
     const transcription = label({ columns: [lostComma] })
     const warning = energyWarning(filled(transcription), transcription)
-    expect(warning).toContain('"107 kcal = 449 kJ"')
+    expect(warning).toContain('“107 kcal = 449 kJ”')
     expect(warning).toContain('30 g de HC')
   })
 
@@ -498,7 +498,7 @@ describe('energyWarning', () => {
         { ...texts, labelCarbs: '50' },
         transcription,
       )
-      expect(warning).toContain('"178 kcal"')
+      expect(warning).toContain('“178 kcal”')
       expect(warning).toContain('50 g de HC')
     })
   })

@@ -84,14 +84,14 @@ export function CookingFactorFields({
         </p>
       )}
       {/* The two weights in one row, as a phrase (UX-24):
-          [ 100 ] g crudo → [ 260 ] g cocido. */}
+          [ 100 ] g crudos → [ 260 ] g cocidos. */}
       <div className="flex flex-wrap items-start gap-x-2 gap-y-1">
-        {weightInput('rawWeight', 'Peso crudo, en gramos', 'g crudo')}
+        {weightInput('rawWeight', 'Peso crudo, en gramos', 'g crudos')}
         <ArrowRight
           aria-hidden="true"
           className="mt-3 shrink-0 text-ink-soft"
         />
-        {weightInput('cookedWeight', 'Peso cocido, en gramos', 'g cocido')}
+        {weightInput('cookedWeight', 'Peso cocido, en gramos', 'g cocidos')}
       </div>
       <FieldError
         id="food-rawWeight-error"

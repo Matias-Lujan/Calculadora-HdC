@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  foodUnitsWord,
   formatCarbs,
   formatDose,
   formatDoseCompact,
@@ -150,6 +151,21 @@ describe('unitsWord y withUnitsWord', () => {
     for (const text of ['1', '0', '7', '8,55']) {
       expect(withUnitsWord(text)).not.toMatch(/\bU\b/)
     }
+  })
+})
+
+describe('foodUnitsWord (units of a food, not insulin)', () => {
+  it.each([0.5, 0.25, 0.1, 1, 1e-9])('%s is "unidad"', (units) => {
+    expect(foodUnitsWord(units)).toBe('unidad')
+  })
+
+  it.each([1.5, 1.0000001, 2, 3, 10, 1000])('%s is "unidades"', (units) => {
+    expect(foodUnitsWord(units)).toBe('unidades')
+  })
+
+  it('unlike insulin: 0,5 of a food is "unidad"', () => {
+    expect(foodUnitsWord(0.5)).toBe('unidad')
+    expect(unitsWord('0,5')).toBe('unidades')
   })
 })
 

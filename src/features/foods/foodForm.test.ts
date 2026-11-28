@@ -729,18 +729,18 @@ describe('validateFoodForm, immutability', () => {
 
 describe('yieldLine', () => {
   it.each([
-    ['180', '470', 'Con estos pesos, 100 g crudo rinden 261,1 g cocido.'],
-    ['100', '260', 'Con estos pesos, 100 g crudo rinden 260 g cocido.'],
-    ['100', '100', 'Con estos pesos, 100 g crudo rinden 100 g cocido.'],
-    ['100', '400', 'Con estos pesos, 100 g crudo rinden 400 g cocido.'],
-    ['100', '262,5', 'Con estos pesos, 100 g crudo rinden 262,5 g cocido.'],
-    ['3', '10', 'Con estos pesos, 100 g crudo rinden 333,3 g cocido.'],
-    ['200', '150', 'Con estos pesos, 100 g crudo rinden 75 g cocido.'],
-    [' 100 ', ' 260 ', 'Con estos pesos, 100 g crudo rinden 260 g cocido.'],
-    ['1.000', '2.600', 'Con estos pesos, 100 g crudo rinden 260 g cocido.'],
-    ['100', '100,45', 'Con estos pesos, 100 g crudo rinden 100,5 g cocido.'],
-    ['100', '90', 'Con estos pesos, 100 g crudo rinden 90 g cocido.'],
-    ['50', '50', 'Con estos pesos, 100 g crudo rinden 100 g cocido.'],
+    ['180', '470', 'Con estos pesos, 100 g crudos rinden 261,1 g cocidos.'],
+    ['100', '260', 'Con estos pesos, 100 g crudos rinden 260 g cocidos.'],
+    ['100', '100', 'Con estos pesos, 100 g crudos rinden 100 g cocidos.'],
+    ['100', '400', 'Con estos pesos, 100 g crudos rinden 400 g cocidos.'],
+    ['100', '262,5', 'Con estos pesos, 100 g crudos rinden 262,5 g cocidos.'],
+    ['3', '10', 'Con estos pesos, 100 g crudos rinden 333,3 g cocidos.'],
+    ['200', '150', 'Con estos pesos, 100 g crudos rinden 75 g cocidos.'],
+    [' 100 ', ' 260 ', 'Con estos pesos, 100 g crudos rinden 260 g cocidos.'],
+    ['1.000', '2.600', 'Con estos pesos, 100 g crudos rinden 260 g cocidos.'],
+    ['100', '100,45', 'Con estos pesos, 100 g crudos rinden 100,5 g cocidos.'],
+    ['100', '90', 'Con estos pesos, 100 g crudos rinden 90 g cocidos.'],
+    ['50', '50', 'Con estos pesos, 100 g crudos rinden 100 g cocidos.'],
   ])('%j raw, %j cooked → %j', (rawWeight, cookedWeight, line) => {
     expect(yieldLine({ rawWeight, cookedWeight })).toBe(line)
   })
@@ -769,7 +769,7 @@ describe('yieldLine', () => {
     const input = rawCookedTexts({ rawWeight: '3', cookedWeight: '10' })
     expect(validateFoodForm(input, null).values?.cooking_factor).toBe(10 / 3)
     expect(yieldLine(input)).toBe(
-      'Con estos pesos, 100 g crudo rinden 333,3 g cocido.',
+      'Con estos pesos, 100 g crudos rinden 333,3 g cocidos.',
     )
   })
 
@@ -778,7 +778,7 @@ describe('yieldLine', () => {
       texts({ rawWeight: '100', cookedWeight: '260' }),
     )
     expect(yieldLine(input)).toBe(
-      'Con estos pesos, 100 g crudo rinden 260 g cocido.',
+      'Con estos pesos, 100 g crudos rinden 260 g cocidos.',
     )
   })
 })
@@ -786,10 +786,10 @@ describe('yieldLine', () => {
 describe('unusualYieldText', () => {
   it('says how much 100 g raw yield, formatted', () => {
     expect(unusualYieldText(0.9)).toBe(
-      'Con estos datos, 100 g crudo rinden 90 g cocido, y lo habitual es entre 100 y 400 g. Puede ser un error de tipeo. ¿Lo guardás igual?',
+      'Con estos datos, 100 g crudos rinden 90 g cocidos, y lo habitual es entre 100 y 400 g. Puede ser un error de tipeo. ¿Lo guardás igual?',
     )
-    expect(unusualYieldText(4.0001)).toContain('rinden 400 g cocido')
-    expect(unusualYieldText(0.12345)).toContain('rinden 12,3 g cocido')
+    expect(unusualYieldText(4.0001)).toContain('rinden 400 g cocidos')
+    expect(unusualYieldText(0.12345)).toContain('rinden 12,3 g cocidos')
   })
 
   it.each([0, -1, NaN, Infinity])('%s → null', (factor) => {

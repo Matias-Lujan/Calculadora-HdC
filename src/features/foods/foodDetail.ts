@@ -28,8 +28,8 @@ export function foodKeyFigure(food: Pick<Food, 'state' | 'carbs_per_100g'>): {
 
 /**
  * The sentences under the key figure: how the food is eaten ("Se come tal
- * cual.", or how much it yields cooked, "Al cocinarlo, 100 g crudo rinden
- * 260 g cocido.") and its unit, if it has one ("1 alfajor = 50 g.", exact).
+ * cual.", or how much it yields cooked, "Al cocinarlo, 100 g crudos rinden
+ * 260 g cocidos.") and its unit, if it has one ("1 alfajor = 50 g.", exact).
  * A food eaten cooked without how much it yields has no sentence about it:
  * the detail shows the "Falta cuánto rinde" mark instead.
  */
@@ -43,7 +43,7 @@ export function foodDetailSentences(
     const yieldText = cookedPer100gText(food.cooking_factor)
     sentences.push(
       yieldText === null
-        ? 'No se puede mostrar cuánto rinde al cocinarlo. Revisalo con "Editar".'
+        ? 'No se puede mostrar cuánto rinde al cocinarlo. Revisalo con “Editar”.'
         : `Al cocinarlo, ${yieldText}.`,
     )
   }
