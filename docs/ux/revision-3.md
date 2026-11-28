@@ -1,0 +1,644 @@
+# Revisión 3 de UI y UX: toda la app, con el camino "comida y respuesta"
+
+- **Fecha**: 2026-11-28. **Rama**: `mejora-repensar-app`. **Mejora**: M11 (`docs/plan.md`, "M11 — Repensar la app"), paso 1 del "Incluye".
+- **Alcance**: toda la app: Inicio (la comida: carga, cuenta y guardado), el gráfico de glucosa, el Historial y el detalle de una comida, Alimentos (lista, detalle, alta a mano y con foto) y Configuración. La base es el camino B, "comida y respuesta" (decisiones #120): la app conecta qué comiste, cuánto te pusiste y cómo te fue, y la glucosa solo muestra lo que ya pasó (regla 7).
+- **Capturas**: `scripts/ux-screens/out/revision-3-claro/` y `scripts/ux-screens/out/revision-3-oscuro/` (74 capturas en cada una, ninguna falló). iPhone 15 emulado con WebKit, 393 × 659 px (el alto de Safari con sus barras), con datos inventados de `dev`. Los estados de "sin alerta" (30 y 31) no se sacaron: no cambian para esta revisión.
+- **Leído**: `docs/producto/analisis-m11.md`; decisiones #87, #102, #104 a #122; spec §6.5 a §6.10 y §13; `docs/ux/revision-1.md` y `revision-2.md`; y los componentes de `src/components/`, `src/features/meals/`, `src/features/foods/components/FoodFields.tsx` y `src/index.css`.
+- **Estado**: propuesta. El usuario elige (sección "Lo que eligió el usuario", al final).
+
+## Cómo leer este informe
+
+- Igual que las revisiones 1 y 2: cada propuesta `UX-xx` se entiende sola (qué se ve hoy, por qué importa, qué cambiaría, cuánto cuesta). La numeración sigue la de la revisión 2, que terminó en UX-52.
+- **Prioridad**: **Seguridad** (que la dosis se lea y se cargue sin error), **Uso diario** (menos toques, tiempo o dudas en lo de todos los días), **Identidad** (cara propia) o **Pulido** (detalles).
+- **Esfuerzo**: **S** (unas horas), **M** (uno o dos días), **L** (varios días o muchas pantallas).
+- Los colores van por su token (`accent`, `ink-soft`…), los de `src/index.css` y la revisión 1, §2.3.
+- En las capturas de página completa (`…-full.png`) la barra de abajo aparece en el medio de la imagen. Es un efecto de la captura, no un error de la app.
+- Los contrastes los calculé con la fórmula de WCAG sobre los hex reales; conviene volver a medirlos al implementar.
+
+### Lo que ya está bien y conviene no perder
+
+- **El visor de la dosis** es el elemento propio de la app y se lee de lejos: la dosis en 48 px con "unidades" escrito, sin dosis parcial cuando falta un dato (`revision-3-claro/07-inicio-error-cantidad.png`), y el aviso de dosis alta adentro, en su ámbar (`33-inicio-alerta-dosis.png`).
+- **La confirmación de las advertencias** con "Revisar" como botón principal (`08-inicio-advertencias.png`) y la del ratio con su efecto en números (`32-configuracion-cambiar-ratio.png`).
+- **El historial responde de un vistazo**: la hora a la izquierda y la dosis aplicada grande a la derecha, en columna (`25-historial-hoy-ayer.png`).
+- **El gráfico de glucosa** quedó muy cuidado después de la revisión 2: escala de 50 en 50, la hora real al final, la línea que se corta en los huecos, el valor arriba al apoyar el dedo (`43-glucosa.png`, `45-glucosa-toque.png`).
+- **El modo oscuro** es coherente: el visor con su borde berenjena se separa del fondo (`revision-3-oscuro/05-inicio-items.png`).
+
+---
+
+## 1. Resumen
+
+Las propuestas que más cambiarían la experiencia:
+
+1. **Una navegación nueva: Hoy · Comida · Historial · Alimentos (UX-53)**, con Configuración en un engranaje arriba de Hoy. La glucosa deja de colgar de Inicio y la comida a medio cargar tiene su pestaña.
+2. **La pantalla Hoy (UX-54)**: la glucosa actual con la curva de las últimas 6 horas y las comidas marcadas, el campo para empezar una comida y las comidas de hoy, todo en una pantalla.
+3. **"Glucosa antes y después" en el detalle de cada comida (UX-56)**: la curva de 1 h antes a 4 h después (#121), con los mismos colores y escala que el gráfico, y sus estados (comida reciente, huecos, sin lecturas). Es la funcionalidad que define el camino B.
+4. **Marcas de comida que se tocan y abren la comida (UX-57)**: un carril arriba del gráfico con marcas de 44 px; dos comidas juntas se agrupan con un número. Sin HC ni dosis en el gráfico.
+5. **La glucosa a la vista mientras cargás la comida, en un renglón arriba del título y nunca junto al visor (UX-55)**: cambia #118.
+6. **La cuenta en un globo, desde el número, y tarjetas de alimento más cortas (UX-60)**: "Ver la cuenta" deja de empujar la pantalla y cada tarjeta pierde un renglón; con tres alimentos, "Guardar comida" queda unos 130 px más cerca.
+7. **Una familia de colores propia para la glucosa (UX-58)**: tokens `glucose-*`, con la franja en verde agua para que no se confunda con el verde de "guardado".
+8. **"Me apliqué" sin el chip repetido de la calculada (UX-62)**: hoy el "8,55" aparece como si fuera un valor más de la lapicera, al lado de 8, 8,5 y 9.
+
+**Lo primero que conviene hacer** no es de pantalla: **guardar la glucosa de cada comida (#121) cuanto antes**, porque solo se guarda desde que existe. Cada día de demora es un día de comidas sin "antes y después" (ver "Tandas sugeridas").
+
+---
+
+## 2. Identidad y sistema visual
+
+Un **sistema visual** es el conjunto de reglas (colores, letras, espacios, formas) que hace que todas las pantallas parezcan de la misma app. El de la revisión 1 sigue valiendo; acá se amplía para el camino B.
+
+### 2.1 Personalidad: casera, precisa y serena
+
+- **Casera**: la app vive en la cocina, al lado de la balanza y del plato. Papel crema, berenjena, letra redondeada y voseo.
+- **Precisa**: los números mandan, llevan siempre su unidad, están alineados y nunca se animan.
+- **Serena** (nueva, reemplaza a "al grano", que sigue implícita en "precisa"): con la glucosa, la app se mira durante el día. Muestra lo que pasó **sin opinar**: nada de caritas, tildes verdes por "buen resultado", rojos que gritan ni frases como "¡Muy bien!". Los colores de la glucosa son suaves y solo el bajo (debajo de 70) tiene un color fuerte.
+
+**La metáfora, ampliada**: "la balanza de la cocina que además te muestra cómo te cayó lo que comiste" (análisis, 5.4). Tiene **dos lenguajes visuales que nunca se mezclan**:
+
+| | El visor | La curva |
+|---|---|---|
+| Qué es | La dosis y los HC de lo que vas a comer | La glucosa, lo que ya pasó |
+| Cómo se ve | Bloque oscuro (`display`), números crema de 48 px, letra redondeada | Línea sobre fondo claro (`surface`), franja suave, números chicos en `ink` |
+| Dónde | Solo en Comida (fijo arriba) y en el resumen del detalle de una comida | Hoy, el gráfico, el renglón de Comida y el detalle de una comida |
+| Regla | Nunca muestra glucosa | Nunca muestra dosis ni HC |
+
+### 2.2 Referencias (qué tomo de cada una)
+
+- **Salud de Apple** (pestaña "Resumen"): una pantalla de "hoy" con lo último de cada dato y un toque para ver el detalle. Tomo la idea de Hoy como resumen, no su estética.
+- **Acciones de Apple**: recorrer el gráfico con el dedo y el valor arriba (ya está, revisión 2).
+- **Undermyfork y SNAQ**: la comida con su curva de glucosa al lado. Tomo el par comida-curva; no tomo sus puntajes ni colores de "buena" o "mala" comida.
+- **Clima de Apple**: tarjetas con un dato grande y una curva chica, que se abren a una pantalla completa. Para la tarjeta de glucosa de Hoy.
+- **Things 3**: un solo color de acción y mucho aire (ya en la revisión 1).
+
+Son inspiración: no las revisé para este informe.
+
+### 2.3 Paleta
+
+Un **token** es un nombre para un color que se define una sola vez en `src/index.css` y se usa en toda la app. El **contraste** mide cuánto se diferencia un color de su fondo (de 1:1 a 21:1); WCAG 2.2 pide 4,5:1 para texto, 3:1 para texto grande y 3:1 para bordes, íconos y partes de un gráfico que hacen falta para entenderlo ([WCAG 2.2](https://www.w3.org/TR/WCAG22/), 1.4.3 y 1.4.11). Apple usa los mismos mínimos ([HIG, Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility)).
+
+**Familia de la app** (sin cambios; la tabla completa con sus contrastes está en la revisión 1, §2.3): `paper`, `surface`, `sunken`, `ink`, `ink-soft`, `line`, `line-strong`, `line-raised`, `accent`, `accent-soft`, `on-accent`, `display`, `on-display`, `on-display-soft`, `on-display-warning`, `danger`, `danger-soft`, `on-danger`, `warning`, `warning-soft`, `warning-line`, `success`, `success-soft`.
+
+**Familia de la glucosa** (nueva, UX-58). Reemplaza a `range`, `range-line` y `glucose-low`:
+
+| Token | Claro | Oscuro | Contraste (claro / oscuro) | Dónde se usa |
+|---|---|---|---|---|
+| `glucose-line` | `#5B2A6E` (= `accent`) | `#D9A8E8` (= `accent`) | 10,5:1 / 8,6:1 sobre `surface`; 8,8:1 / 6,9:1 sobre la franja | La curva, el punto de ahora, el de la más alta y la más baja (si no están debajo de 70) |
+| `glucose-range` | `#DDEFEB` | `#18332F` | 1,2:1 / 1,25:1 sobre `surface` (relleno: solo acompaña) | El relleno de la franja de 80 a 170 en todos los gráficos |
+| `glucose-range-line` | `#2E7D73` | `#6CC3B4` | 4,9:1 / 8,1:1 sobre `surface`; 4,1:1 / 6,5:1 sobre la franja | Los dos bordes de la franja (lo que la define al sol) |
+| `glucose-low` | `#D32F2F` | `#FF6B6B` | 5,0:1 / 6,1:1 sobre `surface`; 4,2:1 / 4,9:1 sobre la franja | La línea y los puntos debajo de 70 mg/dL, y el punto rojo del "Más baja" de UX-56 |
+
+Reglas de la familia:
+
+- **`glucose-line` es hoy el mismo berenjena que `accent`**, pero con su propio nombre: la curva es de la app (identidad), y si algún día hay que separarla, se cambia en un lugar.
+- **La franja pasa de verde a verde agua** (`#2E7D73`). El verde de hoy (`#3F7A4C`) y el de "guardado" (`success`, `#1E6B3C`) son casi iguales: 1,3:1 entre sí. El verde agua sigue diciendo "rango", como en las apps del sensor (la franja es igual de suave), pero ya no se confunde con el aviso de "Listo, guardada.".
+- **El rojo de la glucosa nunca es texto de un error, y `danger` nunca va en una curva.** `glucose-low` y `danger` (`#B3261E`) se parecen (1,3:1 entre sí): los separa el lugar y la forma (una línea en un gráfico contra un recuadro con ícono y texto), y eso alcanza porque un aviso nunca depende solo del color (WCAG 1.4.1).
+- **Sin color para "alto"**: arriba de 170, la línea sigue en `glucose-line`. Lo alto se ve porque la línea sale de la franja; un ámbar chocaría con `warning`, y el bajo es lo único urgente.
+- **Lo que se toca es berenjena**: la marca de comida (UX-57) es un control y usa la familia de la app (`accent-soft` de fondo, borde e ícono `accent`), no la de la glucosa.
+- **La lectura vieja** (más de 15 min) usa `ink-soft`, como hoy; no hace falta un token nuevo.
+
+### 2.4 Tipografía
+
+Sin fuentes nuevas (0 KB): la letra del sistema para el texto y su variante redondeada (`ui-rounded`) para títulos y números, como en la revisión 1. La escala queda cerrada (UX-72):
+
+| Token | Tamaño | Uso |
+|---|---|---|
+| `text-2xs` (nuevo) | 11 px | Rótulos de la barra de pestañas; en los gráficos, los bordes de la franja y los números de la más alta y la más baja |
+| `text-xs` | 13 px | Rótulos chicos, ejes de los gráficos, el ratio del visor |
+| `text-sm` | 15 px | Texto secundario |
+| `text-base` | 17 px | Texto |
+| `text-lg` | 18 px | HC de cada alimento |
+| `text-xl` | 20 px | Títulos de sección, número de un campo de cantidad, dosis de cada fila del historial |
+| `text-2xl` | 24 px | HC del visor |
+| `text-title` | 28 px | Título de pantalla |
+| `text-4xl` (redefinido) | 36 px | Número grande que no es la dosis calculada: la glucosa actual, la dosis aplicada del detalle |
+| `text-5xl` | 48 px | Solo la dosis calculada del visor |
+
+Hoy hay tres tamaños sueltos que no son de la escala: `text-4xl` de Tailwind (38,25 px, la glucosa actual en `GlucoseNow.tsx`), `text-3xl` (31,9 px, la dosis aplicada del detalle en `MealDetail.tsx`) y los 12 px de los números de la más alta y la más baja del gráfico.
+
+### 2.5 Espaciado, bordes y formas
+
+- Espacios de la escala de 4 y 8: 4, 8, 12, 16, 24 y 32 px. Margen de página, 16. Entre tarjetas, 12. Dentro de una tarjeta, 16. **Entre secciones distintas de una pantalla, 24** (hoy hay 16 en unas y 20 en otras, UX-72).
+- Esquinas: campos y botones, 12; tarjetas, 16; visor, 20; chips, redondeados del todo.
+- La tarjeta de glucosa de Hoy y la de "antes y después" son tarjetas (`surface`, 16 px de esquina); el gráfico de 24 h sigue de borde a borde (UX-38).
+
+### 2.6 Íconos
+
+Lucide (`lucide-react`), ya en el proyecto: 20 px en el contenido, 24 en la barra, trazo de 2. Nuevos: `Sun` para la pestaña Hoy (neutro: sirve también sin sensor), `Settings` arriba de Hoy (sale de la barra) y `Utensils` para Comida (el mismo de hoy en Inicio y en las marcas del gráfico).
+
+### 2.7 Profundidad (sombras y capas)
+
+Los tres niveles de la revisión 1 (fondo; tarjetas; lo que flota) no cambian. Lo que flota suma dos cosas: la cuenta en un globo (UX-60, el mismo globo del ⓘ, #111) y la lista de comidas agrupadas del gráfico (UX-57). Y el visor fijo gana una banda de `paper` debajo, para que no asome texto cortado (UX-61).
+
+### 2.8 Movimiento
+
+- 120 ms al tocar; 200 ms para aparecer y desaparecer; 320 ms para el tilde de "guardado" (revisión 1).
+- **Nuevo**: al guardar una comida y volver a Hoy (UX-59), su fila entra con el fundido de 200 ms (`animate-enter`) y su marca aparece en el gráfico con un fundido. Ningún dígito se anima.
+- Con "Reducir movimiento", sin fundidos ([HIG, Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility): reemplazar los desplazamientos por fundidos y reducir las animaciones automáticas).
+
+### 2.9 Modo oscuro
+
+Sigue al del iPhone, sin un ajuste propio. Los valores oscuros de la familia de la glucosa están en la tabla de 2.3. En oscuro, el relleno verde de hoy se ve como un bloque pesado en la curva chica de Inicio (`revision-3-oscuro/42-inicio-glucosa.png`); el verde agua (`#18332F`) es igual de suave y más frío, y se separa mejor del berenjena de la línea.
+
+### 2.10 Componentes base
+
+| Componente | Cómo se ve |
+|---|---|
+| **Botón principal** | Uno por pantalla. 52 px, ancho completo, `accent`, texto `on-accent` de 17 px seminegrita. |
+| **Secundario** | 48 px, borde de 1,5 px `accent`, texto `accent`. |
+| **Destructivo** | Botón de texto en `danger`; dentro de la confirmación, fondo `danger` y texto `on-danger`. **Las confirmaciones, siempre con los dos botones uno debajo del otro, de ancho completo** (UX-70). |
+| **Campo** | 48 px, `surface`, borde de 1,5 px `line-strong`, esquinas de 12; la unidad escrita adentro, a la derecha; los números en 20 px seminegrita redondeada (también en Configuración, UX-71). |
+| **Tarjeta** | `surface`, esquinas de 16, 16 px de aire, línea `line`, sombra de nivel 1. |
+| **Fila de lista** | 56 px como mínimo; título de 17 px, segundo renglón de 15 px `ink-soft`; flecha si lleva a otra pantalla. |
+| **Barra de pestañas** | Cuatro pestañas (UX-53), ícono de 24 y rótulo de 11 px; la activa, ícono `accent` sobre una pastilla `accent-soft`; el punto en Comida si hay una comida a medio cargar. |
+| **Encabezado de pantalla** | Título de 28 px a la izquierda y, si hace falta, un botón de 44 × 44 a la derecha (el engranaje de Hoy, "Editar" del alimento). Las pantallas que se abren desde otra llevan "‹ {pantalla anterior}" arriba. |
+| **Aviso de éxito / advertencia / error** | Como en la revisión 1 (fondo suave, ícono y texto de su color). Los números de un aviso van en su propio renglón, sin cortarse (UX-59). |
+| **Renglón de glucosa** (nuevo, UX-55) | Sin fondo ni borde, 44 px: "Glucosa" en 15 px `ink-soft`, el valor en 17 px seminegrita `ink` (letra del sistema, no la redondeada), "mg/dL", la flecha y "hace 3 min"; una flecha › a la derecha. |
+| **Tarjeta de glucosa** (Hoy, UX-54) | Tarjeta con "Glucosa" y "24 h ›" arriba, el valor actual (36 px) y la curva de 6 horas con su carril de comidas. |
+| **Marca de comida** (UX-57) | Círculo de 28 px, `accent-soft`, borde de 1,5 px `accent`, `Utensils` de 16 px en `accent`; área de toque de 44 × 44. Agrupadas: el mismo círculo con el número ("2") en 13 px seminegrita. |
+| **Globo** | El del ⓘ (#111): `surface`, borde `line-raised`, sombra de nivel 2, puntita hacia lo que lo abrió. Lo usan el ⓘ, la cuenta (UX-60) y las comidas agrupadas (UX-57). |
+
+---
+
+## 3. Propuestas
+
+| # | Propuesta | Prioridad | Esfuerzo |
+|---|---|---|---|
+| UX-53 | Navegación: Hoy · Comida · Historial · Alimentos, con Configuración arriba en Hoy | Uso diario | L |
+| UX-54 | La pantalla Hoy | Uso diario | L |
+| UX-55 | La glucosa en la comida: un renglón arriba del título, nunca junto al visor | Seguridad | S |
+| UX-56 | "Glucosa antes y después" en el detalle de la comida | Uso diario | M |
+| UX-57 | Marcas de comida que se tocan y abren la comida | Uso diario | M |
+| UX-58 | La familia de colores de la glucosa | Identidad | S |
+| UX-59 | Después de guardar, a Hoy, con la comida en la lista | Uso diario | S |
+| UX-60 | La cuenta en un globo, desde el número, y tarjetas de alimento más cortas | Uso diario | M |
+| UX-61 | El visor: números sobre la misma línea, aire arriba y nada asomando abajo | Pulido | S |
+| UX-62 | "Me apliqué" sin el chip repetido de la calculada | Seguridad | S |
+| UX-63 | La corrección en un aviso corto y "¿Cuándo?" en un renglón | Uso diario | S |
+| UX-64 | Buscador de alimentos: "Cancelar", sin la ayuda y con aire entre los grupos | Pulido | S |
+| UX-65 | El arranque de la comida más liviano: chips y sugerencias | Pulido | S |
+| UX-66 | Historial y detalle: días con mayúscula, la fecha como título y renglones sin palabras sueltas | Pulido | S |
+| UX-67 | Mis alimentos: el buscador y la lista a la vista, sin instrucciones | Uso diario | M |
+| UX-68 | Detalle del alimento: "Editar" arriba, los datos en una ficha y los HC por unidad | Uso diario | M |
+| UX-69 | Formulario del alimento: cuánto rinde, siempre a la vista si se cocina | Uso diario | S |
+| UX-70 | Confirmaciones con los botones uno debajo del otro | Pulido | S |
+| UX-71 | Configuración: el ratio en una frase de un renglón y la unidad dentro de los campos | Pulido | S |
+| UX-72 | Una escala de tamaños y espacios sin valores sueltos | Pulido | S |
+| UX-73 | Los mismos datos se escriben igual en toda la app | Pulido | S |
+| UX-74 | Gráfico sin lecturas: sin el selector de período | Pulido | S |
+
+Por prioridad: **2 de Seguridad, 10 de Uso diario, 1 de Identidad y 9 de Pulido** (22 propuestas). Ninguna toca el cálculo de la dosis; UX-68 suma una cuenta de mostrar (los HC de una unidad) que va en `src/domain/dose/` (regla 2). La glucosa sigue sin entrar al cálculo y sin sugerir nada (regla 7).
+
+---
+
+### UX-53 — Navegación: Hoy · Comida · Historial · Alimentos, con Configuración arriba en Hoy
+
+- **Pantallas y capturas**: la barra de abajo de todas. `scripts/ux-screens/out/revision-3-claro/42-inicio-glucosa.png`, `scripts/ux-screens/out/revision-3-claro/05-inicio-items.png`, `scripts/ux-screens/out/revision-3-claro/43-glucosa.png`, `scripts/ux-screens/out/revision-3-claro/29-configuracion-full.png`.
+- **Qué se observa**: Inicio hace dos trabajos que chocan: es el formulario de la comida y el lugar de la glucosa, que desaparece con el primer alimento (#118). El gráfico cuelga de Inicio ("‹ Inicio", y la pestaña Inicio marcada en `/glucose`, `43-glucosa.png`). Configuración ocupa una de las cuatro pestañas y se usa muy poco. Las cuatro pestañas de hoy sirven a la comida; la glucosa, que ahora se mira durante todo el día, no tiene un lugar propio.
+- **Por qué importa**: Apple pide que la barra de pestañas sea para **navegar entre secciones** ("Use a tab bar to support navigation, not to provide actions"), con pocas pestañas, rótulos de una palabra y siempre a la vista ([HIG, Tab bars](https://developer.apple.com/design/human-interface-guidelines/tab-bars)). NN/g, heurística 6 (reconocer antes que recordar): lo que se mira seguido tiene que estar a la vista, no detrás de un toque en Inicio ([NN/g](https://www.nngroup.com/articles/ten-usability-heuristics/)).
+- **Evaluación de la propuesta 5.2 del análisis**: la estructura es buena y la tomo, con tres ajustes que importan:
+  1. **Hoy tiene que permitir empezar una comida sin pasar por la pestaña Comida.** Si no, la tarea principal suma un toque cada vez (abrir la app, tocar Comida, tocar el buscador). Por eso Hoy lleva el campo "Buscar alimento" con "Con foto" (UX-54): desde Hoy se empieza igual que hoy desde Inicio.
+  2. **Comida no es una acción, es un lugar**: la comida que estás cargando. Vacía, muestra el arranque completo (buscador, recientes y "A esta hora comiste"); con alimentos, el formulario con el visor. Eso respeta "navegación, no acciones".
+  3. **La quinta pestaña "Glucosa" no** (la alternativa del análisis): deja separadas la comida y la glucosa, que es justo lo que el camino B quiere unir, y cinco pestañas en 393 px dejan rótulos de 11 px apretados.
+- **Propuesta**:
+  1. **La barra**: cuatro pestañas, en este orden: **Hoy** (`Sun`, ruta `/`), **Comida** (`Utensils`, ruta `/meal`), **Historial** (`History`, `/history`), **Alimentos** (`Apple`, `/foods`). El punto de "comida a medio cargar" (UX-20) pasa a la pestaña Comida, con el mismo texto para VoiceOver (", con una comida sin guardar").
+  2. **Al abrir la app**: Hoy.
+  3. **Configuración** sale de la barra: un botón de 44 × 44 con el ícono `Settings` (24 px, `ink-soft`), arriba a la derecha de Hoy, alineado con el título; para VoiceOver, "Configuración". Abre `/settings` como pantalla encima de Hoy, con "‹ Hoy" arriba y la pestaña Hoy marcada. Se usa poco: arriba a la derecha está bien (Hoober observa que lo de las esquinas de arriba cuesta más, y por eso conviene para lo que se usa poco, [UXmatters](https://www.uxmatters.com/mt/archives/2013/02/how-do-users-really-hold-mobile-devices.php)).
+  4. **El gráfico de 24 h** (`/glucose`) se abre desde la tarjeta de Hoy, con "‹ Hoy" arriba y la pestaña Hoy marcada (adapta UX-40).
+  5. **El detalle de una comida** abierto desde Hoy (UX-54) dice "‹ Hoy" y marca Hoy; abierto desde el Historial, como hoy. Se sabe por el estado de navegación, como ya se hace con `fromHistory`.
+  6. **Los links que hoy llevan a `/`** para cargar algo en la comida ("Usar en una comida", la vuelta de la foto y de "Agregar a mano", "Repetir esta comida", "Corregir", "Cargar cuánto rinde" desde la comida) pasan a `/meal`. "Ir a Configuración" del aviso de la alerta, a `/settings`.
+- **Qué se ve sin desplazar** en cada pestaña (393 × 659, con las barras de Safari; instalada se ven unos 120 px más):
+  - **Hoy**: el encabezado, la tarjeta de glucosa entera, el campo para empezar una comida y la primera comida de hoy (UX-54).
+  - **Comida vacía**: el renglón de glucosa, "¿Qué vas a comer?", el buscador con "Con foto" y los recientes (como `02-inicio-vacio.png`, con el renglón arriba).
+  - **Comida con alimentos**: el renglón de glucosa, el título, el visor y la primera tarjeta entera más el comienzo de la segunda (con UX-60).
+  - **Historial** y **Alimentos**: como hoy, y Alimentos con la lista a la vista (UX-67).
+- **Prioridad**: Uso diario. **Esfuerzo**: L (rutas, la barra, los links y el spec).
+- **Depende de**: UX-54 (sin Hoy, la pestaña no tiene contenido). UX-55 se puede hacer antes, en el Inicio de hoy.
+- **Cambia**: spec §6.6 (Inicio pasa a Comida, en `/meal`), §6.8 (dónde está Configuración), §6.9 y §6.10 (de dónde se abre el gráfico); decisiones #104 (el recuadro de Inicio) y #109 (la pestaña marcada); UX-20 y UX-40.
+
+### UX-54 — La pantalla Hoy
+
+- **Pantallas y capturas**: nueva. Hoy no existe; sale de `scripts/ux-screens/out/revision-3-claro/42-inicio-glucosa.png` (el recuadro de glucosa y el arranque de la comida), `scripts/ux-screens/out/revision-3-claro/43-glucosa.png` (el gráfico) y `scripts/ux-screens/out/revision-3-claro/25-historial-hoy-ayer.png` (las comidas de hoy). En oscuro, `scripts/ux-screens/out/revision-3-oscuro/42-inicio-glucosa.png`.
+- **Qué se observa**: para saber "¿cómo vengo?" hoy hay un recuadro con una curva de 3 h de 96 × 40 px sin escala; para ver "¿cómo me fue el almuerzo?", un toque al gráfico, otro a "6 h" y arrastrar; para ver qué comiste hoy, la pestaña Historial. Tres lugares para una sola pregunta: "¿cómo viene mi día?".
+- **Por qué importa**: Apple: un gráfico chico en un lugar que abre la versión completa es un patrón válido, y lo importante tiene que verse sin tocar nada ("don't require interaction to reveal critical information", [HIG, Charts](https://developer.apple.com/design/human-interface-guidelines/charts)). Ley de la región común: lo que va junto, en un mismo recuadro ([Laws of UX](https://lawsofux.com/law-of-common-region/)).
+- **Propuesta** (de arriba abajo; boceto al final):
+  1. **Encabezado**: "Hoy" (título, 28 px) a la izquierda y el engranaje de 44 px a la derecha (UX-53), en un renglón; debajo, la fecha en 15 px `ink-soft`: "sábado 28 de noviembre" (Buenos Aires, `Intl.DateTimeFormat`).
+  2. **Tarjeta de glucosa** (solo si la glucosa está configurada; si no, no aparece y lo demás sube):
+     - Arriba, en un renglón de 44 px: "Glucosa" (15 px `ink-soft`) con su ⓘ ("Es la última lectura de tu sensor, para tenerla a mano. No cambia la dosis.") y, a la derecha, el link "24 h ›" (15 px `accent`, 44 px de alto), que abre `/glucose`.
+     - El valor actual, igual que hoy (`GlucoseNow`): número en 36 px (`text-4xl` de la escala nueva, UX-72), "mg/dL", flecha y "hace 3 min"; la lectura vieja, en gris con "puede no ser la actual".
+     - **La curva de las últimas 6 horas**, con el mismo componente del gráfico (`GlucoseChart`, que ya recibe todo por props), en 160 px de alto: la franja de 80 a 170 con sus rótulos, guías solo en 100 y 200 con su número (de 100 en 100: en 160 px, las de 50 se amontonan), las horas de 1 en 1 abajo ("12 h", "13 h"… y la hora actual al final, como en el gráfico grande), el punto de ahora y el **carril de comidas** de UX-57 arriba. Se puede recorrer con el dedo como el gráfico grande (arrastrar de costado no desplaza la pantalla; hacia arriba o abajo, sí).
+     - Por qué 6 horas: alcanza para "¿cómo vengo?" y para la última comida con sus 4 horas después; 24 horas en 330 px dejan las comidas apretadas. El período no se elige acá: para eso está "24 h ›".
+     - Sin lecturas en las 6 h: en el lugar de la curva, "No hay lecturas de las últimas 6 horas." en 15 px `ink-soft`, y la tarjeta conserva su alto. Error de la glucosa: los mensajes de §6.9, como hoy.
+     - Reemplaza al recuadro de Inicio y su curva de 3 h (UX-35): se va `GlucoseSparkline` de esta pantalla.
+  3. **Empezar una comida**: el título de sección "¿Qué vas a comer?" (20 px seminegrita) y debajo el campo "Buscar alimento" con "Con foto" a su derecha, iguales a los de hoy. Tocar el campo abre el buscador a pantalla completa encima de Hoy; al elegir un alimento, la app pasa a Comida con ese alimento y el foco en su cantidad. "Con foto" lleva al alta por foto, que al guardar vuelve a Comida. Si hay una comida a medio cargar, en lugar del campo: un renglón "Tenés una comida sin guardar · 2 alimentos" con el botón secundario "Seguir", que abre Comida.
+  4. **Comidas de hoy**: el título "Comidas de hoy" (20 px seminegrita) y, a su derecha en 15 px `ink-soft`, "3 · 273,1 g de HC"; debajo, las comidas de hoy con la misma fila del historial (`MealListItem`: hora, alimentos, HC y la dosis aplicada a la derecha), cada una abre su detalle con "‹ Hoy". Sin comidas: "Todavía no guardaste comidas hoy." en 15 px `ink-soft`.
+  5. Lo que **no** va en Hoy: el visor de la dosis, los recientes (están en el buscador y en Comida), informes, promedios o tiempo en rango (análisis, 5.3).
+
+```
+┌─────────────────────────────────────┐
+│ Hoy                            [⚙]  │  28 px + botón de 44
+│ sábado 28 de noviembre              │  15 px ink-soft
+│                                     │  24
+│ ┌─────────────────────────────────┐ │
+│ │ Glucosa ⓘ                 24 h ›│ │  44
+│ │ 135 mg/dL →         hace 3 min  │ │  36 px
+│ │    (🍴)              (🍴)        │ │  carril de comidas, 32
+│ │ 200 ┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄  │ │
+│ │ 170 ▒▒▒▒▒▒╱‾╲▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒  │ │  franja verde agua
+│ │ 100 ‾‾╲__╱   ╲____╱‾‾╲____●     │ │
+│ │  80 ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒  │ │
+│ │     12 h  13 h  14 h  15 h 17:40│ │
+│ └─────────────────────────────────┘ │
+│                                     │  24
+│ ¿Qué vas a comer?                   │  20 px
+│ [🔍 Buscar alimento    ] [📷 Con foto]│  48
+│                                     │  24
+│ Comidas de hoy      3 · 273,1 g de HC│
+│ 13:05  Milanesa, puré           7   │
+│        80,8 g de HC        unidades │
+└─────────────────────────────────────┘
+```
+
+- **Prioridad**: Uso diario. **Esfuerzo**: L.
+- **Depende de**: UX-53 (la ruta), UX-57 (el carril), UX-58 (los colores); la lectura de las comidas de hoy reusa la del historial (o la de las 30 recientes, `['meals', 'recent']`, que ya trae lo necesario).
+- **Cambia**: spec §6.9 (el recuadro de Inicio pasa a la tarjeta de Hoy, sin la curva de 3 h; #107) y una sección nueva del spec para Hoy.
+
+### UX-55 — La glucosa en la comida: un renglón arriba del título, nunca junto al visor
+
+- **Pantallas y capturas**: Comida (hoy Inicio). `scripts/ux-screens/out/revision-3-claro/42-inicio-glucosa.png` (el recuadro, con la comida vacía), `scripts/ux-screens/out/revision-3-claro/05-inicio-items.png` (con alimentos: no hay glucosa), `scripts/ux-screens/out/revision-3-oscuro/05-inicio-items.png`.
+- **Qué se observa**: el recuadro ocupa unos 120 px arriba del título y desaparece con el primer alimento (#118). Justo cuando estás decidiendo cuánto ponerte, la glucosa se va de la pantalla. #118 lo resolvió así porque el recuadro ocupaba lugar arriba del campo que se tipea, y quedó "a revisar en el rediseño".
+- **Por qué importa**: la glucosa es una referencia que la persona mira al decidir (#87); esconderla obliga a salir de la comida para verla. Pero es lo que más se puede confundir con la dosis si queda al lado: la regla 7 y el análisis (5.3, punto 3) piden que nunca parezca que entra en la cuenta. La guía de factores humanos de la FDA ([FDA, *Applying Human Factors and Usability Engineering to Medical Devices*](https://www.fda.gov/regulatory-information/search-fda-guidance-documents/applying-human-factors-and-usability-engineering-medical-devices)) trata la confusión entre valores parecidos en una misma pantalla como un error de uso que se previene con el diseño, no con una advertencia.
+- **Propuesta**:
+  1. **Un renglón, no una tarjeta**, arriba de todo en Comida (con y sin alimentos), antes del título: sin fondo ni borde, 44 px de alto (es un link al gráfico), en este orden: "Glucosa" (15 px `ink-soft`), el valor (17 px seminegrita `ink`, letra del sistema y tabular, **no la redondeada de la dosis**), "mg/dL" (15 px `ink-soft`, misma línea base), la flecha (16 px) y "· hace 3 min" (15 px `ink-soft`); a la derecha, `ChevronRight` de 16 px `ink-soft`. Con una lectura vieja: el valor en `ink-soft`, sin flecha, y "· hace 20 min · puede no ser la actual" (puede pasar a dos renglones). Sin lectura: "Glucosa: el sensor no tiene lecturas por ahora."; con error: "Glucosa: no se pudo leer." (los textos largos de §6.9 quedan en Hoy). Sin glucosa configurada, no hay renglón.
+  2. **No es fijo**: el visor sí lo es. Al bajar, el renglón se va por arriba y el visor queda solo; nunca están uno al lado del otro.
+  3. **Sin curva** en este renglón: la flecha alcanza para la tendencia, y una curva al lado del visor compite con él.
+  4. Tocarlo abre `/glucose` ("‹ Comida" para volver; la comida en curso se conserva).
+  5. **VoiceOver**: "Glucosa del sensor: 135 mg/dL, estable, hace 3 minutos. No cambia la dosis. Ver el gráfico."
+- **Por qué no se confunde con la dosis**: (1) está en otro lugar: arriba del título, separada del visor por "Nueva comida", y se va al desplazar; (2) otra letra y otro tamaño: 17 px de sistema contra 48 px redondeada; (3) otro contenedor: ninguno, contra el bloque oscuro del visor; (4) siempre dice "Glucosa" y "mg/dL"; (5) nunca hay glucosa dentro del visor ni en el renglón de su cuenta.
+- **Prioridad**: Seguridad (define cómo convive la glucosa con una dosis sin confundirse). **Esfuerzo**: S.
+- **Depende de**: nada; se puede hacer en el Inicio de hoy y queda igual en Comida.
+- **Cambia**: decisiones #118 (la glucosa vuelve con alimentos cargados, en otra forma) y spec §6.9.
+
+### UX-56 — "Glucosa antes y después" en el detalle de la comida
+
+- **Pantallas y capturas**: el detalle de una comida, `scripts/ux-screens/out/revision-3-claro/26-comida-detalle-full.png` y `scripts/ux-screens/out/revision-3-oscuro/26-comida-detalle.png`. La sección no existe: lo que sigue es su diseño.
+- **Qué se observa**: el detalle dice qué comiste y cuánto te pusiste, pero no qué pasó después. Para saberlo hay que ir al gráfico, que solo guarda 24 h y no marca cuál comida es cuál.
+- **Por qué importa**: es la funcionalidad que define el camino B (análisis, 5.3, punto 1). Apple: resumí el mensaje principal de un gráfico y describilo en palabras, sin términos que opinen ("Avoid using subjective terms", [HIG, Charts](https://developer.apple.com/design/human-interface-guidelines/charts)).
+- **Propuesta**:
+  1. **Dónde**: en el detalle, entre el resumen oscuro y los alimentos, con 24 px de aire arriba. Título de sección "Glucosa antes y después" (20 px seminegrita) con un ⓘ: "Las lecturas de tu sensor desde 1 hora antes hasta 4 horas después de esta comida. Se guardan con la comida." Elijo un título que describe y no evalúa: "Cómo te fue" sirve como nombre de la funcionalidad, pero en pantalla sugiere un juicio (bien o mal) que la app no hace.
+  2. **El gráfico**, en una tarjeta, de 200 px de alto, con el mismo componente y las mismas reglas que el de 24 h: la **misma escala** (40 a 300 mg/dL, el techo sube de a 50), para que dos comidas se puedan comparar a ojo; la franja de 80 a 170; rojo debajo de 70; guías de 50 en 50; "mg/dL" arriba de los números; la línea cortada en los huecos de más de 30 minutos. Eje horizontal: **de la hora de la comida − 1 h a + 4 h**, con las horas enteras de Argentina ("12 h", "13 h"…), de 1 en 1. Se recorre con el dedo como el de 24 h, y es el mismo control ajustable para VoiceOver.
+  3. **La comida**, una línea vertical continua de 1,5 px en `accent` (no punteada: es *esta* comida) con su marca arriba (UX-57), sin link (ya estás en ella). Otra comida que caiga en la ventana lleva su marca normal, que abre esa comida.
+  4. **Debajo del gráfico, un renglón de datos** (15 px, los números en `ink` seminegrita tabular y el resto en `ink-soft`): "Al comer: **112** mg/dL · Más alta: **197** a las 14:20". "Al comer" es la lectura más cercana a la hora de la comida, a 15 minutos o menos; si no hay, no va. Si alguna lectura de la ventana está debajo de 70, se suma un segundo renglón: "● Más baja: **62** a las 16:40", con el punto en `glucose-low`. Nada más: sin promedios, sin "subiste 85", sin colores de bien o mal. Las cuentas (la más cercana, la más alta, la más baja) son de dibujo y van en `glucoseChart.ts`, como las de #105.
+  5. **VoiceOver**: la descripción del gráfico, en palabras: "Glucosa de 12:05 a 17:05: 20 lecturas, entre 98 y 197 mg/dL. Al comer, 112.".
+
+**Estados**:
+
+| Estado | Qué se ve |
+|---|---|
+| **Comida reciente** (no pasaron 4 h) | El eje va igual hasta + 4 h; la línea llega hasta la última lectura, con el punto de ahora; el resto queda con la franja y sin línea. Debajo del renglón de datos: "Se completa a las 17:05." (15 px `ink-soft`). Se actualiza sola cada 5 minutos, como el gráfico. |
+| **Datos incompletos** (algún hueco de más de 30 min) | La línea cortada y la punteada fina de los huecos de más de una hora (UX-36). Debajo: "Faltan lecturas entre las 14:10 y las 15:00." (con un solo hueco) o "Faltan lecturas en 3 tramos." (con más). |
+| **Sin lecturas** (sensor apagado, o una comida de antes de que se guarde la glucosa) | La tarjeta con su alto y, en el medio, "No hay lecturas guardadas de esta comida." (17 px `ink`). Sin explicación de por qué: no se sabe. |
+| **Comida con hora futura** (se permite, §6.6) | "Todavía no llegó la hora de esta comida." en lugar del gráfico. |
+| **Cargando** | Una forma gris del alto del gráfico, con "Cargando" para VoiceOver. |
+| **Falla la lectura** | Dentro de la tarjeta, "No se pudo cargar la glucosa." y "Reintentar" (secundario). El resto del detalle se ve igual. |
+| **Sin glucosa configurada** (otro usuario, #122) | La sección no aparece. |
+
+```
+  Hoy, 13:05                                 título (UX-66)
+  ┌ resumen oscuro ───────────────────┐
+  │ 80,8 g de HC                      │
+  │ Te aplicaste 5,5 unidades         │
+  │ Calculada: 5,39 unidades          │
+  │ Ratio: 1 unidad cada 15 g de HC   │
+  └───────────────────────────────────┘
+                                              24
+  Glucosa antes y después ⓘ                   20 px
+  ┌───────────────────────────────────┐
+  │ mg/dL          (🍴)               │
+  │ 250 ┄┄┄┄┄┄┄┄┄┄┄┃┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄  │
+  │ 200 ┄┄┄┄┄┄┄┄┄┄┄┃┄┄┄┄┄197┄┄┄┄┄┄┄┄  │
+  │ 170 ▒▒▒▒▒▒▒▒▒▒▒┃▒▒▒▒▒╱●╲▒▒▒▒▒▒▒▒▒  │
+  │ 100 ‾‾╲___●____┃__╱     ╲____     │
+  │  80 ▒▒▒▒▒▒▒▒▒▒▒┃▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒  │
+  │     12 h   13 h   14 h  15 h  16 h 17 h│
+  │ Al comer: 112 mg/dL · Más alta: 197 a las 14:20 │
+  └───────────────────────────────────┘
+                                              24
+  Lo que comiste
+  ┌ alimentos ┐ …
+```
+
+- **Prioridad**: Uso diario. **Esfuerzo**: M (la pantalla; el guardado de #121 es aparte, ver "Tandas").
+- **Depende de**: el guardado de #121 (migración, función y `rls-check`); UX-57 para la marca; UX-58 para los colores.
+- **Cambia**: spec §6.7 (el detalle) y §6.10 (el gráfico en otra ventana).
+
+### UX-57 — Marcas de comida que se tocan y abren la comida
+
+- **Pantallas y capturas**: el gráfico. `scripts/ux-screens/out/revision-3-claro/43-glucosa.png` (cuatro marcas apretadas a la izquierda), `scripts/ux-screens/out/revision-3-oscuro/45-glucosa-toque.png` y `scripts/ux-screens/out/revision-3-oscuro/43-glucosa.png` (dos marcas pisadas arriba a la derecha).
+- **Qué se observa**: cada comida es un círculo de 22 px con los cubiertos, que no se toca (UX-33: decisión de no tener link). Dos comidas cercanas se pisan y se lee un dibujo raro ("ΨΨ"). No hay forma de ir del gráfico a la comida.
+- **Por qué importa**: el camino B une la comida con su efecto; desde el gráfico, la pregunta natural es "¿qué comí acá?". Apple: cuando las marcas son chicas para el dedo, se agranda el área de toque ([HIG, Charts](https://developer.apple.com/design/human-interface-guidelines/charts)); 44 × 44 pt es el tamaño por defecto de un control ([HIG, Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility)). Ley de Fitts: los blancos chicos y pegados se erran ([Laws of UX](https://lawsofux.com/fittss-law/)).
+- **Propuesta**:
+  1. **Un carril de comidas** arriba del dibujo, de 32 px de alto, fuera del área que se recorre con el dedo (así tocar una marca nunca se confunde con recorrer la curva). Cada marca: círculo de 28 px (`accent-soft`, borde de 1,5 px `accent`, `Utensils` de 16 px en `accent`; el borde da 10,5:1 sobre `surface`), con un área de toque de 44 × 44. Debajo de cada marca, la línea punteada de 1 px en `line-strong` hasta el piso, como hoy. "mg/dL" va en la columna del eje, a la izquierda del carril.
+  2. **Tocar una marca abre esa comida** (`/history/:id`, con "‹ Glucosa" o "‹ Hoy" para volver). VoiceOver: "Comida de las 13:05: Milanesa, puré. Abrir." (la hora y los nombres, sin HC ni dosis).
+  3. **Comidas a menos de 32 px entre sí se agrupan** en una sola marca con el número ("2", 13 px seminegrita `accent`), centrada en el promedio de sus horas. Tocarla abre un globo (el de #111) con una fila de 44 px por comida: "13:05 · Milanesa, puré ›". Elegir una abre esa comida.
+  4. **Al recorrer con el dedo**, el nombre de la comida cercana sigue como hoy (los cubiertos con su hora, #105).
+  5. **Sin HC ni dosis en el gráfico** (se confirma #102, con su porqué): la dosis al lado de una curva de glucosa invita a leerla como "cuánto corregir", que es lo que la app no hace (regla 7, análisis 5.3); y los HC encima de la curva la llenan de números que compiten con la línea. En el gráfico, la comida se nombra; sus números están en la comida, a un toque.
+  6. La lectura de las marcas trae, además de `eaten_at`, el `id` y los nombres de los alimentos (para el globo y VoiceOver).
+- **Prioridad**: Uso diario. **Esfuerzo**: M.
+- **Depende de**: nada para el link; UX-56 le da sentido completo (abrir la comida y ver su curva).
+- **Cambia**: UX-33 (la marca pasa a tener link) y decisiones #102 (la consulta trae `id` y nombres) y #108 ("sin link al detalle").
+
+### UX-58 — La familia de colores de la glucosa
+
+- **Pantallas y capturas**: `scripts/ux-screens/out/revision-3-claro/43-glucosa.png`, `scripts/ux-screens/out/revision-3-claro/11-inicio-comida-guardada.png` (el verde de "guardado"), `scripts/ux-screens/out/revision-3-oscuro/42-inicio-glucosa.png` y `scripts/ux-screens/out/revision-3-oscuro/43-glucosa.png`.
+- **Qué se observa**: la franja (`range-line`, `#3F7A4C`) y el aviso de "Listo, guardada." (`success`, `#1E6B3C`) son el mismo verde a la vista (1,3:1 entre sí). Los tokens de la glucosa tienen nombres sueltos (`range`, `range-line`, `glucose-low`). En `src/index.css` el comentario de la franja todavía dice "70 to 180" (es 80 a 170 desde #119). En oscuro, el relleno de la curva chica se ve como un bloque verde.
+- **Por qué importa**: NN/g, heurística 4 (consistencia): un color tiene que querer decir una sola cosa ([NN/g](https://www.nngroup.com/articles/ten-usability-heuristics/)). El análisis (5.4) pide dos familias separadas.
+- **Propuesta**: los cuatro tokens de 2.3 (`glucose-line`, `glucose-range`, `glucose-range-line`, `glucose-low`), con sus valores en claro y oscuro, reemplazando a `range`, `range-line` y `glucose-low`; la franja en verde agua (`#2E7D73` / `#6CC3B4`; relleno `#DDEFEB` / `#18332F`); las reglas de 2.3; el comentario de `index.css` al día. En `CLAUDE.md` ("Estilos"), la excepción pasa a decir "la familia de la glucosa (`glucose-*`), solo en los gráficos". Si el verde de las apps del sensor te importa más que separarlo de "guardado", la alternativa es dejar el verde de hoy y cambiar solo los nombres.
+- **Prioridad**: Identidad. **Esfuerzo**: S.
+- **Depende de**: nada.
+- **Cambia**: decisiones #106 y #119 (el color y el nombre de los tokens, no lo que muestran), `CLAUDE.md` ("Estilos") y la revisión 1, §2.3.
+
+### UX-59 — Después de guardar, a Hoy, con la comida en la lista
+
+- **Pantallas y capturas**: `scripts/ux-screens/out/revision-3-claro/11-inicio-comida-guardada.png`.
+- **Qué se observa**: después de guardar, Inicio queda vacía con "Listo, guardada. 128,3 g de HC · te aplicaste 8,55 unidades." en un texto corrido que corta "te / aplicaste" entre dos renglones, y el link "Ver en el historial".
+- **Por qué importa**: NN/g, heurística 1 (que se vea lo que pasó): la comida guardada tiene que aparecer donde va a vivir. Cerrar el círculo comida → glucosa es el camino B.
+- **Propuesta**:
+  1. Al guardar, la app va a **Hoy** (reemplazando la entrada del historial del navegador, así "atrás" no vuelve a la comida vacía). Arriba de "Comidas de hoy", el aviso de éxito con el tilde: "**Listo, guardada.**" en un renglón y, debajo, "128,3 g de HC · te aplicaste **8,55 unidades**" (los números en la letra redondeada tabular, cada grupo con espacios que no se cortan). Si era una corrección, "Listo, corregida.".
+  2. La comida nueva entra en "Comidas de hoy" con el fundido de 200 ms y su marca en la curva. Sin "Ver en el historial": la fila está a la vista y abre el detalle.
+  3. El aviso se va al salir de Hoy. El de "no se pudo borrar la anterior" (ámbar) queda igual, en Hoy.
+  4. Si la comida tiene una fecha que no es de hoy, el aviso dice además "Está en el historial, el {día}." con el link "Ver" (`/history/:id`).
+- **Prioridad**: Uso diario. **Esfuerzo**: S.
+- **Depende de**: UX-53 y UX-54.
+- **Cambia**: spec §6.6 ("Después de guardar").
+
+### UX-60 — La cuenta en un globo, desde el número, y tarjetas de alimento más cortas
+
+- **Pantallas y capturas**: `scripts/ux-screens/out/revision-3-claro/05-inicio-items-full.png`, `scripts/ux-screens/out/revision-3-claro/06-inicio-ver-la-cuenta-full.png`, `scripts/ux-screens/out/revision-3-claro/27-comida-ver-la-cuenta.png`, `scripts/ux-screens/out/revision-3-oscuro/05-inicio-items.png`.
+- **Qué se observa**: cada tarjeta tiene un renglón solo para "› Ver la cuenta" (44 px). Con tres alimentos, la pantalla mide 1323 px y "Guardar comida" queda dos pantallas abajo. Al abrir la cuenta, cuatro renglones se insertan y empujan todo (`06-…-full.png`); en el visor, la cuenta lo agranda mientras está fijo y tapa más pantalla. La línea larga de la cuenta deja "100 g" solo en un renglón. Y la flecha es › en los alimentos y ⌄ en el visor.
+- **Por qué importa**: la regla de esta revisión: una explicación se abre encima, como un globo, sin correr la pantalla (ya decidido para el ⓘ en #111). Ley de proximidad: el control de la cuenta tiene que estar pegado al número que explica ([Laws of UX](https://lawsofux.com/law-of-proximity/)).
+- **Propuesta**:
+  1. **Los HC de cada alimento pasan a ser el botón de su cuenta**: "29,0 g de HC" (18 px seminegrita, como hoy) con un `ChevronDown` de 16 px `accent` a la derecha, todo un botón de 44 px de alto; para VoiceOver, "29,0 g de HC. Ver la cuenta de Alfajor de chocolate". Se va el renglón de "Ver la cuenta".
+  2. **La cuenta se abre en un globo** (el de #111, hasta 320 px de ancho), con la puntita hacia el número, debajo de él o arriba si no entra; las líneas en 15 px tabular, sin cortar una línea en el medio de un número (`text-balance`). Se cierra igual que el del ⓘ: con el mismo botón, tocando afuera o desplazando.
+  3. **El visor**: su ⌄ abre "Dosis = 128,3 ÷ 15 = 8,55 unidades" en el mismo globo, debajo del visor, sin agrandarlo.
+  4. **En el detalle de una comida**, lo mismo: los HC de cada alimento abren su cuenta en el globo (se va el renglón "Ver la cuenta").
+  5. **La pista de la unidad** ("1 alfajor = 50 g") queda debajo del campo, sola en su renglón (20 px en lugar de 44).
+  6. Cuánto se gana: Banana y Arroz pasan de 3 a 2 renglones (unos 52 px cada una); el alfajor, unos 24 px. Con tres alimentos, unos 130 px: el visor, el primer alimento entero y el segundo entran sin desplazar.
+- **Prioridad**: Uso diario. **Esfuerzo**: M (el globo ya existe; cambia dónde se abre).
+- **Depende de**: nada.
+- **Cambia**: decisiones #52 (la cuenta plegada pasa a un globo) y spec §6.6 y §6.7 ("Ver la cuenta").
+
+### UX-61 — El visor: números sobre la misma línea, aire arriba y nada asomando abajo
+
+- **Pantallas y capturas**: `scripts/ux-screens/out/revision-3-claro/05-inicio-items.png`, `scripts/ux-screens/out/revision-3-claro/08-inicio-advertencias.png`, `scripts/ux-screens/out/revision-3-claro/36-inicio-guardar-con-error.png`, `scripts/ux-screens/out/revision-3-oscuro/08-inicio-advertencias.png`.
+- **Qué se observa**: (1) "128,3 g" queda 2 a 4 px más arriba que la línea base de "8,55" y "unidades": cada columna se acomoda por su cuenta (`justify-between`), no por la línea base. (2) Con la pantalla desplazada, asoma media letra de "¿Cuándo?" justo debajo del visor (`08-…`, en claro y en oscuro): lo que pasa por debajo se corta en seco en el borde. (3) Con los dos "—", el de los hidratos es más corto y está más abajo que el de la dosis (`36-…`). (4) En las capturas el visor fijo toca el borde de arriba; en el iPhone queda pegado a la barra de estado.
+- **Por qué importa**: *Refactoring UI*: el texto grande al lado de uno chico se alinea por la línea base. Un texto cortado al lado de la dosis es ruido justo donde se lee el número más importante.
+- **Propuesta**: (1) las dos columnas con `items-baseline` en una grilla, así "128,3 g", "8,55" y "unidades" comparten la línea base; (2) detrás del visor fijo, una banda de `paper` de 8 px arriba y abajo (un `::before` con el fondo de la página, o `box-shadow: 0 -8px 0 8px var(--color-paper)`), así lo que pasa por debajo desaparece antes de llegar al borde; (3) los dos "—" del mismo ancho (1 em) y sobre la misma línea base que los números; (4) `top: calc(env(safe-area-inset-top) + 8px)`.
+- **Prioridad**: Pulido. **Esfuerzo**: S.
+- **Depende de**: nada.
+- **Cambia**: nada del spec.
+
+### UX-62 — "Me apliqué" sin el chip repetido de la calculada
+
+- **Pantallas y capturas**: `scripts/ux-screens/out/revision-3-claro/05-inicio-items-full.png`, `scripts/ux-screens/out/revision-3-claro/10-inicio-dosis-editada.png`.
+- **Qué se observa**: debajo de "Me apliqué [8,55 unidades]" van cuatro chips iguales: "8", "8,5", "9" y "8,55". El cuarto es la calculada, pero se ve como un valor más de la lapicera (solo VoiceOver dice "la dosis calculada"). Mientras el campo sigue a la calculada, el chip repite lo que dice el campo.
+- **Por qué importa**: la dosis tiene que leerse sin error: tres valores que se pueden marcar y uno que no, iguales a la vista, piden recordar una regla ([NN/g](https://www.nngroup.com/articles/ten-usability-heuristics/), heurísticas 4 y 6). Un número con dos decimales al lado de valores de lapicera invita a elegirlo como si se pudiera aplicar.
+- **Propuesta**: los chips son solo los de la lapicera ("8", "8,5", "9"). Cuando el campo **no** sigue a la calculada (tocaste un chip o tipeaste), aparece a la derecha de los chips un botón de texto "Volver a 8,55" (15 px `accent`, 44 px; para VoiceOver, "Volver a la dosis calculada, 8,55 unidades"), que hace lo mismo que el chip de hoy. Mientras el campo sigue a la calculada, no se ve.
+- **Prioridad**: Seguridad. **Esfuerzo**: S.
+- **Depende de**: nada.
+- **Cambia**: spec §6.6 ("Atajos de la lapicera") y decisiones #71 (el chip de la calculada).
+
+### UX-63 — La corrección en un aviso corto y "¿Cuándo?" en un renglón
+
+- **Pantallas y capturas**: `scripts/ux-screens/out/revision-3-claro/41-inicio-corrigiendo.png`, `scripts/ux-screens/out/revision-3-claro/05-inicio-items-full.png`, `scripts/ux-screens/out/revision-3-claro/09-inicio-cambiar-fecha.png`.
+- **Qué se observa**: el aviso de la corrección tiene tres frases y un link (190 px) y empuja el visor hasta la mitad de la pantalla. "¿Cuándo?" ocupa dos renglones para decir "Ahora · Cambiar".
+- **Por qué importa**: NN/g, heurística 8 (lo que no hace falta compite con lo que sí). Lo que se repite en cada corrección se aprende la primera vez.
+- **Propuesta**:
+  1. **Corrección**: el aviso neutro en un renglón y un link: "Corrigiendo la comida de hoy 17:39" (15 px) con un ⓘ ("Al guardar, reemplaza a la anterior. Se usan los valores de hoy de cada alimento.") y, a la derecha, "Cancelar" (botón de texto, 44 px). Lo que no se pudo traer sigue debajo, en ámbar, como hoy. Unos 100 px menos.
+  2. **¿Cuándo?**: un solo renglón de 44 px: "¿Cuándo?" (15 px `ink-soft`) y "Ahora" (17 px) a la izquierda, "Cambiar" a la derecha. Con "Cambiar", el campo de fecha y hora y "Usar ahora" como hoy.
+- **Prioridad**: Uso diario. **Esfuerzo**: S.
+- **Depende de**: nada.
+- **Cambia**: spec §6.6 ("Corregir una comida", el texto del aviso).
+
+### UX-64 — Buscador de alimentos: "Cancelar", sin la ayuda y con aire entre los grupos
+
+- **Pantallas y capturas**: `scripts/ux-screens/out/revision-3-claro/03-inicio-buscador.png`, `scripts/ux-screens/out/revision-3-claro/04-inicio-falta-rinde.png`, `scripts/ux-screens/out/revision-3-claro/39-inicio-buscador-pantalla-completa.png`.
+- **Qué se observa**: arriba a la derecha, dos cruces seguidas: la de borrar del campo (⌫) y la ✕ de cerrar, a 40 px una de otra. "Buscá por nombre o marca" repite lo que el campo ya invita a hacer. El título "Tabla de alimentos" va pegado a la última fila de "Tus alimentos" (la misma distancia que entre dos filas).
+- **Por qué importa**: ley de Jakob: en iOS, un buscador a pantalla completa se cierra con "Cancelar" a la derecha del campo ([Laws of UX](https://lawsofux.com/jakobs-law/)). Ley de proximidad: un grupo nuevo necesita más aire antes que entre sus filas.
+- **Propuesta**: (1) la ✕ pasa a ser el botón de texto "Cancelar" (17 px `accent`, 44 px), como en iOS; la cruz de borrar del campo queda; (2) sin "Buscá por nombre o marca": el texto del campo pasa a "Buscar por nombre o marca"; (3) 24 px antes de cada título de grupo y 8 después.
+- **Prioridad**: Pulido. **Esfuerzo**: S.
+- **Depende de**: nada.
+- **Cambia**: spec §6.6 ("Agregar alimento": la ✕ "Cerrar" y la ayuda).
+
+### UX-65 — El arranque de la comida más liviano: chips y sugerencias
+
+- **Pantallas y capturas**: `scripts/ux-screens/out/revision-3-claro/02-inicio-vacio.png`, `scripts/ux-screens/out/revision-3-claro/38-inicio-recientes.png`, `scripts/ux-screens/out/revision-3-oscuro/42-inicio-glucosa.png`.
+- **Qué se observa**: los seis recientes van en 17 px seminegrita con borde: cuatro renglones de chips que pesan casi como el título y empujan "A esta hora comiste" debajo de la barra. La sugerencia es un texto corrido: "Ayer 18:10 · Yogur bebible de frutilla, Pan lactal integral · 45,5 g de HC" en tres renglones cortados donde caen. El rótulo "Agregar alimento" arriba del campo repite lo que dicen el título y el campo.
+- **Por qué importa**: *Refactoring UI*: la jerarquía se hace bajando el peso de lo secundario, no subiendo lo importante. Un texto corrido obliga a leerlo entero para encontrar la hora o los HC.
+- **Propuesta**:
+  1. **Chips**: 15 px, peso medio, 40 px de alto visible con área de 44 (el `min-h-11` queda); se ven unos dos renglones en lugar de cuatro.
+  2. **Sugerencias**, en dos renglones dentro de la tarjeta: arriba, "Ayer 18:10" (15 px seminegrita) y, a la derecha, "45,5 g de HC" (15 px `ink-soft`, tabular); abajo, los alimentos en 15 px `ink`, cortados con "…" en un renglón. "Repetir" a la derecha, centrado en la tarjeta.
+  3. Sin el rótulo "Agregar alimento": el campo ya dice "Buscar alimento" (para VoiceOver el botón sigue diciendo "Buscar alimento").
+- **Prioridad**: Pulido. **Esfuerzo**: S.
+- **Depende de**: nada.
+- **Cambia**: spec §6.6 ("Recientes" y "A esta hora comiste", la forma).
+
+### UX-66 — Historial y detalle: días con mayúscula, la fecha como título y renglones sin palabras sueltas
+
+- **Pantallas y capturas**: `scripts/ux-screens/out/revision-3-claro/25-historial-hoy-ayer-full.png`, `scripts/ux-screens/out/revision-3-claro/26-comida-detalle-full.png`, `scripts/ux-screens/out/revision-3-oscuro/26-comida-detalle.png`.
+- **Qué se observa**: (1) los días empiezan en minúscula ("jueves 26/11"), al lado de "Hoy" y "Ayer" en mayúscula. (2) El detalle se titula "Comida", que no dice nada, y la fecha va chica debajo. (3) "Calculada: 8,55 unidades · Ratio: 1 unidad cada 15 g de HC" deja "HC" solo en el segundo renglón. (4) En el resumen, "Te aplicaste **8,55 unidades**" lleva "unidades" en el mismo tamaño que el número, cuando en el visor y en la lista va chico. (5) "1 × unidad de 50 g" se lee raro.
+- **Por qué importa**: coherencia (el mismo dato, igual en todos lados) y "cada elemento se gana su lugar".
+- **Propuesta**: (1) el día, con mayúscula inicial cuando empieza un renglón ("Jueves 26/11"); en una frase sigue en minúscula ("la comida del jueves 26/11"); (2) el título del detalle es la fecha: "Hoy, 17:39" (28 px), sin "Comida"; para VoiceOver, "Comida de hoy, 17:39"; (3) en el resumen, "Calculada: 8,55 unidades" y "Ratio: 1 unidad cada 15 g de HC" en dos renglones; (4) "Te aplicaste" en 17 px, el número en 36 px (`text-4xl` de la escala nueva) y "unidades" en 17 px, sobre la misma línea base; (5) "1 unidad de 50 g" (y "0,5 unidad de 50 g", "2 unidades de 50 g").
+- **Prioridad**: Pulido. **Esfuerzo**: S.
+- **Depende de**: nada.
+- **Cambia**: spec §6.7 (el título del detalle y el texto de la cantidad en unidades).
+
+### UX-67 — Mis alimentos: el buscador y la lista a la vista, sin instrucciones
+
+- **Pantallas y capturas**: `scripts/ux-screens/out/revision-3-claro/12-alimentos.png`, `scripts/ux-screens/out/revision-3-claro/13-alimentos-todos.png`, `scripts/ux-screens/out/revision-3-claro/14-alimentos-busqueda.png`, `scripts/ux-screens/out/revision-3-claro/15-alimentos-sin-resultados.png`.
+- **Qué se observa**: la mitad de arriba son dos párrafos de instrucciones ("Los alimentos que guardaste. Buscá uno para…", "Sacale una foto a la tabla nutricional…") y dos botones grandes; la lista, que es la pantalla, está plegada detrás de "Ver todos los alimentos (8)". Sin resultados, no hay ninguna salida (en Inicio sí: "Agregar con una foto", "Agregar a mano").
+- **Por qué importa**: Krug, *Don't Make Me Think*: las instrucciones que nadie lee se sacan. NN/g, heurística 9: un "no hay resultados" tiene que ofrecer qué hacer.
+- **Propuesta**:
+  1. Arriba: el título "Mis alimentos" y debajo, **el buscador** (campo de 48 px con la lupa, "Buscar en mis alimentos").
+  2. Debajo, en un renglón: "Con foto" (secundario, con la cámara) y "A mano" (suave, con +), de 48 px y mitad de ancho cada uno. Se van los dos párrafos.
+  3. **La lista, a la vista**, en orden alfabético, en una tarjeta con separadores; cada fila: el nombre (17 px) y la marca (15 px `ink-soft`) a la izquierda, y a la derecha **los HC en columna**: "58,0 g" (17 px seminegrita tabular) con "cada 100 g" (13 px `ink-soft`) debajo; en los que se cocinan, "cada 100 g crudo". Se va "Ver todos los alimentos".
+  4. **Sin resultados**: "No hay alimentos que coincidan con “milanesa”." y los dos botones de Inicio: "Agregar con una foto" y "Agregar a mano" (con lo buscado como nombre).
+- **Prioridad**: Uso diario. **Esfuerzo**: M.
+- **Depende de**: nada.
+- **Cambia**: spec §6.5 ("La pantalla") y la decisión de la etapa 7 que plegó la lista (#62).
+
+### UX-68 — Detalle del alimento: "Editar" arriba, los datos en una ficha y los HC por unidad
+
+- **Pantallas y capturas**: `scripts/ux-screens/out/revision-3-claro/16-alimento-tabla.png`, `scripts/ux-screens/out/revision-3-claro/17-alimento-cocido.png`, `scripts/ux-screens/out/revision-3-claro/18-alimento-unidad.png`, `scripts/ux-screens/out/revision-3-claro/19-alimento-falta-rinde.png`.
+- **Qué se observa**: los datos van como frases sueltas ("Se come tal cual.", "1 alfajor = 50 g."), y "Editar" es un botón grande que compite con "Usar en una comida". Para saber cuántos HC tiene un alfajor hay que hacer la cuenta.
+- **Por qué importa**: ley de Jakob: en iOS, "Editar" va arriba a la derecha. Los HC de una unidad son lo que la persona necesita con un producto cerrado.
+- **Propuesta**:
+  1. Arriba, en un renglón: "‹ Mis alimentos" a la izquierda y "Editar" (botón de texto `accent`, 44 px) a la derecha. Se va el botón grande.
+  2. Debajo del nombre y la marca, **una ficha** (tarjeta con filas de 44 px, el rótulo en 15 px `ink-soft` a la izquierda y el dato en 17 px a la derecha, tabular): "Cada 100 g · **58,0 g de HC**" (o "Cada 100 g crudo"), "Al cocinarlo · 100 g rinden 260 g" o "Se cocina · No", "1 alfajor · **50 g = 29,0 g de HC**", "Nota · De la panadería del barrio".
+  3. **Los HC de una unidad** son una cuenta nueva (peso de la unidad × HC cada 100 g ÷ 100): va en `src/domain/dose/` (regla 2), con tests, y se muestra con `formatCarbs`.
+  4. Debajo de la ficha, "Usar en una comida" (principal) y, al final, "Archivar alimento".
+- **Prioridad**: Uso diario. **Esfuerzo**: M (por la cuenta con tests).
+- **Depende de**: nada.
+- **Cambia**: spec §6.5 ("Detalle del alimento").
+
+### UX-69 — Formulario del alimento: cuánto rinde, siempre a la vista si se cocina
+
+- **Pantallas y capturas**: `scripts/ux-screens/out/revision-3-claro/21-alimento-editar-full.png`, `scripts/ux-screens/out/revision-3-claro/22-alimento-agregar-a-mano-full.png`, `scripts/ux-screens/out/revision-3-claro/34-alimento-rinde-raro.png`.
+- **Qué se observa**: "Cuánto rinde al cocinarlo" está dentro de "Más opciones". Al elegir "Sí" se abre solo, pero se puede plegar y esconder un dato sin el que el alimento no se puede usar en una comida.
+- **Por qué importa**: NN/g, heurística 5 (prevenir el error): lo que hace falta no se esconde detrás de "opciones".
+- **Propuesta**: con "¿Se cocina antes de comer?" en "Sí", la tarjeta "Cuánto rinde al cocinarlo" va justo después de los HC, fuera de "Más opciones". "Más opciones" queda para la marca, la nota y el peso por unidad. Mover la marca al lado del nombre no lo recomiendo: el alta a mano se hace corta (UX-24) y la marca es opcional.
+- **Prioridad**: Uso diario. **Esfuerzo**: S.
+- **Depende de**: nada.
+- **Cambia**: spec §6.3 (el orden del formulario).
+
+### UX-70 — Confirmaciones con los botones uno debajo del otro
+
+- **Pantallas y capturas**: `scripts/ux-screens/out/revision-3-claro/20-alimento-archivar.png` (los botones cortados: "Archivar / alimento", "No / archivar"), `scripts/ux-screens/out/revision-3-claro/28-comida-borrar.png`.
+- **Qué se observa**: en "Archivar", los dos botones van uno al lado del otro y el texto se corta en dos renglones. "Borrar" entra de casualidad. Las otras confirmaciones ("Revisá antes de guardar", el ratio) ya van una debajo de la otra.
+- **Por qué importa**: coherencia; y un texto partido en un botón destructivo se lee peor.
+- **Propuesta**: todas las confirmaciones con los dos botones uno debajo del otro, de ancho completo: primero el destructivo ("Archivar alimento", "Borrar comida", en `danger`) y debajo el que no hace nada ("No archivar", "No borrar", secundario). El foco, como hoy.
+- **Prioridad**: Pulido. **Esfuerzo**: S.
+- **Depende de**: nada.
+- **Cambia**: nada del spec.
+
+### UX-71 — Configuración: el ratio en una frase de un renglón y la unidad dentro de los campos
+
+- **Pantallas y capturas**: `scripts/ux-screens/out/revision-3-claro/29-configuracion-full.png`, `scripts/ux-screens/out/revision-3-oscuro/29-configuracion.png`.
+- **Qué se observa**: la frase del ratio se parte en dos renglones ("1 unidad de insulina cada" / campo ancho / "g de HC"), con un campo de 255 px para un número de dos cifras. Los números van en 17 px normal, cuando en la comida van en 20 px seminegrita redondeada. Las alertas llevan la unidad en el rótulo, entre paréntesis ("(unidades)", "(g)"); en la comida va dentro del campo.
+- **Por qué importa**: coherencia; el ratio es el número que cambia todas las dosis y tiene que verse como un número de la app.
+- **Propuesta**: (1) el ratio en un renglón: "1 unidad cada [ 15 ] g de HC", con un campo de 5,5 rem (unos 94 px) y el número en 20 px seminegrita redondeada; "de insulina" sale (la tarjeta se llama "Tu ratio"); con letra agrandada, la frase pasa a dos renglones; (2) las alertas: "Dosis máxima" con "unidades" dentro del campo y "Gramos por alimento" con "g" dentro, campos de 11 rem como en la comida; (3) la pantalla se abre desde Hoy (UX-53), con "‹ Hoy" arriba.
+- **Prioridad**: Pulido. **Esfuerzo**: S.
+- **Depende de**: UX-53 para el punto 3.
+- **Cambia**: spec §6.8 (rótulos y la frase).
+
+### UX-72 — Una escala de tamaños y espacios sin valores sueltos
+
+- **Pantallas y capturas**: `scripts/ux-screens/out/revision-3-claro/42-inicio-glucosa.png` (la glucosa en 38 px), `scripts/ux-screens/out/revision-3-claro/26-comida-detalle.png` (la dosis aplicada en 32 px), `scripts/ux-screens/out/revision-3-claro/45-glucosa-toque.png` (los 12 px de la más alta y la más baja), `scripts/ux-screens/out/revision-3-claro/02-inicio-vacio.png` (20 px entre el campo y los recientes).
+- **Qué se observa**: en el código, `text-4xl` y `text-3xl` (que no están en la escala de `src/index.css` y salen de Tailwind: 38,25 y 31,9 px), `text-[11px]` en la barra, 12 px en el gráfico, y `gap-5` (20 px) en cuatro lugares, entre secciones que en otras pantallas tienen 16.
+- **Por qué importa**: *Refactoring UI*: una escala corta y cerrada es lo que hace que todo se vea de la misma app.
+- **Propuesta**: la escala de 2.4 (con `text-2xs` de 11 px y `text-4xl` redefinido a 36 px) y la de 2.5; `gap-5` pasa a `gap-6` (24 px) entre secciones; los números chicos del gráfico, a 11 px (como los bordes de la franja).
+- **Prioridad**: Pulido. **Esfuerzo**: S.
+- **Depende de**: nada.
+- **Cambia**: decisiones #114 (12 a 11 px) y la revisión 1, §2.4.
+
+### UX-73 — Los mismos datos se escriben igual en toda la app
+
+- **Pantallas y capturas**: `scripts/ux-screens/out/revision-3-claro/27-comida-ver-la-cuenta.png` ("75,0 g HC" al lado de "75,0 g de HC"; "250 g cocido" y "250 g cocidos"), `scripts/ux-screens/out/revision-3-claro/15-alimentos-sin-resultados.png` (comillas rectas), `scripts/ux-screens/out/revision-3-claro/40-inicio-repetir.png`.
+- **Qué se observa**: la última línea de cada cuenta dice "g HC" y todo lo demás "g de HC"; la cantidad dice "250 g cocidos" y la cuenta "250 g cocido"; hay comillas rectas ("milanesa"), angulares («nombre») y dobles en distintos mensajes.
+- **Por qué importa**: NN/g, heurística 4: el mismo dato, igual en todos lados.
+- **Propuesta**: siempre "g de HC"; "cocidos" en plural cuando son gramos ("250 g cocidos", "100 g crudos rinden 260 g cocidos"); comillas tipográficas “ ” en todos los textos (`src/lib/errors.ts`, `breakdown.ts`, `mealCopy.ts` y las pantallas). El test de palabras (`plainWords.test.ts`) puede vigilar que no queden comillas rectas.
+- **Prioridad**: Pulido. **Esfuerzo**: S.
+- **Depende de**: nada.
+- **Cambia**: textos de spec §6.5 a §6.7 (sin cambiar qué se muestra).
+
+### UX-74 — Gráfico sin lecturas: sin el selector de período
+
+- **Pantallas y capturas**: `scripts/ux-screens/out/revision-3-claro/44-glucosa-sin-lecturas.png`.
+- **Qué se observa**: sin ninguna lectura en 24 h, el selector "3 h · 6 h · 12 h · 24 h" sigue a la vista y se puede tocar, pero no cambia nada.
+- **Por qué importa**: un control que no hace nada pide un toque inútil (NN/g, heurística 8).
+- **Propuesta**: sin lecturas en las 24 h, el selector no se muestra y el mensaje sube. Con lecturas en 24 h pero no en el período elegido, sí (ahí sirve para pasar a uno más largo).
+- **Prioridad**: Pulido. **Esfuerzo**: S.
+- **Depende de**: nada.
+- **Cambia**: spec §6.10 ("Sin lecturas").
+
+### Lo que consideré y no recomiendo
+
+- **Una quinta pestaña "Glucosa"**: más barata, pero separa la comida de su efecto (UX-53).
+- **La glucosa fija junto al visor, o adentro**: la pondría al lado del número que más hay que cuidar. El renglón de UX-55 se va al desplazar.
+- **Una curva chica en cada fila del historial**: en 333 px corta los nombres de los alimentos y, sin escala, dos curvas no se pueden comparar. La curva vive en el detalle, con su escala.
+- **HC o dosis en las marcas del gráfico**: ver UX-57, punto 5.
+- **El valor actual en rojo debajo de 70** (#87 dice sin colores en el valor): la curva, al lado, ya se pone roja; un número rojo en Hoy se parece a una alarma, y la app no las da.
+- **Un color para "alto"**: ver 2.3.
+- **Quitar el visor del resumen del detalle**: el resumen oscuro dice que esos números son la dosis de esa comida; con la curva debajo, el contraste entre los dos lenguajes ayuda.
+- **"Guardar comida" fijo abajo**: obligaría a pasar por "Me apliqué" sin verlo. Que el botón esté después de la dosis aplicada es lo que hace que se revise antes de guardar; con UX-60, queda más cerca.
+
+---
+
+## 4. Flujos
+
+Toques sin contar el tipeo; "pantallas" cuenta las vistas distintas por las que pasa (el buscador a pantalla completa cuenta como una).
+
+### 4.1 Cargar una comida con dos alimentos (uno en gramos y uno en unidades) y guardarla
+
+- **Hoy**: abrir (Inicio) → tocar el buscador (1) → tipear → elegir Arroz (2) → 250 → "+ Agregar alimento" (3) → tipear → elegir Alfajor (4) → 1 (ya en Unidades) → desplazar → "Guardar comida" (5). **5 toques, 2 pantallas** (Inicio y el buscador). Con un reciente, 4.
+- **Con las propuestas**: abrir (Hoy) → tocar el buscador de Hoy (1) → tipear → elegir Arroz (2) → la app pasa a Comida con el foco en la cantidad → 250 → "+ Agregar alimento" (3) → elegir Alfajor (4) → 1 → "Guardar comida" (5, con menos desplazamiento por UX-60) → vuelve a Hoy con la comida en la lista y su marca en la curva. **5 toques, 3 pantallas**. Si iOS no abre el teclado al pasar de Hoy a Comida, un toque más en la cantidad (a probar en el iPhone).
+
+### 4.2 Agregar un alimento nuevo con la foto de la etiqueta
+
+- **Hoy (desde Alimentos)**: Alimentos (1) → "Agregar con una foto" (2) → la cámara (3) → la foto (4) → revisar → "Guardar" (5). **5 toques.**
+- **Con las propuestas**: igual, con "Con foto" arriba de la lista (UX-67). **5 toques.** Desde la comida, igual que hoy ("Con foto" al lado del buscador), y vuelve a Comida.
+
+### 4.3 Encontrar qué comiste ayer a la noche y cuánto te aplicaste
+
+- **Hoy**: Historial (1) → "Ayer" ya abierto: la fila con la hora y la dosis a la derecha. **1 toque.** Ver cómo te fue: Inicio → recuadro → "12 h" o "24 h" → buscar la hora: 3 o 4 toques más, y solo dentro de las 24 h.
+- **Con las propuestas**: Historial (1) → la fila. **1 toque.** Cómo te fue: tocar la fila (2) → "Glucosa antes y después", sin límite de días.
+
+### 4.4 Corregir una cantidad mal tipeada
+
+- **Antes de guardar**: tocar el campo (1; todo el número queda seleccionado, UX-15) → tipear. **1 toque**, igual con las propuestas.
+- **Ya guardada, de hoy**: hoy, Historial (1) → la fila (2) → "Corregir" (3) → el campo (4) → "Guardar comida" (5). Con las propuestas, desde Hoy: la fila (1) → "Corregir" (2) → el campo (3) → "Guardar comida" (4). **Un toque menos.**
+
+### 4.5 Cambiar el ratio
+
+- **Hoy**: Configuración (1) → el campo (2) → tipear → "Guardar" (3) → "Cambiar el ratio" (4). **4 toques.**
+- **Con las propuestas**: Hoy (1, si no estás ahí) → el engranaje (2) → el campo (3) → "Guardar" (4) → "Cambiar el ratio" (5). **Un toque más**, aceptable para algo que se hace pocas veces y conviene que no esté a mano.
+
+---
+
+## 5. A probar en el iPhone
+
+1. **El teclado al pasar de Hoy a Comida** (UX-53, UX-54): al elegir un alimento desde el buscador de Hoy, que el foco caiga en la cantidad y el teclado se abra. iOS solo abre el teclado si el foco se da dentro del mismo toque: el cambio de pantalla tiene que dibujarse de una vez (`flushSync`) antes del `focus()`. Si no se abre, recomiendo dejarlo así (un toque más en el campo) antes que mover el buscador fuera de Hoy.
+2. **El renglón de glucosa en Comida** (UX-55): que se vaya por arriba al desplazar y nunca quede pegado al visor; con letra agrandada, que pase a dos renglones sin cortar el número.
+3. **El carril de comidas** (UX-57): tocar una marca con el pulgar sin recorrer la curva por error, y que el globo de las agrupadas no lo tape la barra.
+4. **Recorrer la curva de Hoy** (UX-54) sin que la pantalla se desplace de costado, y desplazarla hacia arriba con el dedo sobre el gráfico.
+5. **"Glucosa antes y después"** (UX-56) con una comida recién guardada: que se complete sola a medida que llegan lecturas.
+6. **La cuenta en un globo** (UX-60): que se abra con el primer toque en la app instalada, que no lo tape el teclado mientras se tipea una cantidad y que VoiceOver la lea después del número.
+7. **El visor fijo** (UX-61): los 8 px debajo de la barra de estado y la isla, en la app instalada, y que no asome texto cortado.
+8. **El verde agua al sol** (UX-58): que los bordes de la franja se distingan de las guías grises en claro.
+9. **La barra de cuatro pestañas** con el punto de Comida, y "Hoy" marcado en Configuración, el gráfico y el detalle abierto desde Hoy.
+10. **Letra agrandada** en Hoy: la tarjeta de glucosa y "Comidas de hoy" sin pisarse.
+11. **Modo oscuro** de toda la pantalla Hoy, con la tarjeta de glucosa sobre `paper`.
+
+---
+
+## 6. Fuentes consultadas
+
+Leídas para esta revisión el 2026-11-28:
+
+- **Apple Human Interface Guidelines**: [Tab bars](https://developer.apple.com/design/human-interface-guidelines/tab-bars) (en su versión JSON): "Use a tab bar to support navigation, not to provide actions"; pocas pestañas, rótulos de una palabra, no esconder la barra ni deshabilitar pestañas; los indicadores, solo para lo importante. [Charts](https://developer.apple.com/design/human-interface-guidelines/charts) (JSON): no exigir interacción para lo crítico; agrandar el área de toque de marcas chicas; describir el gráfico sin términos que opinen; no depender solo del color. [Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility) (JSON): 44 × 44 pt por defecto y 28 × 28 como mínimo; 4,5:1 hasta 17 pt; 17 pt de texto por defecto y 11 como mínimo; "Reducir movimiento".
+- **WCAG 2.2** ([W3C](https://www.w3.org/TR/WCAG22/)): 1.4.1, 1.4.3, 1.4.4, 1.4.11, 2.4.11 y 2.5.8 (24 × 24 px como mínimo; 2.5.5, 44 × 44 en el nivel AAA).
+- **NN/g**, [10 Usability Heuristics](https://www.nngroup.com/articles/ten-usability-heuristics/).
+- **Laws of UX**: [Fitts](https://lawsofux.com/fittss-law/), [proximidad](https://lawsofux.com/law-of-proximity/); citadas sin releer: [región común](https://lawsofux.com/law-of-common-region/), [Jakob](https://lawsofux.com/jakobs-law/).
+- **Steven Hoober**, ["How Do Users Really Hold Mobile Devices?"](https://www.uxmatters.com/mt/archives/2013/02/how-do-users-really-hold-mobile-devices.php) (UXmatters): 49 % con una mano, 36 % sostenido con una y tocando con la otra, 15 % con las dos; el autor aclara (2017) que sus dibujos de alcance del pulgar no son confiables y que se toca más el centro que las esquinas.
+- **ISMP**, lista de abreviaturas propensas a error: el link redirige a [ECRI](https://home.ecri.org/blogs/ismp-resources/list-of-error-prone-abbreviations), cuya página no muestra la tabla; no pude releerla. La app ya escribe "unidades" (UX-02) y ninguna propuesta lo cambia.
+- Citadas como marco, sin releer: FDA, [*Applying Human Factors and Usability Engineering to Medical Devices*](https://www.fda.gov/regulatory-information/search-fda-guidance-documents/applying-human-factors-and-usability-engineering-medical-devices); Adam Wathan y Steve Schoger, *Refactoring UI*; Steve Krug, *Don't Make Me Think*.
+
+---
+
+## Tandas sugeridas
+
+Cada tanda en una sesión nueva, con el ciclo que corresponda (CLAUDE.md, "Ciclo por funcionalidad").
+
+| Tanda | Qué | Propuestas | Ciclo | Depende de |
+|---|---|---|---|---|
+| **1. Guardar la glucosa de cada comida (#121)** | Migración (con RLS y `rls-check`), función y tarea, **sin pantalla**. Va primero porque la glucosa de cada comida se guarda solo desde que esto existe: cada día de demora son comidas sin "antes y después" para siempre. | — (es el paso 3 de M11, la parte de base) | Planner (cómo se guarda, qué pasa al borrar o corregir la comida), implementer, tester y reviewer; a `prod` antes de mergear | — |
+| **2. Coherencia y colores** | Textos, escalas, confirmaciones, el visor, los colores de la glucosa y "Me apliqué" | UX-58, UX-61, UX-62, UX-64, UX-65, UX-66, UX-70, UX-72, UX-73, UX-74 | Implementer (UX-62 toca un atajo de la dosis: reviewer) | — |
+| **3. Glucosa antes y después** (la pantalla de #121) | La sección en el detalle y las marcas que abren la comida | UX-56, UX-57 | Implementer y reviewer (lecturas nuevas; sin cálculo) | Tanda 1 (datos) y UX-58 |
+| **4. Navegación y Hoy** | Las pestañas, Hoy, el renglón de glucosa en Comida, volver a Hoy al guardar, Configuración desde Hoy, la corrección corta | UX-53, UX-54, UX-55, UX-59, UX-63, UX-71 | Implementer y reviewer; spec y decisiones al día | Tandas 2 y 3 (Hoy usa el carril y los colores) |
+| **5. La comida y Alimentos** | La cuenta en un globo, Mis alimentos, el detalle del alimento, el formulario | UX-60, UX-67, UX-68, UX-69 | Implementer, tester (UX-68 suma una cuenta en `src/domain/dose/`) y reviewer | — |
+
+- **"Cómo te fue" (#121) va partido**: la base en la tanda 1, la pantalla en la tanda 3. La tanda 3 puede ir antes que la 4 porque el detalle de la comida existe hoy y no depende de la navegación nueva.
+- Si querés algo visible pronto mientras se acumulan datos, UX-55 (el renglón de glucosa en la comida) se puede adelantar a la tanda 2: es chico y funciona igual en el Inicio de hoy.
+- Verificación de cada tanda con `--solo` de los estados que cambian; para Hoy y "antes y después" hacen falta estados nuevos en `scripts/ux-screens/` (con lecturas inventadas, como `inicio-glucosa`): `hoy`, `hoy-sin-glucosa`, `comida-glucosa` (reciente, completa, con hueco y sin lecturas) y `glucosa-comidas-juntas`.
+
+---
+
+## Lo que eligió el usuario
+
+2026-11-28: **todas las propuestas, de UX-53 a UX-74.** No descartó ninguna. Se hacen en las tandas sugeridas, en ese orden y cada una en una sesión nueva (ver `docs/plan.md`, M11):
+
+1. Guardar la glucosa de cada comida (#121), sin pantalla.
+2. Coherencia y colores: UX-58, UX-61, UX-62, UX-64, UX-65, UX-66, UX-70, UX-72, UX-73 y UX-74.
+3. Glucosa antes y después: UX-56 y UX-57.
+4. Navegación y Hoy: UX-53, UX-54, UX-55, UX-59, UX-63 y UX-71.
+5. La comida y Alimentos: UX-60, UX-67, UX-68 y UX-69.
+
+Para UX-58 quedó el verde agua, no la alternativa de cambiar solo los nombres.
