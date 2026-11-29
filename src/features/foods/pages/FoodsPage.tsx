@@ -1,4 +1,4 @@
-import { PencilLine, Plus, Search } from 'lucide-react'
+import { Plus, Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { LoadingShapes } from '../../../components/LoadingShapes.tsx'
@@ -15,8 +15,9 @@ import { newFoodNameState } from '../newFoodName.ts'
 /**
  * "Mis alimentos" (`/foods`, spec §6.5, UX-67): the title, the search, "Con
  * foto" and "A mano" side by side, and the whole list in sight, which the
- * search narrows down. Without matches, adding the food with a photo or by
- * hand (with what was searched as the name), as in the search of Comida.
+ * search narrows down. Without matches, only the message: "Con foto" and
+ * "A mano" are already above, and "A mano" opens the new food with what
+ * was searched as its name.
  */
 export function FoodsPage() {
   const foods = useFoods()
@@ -75,6 +76,7 @@ export function FoodsPage() {
         />
         <Link
           to="/foods/new"
+          state={trimmed === '' ? undefined : newFoodNameState(trimmed)}
           aria-label="Agregar a mano"
           className={`${button.soft} min-w-0 flex-1`}
         >
@@ -87,22 +89,7 @@ export function FoodsPage() {
         foods.data.length === 0 ? (
           <p>Todavía no guardaste alimentos.</p>
         ) : results.length === 0 ? (
-          <div className="flex flex-col gap-3">
-            <p role="status">{`No hay alimentos que coincidan con “${trimmed}”.`}</p>
-            <PhotoPickerButton
-              label="Agregar con una foto"
-              variant="secondary"
-              onFile={openLabel}
-            />
-            <Link
-              to="/foods/new"
-              state={newFoodNameState(trimmed)}
-              className={button.secondary}
-            >
-              <PencilLine aria-hidden="true" className="shrink-0" />
-              Agregar a mano
-            </Link>
-          </div>
+          <p role="status">{`No hay alimentos que coincidan con “${trimmed}”.`}</p>
         ) : (
           <FoodList foods={results} />
         )

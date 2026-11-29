@@ -93,7 +93,7 @@ describe('the breakdown of spec §8.3, line by line', () => {
       cooking_factor: 2.6,
     } as const
     expect(foodLines(food)).toEqual([
-      '78,0 g de HC cada 100 g en crudo',
+      '78,0 g de HC cada 100 g crudos',
       '100 g crudos rinden 260 g cocidos',
     ])
     expect(lines(rice)).toEqual([
@@ -216,14 +216,14 @@ describe('itemCalculationLines, grams', () => {
 
 describe('foodCarbsLine', () => {
   it.each([2.6, null, 0])(
-    'raw_cooked says "en crudo", with or without a factor (%s)',
+    'raw_cooked says "crudos", with or without a factor (%s)',
     (factor) => {
       const food = {
         state: 'raw_cooked',
         carbs_per_100g: 78,
         cooking_factor: factor,
       } as const
-      expect(foodCarbsLine(food)).toBe('78,0 g de HC cada 100 g en crudo')
+      expect(foodCarbsLine(food)).toBe('78,0 g de HC cada 100 g crudos')
     },
   )
 
@@ -239,7 +239,7 @@ describe('foodCarbsLine', () => {
 
   it('rounds for display only', () => {
     expect(foodCarbsLine({ state: 'raw_cooked', carbs_per_100g: 72.25 })).toBe(
-      '72,3 g de HC cada 100 g en crudo',
+      '72,3 g de HC cada 100 g crudos',
     )
   })
 })
@@ -277,14 +277,14 @@ describe('foodYieldLine', () => {
         carbs_per_100g: 78,
         cooking_factor: null,
       }),
-    ).toEqual(['78,0 g de HC cada 100 g en crudo'])
+    ).toEqual(['78,0 g de HC cada 100 g crudos'])
     expect(
       foodLines({
         state: 'raw_cooked',
         carbs_per_100g: 50,
         cooking_factor: 1e307,
       }),
-    ).toEqual(['50,0 g de HC cada 100 g en crudo'])
+    ).toEqual(['50,0 g de HC cada 100 g crudos'])
   })
 })
 
@@ -511,7 +511,7 @@ describe('foodCarbsLine: bordes', () => {
       carbs_per_100g: 78,
       cooking_factor: 0,
     } as const
-    expect(foodLines(food)).toEqual(['78,0 g de HC cada 100 g en crudo'])
+    expect(foodLines(food)).toEqual(['78,0 g de HC cada 100 g crudos'])
   })
 })
 
@@ -629,7 +629,7 @@ const savedAlfajor: SavedMealItem = {
 describe('savedItemLines: the breakdown of spec §8.3, saved', () => {
   it('rice (raw, eaten cooked)', () => {
     expect(savedItemLines(savedRice)).toEqual([
-      '78,0 g de HC cada 100 g en crudo',
+      '78,0 g de HC cada 100 g crudos',
       '100 g crudos rinden 260 g cocidos',
       'Cocido: 78,0 × 100 ÷ 260 = 30,0 g de HC cada 100 g',
       '250 g cocidos × 30,0 ÷ 100 = 75,0 g de HC',
@@ -703,7 +703,7 @@ describe('savedItemLines: does not calculate again', () => {
     expect(
       savedItemLines({ ...savedRice, carbs_per_100g: 80, cooking_factor: 2.5 }),
     ).toEqual([
-      '80,0 g de HC cada 100 g en crudo',
+      '80,0 g de HC cada 100 g crudos',
       '100 g crudos rinden 250 g cocidos',
       'Cocido: 80,0 × 100 ÷ 250 = 30,0 g de HC cada 100 g',
       '250 g cocidos × 30,0 ÷ 100 = 75,0 g de HC',
@@ -720,7 +720,7 @@ describe('savedItemLines: does not calculate again', () => {
         carbs_g: (250 * (50 / 1e307)) / 100,
       }),
     ).toEqual([
-      '50,0 g de HC cada 100 g en crudo',
+      '50,0 g de HC cada 100 g crudos',
       'Cocido: 0,0 g de HC cada 100 g',
       '250 g cocidos × 0,0 ÷ 100 = 0,0 g de HC',
     ])

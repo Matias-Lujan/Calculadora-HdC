@@ -135,9 +135,9 @@ export function unitLine(
   return `1 ${label} = ${formatUserNumber(weight.value)} g`
 }
 
-/** The label of the carbs field: "en crudo" when the food is cooked. */
+/** The label of the carbs field: "crudos" when the food is cooked. */
 export function carbsLabel(state: Food['state'] | null): string {
-  return state === 'raw_cooked' ? 'HC cada 100 g, en crudo' : 'HC cada 100 g'
+  return state === 'raw_cooked' ? 'HC cada 100 g crudos' : 'HC cada 100 g'
 }
 
 /**

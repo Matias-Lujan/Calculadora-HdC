@@ -399,13 +399,13 @@ describe('carbsLine', () => {
     )
   })
 
-  it('con fibra, la resta entre paréntesis; en crudo, lo dice', () => {
+  it('con fibra, la resta entre paréntesis; crudos, lo dice', () => {
     const texts = { ...filled(fiberLabel), fiber: '3' }
     expect(carbsLine(texts, fiberLabel)).toBe(
       '(38 − 3) × 100 ÷ 50 = 70,0 g de HC cada 100 g',
     )
     expect(carbsLine({ ...texts, state: 'raw_cooked' }, fiberLabel)).toBe(
-      '(38 − 3) × 100 ÷ 50 = 70,0 g de HC cada 100 g en crudo',
+      '(38 − 3) × 100 ÷ 50 = 70,0 g de HC cada 100 g crudos',
     )
   })
 

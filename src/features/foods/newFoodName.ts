@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
-// "Agregar a mano" when the search of Mis alimentos finds nothing (spec
-// §6.5, UX-67): the new food starts with what was searched as its name. It
+// "A mano" in Mis alimentos with text in the search (spec §6.5, UX-67): the
+// new food starts with what was searched as its name. It
 // is not for the meal (src/lib/mealHandoff.ts), so saving and cancelling
 // stay in Mis alimentos. The navigation state survives a reload, so it
 // enters as `unknown` and is validated here.

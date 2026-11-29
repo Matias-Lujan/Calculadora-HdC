@@ -18,7 +18,8 @@ type Props = {
 /**
  * The detail of a food (spec §6.5, UX-17, UX-68), in plain words (§14 #52):
  * the name, a card with its data (the carbs every 100 g, how it is eaten,
- * its unit with its carbs and its note), "Usar en una comida" and, at the
+ * its unit with its carbs and its note; "Al cocinarlo" with the "Falta
+ * cuánto rinde" mark when it is missing), "Usar en una comida" and, at the
  * end, "Archivar alimento". "Editar" is at the top, in FoodDetailPage. It
  * does not show the source, the reference code or the original description.
  * Only a copy from the reference table says where it came from.
@@ -55,19 +56,16 @@ export function FoodDetail({ food }: Props) {
             <dd
               className={`min-w-0 text-right text-base tabular-nums break-words ${row.strong ? 'font-semibold' : ''}`}
             >
-              {row.value}
+              {row.value ?? <MissingFactorBadge />}
             </dd>
           </div>
         ))}
       </dl>
 
       {needsCookingFactor(food.state, food.cooking_factor) && (
-        <div className="flex flex-col items-start gap-1">
-          <MissingFactorBadge />
-          <p className="text-sm">
-            Cargá cuánto rinde al cocinarlo para poder usarlo en una comida.
-          </p>
-        </div>
+        <p className="text-sm">
+          Cargá cuánto rinde al cocinarlo para poder usarlo en una comida.
+        </p>
       )}
 
       {action === 'use' && (

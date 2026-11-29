@@ -801,7 +801,7 @@ describe('carbsLabel', () => {
   it.each([
     [null, 'HC cada 100 g'],
     ['as_eaten', 'HC cada 100 g'],
-    ['raw_cooked', 'HC cada 100 g, en crudo'],
+    ['raw_cooked', 'HC cada 100 g crudos'],
   ] as const)('%s → %j', (state, label) => {
     expect(carbsLabel(state)).toBe(label)
   })

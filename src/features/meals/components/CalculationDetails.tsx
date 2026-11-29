@@ -73,7 +73,10 @@ export function ChevronOpen({
 
 /**
  * The lines of a calculation in the bubble (UX-60): 15 px, tabular, and a
- * line is never cut in the middle of a number (balanced).
+ * line is never cut in the middle of a number (balanced). The "=" is glued
+ * to the numbers on both sides with no-break spaces, so a line never starts
+ * (or ends) with it: "Cocido: 78,0 × 100 ÷ 260 = 30,0 g de HC cada 100 g"
+ * breaks elsewhere (UX-73).
  */
 export function CalculationBubble({
   id,
@@ -98,7 +101,7 @@ export function CalculationBubble({
     >
       {lines.map((line, index) => (
         <p key={index} className="text-balance">
-          {line}
+          {line.replaceAll(' = ', ' = ')}
         </p>
       ))}
     </Bubble>

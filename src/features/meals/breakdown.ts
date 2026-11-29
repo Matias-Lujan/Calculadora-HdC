@@ -77,13 +77,13 @@ export function ratioText(carbRatioGPerUnit: number): string {
 
 /**
  * The carbs of the food: "20,2 g de HC cada 100 g", or "78,0 g de HC cada
- * 100 g en crudo" for a food eaten cooked.
+ * 100 g crudos" for a food eaten cooked.
  */
 export function foodCarbsLine(
   food: Pick<Food, 'state' | 'carbs_per_100g'>,
 ): string {
   const carbs = `${formatCarbs(food.carbs_per_100g)} g de HC cada 100 g`
-  return food.state === 'as_eaten' ? carbs : `${carbs} en crudo`
+  return food.state === 'as_eaten' ? carbs : `${carbs} crudos`
 }
 
 /**

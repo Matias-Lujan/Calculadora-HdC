@@ -13,7 +13,7 @@ import type { Food } from '../../lib/foods.ts'
 
 /**
  * The carbs of a food, in the list of foods (UX-67): "78,0 g" and, under it,
- * "cada 100 g", or "cada 100 g crudo" for a food eaten cooked.
+ * "cada 100 g", or "cada 100 g crudos" for a food eaten cooked.
  */
 export function foodKeyFigure(food: Pick<Food, 'state' | 'carbs_per_100g'>): {
   amount: string
@@ -21,25 +21,26 @@ export function foodKeyFigure(food: Pick<Food, 'state' | 'carbs_per_100g'>): {
 } {
   return {
     amount: `${formatCarbs(food.carbs_per_100g)} g`,
-    rest: food.state === 'raw_cooked' ? 'cada 100 g crudo' : 'cada 100 g',
+    rest: food.state === 'raw_cooked' ? 'cada 100 g crudos' : 'cada 100 g',
   }
 }
 
 /** A row of the card of the detail: its label and its value. */
 export type FoodDetailRow = {
   label: string
-  value: string
+  /** null: how much it yields is missing (the "Falta cuánto rinde" mark). */
+  value: string | null
   /** The carbs go in bold. */
   strong: boolean
 }
 
 /**
  * The rows of the card of the detail (spec §6.5, UX-68): the carbs every
- * 100 g ("Cada 100 g crudo" for a food eaten cooked), how it is eaten ("Se
+ * 100 g ("Cada 100 g crudos" for a food eaten cooked), how it is eaten ("Se
  * cocina · No", or how much it yields cooked), its unit with its carbs
  * ("1 alfajor · 50 g = 29,0 g de HC"; the weight exact) and its note. A food
- * eaten cooked without how much it yields has no row about it: the detail
- * shows the "Falta cuánto rinde" mark instead. Only a food eaten as it is
+ * eaten cooked without how much it yields has the row "Al cocinarlo" with
+ * no value: the detail shows the "Falta cuánto rinde" mark in it. Only a food eaten as it is
  * shows its unit, the only one that can go in a meal in units (spec §6.6).
  */
 export function foodDetailRows(
@@ -55,14 +56,16 @@ export function foodDetailRows(
 ): FoodDetailRow[] {
   const rows: FoodDetailRow[] = [
     {
-      label: food.state === 'raw_cooked' ? 'Cada 100 g crudo' : 'Cada 100 g',
+      label: food.state === 'raw_cooked' ? 'Cada 100 g crudos' : 'Cada 100 g',
       value: `${formatCarbs(food.carbs_per_100g)} g de HC`,
       strong: true,
     },
   ]
   if (food.state === 'as_eaten') {
     rows.push({ label: 'Se cocina', value: 'No', strong: false })
-  } else if (food.cooking_factor !== null) {
+  } else if (food.cooking_factor === null) {
+    rows.push({ label: 'Al cocinarlo', value: null, strong: false })
+  } else {
     const cooked = cookedGramsPer100gRaw(food.cooking_factor)
     rows.push({
       label: 'Al cocinarlo',

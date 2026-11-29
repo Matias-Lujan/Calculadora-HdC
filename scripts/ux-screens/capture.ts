@@ -1170,7 +1170,7 @@ function buildStates(
     {
       name: 'alimento-foto',
       description:
-        'Agregar con una foto sin una foto elegida: lo que queda de la pantalla intermedia, que solo se ve si se abre por URL o se recarga (desde «Con foto» y «Agregar con una foto» se abre directo la cámara o la galería, UX-16; el script no elige fotos).',
+        'Agregar con una foto sin una foto elegida: lo que queda de la pantalla intermedia, que solo se ve si se abre por URL o se recarga (desde «Con foto» se abre directo la cámara o la galería, UX-16; el script no elige fotos).',
       run: async (page) => {
         await go(page, '/foods/label')
         await page.getByText('Sacar o elegir la foto').waitFor()

@@ -44,7 +44,7 @@ describe('foodKeyFigure', () => {
   it('eaten cooked: in raw', () => {
     expect(foodKeyFigure(rice)).toEqual({
       amount: '78,0 g',
-      rest: 'cada 100 g crudo',
+      rest: 'cada 100 g crudos',
     })
   })
 
@@ -116,7 +116,7 @@ describe('foodDetailRows', () => {
 
   it('eaten cooked: in raw, and how much it yields', () => {
     expect(texts(foodDetailRows(rice))).toEqual([
-      'Cada 100 g crudo · 78,0 g de HC',
+      'Cada 100 g crudos · 78,0 g de HC',
       'Al cocinarlo · 100 g rinden 260 g',
     ])
   })
@@ -125,7 +125,7 @@ describe('foodDetailRows', () => {
     expect(
       texts(foodDetailRows({ ...rice, unit_weight_g: 50, unit_label: 'x' })),
     ).toEqual([
-      'Cada 100 g crudo · 78,0 g de HC',
+      'Cada 100 g crudos · 78,0 g de HC',
       'Al cocinarlo · 100 g rinden 260 g',
     ])
   })
@@ -136,9 +136,10 @@ describe('foodDetailRows', () => {
     )
   })
 
-  it('eaten cooked without how much it yields: no row (the mark shows)', () => {
-    expect(texts(foodDetailRows({ ...rice, cooking_factor: null }))).toEqual([
-      'Cada 100 g crudo · 78,0 g de HC',
+  it('eaten cooked without how much it yields: "Al cocinarlo" without a value (the mark shows)', () => {
+    expect(foodDetailRows({ ...rice, cooking_factor: null })).toEqual([
+      { label: 'Cada 100 g crudos', value: '78,0 g de HC', strong: true },
+      { label: 'Al cocinarlo', value: null, strong: false },
     ])
   })
 })

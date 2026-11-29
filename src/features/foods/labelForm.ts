@@ -307,7 +307,7 @@ function carbsPer100g(
  * The live line of the carbs per 100 g (spec §6.1: the code does the math
  * and shows it): "38 × 100 ÷ 50 = 76,0 g de HC cada 100 g", with the fiber
  * "(38 − 3) × 100 ÷ 50 = …", per 100 g with fiber "78 − 3 = 75,0 g de HC
- * cada 100 g", and " en crudo" for a food that is cooked. The typed numbers
+ * cada 100 g", and " crudos" for a food that is cooked. The typed numbers
  * as typed, the result with 1 decimal. null while a number is missing or
  * not valid, and per 100 g without fiber (there is nothing to compute).
  */
@@ -335,7 +335,7 @@ export function carbsLine(
   } else {
     return null
   }
-  const raw = texts.state === 'raw_cooked' ? ' en crudo' : ''
+  const raw = texts.state === 'raw_cooked' ? ' crudos' : ''
   return `${math} = ${formatCarbs(result)} g de HC cada 100 g${raw}`
 }
 
