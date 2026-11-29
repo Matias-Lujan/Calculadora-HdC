@@ -2,12 +2,14 @@ import { FunctionsHttpError } from '@supabase/supabase-js'
 import { z } from 'zod'
 import { GlucoseError, UnauthorizedError } from '../../lib/errors.ts'
 import { supabase } from '../../lib/supabase.ts'
+import { mealWindow } from './glucoseChart.ts'
 import { glucoseSuccessSchema } from '../../../supabase/functions/glucose-latest/contract.ts'
 import {
   glucoseErrorSchema,
   type GlucoseReading,
   listedMealSchema,
-  mealTimeSchema,
+  mealMarkSchema,
+  type MealMark,
   recentMealSchema,
   savedGlucoseReadingSchema,
   type SavedGlucoseReading,
@@ -311,20 +313,56 @@ export async function fetchGlucoseDay(): Promise<SavedGlucoseReading[]> {
 }
 
 /**
- * When each meal of the last 24 hours was eaten (not deleted), oldest
- * first, for the marks of the chart (spec §6.10). Only the time: the chart
- * shows neither carbs nor doses.
+ * The saved readings of the window of a meal (UX-56, #121): from 1 hour
+ * before it to 4 hours after, both ends included, oldest first. They are
+ * kept with the meal (#123), so they are there after the 24 hours too. At
+ * most about 20 graph points and 60 live readings.
  */
-export async function fetchDayMealTimes(): Promise<string[]> {
+export async function fetchMealGlucose(
+  eatenAt: string,
+): Promise<SavedGlucoseReading[]> {
+  const { start, end } = mealWindow(Date.parse(eatenAt))
   const { data, error } = await supabase
-    .from('meals')
-    .select('eaten_at')
-    .is('deleted_at', null)
-    .gte('eaten_at', dayStart())
-    .order('eaten_at', { ascending: true })
+    .from('glucose_readings')
+    .select('measured_at, mgdl')
+    .gte('measured_at', new Date(start).toISOString())
+    .lte('measured_at', new Date(end).toISOString())
+    .order('measured_at', { ascending: true })
   if (error) throw error
-  return z
-    .array(mealTimeSchema)
-    .parse(data as unknown)
-    .map((meal) => meal.eaten_at)
+  return z.array(savedGlucoseReadingSchema).parse(data as unknown)
+}
+
+/**
+ * The meals (not deleted, with items) eaten from `from` on and, if `to` is
+ * given, up to it (both included), oldest first, for the marks of a glucose
+ * chart (spec §6.10, UX-57): the time, the id and the names of the foods,
+ * never carbs nor doses (#102). The items come in any order.
+ */
+async function fetchMealMarks(from: string, to?: string): Promise<MealMark[]> {
+  let query = supabase
+    .from('meals')
+    .select('id, eaten_at, meal_items!inner(position, food_name)')
+    .is('deleted_at', null)
+    .gte('eaten_at', from)
+  if (to !== undefined) query = query.lte('eaten_at', to)
+  const { data, error } = await query.order('eaten_at', { ascending: true })
+  if (error) throw error
+  return z.array(mealMarkSchema).parse(data as unknown)
+}
+
+/** The meals of the last 24 hours, for the marks of the chart (spec §6.10). */
+export function fetchDayMealMarks(): Promise<MealMark[]> {
+  return fetchMealMarks(dayStart())
+}
+
+/**
+ * The meals of the window of a meal (UX-56), itself included, for the
+ * marks of its chart.
+ */
+export function fetchMealMarksAround(eatenAt: string): Promise<MealMark[]> {
+  const { start, end } = mealWindow(Date.parse(eatenAt))
+  return fetchMealMarks(
+    new Date(start).toISOString(),
+    new Date(end).toISOString(),
+  )
 }

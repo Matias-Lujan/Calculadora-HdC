@@ -701,3 +701,72 @@ No se rompió nada alrededor en los estados capturados, en claro ni en oscuro.
 
 - Al desplazar Inicio con la comida cargada, que lo que pasa por debajo del visor se desvanezca (no un corte seco ni una franja visible), en claro y en oscuro, y que debajo de la isla queden los 8 px.
 - Con la letra más grande (Ajustes > Pantalla > Tamaño del texto), que el visor pase a una columna y que los HC de cada alimento no queden partidos (punto 1 de arriba).
+
+---
+
+## Verificación de la tanda 3
+
+2026-11-28, sobre los cambios sin commitear de `mejora-repensar-app` (UX-56 y UX-57; spec §6.7 y §6.10, decisiones #127 y #128). Antes: `scripts/ux-screens/out/revision-3-claro/` y `revision-3-oscuro/` (43, 45 y 26) y `tanda-m11-2-claro/43-glucosa.png`. Después: `scripts/ux-screens/out/tanda-m11-3-claro/` y `tanda-m11-3-oscuro/` (26, 43, 45 y de 49 a 53).
+
+**Un problema del script impide ver tres estados.** En `scripts/ux-screens/capture.ts`, línea 1658 (`fakeMealGlucose`), el detalle se lee con `.maybeSingle()`, que en un GET pide un **arreglo** y elige la fila del lado del cliente. El script espera un objeto (`'id' in body`), así que no cambia la hora de la comida ni guarda `mealId`, y las marcas caen a las comidas reales del usuario de demo. Resultado: de 49 a 52 el detalle es la comida real de "Hoy, 19:29", con otra comida real a la misma hora ("2"), y las lecturas inventadas quedan corridas respecto de la ventana. En 50 y 51 no se ven la bajada debajo de 70, la marca de otra comida, la punteada del hueco ni una comida completa: las dos muestran una sola lectura, a las 18:35. Arreglo: tomar `Array.isArray(body) ? body[0] : body`, cambiar `eaten_at` ahí y devolver el arreglo. Después, volver a correr `--solo comida-glucosa-reciente,comida-glucosa-completa,comida-glucosa-hueco,comida-glucosa-sin-lecturas` en los dos modos. 49 (reciente) y 52 (sin lecturas) sirven igual, porque la ventana real coincide con lo que tenían que mostrar.
+
+| Propuesta y estado | Resultado | Qué se ve |
+|---|---|---|
+| UX-57: carril y marca | **Cumplido** | Carril de 32 px arriba del dibujo, con "mg/dL" en la columna del eje y alineado con "300"; marcas de 28 px, `accent-soft` con borde `accent`, y la línea punteada hasta el piso (`43-glucosa.png`, `45-glucosa-toque.png`, claro y oscuro). Ya no se pisan: antes eran "ΨΨ" y "ΨΨΨ" (`tanda-m11-2-claro/43-glucosa.png`). Contrastes con los hex de `index.css`: el borde da 10,6:1 sobre `surface` (oscuro 8,6:1), el "2" en `accent` sobre `accent-soft` da 8,6:1 (oscuro 7,0:1) y la punteada `line-strong` da 4,1:1 sobre `surface`. Todo pasa el 3:1 de [WCAG 1.4.11](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html). |
+| UX-57: agrupadas y globo | **Cumplido** | "2" en lugar de los cubiertos; al tocarla, el globo centrado en la marca con "06:35 · Milanesa, Puré ›" y "06:55 · Flan ›", con filas de unos 44 px (`53-glucosa-comidas-juntas.png`, claro y oscuro). Ver el problema 6. |
+| UX-57: el dedo y el carril | **Cumplido** | El valor marcado ("166 mg/dL") va sobre el carril, y la marca "2", que no queda debajo, sigue a la vista (`45-glucosa-toque.png`). |
+| UX-57: sin HC ni dosis | **Cumplido** | Ni en las marcas ni en el globo. |
+| UX-57: tocar abre la comida, "‹ Glucosa", VoiceOver | **Sin captura** | Las comidas de 53 son inventadas (sus ids no existen) y el script no abre un detalle desde una marca. Va a "A probar en el iPhone". |
+| UX-56: lugar, título, ⓘ y aire | **Cumplido** | Entre el resumen oscuro y los alimentos, con unos 24 px arriba y abajo; "Glucosa antes y después" con su ⓘ (`49-comida-glucosa-reciente-full.png`). |
+| UX-56: el gráfico (escala, franja, eje de −1 h a +4 h) | **Parcial** | Están la escala de 40 a 300, la franja y las horas "19 h" a "23 h" de 1 en 1, sin la hora actual al final. Pero el dibujo mide 130 px, porque los 200 px incluyen el carril y los márgenes: la escala queda en "300, 250, 170, 80" (200, 150 y 100 pierden el número) y una subida de 106 a 194 ocupa 44 px (`49-…`). Ver el problema 2. |
+| UX-56: la comida como línea continua | **Parcial** | En `49-…` su línea se ve **punteada**: la comida real está agrupada con otra a la misma hora, y la punteada gris de la otra se dibuja encima de la continua `accent`. Ver el problema 1. |
+| UX-56: renglón de datos | **Cumplido, con un resto** | "Al comer: **148** mg/dL · Más alta: **194** a las 20:10" en 15 px, con los números en `ink` seminegrita (`49-…`). Ver el problema 4. |
+| Estado: comida reciente | **Cumplido** | La línea hasta la última lectura con el punto de ahora, el resto con la franja y sin línea, y "Se completa a las 23:29." (`49-…`, claro y oscuro). |
+| Estado: datos incompletos | **Sin verificar** (script) | Aparece el texto "Faltan lecturas entre las 18:35 y las 20:35." (`51-comida-glucosa-hueco.png`), pero no el caso pedido (un hueco en medio de una curva). |
+| Estado: completa, con "● Más baja" y otra comida | **Sin verificar** (script) | `50-comida-glucosa-completa.png` muestra lo mismo que 51. |
+| Estado: sin lecturas | **Cumplido** | La tarjeta de 200 px con "No hay lecturas guardadas de esta comida." centrado, en 17 px `ink`, en claro y en oscuro (`52-…`). |
+| Estado: sin glucosa configurada | **Cumplido** | El usuario de demo sin sensor no ve la sección (`26-comida-detalle.png`, igual que antes). |
+| Estados: hora futura, cargando, falla | **Sin captura** | El script no tiene estados para ellos. |
+
+**Lo que hay que corregir**, por importancia:
+
+1. **La línea de esta comida tiene que verse continua siempre** (Uso diario, S). Hoy, si otra comida cae muy cerca, su punteada tapa la continua, y la comida del detalle no se distingue de las demás (`49-comida-glucosa-reciente.png`). En `GlucoseChart.tsx`, dibujar primero las punteadas de las otras comidas y al final la línea `accent` de esta comida (o no dibujar una punteada a menos de 3 px de ella). En el globo de las agrupadas, su fila va sin flecha, como ya resolvió #128.
+2. **Un gráfico más alto en el detalle** (Uso diario, S; cambia lo resuelto en #127, "mide 200 px con el carril"). En la propuesta, los 200 px eran el dibujo. Con 130 px de dibujo, la escala queda en 300, 250, 170, 80 (intervalos raros) y la curva, que es justo lo que la sección viene a mostrar, queda aplastada. Propuesta: `CHART_HEIGHT = 280` en `MealGlucose.tsx` (dibujo de 248 px y área de la curva de unos 210). Así vuelve el "200" (a 24 px de "170", la distancia mínima que ya usa el gráfico) y la subida de 106 a 194 pasa de 44 a 71 px. La forma de "Cargando" y los mensajes sin lecturas y de error van con el mismo alto.
+3. **El gráfico y el texto tienen que decir lo mismo** (Pulido, S). En `49-…` la curva lleva "106" en chico (la más baja de la ventana, que el texto no nombra), mientras que el "194" de la más alta, que el texto sí nombra, no aparece porque está cerca del punto de ahora. Además, el "106" cae sobre el borde de abajo de la franja. Propuesta: en el gráfico de una comida, sin los números de la más alta y la más baja sobre la curva (los dice el texto, en 15 px); solo un punto de 2,5 px en la más alta y, si hay, en la más baja debajo de 70 (rojo). El gráfico de 24 h los conserva.
+4. **Un dato por renglón, con su unidad** (Pulido, S). "Al comer: 148 mg/dL · Más alta: 194 a las 20:10" mide unos 312 px: a 375 px de ancho (iPhone SE, mini) o con la letra agrandada, se corta en "a las" / "20:10" y la hora queda separada de su número. Además, solo el primer dato lleva "mg/dL". Propuesta: tres renglones parejos, siempre en el mismo orden, con 4 px entre ellos: "Al comer: **148** mg/dL", "Más alta: **194** mg/dL a las 20:10" y "● Más baja: **62** mg/dL a las 16:40". Así "Más baja" deja de ser la excepción con su propio renglón.
+5. **El punto de ahora, solo si la lectura es de ahora** (Pulido, S). En `50-…` y `51-…` (una comida reciente con el sensor sin lecturas desde hace 2 horas, un caso real) el aro grande gris de "ahora" queda a la izquierda, a las 18:35, y se lee como algo raro al principio del gráfico. Propuesta: en el gráfico de una comida, el punto grande solo si la última lectura tiene 15 minutos o menos; si no, un punto común. Y el texto, con el borde de ahora: "Faltan lecturas desde las 18:35." en lugar de "entre las 18:35 y las 20:35" (las 20:35 no es una lectura, es la hora actual).
+6. **La marca agrupada, unida a sus líneas** (Pulido, S). En `43-glucosa.png` el "4" queda en el medio de dos punteadas separadas por 23 px, sin tocar ninguna: flota. Propuesta: debajo de una marca agrupada, un trazo horizontal de 1 px `line-strong` al pie del carril, de la primera a la última línea del grupo, con la marca apoyada en él (como un corchete ┬). Si las líneas están a menos de 4 px, no hace falta.
+7. **Una sola lectura** (Pulido, S). En `50-…` dice "Más alta: **108** a las 18:35" con una sola lectura en la ventana. Propuesta: con una sola lectura, "Una sola lectura: **108** mg/dL a las 18:35.".
+
+Lo que no se rompió: el gráfico de 24 h y el de 6 h con el dedo se ven como antes, salvo el carril, en claro y en oscuro (`43-…`, `45-…`); el detalle sin glucosa es el mismo (`26-…`). En oscuro, la franja verde agua y las marcas se separan bien de la curva (`tanda-m11-3-oscuro/49-…`, `53-…`).
+
+**A probar en el iPhone** (versión de prueba de la rama, con una comida guardada y la glucosa configurada):
+
+- Tocar una marca del gráfico de 24 h: abre la comida, y "‹ Glucosa" vuelve al gráfico en 24 h. Desde el gráfico de una comida, la marca de otra: "‹ Comida de hoy, 13:05" vuelve a la primera.
+- Tocar una marca con el pulgar sin marcar la curva por error, y recorrer la curva sin abrir una comida.
+- El globo de las agrupadas: que no lo tape la barra, que se cierre al tocar afuera y al desplazar, y que su puntita apunte al "2".
+- En el detalle, desplazar la página con el dedo apoyado sobre el gráfico: que la página baje (el gráfico no tiene que "atrapar" el desplazamiento vertical).
+- Una comida recién guardada: que la curva se complete sola cada 5 minutos, con la app abierta y al volver a ella.
+- VoiceOver: "Comida de las 13:05: Milanesa, Puré. Abrir.", "2 comidas: 13:05 y 13:25. Elegir una." y la descripción del gráfico de la comida.
+- Con la letra más grande: el renglón de datos (problema 4) y las filas del globo.
+
+### Verificación de los arreglos de la tanda 3
+
+2026-11-28. Después: `scripts/ux-screens/out/tanda-m11-3b-claro/` y `tanda-m11-3b-oscuro/` (43, 49 a 53) y `tanda-m11-3b-mini/` ("iPhone 13 Mini", 375 px: 49 y 50). Con el script arreglado, los cuatro estados del detalle muestran lo que tienen que mostrar.
+
+| Arreglo | Resultado | Qué se ve |
+|---|---|---|
+| Script (`fakeMealGlucose`) | **Cumplido** | La comida pasa a "Hoy, 15:03", con su marca, la de otra comida 2 h 30 min después, la bajada debajo de 70 y el hueco (`50-…`, `51-…`). |
+| 1. Línea de esta comida continua | **Cumplido** | Continua y en `accent`; la de la otra comida, punteada y gris (`50-comida-glucosa-completa.png`, claro y oscuro). |
+| 2. Gráfico más alto | **Cumplido** | Tarjeta de 280 px con la escala 300, 250, 200, 170, 80; la subida se lee (`49-…`, `50-…`). Sin lecturas, la tarjeta tiene el mismo alto (`52-…`). |
+| 3. Gráfico y texto dicen lo mismo | **Cumplido** | Sin números sobre la curva; un punto en la más alta (16:18) y el tramo rojo de la más baja (`50-…`). |
+| 4. Un dato por renglón, con su unidad | **Cumplido, con un resto** | "Al comer: **116** mg/dL", "Más alta: **194** mg/dL a las 16:18", "● Más baja: **54** mg/dL a las 18:18", enteros también a 375 px (`tanda-m11-3b-mini/50-…`). El resto: el "●" corre "Más baja" unos 12 px a la derecha de los otros dos renglones (ver abajo). |
+| 5. Punto de ahora y "Faltan lecturas desde" | **Sin captura; está en el código** | Ningún estado tiene una comida reciente con el sensor parado. `GlucoseChart.tsx` (líneas 420 a 428) deja el punto grande solo con la lectura al día, y `glucose.ts:179` arma "Faltan lecturas desde las 18:35.". El hueco interior dice bien "Faltan lecturas entre las 16:03 y las 17:18." (`51-…`). |
+| 6. Marca agrupada unida a sus líneas | **Cumplido** | El "4" apoyado en un corchete que une sus líneas (`43-glucosa.png`); el "2" de dos comidas pegadas, sin corchete. |
+| 7. Una sola lectura | **Sin captura; está en el código** | `MealGlucose.tsx:121`, "Una sola lectura: …". |
+
+**Lo que queda** (Pulido, S): el "●" de "Más baja" desalinea el renglón. Los tres datos tienen que empezar en la misma columna: recomiendo colgar el punto en el margen (posición absoluta, 12 px a la izquierda del texto, dentro de los 16 px de relleno de la tarjeta), así el texto de los tres renglones queda alineado y el punto sigue marcando el renglón del bajo.
+
+Nada más empeoró: el gráfico de 24 h y el globo de las agrupadas se ven como en la primera vuelta, en claro y en oscuro (`43-…`, `53-…`).
+
+**A probar en el iPhone**: lo de la lista de arriba, más una comida reciente con el sensor apagado un rato (el punto chico y "Faltan lecturas desde las…").

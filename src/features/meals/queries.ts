@@ -14,15 +14,18 @@ import { foodsKeys } from '../../lib/foods.ts'
 import { clearMealDraftOf } from '../../lib/mealDraftStorage.ts'
 import {
   deleteMeal,
-  fetchDayMealTimes,
+  fetchDayMealMarks,
   fetchGlucoseDay,
   fetchMeal,
+  fetchMealGlucose,
+  fetchMealMarksAround,
   fetchLatestGlucose,
   fetchMealsPage,
   fetchRecentMeals,
   fetchReferenceFoods,
   saveMeal,
 } from './api.ts'
+import { mealWindow } from './glucoseChart.ts'
 import { nextMealsOffset, withoutMeal } from './history.ts'
 import type { MealToSave, MealsPage, SavedMealResult } from './types.ts'
 
@@ -32,9 +35,14 @@ export const mealsKeys = {
   detail: (id: string) => ['meals', 'detail', id] as const,
   // The last meals, for the shortcuts of an empty Inicio (spec §6.6).
   recent: ['meals', 'recent'] as const,
-  // The times of the meals of the last 24 hours, for the marks of the
-  // glucose chart (spec §6.10): saving or deleting a meal reads them again.
+  // The meals of the last 24 hours, for the marks of the glucose chart
+  // (spec §6.10, UX-57): saving or deleting a meal reads them again. It is
+  // also the prefix of the ones around a meal (glucoseMarksAround), so
+  // deleting a meal reads those again too.
   glucoseMarks: ['meals', 'glucose-marks'] as const,
+  // The meals of the window of a meal, for the marks of its chart (UX-56).
+  glucoseMarksAround: (eatenAt: string) =>
+    ['meals', 'glucose-marks', 'around', eatenAt] as const,
 }
 
 // Outside mealsKeys.all on purpose: saving a meal invalidates that prefix,
@@ -223,6 +231,8 @@ export const glucoseKeys = {
   // The saved readings of the last 24 hours, for the chart and the small
   // curve of the glucose card on Home (spec §6.9 and §6.10).
   day: ['glucose', 'day'] as const,
+  // The saved readings of the window of a meal (UX-56), by its time.
+  meal: (eatenAt: string) => ['glucose', 'meal', eatenAt] as const,
 }
 
 /** How often the glucose is read again while Inicio is in sight. */
@@ -247,11 +257,14 @@ export function glucoseRefetchInterval(error: unknown): number | false {
  * default). Without retries: the next minute is the retry, and each one
  * could log in to LibreLinkUp. A 401 goes to the login (global QueryCache).
  */
-export function useLatestGlucose() {
+export function useLatestGlucose({ live = true }: { live?: boolean } = {}) {
   return useQuery({
     queryKey: glucoseKeys.latest,
     queryFn: fetchLatestGlucose,
-    refetchInterval: (query) => glucoseRefetchInterval(query.state.error),
+    // `live: false` (the detail of a complete meal, #127): read only to know
+    // whether the glucose is set up, without the call every minute.
+    refetchInterval: (query) =>
+      live ? glucoseRefetchInterval(query.state.error) : false,
     refetchIntervalInBackground: false,
     retry: false,
   })
@@ -278,12 +291,51 @@ export function useGlucoseDay() {
 }
 
 /**
- * The times of the meals of the last 24 hours, for the marks of the chart.
- * Under the meals prefix: saving a meal reads them again.
+ * The meals of the last 24 hours, for the marks of the chart. Under the
+ * meals prefix: saving a meal reads them again.
  */
 export function useMealMarks() {
   return useQuery({
     queryKey: mealsKeys.glucoseMarks,
-    queryFn: fetchDayMealTimes,
+    queryFn: fetchDayMealMarks,
+  })
+}
+
+/**
+ * The meals of the window of a meal (UX-56), for the marks of its chart.
+ * Under the meals prefix: saving or deleting a meal reads them again.
+ */
+export function useMealMarksAround(eatenAt: string) {
+  return useQuery({
+    queryKey: mealsKeys.glucoseMarksAround(eatenAt),
+    queryFn: () => fetchMealMarksAround(eatenAt),
+  })
+}
+
+/**
+ * How often the readings of a meal are read again (UX-56): every 5 min, as
+ * the chart, until its 4 hours after pass; then they no longer change.
+ */
+export function mealGlucoseRefetchInterval(
+  eatenAt: string,
+  now: number,
+): number | false {
+  return now < mealWindow(Date.parse(eatenAt)).end
+    ? GLUCOSE_DAY_REFETCH_MS
+    : false
+}
+
+/**
+ * The saved readings of the window of a meal (UX-56), read again every 5
+ * min while the meal is recent and the detail is in sight, and when going
+ * back to it (refetchOnWindowFocus). A 401 goes to the login (global
+ * QueryCache).
+ */
+export function useMealGlucose(eatenAt: string) {
+  return useQuery({
+    queryKey: glucoseKeys.meal(eatenAt),
+    queryFn: () => fetchMealGlucose(eatenAt),
+    refetchInterval: () => mealGlucoseRefetchInterval(eatenAt, Date.now()),
+    refetchIntervalInBackground: false,
   })
 }

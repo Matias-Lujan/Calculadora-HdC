@@ -6,7 +6,9 @@ import {
   RECENT_MEALS_LIMIT,
   createMeal,
   deleteMeal,
-  fetchDayMealTimes,
+  fetchDayMealMarks,
+  fetchMealGlucose,
+  fetchMealMarksAround,
   fetchGlucoseDay,
   fetchLatestGlucose,
   fetchMeal,
@@ -48,6 +50,7 @@ const fake = vi.hoisted(() => {
       'eq',
       'is',
       'gte',
+      'lte',
       'order',
       'range',
       'limit',
@@ -1411,39 +1414,109 @@ describe('the reads of the 24-hour chart', () => {
     })
   })
 
-  describe('fetchDayMealTimes', () => {
-    it('reads when each meal of the last 24 hours was eaten, without deleted ones', async () => {
-      fake.state.results = [
-        {
-          data: [
-            { eaten_at: '2026-11-27T12:00:00+00:00' },
-            { eaten_at: '2026-11-27T15:05:00+00:00' },
-          ],
-          error: null,
-        },
-      ]
-      await expect(fetchDayMealTimes()).resolves.toEqual([
-        '2026-11-27T12:00:00+00:00',
-        '2026-11-27T15:05:00+00:00',
-      ])
+  describe('fetchDayMealMarks', () => {
+    const rows = [
+      {
+        id: 'm1',
+        eaten_at: '2026-11-27T12:00:00+00:00',
+        meal_items: [{ position: 0, food_name: 'Arroz de prueba' }],
+      },
+      {
+        id: 'm2',
+        eaten_at: '2026-11-27T15:05:00+00:00',
+        meal_items: [
+          { position: 1, food_name: 'Puré de prueba' },
+          { position: 0, food_name: 'Milanesa de prueba' },
+        ],
+      },
+    ]
+
+    it('reads the meals of the last 24 hours with items, without deleted ones', async () => {
+      fake.state.results = [{ data: rows, error: null }]
+      await expect(fetchDayMealMarks()).resolves.toEqual(rows)
       expect(fake.state.chains[0]?.table).toBe('meals')
       expect(methods(0)).toEqual(['select', 'is', 'gte', 'order'])
-      // Only the time: the chart shows neither carbs nor doses.
-      expect(argsOf(0, 'select')).toEqual(['eaten_at'])
+      // The time, the id and the names: neither carbs nor doses (#102).
+      expect(argsOf(0, 'select')).toEqual([
+        'id, eaten_at, meal_items!inner(position, food_name)',
+      ])
       expect(argsOf(0, 'is')).toEqual(['deleted_at', null])
       expect(argsOf(0, 'gte')).toEqual(['eaten_at', DAY_START])
       expect(argsOf(0, 'order')).toEqual(['eaten_at', { ascending: true }])
     })
 
-    it('an invalid row throws', async () => {
+    it('an invalid row throws, also one without items', async () => {
       fake.state.results = [{ data: [{ eaten_at: null }], error: null }]
-      await expect(fetchDayMealTimes()).rejects.toThrow()
+      await expect(fetchDayMealMarks()).rejects.toThrow()
+      fake.state.results = [
+        { data: [{ ...rows[0], meal_items: [] }], error: null },
+      ]
+      await expect(fetchDayMealMarks()).rejects.toThrow()
     })
 
     it('throws the Supabase error as is', async () => {
       const error = { message: 'JWT expired', code: 'PGRST301' }
       fake.state.results = [{ data: null, error }]
-      await expect(fetchDayMealTimes()).rejects.toBe(error)
+      await expect(fetchDayMealMarks()).rejects.toBe(error)
+    })
+  })
+})
+
+// "Glucosa antes y después" of a meal (UX-56). A meal at 13:05 in Argentina.
+describe('the reads of the chart of a meal', () => {
+  const EATEN_AT = '2026-11-27T16:05:00+00:00'
+  const START = '2026-11-27T15:05:00.000Z'
+  const END = '2026-11-27T20:05:00.000Z'
+
+  describe('fetchMealGlucose', () => {
+    const rows = [
+      { measured_at: '2026-11-27T15:05:00+00:00', mgdl: 112 },
+      { measured_at: '2026-11-27T17:20:00+00:00', mgdl: 197 },
+    ]
+
+    it('reads the readings from 1 hour before to 4 hours after, both ends included', async () => {
+      fake.state.results = [{ data: rows, error: null }]
+      await expect(fetchMealGlucose(EATEN_AT)).resolves.toEqual(rows)
+      expect(fake.state.chains[0]?.table).toBe('glucose_readings')
+      expect(methods(0)).toEqual(['select', 'gte', 'lte', 'order'])
+      expect(argsOf(0, 'select')).toEqual(['measured_at, mgdl'])
+      expect(argsOf(0, 'gte')).toEqual(['measured_at', START])
+      expect(argsOf(0, 'lte')).toEqual(['measured_at', END])
+      expect(argsOf(0, 'order')).toEqual(['measured_at', { ascending: true }])
+    })
+
+    it('an invalid row throws, and the Supabase error as is', async () => {
+      fake.state.results = [
+        { data: [{ measured_at: 'x', mgdl: 1 }], error: null },
+      ]
+      await expect(fetchMealGlucose(EATEN_AT)).rejects.toThrow()
+      const error = { message: 'JWT expired', code: 'PGRST301' }
+      fake.state.results = [{ data: null, error }]
+      await expect(fetchMealGlucose(EATEN_AT)).rejects.toBe(error)
+    })
+  })
+
+  describe('fetchMealMarksAround', () => {
+    it('reads the meals of the window, itself included', async () => {
+      const rows = [
+        {
+          id: 'm1',
+          eaten_at: EATEN_AT,
+          meal_items: [{ position: 0, food_name: 'Arroz de prueba' }],
+        },
+      ]
+      fake.state.results = [{ data: rows, error: null }]
+      await expect(fetchMealMarksAround(EATEN_AT)).resolves.toEqual(rows)
+      expect(fake.state.chains[0]?.table).toBe('meals')
+      expect(methods(0)).toEqual(['select', 'is', 'gte', 'lte', 'order'])
+      // The time, the id and the names: neither carbs nor doses (#102).
+      expect(argsOf(0, 'select')).toEqual([
+        'id, eaten_at, meal_items!inner(position, food_name)',
+      ])
+      expect(argsOf(0, 'is')).toEqual(['deleted_at', null])
+      expect(argsOf(0, 'gte')).toEqual(['eaten_at', START])
+      expect(argsOf(0, 'lte')).toEqual(['eaten_at', END])
+      expect(argsOf(0, 'order')).toEqual(['eaten_at', { ascending: true }])
     })
   })
 })

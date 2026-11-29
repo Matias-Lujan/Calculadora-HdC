@@ -38,6 +38,8 @@ Los números de las capturas no cambian entre corridas (un estado omitido o que 
 
 Desde M10, los cuatro últimos son de la glucosa: `inicio-glucosa` (el recuadro de Inicio), `glucosa` (el gráfico de 24 horas) y `glucosa-toque` (el gráfico en 6 horas después de tocar la línea, revisión 2) responden la glucosa **en el navegador** con lecturas inventadas, porque el usuario de demo no tiene sensor (nada llega a la base); `glucosa-sin-lecturas` usa la respuesta real, sin lecturas.
 
+Desde la tanda 3 de M11 (UX-56 y UX-57), los cinco últimos son de "Glucosa antes y después" y de las marcas de comida: `comida-glucosa-reciente`, `comida-glucosa-completa`, `comida-glucosa-hueco` y `comida-glucosa-sin-lecturas` abren la comida más reciente de hoy y, **en el navegador**, le cambian la hora (hace 1 h 40 min o hace 6 horas), responden las comidas de su ventana y le inventan las lecturas; `glucosa-comidas-juntas` abre el gráfico de 24 horas con tres comidas inventadas (dos a 20 minutos, agrupadas) y abre el globo de las agrupadas. Nada llega a la base.
+
 ## Lo que no puede imitar
 
 - **Es WebKit, no Safari de iOS**: cambian algunos detalles de dibujo y las fuentes pueden no ser las del iPhone.
