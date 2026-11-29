@@ -67,15 +67,20 @@ export function SavedMealNotice({
           <p className="pr-8 font-semibold">
             {savedMealTitle(notice.replaced !== null)}
           </p>
-          {/* One line each (UX-59): the dose first, it is what was applied. */}
-          <p className="text-sm">
-            Te aplicaste{' '}
-            <strong className="font-display font-bold whitespace-nowrap tabular-nums">
-              {detail.applied}
-            </strong>
-          </p>
-          <p className="font-display text-sm whitespace-nowrap tabular-nums">
-            {detail.carbs}
+          {/* One line (verification of UX-82, so it covers less of the
+              chart): the dose first, it is what was applied, then the
+              carbs; with a big letter, the carbs go to a line of their own. */}
+          <p className="flex flex-wrap gap-x-1.5 text-sm">
+            <span>
+              Te aplicaste{' '}
+              <strong className="font-display font-bold whitespace-nowrap tabular-nums">
+                {detail.applied}
+              </strong>
+            </span>
+            <span className="font-display whitespace-nowrap tabular-nums">
+              <span aria-hidden="true">· </span>
+              {detail.carbs}
+            </span>
           </p>
           {elsewhere !== null && <p>{elsewhere}</p>}
         </div>
