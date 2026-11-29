@@ -60,6 +60,9 @@ export const BAND_HIGH_MGDL = 170
  */
 export const LOW_MGDL = 70
 
+/** Over this, the header of Hoy turns orange (UX-80). */
+export const VERY_HIGH_MGDL = 250
+
 /** A reading as the chart reads it: when it was measured (ISO) and mg/dL. */
 export type ChartReading = { measured_at: string; mgdl: number }
 

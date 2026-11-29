@@ -18,7 +18,8 @@ type SavedMealNoticeProps = {
 }
 
 /**
- * The notice of a meal just saved (UX-59), on top of the chart of Hoy: in
+ * The notice of a meal just saved (UX-59), floating over the chart of Hoy
+ * with its shadow (UX-82; where it floats is up to the page): in
  * amber if it was a correction whose corrected meal could not be deleted;
  * otherwise "Listo, guardada." and what was saved, and if it is not of
  * today, where it is in the history. Both with a ✕ in the corner, on the
@@ -41,7 +42,7 @@ export function SavedMealNotice({
   )
   if (deleteOfReplacedFailed(notice) && notice.replaced !== null) {
     return (
-      <div className="relative text-warning">
+      <div className="relative rounded-card text-warning shadow-level-2 ring-1 ring-warning-line/25">
         <Notice tone="warning">
           <p role="status" className="pr-8">
             {CORRECTION_DELETE_ERROR_MESSAGE}
@@ -60,7 +61,7 @@ export function SavedMealNotice({
   const detail = savedMealDetail(notice.totalCarbsG, notice.appliedDoseUnits)
   const elsewhere = savedElsewhereText(notice, now)
   return (
-    <div className="relative text-success">
+    <div className="relative rounded-card text-success shadow-level-2 ring-1 ring-success/25">
       <Notice tone="success">
         <div role="status" className="flex flex-col gap-0.5">
           <p className="pr-8 font-semibold">

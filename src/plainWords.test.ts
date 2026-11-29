@@ -54,9 +54,12 @@ import {
   chartPeriodText,
   chartReadingValueText,
   GLUCOSE_INFO,
-  GLUCOSE_NO_READING_TEXT,
+  GLUCOSE_NOT_CONNECTED_TEXT,
   GLUCOSE_STALE_TEXT,
   glucoseAgoText,
+  glucoseLevel,
+  glucoseLevelText,
+  glucoseStaleLine,
   MEAL_GLUCOSE_EMPTY_TEXT,
   MEAL_GLUCOSE_FUTURE_TEXT,
   MEAL_GLUCOSE_INFO,
@@ -549,9 +552,13 @@ describe('plain words: every code, exhaustively', () => {
       errors.glucoseErrorMessage('GLUCOSE_NOT_SHARED'),
       errors.glucoseErrorMessage('GLUCOSE_UNAVAILABLE'),
       GLUCOSE_INFO,
-      GLUCOSE_NO_READING_TEXT,
+      glucoseStaleLine(22),
+      GLUCOSE_NOT_CONNECTED_TEXT,
       GLUCOSE_STALE_TEXT,
       ...[0, 5, 90].map(glucoseAgoText),
+      ...[60, 75, 120, 200, 300].map((mgdl) =>
+        glucoseLevelText(glucoseLevel(mgdl), mgdl),
+      ),
       ...(
         ['falling_fast', 'falling', 'steady', 'rising', 'rising_fast'] as const
       ).map(trendLabel),

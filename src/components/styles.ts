@@ -79,6 +79,12 @@ export const pageTitle = 'font-display text-title font-bold'
 export const segmented = {
   group: 'flex gap-1 rounded-control bg-sunken p-1',
   option: `flex min-h-11 flex-1 items-center justify-center rounded-lg border-[1.5px] border-transparent px-3 text-center text-base text-ink ${press}`,
+  /**
+   * The selector inside the header of Hoy (UX-79): no tray, four options
+   * of 44 px; the color of the ones not chosen goes with each use.
+   */
+  bare: 'grid grid-cols-4 gap-1',
+  bareOption: `flex min-h-11 items-center justify-center rounded-lg border-2 border-transparent px-1 text-center text-base font-medium ${press}`,
   /** The chosen option, in a group of buttons with aria-pressed. */
   pressed:
     'aria-pressed:border-accent aria-pressed:bg-surface aria-pressed:font-semibold aria-pressed:text-ink aria-pressed:shadow-level-1',

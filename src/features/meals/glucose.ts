@@ -1,4 +1,12 @@
-import type { ChartPeriod } from './glucoseChart.ts'
+// glucoseChart.ts imports clockText from here: the cycle is safe because
+// the constants are only read inside the functions.
+import {
+  BAND_HIGH_MGDL,
+  BAND_LOW_MGDL,
+  LOW_MGDL,
+  VERY_HIGH_MGDL,
+  type ChartPeriod,
+} from './glucoseChart.ts'
 import type { GlucoseReading } from './types.ts'
 
 // The texts of the glucose of the sensor (spec §6.9): the card of Hoy and
@@ -11,8 +19,6 @@ export const GLUCOSE_STALE_MINUTES = 15
 /** The ⓘ of the card of Hoy. */
 export const GLUCOSE_INFO =
   'Es la última lectura de tu sensor, para tenerla a mano. No cambia la dosis.'
-
-export const GLUCOSE_NO_READING_TEXT = 'El sensor no tiene lecturas por ahora.'
 
 /** Added to the time of a reading that may no longer be the current one. */
 export const GLUCOSE_STALE_TEXT = 'puede no ser la actual'
@@ -35,6 +41,68 @@ export function glucoseAgoText(minutes: number): string {
 
 export function isStaleReading(minutes: number): boolean {
   return minutes > GLUCOSE_STALE_MINUTES
+}
+
+/** Where a reading falls, for the color of the header of Hoy (UX-80). */
+export type GlucoseLevel = 'low' | 'out' | 'in' | 'very-high'
+
+export function glucoseLevel(mgdl: number): GlucoseLevel {
+  if (mgdl < LOW_MGDL) return 'low'
+  if (mgdl > VERY_HIGH_MGDL) return 'very-high'
+  if (mgdl >= BAND_LOW_MGDL && mgdl <= BAND_HIGH_MGDL) return 'in'
+  return 'out'
+}
+
+/** The level in words, for VoiceOver: "debajo de 70", "entre 80 y 170"… */
+export function glucoseLevelText(level: GlucoseLevel, mgdl: number): string {
+  if (level === 'low') return `debajo de ${LOW_MGDL}`
+  if (level === 'very-high') return `arriba de ${VERY_HIGH_MGDL}`
+  if (level === 'in') return `entre ${BAND_LOW_MGDL} y ${BAND_HIGH_MGDL}`
+  return mgdl < BAND_LOW_MGDL
+    ? `debajo de ${BAND_LOW_MGDL}`
+    : `arriba de ${BAND_HIGH_MGDL}`
+}
+
+/** Under an old reading on top of Hoy (UX-81): "Hace 22 min · puede no ser la actual". */
+export function glucoseStaleLine(minutes: number): string {
+  const ago = glucoseAgoText(minutes)
+  return `${ago.charAt(0).toUpperCase()}${ago.slice(1)} · ${GLUCOSE_STALE_TEXT}`
+}
+
+/**
+ * What VoiceOver says of the value on top of Hoy (UX-79): "Glucosa del
+ * sensor: 212 mg/dL, subiendo, hace 1 minuto, arriba de 170." An old one,
+ * without the trend nor the level, and with "puede no ser la actual".
+ */
+export function glucoseHeaderLabel(
+  reading: GlucoseReading,
+  now: number,
+): string {
+  const minutes = minutesSince(reading.measured_at, now)
+  const stale = isStaleReading(minutes)
+  const parts = [`${reading.mgdl} mg/dL`]
+  if (!stale && reading.trend !== null) parts.push(trendLabel(reading.trend))
+  parts.push(glucoseAgoSpoken(minutes))
+  parts.push(
+    stale
+      ? GLUCOSE_STALE_TEXT
+      : glucoseLevelText(glucoseLevel(reading.mgdl), reading.mgdl),
+  )
+  return `Glucosa del sensor: ${parts.join(', ')}. No cambia la dosis.`
+}
+
+/**
+ * The level whose color the header of Hoy takes (UX-80, UX-81), or null
+ * for no color: an old reading (more than 15 minutes) never gets one, since
+ * a safe color over an old value would mislead.
+ */
+export function headerLevel(
+  reading: GlucoseReading,
+  now: number,
+): GlucoseLevel | null {
+  return isStaleReading(minutesSince(reading.measured_at, now))
+    ? null
+    : glucoseLevel(reading.mgdl)
 }
 
 /** glucoseAgoText for VoiceOver: "ahora", "hace 1 minuto", "hace 3 minutos". */
@@ -115,6 +183,9 @@ export function glucoseRetryText(retryAt: string): string | null {
 export const GLUCOSE_CHART_TITLE = 'Glucosa'
 
 export const GLUCOSE_CHART_EMPTY_TEXT = 'Todavía no hay lecturas guardadas.'
+
+/** In the panel of the chart, while no sensor is set up (UX-84). */
+export const GLUCOSE_NOT_CONNECTED_TEXT = 'Todavía no conectaste tu sensor.'
 
 /** Under the empty text, without readings in the 24 hours (UX-36). */
 export const GLUCOSE_CHART_EMPTY_HINT =
