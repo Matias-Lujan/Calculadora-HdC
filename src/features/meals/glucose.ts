@@ -1,3 +1,4 @@
+import type { ChartPeriod } from './glucoseChart.ts'
 import type { GlucoseReading } from './types.ts'
 
 // The texts of the glucose of the sensor (spec §6.9): the card of Hoy and
@@ -124,19 +125,21 @@ export const GLUCOSE_CHART_EMPTY_HINT =
   'Se guardan solas, aunque la app esté cerrada. Volvé en un rato.'
 
 /** When the 24 hours have readings but the chosen period does not. */
-export function chartPeriodEmptyText(hours: number): string {
-  return `No hay lecturas guardadas de las últimas ${hours} horas.`
+export function chartPeriodEmptyText(period: ChartPeriod): string {
+  if (period === 'day') return 'No hay lecturas guardadas de hoy.'
+  return `No hay lecturas guardadas de las últimas ${period} horas.`
 }
 
 /** Under chartPeriodEmptyText: the 24 hours do have readings. */
 export const GLUCOSE_CHART_PERIOD_EMPTY_HINT = 'Probá con un período más largo.'
 
 /** A period of the selector (UX-31): what it shows and what is heard. */
-export function chartPeriodText(hours: number): {
+export function chartPeriodText(period: ChartPeriod): {
   short: string
   spoken: string
 } {
-  return { short: `${hours} h`, spoken: `${hours} horas` }
+  if (period === 'day') return { short: 'Día', spoken: 'Hoy, desde las 0' }
+  return { short: `${period} h`, spoken: `${period} horas` }
 }
 
 /** The name of the selector, for screen readers. */

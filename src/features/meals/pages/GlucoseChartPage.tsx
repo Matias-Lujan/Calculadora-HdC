@@ -18,21 +18,24 @@ import {
   chartPeriodText,
 } from '../glucose.ts'
 import {
-  CHART_PERIODS_MS,
+  CHART_PERIODS,
   CHART_WINDOW_MS,
-  HOUR_MS,
   chartPoints,
+  periodWindowMs,
   withLatest,
+  type ChartPeriod,
 } from '../glucoseChart.ts'
 import { useGlucoseDay, useLatestGlucose, useMealMarks } from '../queries.ts'
 import { useNow } from '../useNow.ts'
 
 /**
- * The glucose of the last hours (`/glucose`, spec §6.10), opened from the
- * card of Hoy, or from the row of the glucose of Comida (UX-53, UX-55),
- * which it goes back to. Only a reference: it never goes into the calculation
- * (CLAUDE.md, rule 7). On top, the current value (as on Hoy); then the
- * period (3, 6, 12 or 24 hours, always starting at 24) and the chart: the
+ * The glucose of the last hours (`/glucose`, spec §6.10): the first screen
+ * when the app opens (main.tsx), and opened from the card of Hoy or from
+ * the row of the glucose of Comida (UX-53, UX-55). Only from Comida does
+ * it have a way back on top ("‹ Comida"); otherwise the bar is the way.
+ * Only a reference: it never goes into the calculation (CLAUDE.md, rule
+ * 7). On top, the current value (as on Hoy); then the period (6, 12 or 24
+ * hours, or the day since 00:00, always starting at 24) and the chart: the
  * saved readings, plus the live one when it is newer, and a mark for each
  * meal saved in those hours.
  */
@@ -42,10 +45,10 @@ export function GlucoseChartPage() {
   const latest = useLatestGlucose()
   const now = useNow()
   // Opened from the row of Comida, "‹ Comida" (the meal in progress is
-  // kept); otherwise, "‹ Hoy" (UX-53).
+  // kept); otherwise nothing: it is the first screen of the app.
   const fromMeal = isFromMeal(useLocation().state)
-  const [windowMs, setWindowMs] = useState<number>(CHART_WINDOW_MS)
-  const hours = windowMs / HOUR_MS
+  const [period, setPeriod] = useState<ChartPeriod>(24)
+  const windowMs = periodWindowMs(period, now)
 
   // With data, the chart stays even if a later refetch fails.
   const queries = [day, marks]
@@ -70,7 +73,7 @@ export function GlucoseChartPage() {
     } else if (chartPoints(readings, now, windowMs).length === 0) {
       body = (
         <EmptyChart
-          text={chartPeriodEmptyText(hours)}
+          text={chartPeriodEmptyText(period)}
           hint={GLUCOSE_CHART_PERIOD_EMPTY_HINT}
         />
       )
@@ -78,12 +81,13 @@ export function GlucoseChartPage() {
       body = (
         // A new period draws the chart again, with a short fade, and takes
         // the picked reading away.
-        <div key={windowMs} className={`${panel} motion-safe:animate-fade`}>
+        <div key={period} className={`${panel} motion-safe:animate-fade`}>
           <GlucoseChart
             readings={readings}
             meals={marks.data}
             now={now}
             windowMs={windowMs}
+            today={period === 'day'}
             markState={{ back: 'glucose' }}
           />
         </div>
@@ -122,17 +126,19 @@ export function GlucoseChartPage() {
       data-fixed-screen
       className="-mb-8 flex min-h-[calc(100svh-88px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex-col gap-3"
     >
-      {/* One row on top (UX-39): back, and the title small, centered on
-          the screen (UX-41: without an ⓘ, the card of Hoy has it). */}
+      {/* One row on top (UX-39): back to Comida if it came from there, and
+          the title small, centered on the screen (UX-41: without an ⓘ, the
+          card of Hoy has it). */}
       <div className="grid min-h-11 grid-cols-[1fr_auto_1fr] items-center gap-x-2">
-        <Link
-          to={fromMeal ? '/meal' : '/'}
-          className={`${backLink} justify-self-start`}
-        >
-          <ChevronLeft aria-hidden="true" className="shrink-0" />
-          {fromMeal ? 'Comida' : 'Hoy'}
-        </Link>
-        <h1 className="text-center font-display text-base font-semibold">
+        {fromMeal ? (
+          <Link to="/meal" className={`${backLink} justify-self-start`}>
+            <ChevronLeft aria-hidden="true" className="shrink-0" />
+            Comida
+          </Link>
+        ) : (
+          <span />
+        )}
+        <h1 className="col-start-2 text-center font-display text-base font-semibold">
           {GLUCOSE_CHART_TITLE}
         </h1>
       </div>
@@ -146,15 +152,15 @@ export function GlucoseChartPage() {
           aria-label={GLUCOSE_CHART_PERIODS_LABEL}
           className={segmented.group}
         >
-          {CHART_PERIODS_MS.map((period) => {
-            const text = chartPeriodText(period / HOUR_MS)
+          {CHART_PERIODS.map((option) => {
+            const text = chartPeriodText(option)
             return (
               <button
-                key={period}
+                key={option}
                 type="button"
-                aria-pressed={period === windowMs}
+                aria-pressed={option === period}
                 className={`${segmented.option} ${segmented.pressed} tabular-nums`}
-                onClick={() => setWindowMs(period)}
+                onClick={() => setPeriod(option)}
               >
                 <span aria-hidden="true">{text.short}</span>
                 <span className="sr-only">{text.spoken}</span>
