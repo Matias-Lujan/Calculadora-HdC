@@ -31,7 +31,6 @@ function backTarget(
   back: DetailBack | null,
   now: Date,
 ): { to: string; label: string } {
-  if (back?.back === 'today') return { to: '/', label: 'Hoy' }
   if (back?.back === 'glucose') return { to: '/glucose', label: 'Glucosa' }
   if (back?.back === 'meal') {
     return {
@@ -48,7 +47,7 @@ function MealDetailScreen() {
   const navigate = useNavigate()
   const state: unknown = useLocation().state
   const back = detailBackFromState(state)
-  // Opened from the list, from Hoy (UX-53) or from a mark of a glucose chart
+  // Opened from the list or from a mark of a glucose chart
   // (UX-57), the link goes back in the browser history.
   const goesBack = isFromHistoryList(state) || back !== null
   const [now] = useState(() => new Date())
@@ -63,11 +62,11 @@ function MealDetailScreen() {
       {/* Opened from the list, "← Historial" goes back in the browser
           history, so ScrollRestoration puts the list where it was (the
           installed app has no back button); opened from a mark of a glucose
-          chart, "‹ Glucosa" or "‹ Comida de hoy, 13:05" too (UX-57), and
-          opened from Hoy, "‹ Hoy" (UX-53). Otherwise (from "Ver" after
-          saving, a "Ir a la comida anterior", a typed URL or a reopened
-          app), or with a modifier key or another button (a new tab), the
-          link acts as usual and opens its screen at the top. */}
+          chart, "‹ Glucosa" or "‹ Comida de hoy, 13:05" too (UX-57).
+          Otherwise (from "Ver" after saving, a "Ir a la comida anterior", a
+          typed URL or a reopened app), or with a modifier key or another
+          button (a new tab), the link acts as usual and opens its screen at
+          the top. */}
       <Link
         to={target.to}
         onClick={(event) => {

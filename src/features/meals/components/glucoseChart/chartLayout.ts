@@ -1,0 +1,63 @@
+import { LOW_MGDL } from '../../glucoseChart.ts'
+
+// The drawing, in real px (UX-37): its box grows with the free height of
+// the screen (or has the height given), and the viewBox is what it
+// measures, so the text never stretches. Edge to edge (UX-38): the axis
+// labels and "mg/dL" start at 16, left-aligned in one column (about where
+// the text of the page does; "mg/dL" is about 36 px wide at 13 px, so it
+// ends before the plot), and the plot ends 16 px before the edge. Over the
+// drawing, the lane of meals (UX-57), 32 px, out of the area a finger runs
+// over: "mg/dL", the marks and, after a tap, the picked reading.
+export const LANE = 32
+export const LEFT = 58
+export const AXIS_X = 16
+export const RIGHT = 16
+// Air over the plot, for the number of the highest reading.
+export const TOP = 12
+export const BOTTOM = 26
+export const FONT = 13
+// The 11 px step of the scale (revision 3, UX-72): 80 and 170, smaller and
+// lighter than the other numbers of the axis (#116; the light ink at 70 %
+// keeps about 3.4:1 on the light panel and 4.5:1 on the dark one), and the
+// numbers of the lowest and the highest, so they do not compete with the
+// line.
+export const SMALL_FONT = 11
+export const BAND_OPACITY = 0.7
+// Half the 28 px circle of a meal mark (UX-57).
+export const MARK_R = 14
+// A guide closer than this to 80 or 170 keeps its line, not its number
+// (UX-44): 11 px of air with 13 px text, so they read as two.
+export const LABEL_CLEARANCE = 24
+// The bubble keeps this far from the sides of the drawing.
+export const BUBBLE_EDGE = 8
+// About half the width of the time of the picked reading ("16:40" in 13 px
+// semibold), to keep it inside the drawing.
+export const PICK_HOUR_HALF = 18
+// A meal mark closer than this to the bubble is hidden while it shows.
+export const BUBBLE_AIR = 4
+
+// Until the box is measured (or where it cannot be, as in the tests), the
+// drawing takes this width, and its height (260 px with the lane, the
+// least of UX-37, when it fills its container).
+export const DEFAULT_WIDTH = 360
+export const DEFAULT_HEIGHT = 260
+
+export type BubbleSpan = { left: number; width: number }
+
+/** A meal of the window, ready for its mark. */
+export type LaneMeal = { id: string; time: number; foods: string }
+
+/** The keys that move the picked reading, and by how many readings. */
+export const KEY_STEPS: Record<string, number> = {
+  ArrowLeft: -1,
+  ArrowRight: 1,
+  // About one hour (a reading every ~15 min), for VoiceOver's swipes.
+  ArrowDown: -4,
+  ArrowUp: 4,
+  PageDown: -4,
+  PageUp: 4,
+}
+
+/** The fill of a point: red under 70 (#119). */
+export const pointFill = (mgdl: number) =>
+  mgdl < LOW_MGDL ? 'fill-glucose-low' : 'fill-glucose-line'

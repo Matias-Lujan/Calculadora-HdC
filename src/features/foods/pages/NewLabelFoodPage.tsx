@@ -18,10 +18,9 @@ import {
   releaseLabelPhoto,
 } from '../../../lib/labelPhotoHandoff.ts'
 import {
-  fromMealState,
+  FROM_MEAL_STATE,
   addToMealState,
   isFromMeal,
-  mealBackTarget,
 } from '../../../lib/mealHandoff.ts'
 import { LabelFoodForm } from '../components/LabelFoodForm.tsx'
 import { LabelProgress } from '../components/LabelProgress.tsx'
@@ -59,14 +58,14 @@ function uploadedPath(step: Step): string | null {
  * photo, resize it, upload it, read it, and confirm. Reading errors offer
  * loading the data by hand, with the photo in sight.
  *
- * The buttons that open it ("Con foto" in Comida and in Hoy, "Agregar con
+ * The buttons that open it ("Con foto" in Comida, "Agregar con
  * una foto" in "Mis alimentos") open the camera or the gallery in the same tap, and the
  * screen starts with that photo (UX-16, src/lib/labelPhotoHandoff.ts).
  * Without one (a reload, a typed URL), it asks for the photo first.
  *
  * Opened for the meal (spec §6.6, §14 #61), going back and cancelling
- * return to Comida (or to Hoy, if it was opened from there, §6.11), and
- * saving goes to Comida with the food, which Comida adds to the meal.
+ * return to Comida, and saving goes to Comida with the food, which Comida
+ * adds to the meal.
  * Opened from the catalog, they return to the catalog and saving
  * shows the food.
  */
@@ -74,8 +73,7 @@ export function NewLabelFoodPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const fromMeal = isFromMeal(location.state)
-  const mealBack = mealBackTarget(location.state)
-  const backTo = fromMeal ? mealBack.to : '/foods'
+  const backTo = fromMeal ? '/meal' : '/foods'
   const uploadPhoto = useUploadLabelPhoto()
   const transcribe = useTranscribeLabel()
   const deletePhoto = useDeleteLabelPhoto()
@@ -173,10 +171,8 @@ export function NewLabelFoodPage() {
     releaseLabelPhoto()
     void navigate('/foods/label', {
       replace: true,
-      // Without the photo, but still for the meal (and from where).
-      state: fromMeal
-        ? fromMealState(undefined, mealBack.to === '/' ? 'today' : undefined)
-        : null,
+      // Without the photo, but still for the meal.
+      state: fromMeal ? FROM_MEAL_STATE : null,
       preventScrollReset: true,
     })
     // The screen already starts in "Preparando", without a photo.
@@ -221,7 +217,7 @@ export function NewLabelFoodPage() {
   const back = (
     <Link to={backTo} className={backLink}>
       <ChevronLeft aria-hidden="true" className="shrink-0" />
-      {fromMeal ? mealBack.label : 'Mis alimentos'}
+      {fromMeal ? 'Comida' : 'Mis alimentos'}
     </Link>
   )
 

@@ -7,7 +7,7 @@ import { button, field, press } from '../../../components/styles.ts'
 import { needsCookingFactor } from '../../../domain/dose/index.ts'
 import type { Food } from '../../../lib/foods.ts'
 import { holdLabelPhoto } from '../../../lib/labelPhotoHandoff.ts'
-import { fromMealState } from '../../../lib/mealHandoff.ts'
+import { FROM_MEAL_STATE, fromMealState } from '../../../lib/mealHandoff.ts'
 import { pickerResults } from '../tableFoods.ts'
 import type { MealFood } from '../types.ts'
 import { RecentFoods } from './RecentFoods.tsx'
@@ -25,11 +25,6 @@ type Props = {
   onPick: (food: MealFood) => void
   /** "Cancelar" or Escape: closes without picking. */
   onClose: () => void
-  /**
-   * Opened on Hoy (UX-54): adding a food with a photo or by hand goes back
-   * to Hoy if cancelled (saving still goes to Comida with the food).
-   */
-  fromToday?: boolean
 }
 
 /**
@@ -44,7 +39,7 @@ type Props = {
  * (src/lib/mealHandoff.ts). The photo one opens the camera or the gallery
  * in the same tap (UX-16). Both replace the entry of the open search in the
  * browser history, so going back from them lands on the screen that opened
- * the search (Comida or Hoy, like their "‹" and "Cancelar").
+ * the search (Comida, like their "‹" and "Cancelar").
  */
 export function FoodSearchSheet({
   foods,
@@ -52,9 +47,7 @@ export function FoodSearchSheet({
   recents,
   onPick,
   onClose,
-  fromToday = false,
 }: Props) {
-  const from = fromToday ? 'today' : undefined
   const titleId = useId()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
@@ -126,7 +119,7 @@ export function FoodSearchSheet({
                   void navigate('/foods/label', {
                     replace: true,
                     state: {
-                      ...fromMealState(undefined, from),
+                      ...FROM_MEAL_STATE,
                       ...holdLabelPhoto(file),
                     },
                   })
@@ -135,7 +128,7 @@ export function FoodSearchSheet({
               <Link
                 to="/foods/new"
                 replace
-                state={fromMealState(trimmed, from)}
+                state={fromMealState(trimmed)}
                 className={button.secondary}
               >
                 <PencilLine aria-hidden="true" className="shrink-0" />

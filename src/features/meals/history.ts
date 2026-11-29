@@ -32,19 +32,15 @@ export function isFromHistoryList(state: unknown): boolean {
 }
 
 /**
- * Where a detail opened from Hoy or from a mark of a glucose chart goes back
- * to: Hoy (its list or its chart, UX-53, FROM_TODAY_STATE), the 24-hour
- * chart (`/glucose`, UX-57), or the detail of the meal whose chart it was
+ * Where a detail opened from a mark of a glucose chart goes back to: the
+ * 24-hour chart (`/glucose`, UX-57), or the detail of the meal whose chart it was
  * opened from (UX-56), with its time for the text of the link. It travels
  * as the location state of the detail.
  */
 export type DetailBack =
-  | { back: 'today' }
-  | { back: 'glucose' }
-  | { back: 'meal'; mealId: string; eatenAt: string }
+  { back: 'glucose' } | { back: 'meal'; mealId: string; eatenAt: string }
 
 const detailBackSchema = z.union([
-  z.object({ back: z.literal('today') }),
   z.object({ back: z.literal('glucose') }),
   z.object({
     back: z.literal('meal'),

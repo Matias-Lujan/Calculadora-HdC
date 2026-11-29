@@ -35,6 +35,7 @@ Desde el cierre de la etapa 7 la app está publicada sobre `prod`. Lo que sigue 
 | M12 | Rango de glucosa configurable: cada usuario elige en Configuración la franja verde (hoy fija en 80-170) y el límite debajo del cual la línea va en rojo (hoy fijo en 70), decisiones #119 | Pedido del usuario al pedir la línea roja (2026-11-28) | Pendiente |
 | M13 | Gastar menos tokens: el implementer en partes chicas, modelo y esfuerzo por agente, el plan corto (con la historia aparte) y diffs acotados para el reviewer (decisiones #134) | Análisis del uso de tokens (2026-11-29) | ✅ PR #52 |
 | M14 | Replantear la UI entera de la app, con el criterio de diseño senior e innovador del `ux-designer` (varios conceptos por pantalla, con bocetos) | Pedido del usuario al rediseñar el encabezado de Hoy (2026-11-29) | Pendiente (para después de M11) |
+| M15 | Ordenar el código sin cambiar lo que hace la app: sacar los caminos sin uso de "volver a Hoy" y partir `GlucoseChart.tsx` y `MealForm.tsx` (más de 1100 líneas cada uno) | Pedido del usuario de achicar el código (2026-11-29) | Terminada (`mejora-dividir-archivos`, PR abierto) |
 
 ### M11 — Repensar la app
 
