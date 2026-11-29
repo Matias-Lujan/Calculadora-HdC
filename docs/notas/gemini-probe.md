@@ -1,6 +1,6 @@
 # Prueba de Gemini con etiquetas reales (etapa 1b)
 
-Fechas: 2026-11-10 y 2026-11-11 · Plan: [etapa 1b](../plan.md#etapa-1b--prueba-de-gemini-con-un-script)
+Fechas: 2026-11-10 y 2026-11-11 · Plan: [etapa 1b](../historia.md#etapa-1b--prueba-de-gemini-con-un-script)
 
 ## Resumen
 

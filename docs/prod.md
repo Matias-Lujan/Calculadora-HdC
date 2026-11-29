@@ -1,0 +1,27 @@
+# Cambios que llegan a prod
+
+Lo lee la sesión principal antes de llevar algo a `prod` (migraciones, Edge Function, secrets). Los agentes nunca tocan `prod`. Está fuera de `CLAUDE.md` porque ese archivo se carga en cada llamada de cada agente y tiene que ser corto.
+
+`prod` tiene los datos de los usuarios y la app instalada apunta ahí. Vercel despliega `main` en producción (sobre `prod`) apenas se mergea un PR; las versiones de prueba de las ramas usan `dev`.
+
+- **Se desarrolla y se prueba siempre en `dev`.** `prod` recibe solo lo que ya pasó por `dev`, con el OK del usuario en cada paso.
+- **Orden con migraciones**: (1) se aplican y se prueban en `dev`; (2) con el PR aprobado y **antes de mergear**, la sesión principal las aplica en `prod` (vincular `prod`, `db push --remote`, volver a vincular `dev`; ver Comandos); (3) si la migración crea una tabla o cambia RLS, corre `scripts/rls-check/` contra `prod` (con `.env.prod.local` y dos usuarios descartables creados en `prod` y borrados al terminar); (4) el usuario mergea.
+- **Toda migración tiene que ser compatible con la versión publicada**, porque entre el paso (2) y el (4) la app de producción corre el código viejo contra la base nueva. Agregar (columnas que aceptan `null` o tienen default, funciones, tablas) está bien. Renombrar, borrar o volver obligatorio algo que la versión publicada usa se hace en dos PR: primero el código deja de usarlo, después la migración.
+- **Edge Function y secrets**: se despliegan y se prueban en `dev`; antes de mergear, se despliegan en `prod` (también compatibles con la versión publicada). Un secret nuevo se carga en los dos proyectos; si es una key, el comando lo corre el usuario.
+- **Si algo se rompe en producción**: el frontend se vuelve a la versión anterior desde Vercel (*Instant Rollback* del deploy anterior) mientras se arregla. La base no se toca desde el panel: un arreglo es una migración nueva.
+- **Nunca** se usan cuentas ni datos reales para probar, se cargan datos de prueba (salvo `rls-check`, con usuarios descartables) ni se borran datos en `prod`. La única excepción es una cuenta real de LibreLink en los secrets de `dev`, para probar la glucosa en vivo (decisiones #89; con M9 pasa a cargarla cada usuario). Después del merge, se confirma en el iPhone que todo sigue andando.
+- Un usuario nuevo se crea siempre **después** de las migraciones: el trigger `on_auth_user_created` crea su configuración.
+
+## Comandos
+
+En `prod` (solo la sesión principal, con el OK del usuario, antes de mergear; al terminar, siempre volver a vincular `dev`):
+
+```bash
+npx supabase link --project-ref zoxlvutjqolwfjcsbtog        # vincular prod (si está pausado, se reactiva desde el panel)
+npx supabase migration list --remote                        # confirmar el proyecto y qué falta aplicar
+npx supabase db push --remote
+npx supabase functions deploy transcribe-label --use-api   # solo si cambió la función
+npx supabase functions deploy glucose-latest --use-api --no-verify-jwt   # solo si cambió la función
+npx supabase link --project-ref xyolhiklqqoejkapqbxt        # volver a dev
+node --env-file=.env.prod.local scripts/rls-check/check.ts  # si cambió una tabla o RLS; usuarios descartables de prod
+```
