@@ -1,5 +1,4 @@
 import { X } from 'lucide-react'
-import { useId, useState } from 'react'
 import { FieldMessage } from '../../../components/FieldMessage.tsx'
 import { InfoTip } from '../../../components/InfoTip.tsx'
 import { NumberInput } from '../../../components/NumberInput.tsx'
@@ -19,7 +18,7 @@ import { TABLE_VALUE_INFO, isFromTable } from '../../../lib/foodText.ts'
 import { foodLines, itemCalculationLines, itemCarbsText } from '../breakdown.ts'
 import { canUseUnits, foodErrors } from '../mealDraft.ts'
 import type { MealItemDraft } from '../types.ts'
-import { CalculationLines, CalculationToggle } from './CalculationDetails.tsx'
+import { CalculationButton } from './CalculationDetails.tsx'
 
 type Props = {
   item: MealItemDraft
@@ -60,7 +59,7 @@ function quantitySuffix(item: MealItemDraft): string {
 /**
  * An item of the meal (spec §6.6, UX-05): the name with a ✕ to remove it;
  * the quantity in a narrow field with its unit inside and, on the same line,
- * the carbs it gives with "Ver la cuenta" under them.
+ * the carbs it gives, which open its calculation in a bubble (UX-60).
  */
 export function MealItemCard({
   item,
@@ -74,8 +73,6 @@ export function MealItemCard({
   onRemove,
 }: Props) {
   const { food } = item
-  const [calculationOpen, setCalculationOpen] = useState(false)
-  const calculationId = useId()
   const inputId = `meal-item-${item.key}-quantity`
   const errorId = `${inputId}-error`
   const warningId = (index: number) => `${inputId}-warning-${index}`
@@ -89,9 +86,7 @@ export function MealItemCard({
   const carbsText = valid === null ? null : itemCarbsText(valid.carbsG)
   const lines = [
     ...foodLines(food),
-    ...(valid === null
-      ? []
-      : itemCalculationLines(input, valid, food.unit_label)),
+    ...(valid === null ? [] : itemCalculationLines(input, valid)),
   ]
 
   return (
@@ -148,11 +143,12 @@ export function MealItemCard({
       <label htmlFor={inputId} className="sr-only">
         {`${quantityLabel(item)} de ${food.name}`}
       </label>
-      {/* The field and the carbs on one line. Under the field, in its
-          column, the notice of NumberInput and the "1 alfajor = 50 g" hint;
-          errors, warnings and the open calculation take the whole width. */}
-      <div className="grid grid-cols-[minmax(0,11rem)_minmax(0,1fr)] items-start gap-x-3 gap-y-1">
-        <div className="flex flex-col gap-1">
+      {/* The field and the carbs on one line; if the carbs do not fit next
+          to the field, they go under it, on a line of their own, to the
+          right (never "g de HC" cut). Under the field, the notice of
+          NumberInput and the "1 alfajor = 50 g" hint. */}
+      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
+        <div className="flex w-44 max-w-full flex-col gap-1">
           <NumberInput
             id={inputId}
             name={inputId}
@@ -170,48 +166,35 @@ export function MealItemCard({
             </p>
           )}
         </div>
-        <div className="flex flex-col items-end text-right">
-          {carbsText !== null && (
-            <p className="flex min-h-12 items-center font-display text-lg font-semibold tabular-nums">
-              {carbsText}
-            </p>
-          )}
-          {/* "Ver la cuenta" under the carbs; the lines go across the card
-              (spec §14 #52). */}
-          <CalculationToggle
-            open={calculationOpen}
-            controls={calculationId}
-            onToggle={() => setCalculationOpen((current) => !current)}
-            className="self-end"
-          />
-        </div>
-
-        <div className="col-span-2 flex flex-col gap-1">
-          {shownError !== null && (
-            <FieldMessage id={errorId}>
-              {quantityErrorMessage(shownError, item.quantityMode)}
-            </FieldMessage>
-          )}
-          {/* Always in the page, so a warning is announced when it shows
-              (WCAG 4.1.3); empty, it takes no room. */}
-          <div role="status" className="flex flex-col gap-1 empty:-mt-1">
-            {warnings.map((warning, index) => (
-              <FieldMessage key={index} id={warningId(index)} tone="warning">
-                {warning}
-              </FieldMessage>
-            ))}
-          </div>
-          {errors.map((code) => (
-            <FieldMessage key={code}>{mealItemErrorMessage(code)}</FieldMessage>
-          ))}
-        </div>
-        {calculationOpen && (
-          <CalculationLines
-            id={calculationId}
+        {carbsText !== null && (
+          <CalculationButton
+            label={carbsText}
+            foodName={food.name}
             lines={lines}
-            className="col-span-2 pt-1"
+            className="ml-auto min-h-12 font-display text-lg font-semibold"
           />
         )}
+      </div>
+
+      {/* -mt-1: 4 px under the field, as before. */}
+      <div className="-mt-1 flex flex-col gap-1">
+        {shownError !== null && (
+          <FieldMessage id={errorId}>
+            {quantityErrorMessage(shownError, item.quantityMode)}
+          </FieldMessage>
+        )}
+        {/* Always in the page, so a warning is announced when it shows
+            (WCAG 4.1.3); empty, it takes no room. */}
+        <div role="status" className="flex flex-col gap-1 empty:-mt-1">
+          {warnings.map((warning, index) => (
+            <FieldMessage key={index} id={warningId(index)} tone="warning">
+              {warning}
+            </FieldMessage>
+          ))}
+        </div>
+        {errors.map((code) => (
+          <FieldMessage key={code}>{mealItemErrorMessage(code)}</FieldMessage>
+        ))}
       </div>
     </li>
   )

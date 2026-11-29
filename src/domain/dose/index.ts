@@ -13,6 +13,7 @@ export {
   parseCarbsPer100g,
 } from './carbsPer100g.ts'
 export type { CarbsPer100gError, CarbsPer100gResult } from './carbsPer100g.ts'
+export { carbsPerUnit } from './carbsPerUnit.ts'
 export {
   cookedGramsPer100gRaw,
   cookingFactorFromWeights,

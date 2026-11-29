@@ -1,4 +1,4 @@
-import { Pencil, Plus } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
 import { InfoTip } from '../../../components/InfoTip.tsx'
 import { MissingFactorBadge } from '../../../components/MissingFactorBadge.tsx'
@@ -7,11 +7,7 @@ import { needsCookingFactor } from '../../../domain/dose/index.ts'
 import type { Food } from '../../../lib/foods.ts'
 import { TABLE_VALUE_INFO, isFromTable } from '../../../lib/foodText.ts'
 import { addToMealState } from '../../../lib/mealHandoff.ts'
-import {
-  foodDetailMainAction,
-  foodDetailSentences,
-  foodKeyFigure,
-} from '../foodDetail.ts'
+import { foodDetailMainAction, foodDetailRows } from '../foodDetail.ts'
 import { ArchiveFoodSection } from './ArchiveFoodSection.tsx'
 import { FoodPhoto } from './FoodPhoto.tsx'
 
@@ -20,15 +16,15 @@ type Props = {
 }
 
 /**
- * The detail of a food (spec §6.5, UX-17), in plain words (§14 #52): the
- * carbs every 100 g big, sentences about how it is eaten and its unit, and
- * the buttons, "Usar en una comida" first. It does not show the source, the
- * reference code or the original description. Only a copy from the
- * reference table says where it came from.
+ * The detail of a food (spec §6.5, UX-17, UX-68), in plain words (§14 #52):
+ * the name, a card with its data (the carbs every 100 g, how it is eaten,
+ * its unit with its carbs and its note), "Usar en una comida" and, at the
+ * end, "Archivar alimento". "Editar" is at the top, in FoodDetailPage. It
+ * does not show the source, the reference code or the original description.
+ * Only a copy from the reference table says where it came from.
  */
 export function FoodDetail({ food }: Props) {
   const navigate = useNavigate()
-  const figure = foodKeyFigure(food)
   const action = foodDetailMainAction(food)
 
   return (
@@ -49,57 +45,50 @@ export function FoodDetail({ food }: Props) {
         )}
       </header>
 
-      <div className="flex flex-col gap-2">
-        <p>
-          <strong className="font-display text-title font-bold tabular-nums">
-            {figure.amount}
-          </strong>{' '}
-          {figure.rest}
-        </p>
-        {needsCookingFactor(food.state, food.cooking_factor) && (
-          <div className="flex flex-col items-start gap-1">
-            <MissingFactorBadge />
-            <p className="text-sm">
-              Cargá cuánto rinde al cocinarlo para poder usarlo en una comida.
-            </p>
-          </div>
-        )}
-        {foodDetailSentences(food).map((sentence) => (
-          <p key={sentence}>{sentence}</p>
-        ))}
-        {food.notes !== null && (
-          <div>
-            <p className="text-sm text-ink-soft">Nota</p>
-            <p>{food.notes}</p>
-          </div>
-        )}
-      </div>
-
-      <div className="flex flex-col gap-3">
-        {action === 'use' && (
-          // Comida adds the food at the end of the meal in progress and
-          // puts the focus in its quantity (spec §6.6), as after the photo.
-          <button
-            type="button"
-            className={button.primary}
-            onClick={() =>
-              void navigate('/meal', { state: addToMealState(food) })
-            }
+      <dl className="flex flex-col divide-y divide-line rounded-card border border-line bg-surface px-4 shadow-level-1">
+        {foodDetailRows(food).map((row) => (
+          <div
+            key={row.label}
+            className="flex min-h-11 items-center justify-between gap-4 py-2"
           >
-            <Plus aria-hidden="true" className="shrink-0" />
-            Usar en una comida
-          </button>
-        )}
-        {action === 'load-yield' && (
-          <Link to={`/foods/${food.id}/edit`} className={button.primary}>
-            Cargar cuánto rinde
-          </Link>
-        )}
-        <Link to={`/foods/${food.id}/edit`} className={button.secondary}>
-          <Pencil aria-hidden="true" />
-          Editar
+            <dt className="shrink-0 text-sm text-ink-soft">{row.label}</dt>
+            <dd
+              className={`min-w-0 text-right text-base tabular-nums break-words ${row.strong ? 'font-semibold' : ''}`}
+            >
+              {row.value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+
+      {needsCookingFactor(food.state, food.cooking_factor) && (
+        <div className="flex flex-col items-start gap-1">
+          <MissingFactorBadge />
+          <p className="text-sm">
+            Cargá cuánto rinde al cocinarlo para poder usarlo en una comida.
+          </p>
+        </div>
+      )}
+
+      {action === 'use' && (
+        // Comida adds the food at the end of the meal in progress and
+        // puts the focus in its quantity (spec §6.6), as after the photo.
+        <button
+          type="button"
+          className={button.primary}
+          onClick={() =>
+            void navigate('/meal', { state: addToMealState(food) })
+          }
+        >
+          <Plus aria-hidden="true" className="shrink-0" />
+          Usar en una comida
+        </button>
+      )}
+      {action === 'load-yield' && (
+        <Link to={`/foods/${food.id}/edit`} className={button.primary}>
+          Cargar cuánto rinde
         </Link>
-      </div>
+      )}
 
       {food.photo_path !== null && <FoodPhoto path={food.photo_path} />}
 

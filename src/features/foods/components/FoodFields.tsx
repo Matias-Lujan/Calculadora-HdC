@@ -36,13 +36,14 @@ type Props = {
   savedCookingFactor: number | null
   /** Shown under the name, if any (the label: the name was not read). */
   nameNote?: string | null
-  /** The carbs field (or fields), between the question and "Más opciones". */
+  /** The carbs field (or fields), between the question and how much it yields. */
   carbsField: ReactNode
 }
 
 /**
  * The fields every food form shows (spec §6.3): the name, "¿Se cocina antes
- * de comer?", the carbs (given by the form) and "Más opciones". Only
+ * de comer?", the carbs (given by the form), how much it yields (if it is
+ * cooked) and "Más opciones". Only
  * presentation: the state and the validation are the form's.
  */
 export function FoodFields({
@@ -90,12 +91,23 @@ export function FoodFields({
         onChange={(state) => {
           update({ state })
           hideErrorsOf('state')
-          if (state === 'raw_cooked') setMoreOptionsOpen(() => true)
         }}
         error={shownErrors.state}
       />
 
       {carbsField}
+
+      {/* Without it, the food cannot be used in a meal: always at sight,
+          outside "Más opciones" (UX-69). */}
+      {texts.state === 'raw_cooked' && (
+        <CookingFactorFields
+          texts={texts}
+          errors={shownErrors}
+          savedCookingFactor={savedCookingFactor}
+          onChange={update}
+          onBlur={(field) => showErrorsOf(field, 'measuredFactor')}
+        />
+      )}
 
       <div className="flex flex-col gap-3">
         <button
@@ -111,16 +123,6 @@ export function FoodFields({
 
         {moreOptionsOpen && (
           <div id={MORE_OPTIONS_ID} className={`flex flex-col gap-6 ${enter}`}>
-            {texts.state === 'raw_cooked' && (
-              <CookingFactorFields
-                texts={texts}
-                errors={shownErrors}
-                savedCookingFactor={savedCookingFactor}
-                onChange={update}
-                onBlur={(field) => showErrorsOf(field, 'measuredFactor')}
-              />
-            )}
-
             {texts.state === 'as_eaten' && (
               <div className="flex flex-col gap-3">
                 <div className="flex flex-col gap-1">

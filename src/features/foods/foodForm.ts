@@ -142,8 +142,8 @@ export function carbsLabel(state: Food['state'] | null): string {
 
 /**
  * Whether "Más opciones" starts open: closed for a new food; when editing,
- * open if something inside it is loaded (brand, unit or note) or the food
- * is cooked (how much it yields is inside).
+ * open if something inside it is loaded (brand, unit or note). How much a
+ * cooked food yields is outside, always at sight (UX-69).
  */
 export function startsWithMoreOptionsOpen(food?: Food): boolean {
   if (food === undefined) return false
@@ -151,19 +151,16 @@ export function startsWithMoreOptionsOpen(food?: Food): boolean {
     food.brand !== null ||
     food.unit_weight_g !== null ||
     food.unit_label !== null ||
-    food.notes !== null ||
-    food.state === 'raw_cooked'
+    food.notes !== null
   )
 }
 
-/** Whether a field inside "Más opciones" has an error. */
+/**
+ * Whether a field inside "Más opciones" has an error: only the unit's, since
+ * how much it yields is outside (UX-69).
+ */
 export function hasMoreOptionsErrors(errors: CommonFoodErrors): boolean {
-  return (
-    errors.unitWeight !== undefined ||
-    errors.rawWeight !== undefined ||
-    errors.cookedWeight !== undefined ||
-    errors.measuredFactor !== undefined
-  )
+  return errors.unitWeight !== undefined
 }
 
 /**

@@ -863,3 +863,31 @@ Nada más empeoró: Comida con alimentos, el visor y el gráfico de 24 h se ven 
 **A probar en el iPhone**: la lista de arriba sigue igual, menos el punto 3 (el aviso de guardado ya se ve entero en la captura con la tarjeta) y la mitad del punto 4 (el renglón y el visor ya tienen captura; falta solo desplazar con el dedo, despacio).
 
 **Retoques finales (sesión principal, 2026-11-29)**: los dos puntos de arriba están hechos. "Tenés una comida sin guardar" y, debajo, "1 alimento" (15 px `ink-soft`, sin cortar entre el número y la palabra) en dos renglones fijos; en el script, `inicio-corrigiendo` espera "Reemplaza a la " y `hoy` y `hoy-sin-glucosa` borran antes la comida a medio cargar. Comprobado con capturas en `out/tanda-m11-4c-claro/` (`41-inicio-corrigiendo`, `54-hoy`, `55-hoy-sin-glucosa` y `59-hoy-sin-guardar`).
+
+## Verificación de la tanda 5
+
+2026-11-29, sobre los cambios sin commitear de `mejora-repensar-app` (UX-60, UX-67, UX-68, UX-69 y dos restos de la tanda 2). Antes: `scripts/ux-screens/out/revision-3-*` y `tanda-m11-4-*`. Después: `scripts/ux-screens/out/tanda-m11-5-claro/` y `tanda-m11-5-oscuro/` (05, 06, 07, 13 a 19, 21, 22, 26, 27, 34 y 56) y `tanda-m11-5-mini/` ("iPhone 13 Mini", 375 px: 05, 06, 07, 37 y 56).
+
+| Propuesta | Resultado | Qué se ve |
+|---|---|---|
+| UX-60 | **Cumplida, con un resto** | Sin el renglón "Ver la cuenta": "29,0 g de HC ⌄" es el botón, con el ⌄ `accent` de 16 px; la cuenta se abre en el globo, debajo del número y encima de la tarjeta siguiente, sin correr nada (`06-inicio-ver-la-cuenta.png`, claro y oscuro). El ⌄ del visor abre "Dosis = 128,3 ÷ 15 = 8,55 unidades" en el globo, sin agrandar el visor (`07-inicio-cuenta-visor.png`). En el detalle, lo mismo (`27-comida-ver-la-cuenta.png`). "1 alfajor = 50 g" queda solo debajo del campo. A 393 px el visor, el alfajor entero y el arroz con su campo entran sin desplazar (`05-inicio-items.png`; antes asomaba solo el título del arroz). El resto: a 375 px los HC bajan de renglón **en todas las tarjetas** (ver lo que hay que corregir, 1). |
+| UX-67 | **Cumplida, con un resto** | Título, buscador de 48 px, "Con foto" y "A mano" en un renglón, y la lista a la vista con los HC en columna ("58,0 g" / "cada 100 g", "cada 100 g crudo"), tabulares y alineados a la derecha (`13-alimentos.png`, `14-alimentos-busqueda.png`, claro y oscuro). El resto: sin resultados hay **cuatro** botones para dos acciones (corregir, 2). |
+| UX-68 | **Cumplida** | "‹ Mis alimentos" y "Editar" en un renglón; la ficha con "Cada 100 g · **58,0 g de HC**", "Se cocina · No" o "Al cocinarlo · 100 g rinden 260 g" y "1 alfajor · **50 g = 29,0 g de HC**"; "Usar en una comida" y, al final, "Archivar alimento" (`16-…` a `18-…`, claro y oscuro). Con el rinde faltante, la marca y la frase quedan afuera de la ficha (`19-alimento-falta-rinde.png`): se entiende, ver corregir 4 (opcional). |
+| UX-69 | **Cumplida** | Con "Sí", "Cuánto rinde al cocinarlo" va justo después de los HC y fuera de "Más opciones" (`21-alimento-editar-full.png`, `34-alimento-rinde-raro-full.png`); con nada elegido, no aparece (`22-…`). |
+| Tanda 2, punto 4 (la cuenta en unidades) | **Cumplida** | "1 unidad de 50 g = 50 g", igual que la cantidad de arriba (`27-comida-ver-la-cuenta.png`). |
+| Segunda vuelta, nuevo 1 (HC sin partir) | **Cumplida** | El botón es `whitespace-nowrap`: "375,2 g de HC" nunca se parte y, si no entra, baja entero a su renglón, a la derecha (`tanda-m11-5-mini/37-inicio-cantidad-larga.png`). |
+
+**Lo que hay que corregir**:
+
+1. **A 375 px los HC bajan siempre** (Uso diario, S). El campo mide 176 px fijos (`w-44` en `MealItemCard.tsx`) y el resultado unos 125 a 135 px: con 12 de separación no entran en los 309 px de la tarjeta, así que en un iPhone SE o mini **cada** tarjeta suma un renglón de 48 px (`tanda-m11-5-mini/05-inicio-items-full.png`) y se pierde lo que ganó UX-60. El campo a 160 px (`w-40`): "1.250," con "g cocidos" sigue entrando (ocupa unos 150), y "29,0 g de HC" y "375,2 g de HC" entran al lado a 375 px; baja de renglón solo con la letra agrandada.
+2. **Sin resultados, sin botones repetidos** (Pulido, S; corrige mi punto 4 de UX-67). Con "Con foto" y "A mano" ya arriba, "Agregar con una foto" y "Agregar a mano" repiten las mismas acciones (`15-alimentos-sin-resultados.png`). Queda solo el mensaje "No hay alimentos que coincidan con “milanesa”.", y "A mano" de arriba abre el alta con lo buscado como nombre. El error era de mi propuesta: copié la salida de Inicio, que no tiene esos botones arriba.
+3. **"Crudo" escrito de tres formas** (Pulido, S; UX-73). En el globo, "78,0 g de HC cada 100 g en crudo" y, debajo, "100 g crudos rinden 260 g cocidos"; en la lista y la ficha, "cada 100 g crudo". Una sola: "cada 100 g crudos", como el renglón del rinde. En el mismo globo, "= 30,0 g de HC cada 100 g" empieza un renglón con "=": que la línea sea "Cocido: 78,0 × 100 ÷ 260 = 30,0 g de HC cada 100 g" y, si no entra, se parta antes del "=" con el resultado entero (ya pasa con `text-balance` si va en un solo `<p>`).
+4. **El rinde que falta, dentro de la ficha** (Pulido, S, opcional). En `19-…`, un renglón "Al cocinarlo" con la marca "Falta cuánto rinde" a la derecha, en lugar de la marca suelta debajo de la ficha; la frase "Cargá cuánto rinde…" y el botón quedan como están.
+
+No empeoró nada alrededor: el visor, su banda, "Me apliqué" y el renglón de la glucosa con la comida cargada (`56-comida-glucosa-items.png`) se ven como en la tanda 4, en claro y en oscuro. Contrastes sin cambios de tokens: `accent` del ⌄ y de "Editar" sobre `surface`/`paper` como en las tandas anteriores (más de 8:1); `ink-soft` de "cada 100 g" (13 px) 7,2:1 en claro.
+
+**A probar en el iPhone**:
+
+- Tocar "29,0 g de HC" con el dedo: que abra el globo al primer toque, que se cierre al desplazar o tocar afuera, y que con el visor fijo el globo de una tarjeta no quede tapado por el visor.
+- VoiceOver en un alimento: que lea "29,0 g de HC. Ver la cuenta de Alfajor de chocolate" y después las líneas del globo.
+- Con la letra agrandada: que los HC bajen enteros a su renglón y que la ficha del alimento no corte "50 g = 29,0 g de HC" (si no entra, que el dato baje debajo del rótulo).

@@ -829,10 +829,16 @@ describe('startsWithMoreOptionsOpen', () => {
     ['a unit weight', { unit_weight_g: 45 }],
     ['only a unit name', { unit_label: 'alfajor' }],
     ['a note', { notes: 'Nota' }],
-    ['raw_cooked with a factor', { state: 'raw_cooked', cooking_factor: 2.6 }],
-    ['raw_cooked without a factor', { state: 'raw_cooked' }],
   ])('with %s starts open', (_, overrides) => {
     expect(startsWithMoreOptionsOpen({ ...plain, ...overrides })).toBe(true)
+  })
+
+  // How much it yields is outside "Más opciones" (UX-69).
+  it.each<[string, Partial<Food>]>([
+    ['raw_cooked with a factor', { state: 'raw_cooked', cooking_factor: 2.6 }],
+    ['raw_cooked without a factor', { state: 'raw_cooked' }],
+  ])('%s and nothing inside starts closed', (_, overrides) => {
+    expect(startsWithMoreOptionsOpen({ ...plain, ...overrides })).toBe(false)
   })
 
   it('a label food with nothing inside starts closed', () => {
@@ -849,7 +855,7 @@ describe('startsWithMoreOptionsOpen', () => {
     ).toBe(true)
   })
 
-  it('a cooked reference food starts open (how much it yields is inside)', () => {
+  it('a cooked reference food with nothing inside starts closed', () => {
     expect(
       startsWithMoreOptionsOpen({
         ...plain,
@@ -859,7 +865,7 @@ describe('startsWithMoreOptionsOpen', () => {
         state: 'raw_cooked',
         cooking_factor: 2.6,
       }),
-    ).toBe(true)
+    ).toBe(false)
   })
 
   it('agrees with the texts the edit form starts with', () => {
@@ -870,8 +876,7 @@ describe('startsWithMoreOptionsOpen', () => {
         start.brand !== '' ||
         start.unitWeight !== '' ||
         start.unitLabel !== '' ||
-        start.notes !== '' ||
-        start.state === 'raw_cooked'
+        start.notes !== ''
       expect(startsWithMoreOptionsOpen(food)).toBe(hasSomething)
     }
   })
@@ -892,30 +897,33 @@ describe('startsWithMoreOptionsOpen', () => {
 describe('hasMoreOptionsErrors', () => {
   it.each<FoodFormErrors>([
     { unitWeight: 'UNIT_WEIGHT_REQUIRED' },
-    { rawWeight: 'REQUIRED' },
-    { cookedWeight: 'NOT_POSITIVE' },
-    { measuredFactor: 'FACTOR_NOT_COMPUTABLE' },
-    { name: 'NAME_REQUIRED', rawWeight: 'REQUIRED' },
     { carbsPer100g: 'ABOVE_100', unitWeight: 'NOT_POSITIVE' },
+    { rawWeight: 'REQUIRED', unitWeight: 'NOT_POSITIVE' },
   ])('%o → true', (errors) => {
     expect(hasMoreOptionsErrors(errors)).toBe(true)
   })
 
+  // How much it yields is outside "Más opciones" (UX-69).
   it.each<FoodFormErrors>([
     {},
     { name: 'NAME_REQUIRED' },
     { carbsPer100g: 'ABOVE_100' },
     { state: 'STATE_REQUIRED' },
+    { rawWeight: 'REQUIRED' },
+    { cookedWeight: 'NOT_POSITIVE' },
+    { measuredFactor: 'FACTOR_NOT_COMPUTABLE' },
+    { name: 'NAME_REQUIRED', rawWeight: 'REQUIRED' },
   ])('%o → false', (errors) => {
     expect(hasMoreOptionsErrors(errors)).toBe(false)
   })
 
-  it('agrees with validateFoodForm: a missing cooked weight opens it', () => {
+  it('agrees with validateFoodForm: a missing cooked weight does not open it', () => {
     const result = validateFoodForm(
       rawCookedTexts({ rawWeight: '100', cookedWeight: '' }),
       null,
     )
-    expect(hasMoreOptionsErrors(result.errors)).toBe(true)
+    expect(result.errors.cookedWeight).toBeDefined()
+    expect(hasMoreOptionsErrors(result.errors)).toBe(false)
   })
 
   it('agrees with validateFoodForm: a unit name without weight opens it', () => {

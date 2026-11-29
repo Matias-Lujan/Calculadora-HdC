@@ -12,7 +12,7 @@ export const press =
   'not-disabled:active:brightness-90 motion-safe:transition motion-safe:duration-120 motion-safe:not-disabled:active:scale-[0.98]'
 
 /**
- * What appears or unfolds (a new card, "Ver la cuenta", a day of the
+ * What appears or unfolds (a new card, a bubble, a day of the
  * history): a fade with a short slide, in 200 ms (UX-22).
  */
 export const enter = 'motion-safe:animate-enter'
@@ -37,8 +37,8 @@ export const backLink =
   'flex min-h-11 items-center gap-1 self-start font-medium text-accent'
 
 /**
- * A button that folds and unfolds something ("Ver la cuenta", "Más
- * opciones"), with a DisclosureIcon before its text.
+ * A button that folds and unfolds something ("Más
+ * opciones", a day of the history), with a DisclosureIcon before its text.
  */
 export const disclosure =
   'flex min-h-11 items-center gap-2 font-medium text-accent'
