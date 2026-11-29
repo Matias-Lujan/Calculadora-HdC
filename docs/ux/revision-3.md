@@ -1300,3 +1300,32 @@ Lo que cuesta: 36 pt de gráfico (de 570 a 534 de bloque, −6 %) a cambio de un
 ### Lo que eligió el usuario (rediseño del encabezado)
 
 El usuario eligió el **concepto A, la franja de color** (2026-11-29), con las propuestas que lo forman: UX-79 a UX-84. Se implementan en una tanda nueva, en su propia sesión. Sobre la presentación, pidió que las próximas hablen como a un gerente o CEO (lo que gana el usuario y el producto), sin px, colores en hex ni tokens en lo que él lee; eso quedó en la definición del `ux-designer`.
+
+### Verificación de UX-79 a UX-84
+
+2026-11-29, sin commitear en `mejora-repensar-app`. Antes: `scripts/ux-screens/out/hoy-rediseno-antes/`. Después: `scripts/ux-screens/out/franja-despues/` (43, 44, 45, 46, 54 y 56) y `scripts/ux-screens/out/franja-despues-oscuro/` (43 y 56). WebKit, 393 × 659, sin zona segura. Comparado con `docs/ux/bocetos/hoy-a-franja.html`.
+
+| Propuesta | Resultado | Dónde se ve |
+|---|---|---|
+| UX-79, la franja de color | **Cumplida** | `43-glucosa.png`, `44-glucosa-dia.png`, `46-glucosa-toque.png` y la oscura `43`. El número es el protagonista (el doble que antes), la flecha va pegada arriba y "mg/dL" abajo, el ⓘ y el engranaje arriba a la derecha y "hace 3 min" abajo, con el dibujo del engranaje y el final de la hora sobre el mismo margen. El selector sin bandeja, adentro del color, con la opción elegida en blanco y su borde. Esquinas redondeadas abajo y el gráfico 12 px debajo, como el boceto. Falta verlo abierto desde Comida (no hay estado en el script). |
+| UX-80, los colores del nivel | **Parcial (por falta de capturas)** | Los tokens y la función están como en la propuesta, con los tests de los bordes, y CLAUDE.md y #142 lo registran. Solo se ve el verde agua (135), en claro y en oscuro; la baja, el miel y el naranja no se pueden ver porque las lecturas inventadas quedan siempre en la franja. |
+| UX-81, los estados | **Parcial (por falta de capturas)** | Sin lecturas/sin sensor: `45-glucosa-sin-lecturas.png`, franja neutra baja con "Glucosa", el ⓘ y el engranaje, sin selector. La lectura vieja, el sensor que no responde y la carga están en el código como se propuso, pero no tienen captura. |
+| UX-82, el aviso que flota | **Cumplida** | `56-hoy-guardada-glucosa.png` (claro y oscuro): flota 12 px sobre la barra de pestañas, con sombra y borde, y el gráfico no se mueve (el encabezado y el gráfico son iguales a `43`). Entra con la animación de la app (decidido). |
+| UX-83, la barra de estado | **Cumplida** | `index.html` sin cambios, como se propuso; el color va detrás porque la franja sube hasta el borde. Se confirma solo en el iPhone. |
+| UX-84, sin sensor | **Cumplida** (sin el botón, decidido) | `45-glucosa-sin-lecturas.png`: "Todavía no conectaste tu sensor." en el panel; ya no dice que las lecturas van a llegar. |
+
+**Comida no tiene nada del color del nivel**: `54-comida-glucosa-items.png` muestra el renglón de la glucosa igual que antes, en papel, y el color del nivel se usa solo en el encabezado de Hoy.
+
+**Pasada de detalle**:
+
+- **El aviso tapa la parte de abajo del gráfico, que es donde están las bajas.** Con el aviso abierto quedan tapadas la línea de 80, la baja de 71 y las horas (`56-hoy-guardada-glucosa.png`); en este alto tapa unos 100 px de los ~360 del gráfico. La propuesta decía "tapa las horas", y en la práctica tapa bastante más, y el aviso no se va solo. No hay riesgo para la dosis (el valor actual sigue arriba, con su color), pero es lo que más se mira después de comer. Recomiendo achicarlo a dos renglones: "Listo, guardada." con la ✕, y debajo "Te aplicaste **8,55 unidades** · 128,3 g de HC". Así tapa unos 30 px menos. Si no entra en un renglón con letra agrandada, que pase a dos. Es pulido, no bloquea la tanda.
+- Por el borde derecho del aviso asoma un pedacito de la marca de comida y de la hora "18:23" (x ≈ 375, a la altura de las horas, en claro y en oscuro). Es menor y se arregla solo si el aviso se achica o si el gráfico deja de dibujar hasta el último píxel.
+- **Borde de la opción elegida sobre la baja**: el borde berenjena sobre el rojo da ~1,9:1 (la propuesta decía 3:1 o más sobre todos los fondos, y no se cumple en la baja). No es un problema, porque la opción elegida también se distingue por el relleno blanco (5,5:1 contra el rojo), pero conviene confirmarlo cuando exista la captura de la baja.
+- En oscuro, la sombra del aviso no se ve y lo separa solo el borde verde al 25 %, que apenas se distingue del fondo del gráfico. Se lee igual porque el relleno del aviso es distinto del panel; a revisar en el iPhone.
+- Hay ~14 px de papel entre la franja y el panel del gráfico, más la línea del panel: tres separaciones seguidas. Es lo que pedía el boceto y se ve bien; lo dejo.
+- Con la letra agrandada, la hora de abajo a la derecha puede pisar unos píxeles el ⓘ y el engranaje, que van fijos arriba (44 + el alto de la hora agrandada es más que los 72 del renglón). A probar en el iPhone; si pasa, la hora tiene que bajar a su propio renglón antes.
+- Las descripciones del script de capturas quedaron viejas: `43-glucosa` dice "la franja verde de 70 a 180" (es de 80 a 170) y `56-hoy-guardada-glucosa` dice "el aviso debajo del título, arriba del valor y del gráfico".
+
+**Estados que faltan en el script** (sin ellos, UX-80 y UX-81 no se pueden verificar con capturas): una lectura actual de **62 bajando** (la franja roja con letras blancas y el selector encima), de **212 subiendo** (el miel), de **280** (el naranja) y una de **74** (el miel por debajo); una **lectura de hace 22 min** (franja neutra, sin flecha, "Hace 22 min · puede no ser la actual"); el **sensor que no responde con una lectura reciente** ("No se pudo actualizar." debajo); la **carga**; y **`/glucose` abierto desde Comida** ("‹ Comida" arriba). Las de la baja y la vieja van también en oscuro.
+
+**A probar en el iPhone**: el color detrás de la barra de estado, en claro y en oscuro (que en oscuro las letras sean blancas); la baja al sol y en oscuro; el miel contra el naranja al sol; el aviso flotante con el indicador de inicio; la hora con letra agrandada; y VoiceOver leyendo el renglón entero ("…arriba de 170. No cambia la dosis.").

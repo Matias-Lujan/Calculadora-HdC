@@ -5,6 +5,8 @@ import { Bubble } from './Bubble.tsx'
 type Props = {
   /** The explanation, in one or two plain sentences (spec §14 #48). */
   text: string
+  /** The color of the icon: ink-soft, or white on the red header (UX-79). */
+  color?: string
 }
 
 /**
@@ -16,7 +18,7 @@ type Props = {
  * the row is not taller than one without it. The bubble goes after the
  * button in the page, so VoiceOver reads it right after the ⓘ.
  */
-export function InfoTip({ text }: Props) {
+export function InfoTip({ text, color = 'text-ink-soft' }: Props) {
   const [open, setOpen] = useState(false)
   const id = useId()
   const buttonRef = useRef<HTMLButtonElement>(null)
@@ -30,7 +32,7 @@ export function InfoTip({ text }: Props) {
         aria-expanded={open}
         aria-controls={id}
         popoverTarget={id}
-        className="relative inline-flex size-5 items-center justify-center rounded-full text-ink-soft before:absolute before:-inset-3 before:content-['']"
+        className={`relative inline-flex size-5 items-center justify-center rounded-full ${color} before:absolute before:-inset-3 before:content-['']`}
       >
         <Info aria-hidden="true" className="size-5" />
       </button>

@@ -1,28 +1,21 @@
-import { ChevronLeft, Settings } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import { LoadingShapes } from '../../../components/LoadingShapes.tsx'
-import { InfoTip } from '../../../components/InfoTip.tsx'
 import { Notice } from '../../../components/Notice.tsx'
-import { backLink, button, segmented } from '../../../components/styles.ts'
-import { LOAD_ERROR_MESSAGE } from '../../../lib/errors.ts'
+import { button } from '../../../components/styles.ts'
+import { GlucoseError, LOAD_ERROR_MESSAGE } from '../../../lib/errors.ts'
 import { isFromMeal } from '../../../lib/mealHandoff.ts'
 import { GlucoseChart } from '../components/GlucoseChart.tsx'
-import { GlucoseNow } from '../components/GlucoseNow.tsx'
 import { LatestGlucose } from '../components/LatestGlucose.tsx'
 import { SavedMealNotice } from '../components/SavedMealNotice.tsx'
 import {
   GLUCOSE_CHART_EMPTY_HINT,
-  GLUCOSE_INFO,
   GLUCOSE_CHART_EMPTY_TEXT,
-  GLUCOSE_CHART_PERIODS_LABEL,
   GLUCOSE_CHART_PERIOD_EMPTY_HINT,
-  GLUCOSE_CHART_TITLE,
+  GLUCOSE_NOT_CONNECTED_TEXT,
   chartPeriodEmptyText,
-  chartPeriodText,
 } from '../glucose.ts'
 import {
-  CHART_PERIODS,
   CHART_WINDOW_MS,
   chartPoints,
   periodWindowMs,
@@ -76,11 +69,6 @@ export function GlucoseChartPage() {
     }
   }, [hadNotice, navigate, location.pathname])
 
-  // On Hoy the value goes in the row on top, with the ⓘ and Configuración
-  // (UX-76); without a value, the title "Glucosa" in its place.
-  const value =
-    latest.data !== undefined && latest.data !== null ? latest.data : null
-
   function closeNotice() {
     setSaved(null)
     // The focus goes to the row of the value (UX-78).
@@ -103,12 +91,18 @@ export function GlucoseChartPage() {
     const readings = withLatest(day.data, latest.data, now)
     if (chartPoints(readings, now, CHART_WINDOW_MS).length === 0) {
       periodsShown = false
-      body = (
-        <EmptyChart
-          text={GLUCOSE_CHART_EMPTY_TEXT}
-          hint={GLUCOSE_CHART_EMPTY_HINT}
-        />
-      )
+      // Without a sensor set up, only that, without a button: it is not
+      // connected from the app yet (UX-84).
+      body =
+        latest.error instanceof GlucoseError &&
+        latest.error.code === 'GLUCOSE_NOT_CONFIGURED' ? (
+          <EmptyChart text={GLUCOSE_NOT_CONNECTED_TEXT} />
+        ) : (
+          <EmptyChart
+            text={GLUCOSE_CHART_EMPTY_TEXT}
+            hint={GLUCOSE_CHART_EMPTY_HINT}
+          />
+        )
     } else if (chartPoints(readings, now, windowMs).length === 0) {
       body = (
         <EmptyChart
@@ -161,103 +155,37 @@ export function GlucoseChartPage() {
     // taken out, and -mb-8 eats the 32 px of margin <main> leaves under the
     // page, only here. svh, so the chart does not change size while Safari
     // hides or shows its bars. The 24 px on top stay (UX-75 undone, #141):
-    // right under the safe area, iOS blurs the top of the page.
+    // right under the safe area, iOS blurs the top of the page. The header
+    // goes up into them with a negative margin, so the height stays.
     <section
       data-fixed-screen
       className="-mb-8 flex min-h-[calc(100svh-88px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex-col gap-3"
     >
-      {fromMeal ? (
-        <>
-          {/* Opened from Comida (UX-39): "‹ Comida", and the title small,
-              centered on the screen, with the ⓘ that says it does not
-              change the dose. */}
-          <div className="grid min-h-11 grid-cols-[1fr_auto_1fr] items-center gap-x-2">
-            <Link to="/meal" className={`${backLink} justify-self-start`}>
-              <ChevronLeft aria-hidden="true" className="shrink-0" />
-              Comida
-            </Link>
-            <div className="flex items-center gap-1">
-              <h1 className="font-display text-base font-semibold">
-                {GLUCOSE_CHART_TITLE}
-              </h1>
-              <InfoTip text={GLUCOSE_INFO} />
-            </div>
-          </div>
-          {/* The current value never changes while a reading is picked. */}
-          <LatestGlucose reading={latest.data} error={latest.error} now={now} />
-        </>
-      ) : (
-        <>
-          {/* Hoy (UX-76): one row, the value (or the title, without one),
-              then the ⓘ and Configuración. The title stays for VoiceOver. */}
-          <div
-            id={TOP_ROW_ID}
-            tabIndex={-1}
-            className="flex min-h-11 items-center gap-1 outline-none"
-          >
-            <h1
-              className={
-                value === null
-                  ? 'flex-1 font-display text-base font-semibold'
-                  : 'sr-only'
-              }
-            >
-              {GLUCOSE_CHART_TITLE}
-            </h1>
-            {value !== null && (
-              <div className="min-w-0 flex-1">
-                <GlucoseNow reading={value} now={now} />
-              </div>
-            )}
-            <span className="flex size-11 shrink-0 items-center justify-center">
-              <InfoTip text={GLUCOSE_INFO} />
-            </span>
-            <Link
-              to="/settings"
-              aria-label="Configuración"
-              className="-mr-2 flex size-11 shrink-0 items-center justify-center rounded-full text-ink-soft active:brightness-90"
-            >
-              <Settings aria-hidden="true" className="size-6" />
-            </Link>
-          </div>
-          <LatestGlucose
-            reading={latest.data}
-            error={latest.error}
-            now={now}
-            withValue={false}
+      {/* The value, the ⓘ, Configuración (only on Hoy, UX-76) and the
+          period, in the band on top (UX-79). The current value never
+          changes while a reading is picked. */}
+      <LatestGlucose
+        reading={latest.data}
+        error={latest.error}
+        now={now}
+        fromMeal={fromMeal}
+        focusId={fromMeal ? undefined : TOP_ROW_ID}
+        period={period}
+        onPeriodChange={setPeriod}
+        periodsShown={periodsShown}
+      />
+      {/* Floating 12 px over the tab bar, in reach of the thumb (UX-82):
+          it covers the hours of the chart while it is there, and nothing
+          moves. It goes only with its ✕ (UX-78). */}
+      {!fromMeal && saved !== null && (
+        <div className="fixed inset-x-0 bottom-[calc(76px+env(safe-area-inset-bottom))] z-20 mx-auto max-w-md px-4 motion-safe:animate-enter">
+          <SavedMealNotice
+            notice={saved}
+            now={new Date(now)}
+            onClose={closeNotice}
           />
-          {saved !== null && (
-            <SavedMealNotice
-              notice={saved}
-              now={new Date(now)}
-              onClose={closeNotice}
-            />
-          )}
-        </>
-      )}
-      {periodsShown ? (
-        <div
-          role="group"
-          aria-label={GLUCOSE_CHART_PERIODS_LABEL}
-          className={segmented.group}
-        >
-          {CHART_PERIODS.map((option) => {
-            const text = chartPeriodText(option)
-            return (
-              <button
-                key={option}
-                type="button"
-                aria-pressed={option === period}
-                className={`${segmented.option} ${segmented.pressed} tabular-nums`}
-                onClick={() => setPeriod(option)}
-              >
-                <span aria-hidden="true">{text.short}</span>
-                <span className="sr-only">{text.spoken}</span>
-              </button>
-            )
-          })}
         </div>
-      ) : null}
+      )}
       {body}
     </section>
   )
@@ -272,7 +200,7 @@ export function GlucoseChartPage() {
 const panel =
   '-mx-4 flex flex-1 flex-col border-t border-line bg-surface pt-3 pb-2'
 
-type EmptyChartProps = { text: string; hint: string }
+type EmptyChartProps = { text: string; hint?: string }
 
 /**
  * Without readings (UX-36): what happens and what to do, inside the panel
@@ -284,7 +212,9 @@ function EmptyChart({ text, hint }: EmptyChartProps) {
       className={`${panel} min-h-70 items-center justify-center gap-2 px-4 text-center`}
     >
       <p className="text-base text-ink">{text}</p>
-      <p className="text-sm text-balance text-ink-soft">{hint}</p>
+      {hint !== undefined ? (
+        <p className="text-sm text-balance text-ink-soft">{hint}</p>
+      ) : null}
     </div>
   )
 }

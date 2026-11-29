@@ -55,6 +55,14 @@
   --color-glucose-range: #ddefeb;
   --color-glucose-range-line: #2e7d73;
   --color-glucose-low: #d32f2f;
+  /* The background of the header of Hoy and of /glucose by the level of
+     the reading (UX-80): never on Comida nor near the dose. The red of a
+     low is the same in dark mode, with white letters. */
+  --color-glucose-level-low: #c62f2a;
+  --color-on-glucose-level-low: #ffffff;
+  --color-glucose-level-out: #fbe3a6;
+  --color-glucose-level-in: #d7ece6;
+  --color-glucose-level-very-high: #f8c79a;
 
   /* Titles and numbers: the rounded variant of the system font (§2.4). */
   --font-display: ui-rounded, system-ui, sans-serif;
@@ -66,6 +74,10 @@
      charts, do not grow with the letter (UX-27). */
   --text-2xs: 11px;
   --text-2xs--line-height: calc(13 / 11);
+  /* 72 px fixed: the number of the glucose on the header of Hoy (UX-80);
+     it does not grow with the letter. */
+  --text-hero: 72px;
+  --text-hero--line-height: 1;
   --text-xs: calc(13rem / 17);
   --text-xs--line-height: calc(18 / 13);
   --text-sm: calc(15rem / 17);
@@ -217,6 +229,9 @@
       --color-glucose-range: #18332f;
       --color-glucose-range-line: #6cc3b4;
       --color-glucose-low: #ff6b6b;
+      --color-glucose-level-out: #4a3500;
+      --color-glucose-level-in: #183a34;
+      --color-glucose-level-very-high: #5a2a10;
       --shadow-level-1: 0 1px 2px rgb(0 0 0 / 0.3);
       --shadow-level-2: 0 8px 24px rgb(0 0 0 / 0.5);
     }

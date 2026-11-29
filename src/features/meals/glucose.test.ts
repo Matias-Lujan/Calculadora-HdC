@@ -5,9 +5,14 @@ import {
   GLUCOSE_STALE_MINUTES,
   glucoseAgoSpoken,
   glucoseAgoText,
+  glucoseLevel,
+  glucoseLevelText,
+  glucoseHeaderLabel,
+  headerLevel,
   glucoseRowLabel,
   glucoseRowMessageLabel,
   glucoseRetryText,
+  glucoseStaleLine,
   isStaleReading,
   mealGlucoseCompletesText,
   mealGroupLabel,
@@ -51,6 +56,25 @@ describe('glucoseAgoText', () => {
     [600, 'hace más de una hora'],
   ])('%i min dice %j', (minutes, text) => {
     expect(glucoseAgoText(minutes)).toBe(text)
+  })
+})
+
+describe('glucoseLevel', () => {
+  it('cambia en cada borde', () => {
+    const cases = [
+      [69, 'low', 'debajo de 70'],
+      [70, 'out', 'debajo de 80'],
+      [79, 'out', 'debajo de 80'],
+      [80, 'in', 'entre 80 y 170'],
+      [170, 'in', 'entre 80 y 170'],
+      [171, 'out', 'arriba de 170'],
+      [250, 'out', 'arriba de 170'],
+      [251, 'very-high', 'arriba de 250'],
+    ] as const
+    for (const [mgdl, level, text] of cases) {
+      expect(glucoseLevel(mgdl)).toBe(level)
+      expect(glucoseLevelText(level, mgdl)).toBe(text)
+    }
   })
 })
 
@@ -173,6 +197,31 @@ describe('the row of the glucose in Comida (UX-55)', () => {
     expect(glucoseRowLabel({ ...reading, trend: null }, AT)).toBe(
       'Glucosa del sensor: 135 mg/dL, ahora. No cambia la dosis. Ver el gráfico.',
     )
+  })
+
+  it('the header of Hoy: with the level, and an old one without it', () => {
+    expect(
+      glucoseHeaderLabel(
+        { ...reading, mgdl: 212, trend: 'rising' },
+        AT + 60_000,
+      ),
+    ).toBe(
+      'Glucosa del sensor: 212 mg/dL, subiendo, hace 1 minuto, arriba de 170. No cambia la dosis.',
+    )
+    expect(
+      glucoseHeaderLabel(reading, AT + (GLUCOSE_STALE_MINUTES + 5) * 60_000),
+    ).toBe(
+      'Glucosa del sensor: 135 mg/dL, hace 20 minutos, puede no ser la actual. No cambia la dosis.',
+    )
+    expect(glucoseStaleLine(22)).toBe('Hace 22 min · puede no ser la actual')
+  })
+
+  it('an old reading never gets the color of its level (UX-81)', () => {
+    const low = { ...reading, mgdl: 62 }
+    const at = (minutes: number) => AT + minutes * 60_000
+    expect(headerLevel(low, at(GLUCOSE_STALE_MINUTES))).toBe('low')
+    expect(headerLevel(low, at(GLUCOSE_STALE_MINUTES + 1))).toBeNull()
+    expect(headerLevel(reading, at(0))).toBe('in')
   })
 
   it('an old reading: without the trend and with "puede no ser la actual"', () => {

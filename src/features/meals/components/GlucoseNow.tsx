@@ -1,9 +1,10 @@
+import type { ReactNode } from 'react'
 import {
-  GLUCOSE_STALE_TEXT,
   glucoseAgoText,
+  glucoseHeaderLabel,
+  glucoseStaleLine,
   isStaleReading,
   minutesSince,
-  trendLabel,
 } from '../glucose.ts'
 import type { GlucoseReading } from '../types.ts'
 import { TREND_ICONS } from './trendIcons.ts'
@@ -12,16 +13,21 @@ type Props = {
   reading: GlucoseReading
   /** The time now, in ms, for "hace 3 min". */
   now: number
+  /** The text of "mg/dL" and the time: ink-soft, or white on the low. */
+  soft: string
+  /** The ⓘ and Configuración, on the top right (only on Hoy). */
+  corner: ReactNode
 }
 
 /**
- * The current glucose (spec §6.9 and §6.10): the value in big, "mg/dL",
- * the arrow of the trend and when it was measured. The same on the card
- * of Hoy and on the chart (UX-28). A reading of more than 15 minutes goes in gray,
- * without arrow, and says that it may not be the current one. Only a
+ * The current glucose on the header of Hoy and /glucose (spec §6.10,
+ * UX-79): the number in 72 px, the arrow over "mg/dL" beside it, and when
+ * it was measured on the bottom right; VoiceOver hears it in one sentence.
+ * A reading of more than 15 minutes goes in gray, without arrow nor time,
+ * with a line that says it may not be the current one (UX-81). Only a
  * reference: it never goes into the calculation.
  */
-export function GlucoseNow({ reading, now }: Props) {
+export function GlucoseNow({ reading, now, soft, corner }: Props) {
   const minutes = minutesSince(reading.measured_at, now)
   const stale = isStaleReading(minutes)
   const Arrow =
@@ -29,25 +35,43 @@ export function GlucoseNow({ reading, now }: Props) {
   const ago = glucoseAgoText(minutes)
 
   return (
-    <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-      <p
-        className={`flex items-baseline gap-1.5 ${stale ? 'text-ink-soft' : 'text-ink'}`}
-      >
-        <span className="font-display text-4xl leading-none font-bold tabular-nums">
+    <>
+      {/* The icons go absolute, on the top right, so the time can go down
+          under the number when it does not fit (big letter). */}
+      <div className="relative flex min-h-18 flex-wrap items-end gap-x-2.5">
+        <p className="sr-only">{glucoseHeaderLabel(reading, now)}</p>
+        <span
+          aria-hidden="true"
+          className={`font-display text-hero leading-none font-bold tracking-tight tabular-nums ${stale ? 'text-ink-soft' : ''}`}
+        >
           {reading.mgdl}
         </span>
-        <span className="text-base">mg/dL</span>
-        {Arrow !== null && reading.trend !== null ? (
-          <Arrow
-            role="img"
-            aria-label={trendLabel(reading.trend)}
-            className="ml-0.5 size-7 self-center"
-          />
-        ) : null}
-      </p>
-      <p className="text-sm text-ink-soft">
-        {stale ? `${ago} · ${GLUCOSE_STALE_TEXT}` : ago}
-      </p>
-    </div>
+        {/* The tip of the arrow at the top of the digits, "mg/dL" on the
+            baseline of the number. */}
+        <span
+          aria-hidden="true"
+          className="flex flex-col items-start self-stretch pt-[5px] pb-[7px]"
+        >
+          {Arrow !== null ? (
+            <Arrow className="size-8" strokeWidth={2.5} />
+          ) : null}
+          <span className={`mt-auto text-xs font-medium ${soft}`}>mg/dL</span>
+        </span>
+        {stale ? null : (
+          <span
+            aria-hidden="true"
+            className={`ml-auto pb-1.5 text-sm tabular-nums ${soft}`}
+          >
+            {ago}
+          </span>
+        )}
+        {corner}
+      </div>
+      {stale ? (
+        <p className="mt-2 text-sm text-ink-soft">
+          {glucoseStaleLine(minutes)}
+        </p>
+      ) : null}
+    </>
   )
 }

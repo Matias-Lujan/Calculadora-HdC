@@ -1465,9 +1465,61 @@ function buildStates(
     {
       name: 'glucosa',
       description:
-        'Gráfico de la glucosa de las últimas 24 horas (lecturas inventadas, con un hueco de dos horas sin lecturas): el valor actual arriba, el selector de horas, la franja verde de 70 a 180, las guías, el más bajo y el más alto, el punto de ahora y un ícono por cada comida guardada en esas horas.',
+        'Gráfico de la glucosa de las últimas 24 horas (lecturas inventadas, con un hueco de dos horas sin lecturas): el valor actual arriba, el selector de horas, la franja de 80 a 170, el valor en la franja de color arriba, las guías, el más bajo y el más alto, el punto de ahora y un ícono por cada comida guardada en esas horas.',
       run: async (page) => {
         await fakeGlucose(page)
+        await go(page, '/')
+        await page
+          .getByRole('slider', { name: 'Lecturas de glucosa' })
+          .waitFor()
+      },
+    },
+    {
+      name: 'glucosa-baja',
+      description:
+        'Hoy con una baja (62, bajando): la franja en rojo lleno con el número y los íconos en blanco (UX-80).',
+      run: async (page) => {
+        await fakeGlucose(page, { mgdl: 62, trend: 'falling', minutesAgo: 1 })
+        await go(page, '/')
+        await page
+          .getByRole('slider', { name: 'Lecturas de glucosa' })
+          .waitFor()
+      },
+    },
+    {
+      name: 'glucosa-alta',
+      description:
+        'Hoy fuera de la franja (212, subiendo): la franja en miel (UX-80).',
+      run: async (page) => {
+        await fakeGlucose(page, { mgdl: 212, trend: 'rising', minutesAgo: 1 })
+        await go(page, '/')
+        await page
+          .getByRole('slider', { name: 'Lecturas de glucosa' })
+          .waitFor()
+      },
+    },
+    {
+      name: 'glucosa-muy-alta',
+      description:
+        'Hoy muy alta (284, subiendo rápido): la franja en naranja (UX-80).',
+      run: async (page) => {
+        await fakeGlucose(page, {
+          mgdl: 284,
+          trend: 'rising_fast',
+          minutesAgo: 1,
+        })
+        await go(page, '/')
+        await page
+          .getByRole('slider', { name: 'Lecturas de glucosa' })
+          .waitFor()
+      },
+    },
+    {
+      name: 'glucosa-vieja',
+      description:
+        'Hoy con la última lectura de hace 22 min: la franja sin color, el número en gris, sin flecha, y «Hace 22 min · puede no ser la actual» (UX-81).',
+      run: async (page) => {
+        await fakeGlucose(page, { mgdl: 143, trend: 'steady', minutesAgo: 22 })
         await go(page, '/')
         await page
           .getByRole('slider', { name: 'Lecturas de glucosa' })
@@ -1490,11 +1542,11 @@ function buildStates(
     {
       name: 'glucosa-sin-lecturas',
       description:
-        'Gráfico de la glucosa sin lecturas guardadas (el usuario de demo no tiene sensor).',
+        'Hoy sin sensor configurado (el usuario de demo no tiene): la franja neutra con «Glucosa» y, en el panel, «Todavía no conectaste tu sensor.» (UX-81, UX-84).',
       run: async (page) => {
         await realGlucose(page)
         await go(page, '/')
-        await page.getByText('Todavía no hay lecturas guardadas').waitFor()
+        await page.getByText('Todavía no conectaste tu sensor.').waitFor()
       },
     },
     // Added in the design batch of revision 2 (UX-29).
@@ -1623,7 +1675,7 @@ function buildStates(
     {
       name: 'hoy-guardada-glucosa',
       description:
-        'Hoy después de guardar una comida con la glucosa (se guarda de verdad; lecturas inventadas): el aviso debajo del título, arriba del valor y del gráfico (UX-59).',
+        'Hoy después de guardar una comida con la glucosa (se guarda de verdad; lecturas inventadas): el aviso flotando sobre la barra de pestañas (UX-82).',
       run: async (page) => {
         await fakeGlucose(page)
         await buildMeal(page)
@@ -1817,9 +1869,16 @@ async function realGlucose(page: Page): Promise<void> {
   await page.unroute(SAVED_GLUCOSE_ROUTE)
 }
 
-async function fakeGlucose(page: Page): Promise<void> {
+/** The last reading of fakeGlucose, when a state needs a given level. */
+type FakeLatest = {
+  mgdl: number
+  trend: 'falling_fast' | 'falling' | 'steady' | 'rising' | 'rising_fast'
+  minutesAgo: number
+}
+
+async function fakeGlucose(page: Page, latest?: FakeLatest): Promise<void> {
   await realGlucose(page)
-  const end = Date.now() - 3 * 60_000
+  const end = Date.now() - (latest?.minutesAgo ?? 3) * 60_000
   const readings: { measured_at: string; mgdl: number }[] = []
   for (let i = 95; i >= 0; i--) {
     // The gap: from 8 to 10 hours ago.
@@ -1828,6 +1887,8 @@ async function fakeGlucose(page: Page): Promise<void> {
     const mgdl = Math.round(135 + 55 * Math.sin(i / 7) + 25 * Math.sin(i / 2.3))
     readings.push({ measured_at: new Date(time).toISOString(), mgdl })
   }
+  const newest = readings.at(-1)
+  if (latest !== undefined && newest !== undefined) newest.mgdl = latest.mgdl
   const last = readings.at(-1)
   await page.route(LATEST_GLUCOSE_ROUTE, (route) =>
     route.fulfill({
@@ -1838,7 +1899,7 @@ async function fakeGlucose(page: Page): Promise<void> {
             ? null
             : {
                 mgdl: last.mgdl,
-                trend: 'steady',
+                trend: latest?.trend ?? 'steady',
                 measured_at: last.measured_at,
               },
       },
