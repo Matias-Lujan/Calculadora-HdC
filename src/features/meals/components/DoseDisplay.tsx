@@ -1,5 +1,5 @@
-import { ChevronDown, CircleAlert, TriangleAlert } from 'lucide-react'
-import { useState } from 'react'
+import { CircleAlert, TriangleAlert } from 'lucide-react'
+import { useRef, useState } from 'react'
 import {
   formatDose,
   unitsWord,
@@ -9,8 +9,8 @@ import {
   INVALID_RATIO_MESSAGE,
   MEAL_OUT_OF_RANGE_MESSAGE,
 } from '../../../lib/errors.ts'
-import { enter } from '../../../components/styles.ts'
 import { displayCarbsText, doseLine, ratioText } from '../breakdown.ts'
+import { CalculationBubble, ChevronOpen } from './CalculationDetails.tsx'
 
 type Props = {
   result: MealResult
@@ -57,8 +57,9 @@ function problemOf(
 /**
  * The dose display of Inicio (spec §6.6, docs/ux/revision-1.md UX-01): the
  * total carbs and the calculated dose, big and stuck to the top while the
- * screen scrolls, with the ratio always in sight and the calculation folded
- * under a "Ver la cuenta" arrow. With an item to complete or an error, "—"
+ * screen scrolls, with the ratio always in sight and a "Ver la cuenta"
+ * arrow that opens the calculation in a bubble under the display, without
+ * making it taller (UX-60). With an item to complete or an error, "—"
  * instead of the numbers: never a partial dose. The message takes the place
  * of the ratio line, so the display keeps its height while typing. With the
  * biggest letters of the iPhone (UX-27), the numbers grow up to one and a
@@ -66,6 +67,11 @@ function problemOf(
  */
 export function DoseDisplay({ result, carbRatioGPerUnit, warning }: Props) {
   const [open, setOpen] = useState(false)
+  // The bubble only exists with a valid dose: when the dose stops being
+  // valid, React removes the open popover without a toggle event, so the
+  // arrow is closed here too (otherwise it would come back as open).
+  if (!result.ok && open) setOpen(false)
+  const buttonRef = useRef<HTMLButtonElement>(null)
   const dose = result.ok ? formatDose(result.doseUnits) : null
   const problem = problemOf(result)
 
@@ -128,17 +134,15 @@ export function DoseDisplay({ result, carbRatioGPerUnit, warning }: Props) {
             {/* ⌄ closed and ⌃ open: alone at the end of a line, a › would
               look like it goes to another screen. */}
             <button
+              ref={buttonRef}
               type="button"
               aria-label="Ver la cuenta"
               aria-expanded={open}
               aria-controls={CALCULATION_ID}
+              popoverTarget={CALCULATION_ID}
               className="-mr-2.5 inline-flex size-11 shrink-0 scroll-mt-0! items-center justify-center rounded-full text-on-display focus-visible:outline-on-display"
-              onClick={() => setOpen((current) => !current)}
             >
-              <ChevronDown
-                aria-hidden="true"
-                className={`shrink-0 motion-safe:transition-transform motion-safe:duration-200 ${open ? 'rotate-180' : ''}`}
-              />
+              <ChevronOpen open={open} className="size-6" />
             </button>
           </div>
         ) : (
@@ -152,13 +156,17 @@ export function DoseDisplay({ result, carbRatioGPerUnit, warning }: Props) {
           </p>
         )}
 
-        {result.ok && open && (
-          <p
+        {/* The bubble points to the arrow, under the display (UX-60). */}
+        {result.ok && (
+          <CalculationBubble
             id={CALCULATION_ID}
-            className={`font-display text-sm font-semibold tabular-nums ${enter}`}
-          >
-            {doseLine(result.totalCarbsG, carbRatioGPerUnit, result.doseUnits)}
-          </p>
+            anchorRef={buttonRef}
+            open={open}
+            onOpenChange={setOpen}
+            lines={[
+              doseLine(result.totalCarbsG, carbRatioGPerUnit, result.doseUnits),
+            ]}
+          />
         )}
 
         {/* Always in the page, so the warning is announced when it shows

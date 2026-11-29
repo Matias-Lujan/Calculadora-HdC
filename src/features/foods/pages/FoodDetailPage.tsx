@@ -13,10 +13,22 @@ export function FoodDetailPage() {
 
   return (
     <section className="flex flex-col gap-4">
-      <Link to="/foods" className={backLink}>
-        <ChevronLeft aria-hidden="true" className="shrink-0" />
-        Mis alimentos
-      </Link>
+      {/* "Editar" at the top right, as in iOS (UX-68); only once the food is
+          loaded. Archived foods can be edited too. */}
+      <div className="flex items-center justify-between gap-4">
+        <Link to="/foods" className={backLink}>
+          <ChevronLeft aria-hidden="true" className="shrink-0" />
+          Mis alimentos
+        </Link>
+        {food.data !== null && food.data !== undefined && (
+          <Link
+            to={`/foods/${food.data.id}/edit`}
+            className="flex min-h-11 items-center px-1 text-base font-medium text-accent"
+          >
+            Editar
+          </Link>
+        )}
+      </div>
 
       {food.data === null ? (
         <div className="flex flex-col gap-3">
@@ -42,8 +54,8 @@ export function FoodDetailPage() {
           </button>
         </div>
       ) : (
-        // The name, the key figure and the main button.
-        <LoadingShapes shapes={['h-9 w-2/3', 'h-20', 'h-13']} />
+        // The name, the card and the main button.
+        <LoadingShapes shapes={['h-9 w-2/3', 'h-36', 'h-13']} />
       )}
     </section>
   )

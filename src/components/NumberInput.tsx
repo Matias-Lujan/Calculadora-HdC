@@ -12,6 +12,11 @@ import {
 } from './numberInputEdit.ts'
 import { field } from './styles.ts'
 
+// The suffix sits 12 px from the right border (right-3; the spacing does not
+// grow with the letter), and the number stops 4 px before it.
+const SUFFIX_MARGIN_PX = 12
+const SUFFIX_AIR_PX = 4
+
 type NumberInputProps = {
   id: string
   name: string
@@ -185,13 +190,35 @@ export function NumberInput({
     }
   }, [])
 
-  // Room on the right for the suffix: about half a letter of the field per
-  // letter of the suffix (it is smaller), plus its margin. In em, so it
-  // grows with the letter of the iPhone (UX-27).
+  // Room on the right for the suffix: its own width, measured, plus its
+  // margin and a little air. Measured again when it changes size (the
+  // letter of the iPhone, UX-27), so the number never runs under it. Until
+  // the first measure (or where nothing has a size, as in the tests), a
+  // reserve that is wide enough: half a letter of the field per letter.
+  const suffixRef = useRef<HTMLSpanElement>(null)
+  const [suffixWidth, setSuffixWidth] = useState<number | null>(null)
+  useLayoutEffect(() => {
+    const span = suffixRef.current
+    if (span === null) return
+    const measure = () => {
+      const width = span.getBoundingClientRect().width
+      setSuffixWidth(width > 0 ? width : null)
+    }
+    measure()
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(measure)
+    observer.observe(span)
+    return () => observer.disconnect()
+  }, [suffix])
   const suffixRoom =
     suffix === undefined
       ? undefined
-      : { paddingRight: `calc(${suffix.length * 0.5}em + 1rem)` }
+      : {
+          paddingRight:
+            suffixWidth === null
+              ? `calc(${suffix.length * 0.5}em + 1rem)`
+              : `${Math.ceil(suffixWidth) + SUFFIX_MARGIN_PX + SUFFIX_AIR_PX}px`,
+        }
   const input = (
     <input
       ref={inputRef}
@@ -227,6 +254,7 @@ export function NumberInput({
           {input}
           {suffix !== undefined && (
             <span
+              ref={suffixRef}
               aria-hidden="true"
               className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-ink-soft"
             >

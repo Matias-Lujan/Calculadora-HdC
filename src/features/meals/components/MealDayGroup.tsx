@@ -16,7 +16,7 @@ type Props = {
 /**
  * A day of the history list (spec §6.7): a button with the day, how many
  * meals and the carbs of the day, that unfolds its meals (the same pattern
- * as "Ver la cuenta"). A day the next page can still add meals to shows
+ * as "Más opciones"). A day the next page can still add meals to shows
  * only its name.
  */
 export function MealDayGroup({ day, open, onToggle, now }: Props) {

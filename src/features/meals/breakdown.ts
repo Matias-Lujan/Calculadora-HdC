@@ -21,8 +21,8 @@ import type { SavedMealItem } from './types.ts'
 // formatGrams, dose with formatDose; typed units and the ratio exact, with
 // formatUserNumber.
 // What is always in sight (the carbs of an item, the total and the dose)
-// and the calculation, which goes inside "Ver la cuenta" (spec §6.6,
-// §14 #52).
+// and the calculation, which opens in a bubble from the number (spec §6.6,
+// §14 #52, UX-60).
 
 /** The carbs of a valid item, in sight: "75,0 g de HC". */
 export function itemCarbsText(carbsG: number): string {
@@ -77,13 +77,13 @@ export function ratioText(carbRatioGPerUnit: number): string {
 
 /**
  * The carbs of the food: "20,2 g de HC cada 100 g", or "78,0 g de HC cada
- * 100 g en crudo" for a food eaten cooked.
+ * 100 g crudos" for a food eaten cooked.
  */
 export function foodCarbsLine(
   food: Pick<Food, 'state' | 'carbs_per_100g'>,
 ): string {
   const carbs = `${formatCarbs(food.carbs_per_100g)} g de HC cada 100 g`
-  return food.state === 'as_eaten' ? carbs : `${carbs} en crudo`
+  return food.state === 'as_eaten' ? carbs : `${carbs} crudos`
 }
 
 /**
@@ -113,15 +113,15 @@ export function foodLines(
  * - eaten cooked: "Cocido: 78,0 × 100 ÷ 260 = 30,0 g de HC cada 100 g" and
  *   "250 g cocidos × 30,0 ÷ 100 = 75,0 g de HC" (if the yield cannot be shown,
  *   "Cocido: 30,0 g de HC cada 100 g", without the calculation);
- * - in units: "0,5 × alfajor de 45 g = 22,5 g" (with the name of the unit,
- *   `unitLabel`, or "unidad" without one: "unidades" is kept for insulin)
- *   and "22,5 g × 58,0 ÷ 100 = 13,1 g de HC";
+ * - in units: "0,5 unidad de 45 g = 22,5 g" ("unidad" up to 1, "2 unidades
+ *   de 50 g" from there on, as the quantity of a saved item says; the name
+ *   of the unit is in the hint under the field) and "22,5 g × 58,0 ÷ 100 =
+ *   13,1 g de HC";
  * - in grams: "120 g × 20,2 ÷ 100 = 24,2 g de HC".
  */
 export function itemCalculationLines(
   input: MealItemInput,
   result: Pick<ItemSuccess, 'grams' | 'effectiveCarbsPer100g' | 'carbsG'>,
-  unitLabel: string | null = null,
 ): string[] {
   const effective = formatCarbs(result.effectiveCarbsPer100g)
   const carbs = `${formatCarbs(result.carbsG)} g de HC`
@@ -149,7 +149,7 @@ export function itemCalculationLines(
     input.unitWeightG !== null
   ) {
     lines.push(
-      `${formatUserNumber(input.quantity)} × ${unitLabel ?? 'unidad'} de ${formatGrams(input.unitWeightG)} g = ${grams} g`,
+      `${unitsQuantityText(input.quantity, input.unitWeightG)} = ${grams} g`,
     )
   }
   lines.push(`${grams} g × ${effective} ÷ 100 = ${carbs}`)
@@ -157,11 +157,19 @@ export function itemCalculationLines(
 }
 
 /**
+ * A quantity in units, with the units exact and the word that agrees:
+ * "1 unidad de 50 g", "0,5 unidad de 45 g", "2 unidades de 50 g".
+ */
+function unitsQuantityText(units: number, unitWeightG: number): string {
+  return `${formatUserNumber(units)} ${foodUnitsWord(units)} de ${formatGrams(unitWeightG)} g`
+}
+
+/**
  * The lines of a saved item (the history detail, spec §6.7): the same lines
  * the meal screen showed, from the values saved in the record and without
  * calculating again. The quantity is the saved units in units mode,
  * otherwise the saved grams (in grams mode they are the typed quantity).
- * The record does not keep the name of the unit: "0,5 × unidad de 45 g".
+ * In units, "0,5 unidad de 45 g = 22,5 g", as on the meal screen.
  */
 export function savedItemLines(item: SavedMealItem): string[] {
   const input: MealItemInput = {
@@ -204,7 +212,7 @@ export function savedItemQuantityText(
     item.units !== null &&
     item.unit_weight_g !== null
   ) {
-    return `${formatUserNumber(item.units)} ${foodUnitsWord(item.units)} de ${formatGrams(item.unit_weight_g)} g`
+    return unitsQuantityText(item.units, item.unit_weight_g)
   }
   const grams = `${formatGrams(item.grams)} g`
   return item.food_state === 'raw_cooked' ? `${grams} cocidos` : grams
@@ -226,7 +234,7 @@ export function savedDoseNoteLines(
 }
 
 /**
- * The calculation of the meal, under "Ver la cuenta" of the total. There is
+ * The calculation of the meal, in the bubble of the dose display. There is
  * no line with the sum of the items: each addend is rounded on its own and
  * the sum would not always add up to the rounded total (spec §14 #52).
  * "Dosis = 128,2 ÷ 15 = 8,55 unidades", with the ratio exact. */

@@ -1,85 +1,109 @@
-import { useId, useState } from 'react'
-import { DisclosureIcon } from '../../../components/DisclosureIcon.tsx'
-import { disclosure, enter } from '../../../components/styles.ts'
+import { ChevronDown } from 'lucide-react'
+import { useId, useRef, useState, type RefObject } from 'react'
+import { Bubble } from '../../../components/Bubble.tsx'
 
 type Props = {
+  /** What the button shows: the carbs of the item ("29,0 g de HC"). */
+  label: string
+  /** The name of the food, for screen readers. */
+  foodName: string
   /** The lines of the calculation, already formatted (breakdown.ts). */
   lines: readonly string[]
-}
-
-/**
- * The calculation of an item or of the total, folded under "Ver la cuenta"
- * (spec §6.6, §14 #52): closed by default, the same pattern as "Más
- * opciones" of the food form. Nothing is rendered without lines.
- */
-export function CalculationDetails({ lines }: Props) {
-  const [open, setOpen] = useState(false)
-  const id = useId()
-  if (lines.length === 0) return null
-  return (
-    <div className="flex flex-col">
-      <CalculationToggle
-        open={open}
-        controls={id}
-        onToggle={() => setOpen((current) => !current)}
-        className="self-start"
-      />
-      {open && <CalculationLines id={id} lines={lines} />}
-    </div>
-  )
-}
-
-type ToggleProps = {
-  open: boolean
-  /** The id of the CalculationLines it unfolds. */
-  controls: string
-  onToggle: () => void
-  /** Where it goes in its container (self-start, self-end). */
+  /** The letter of the number and where it goes in its container. */
   className?: string
 }
 
 /**
- * "Ver la cuenta" / "Ocultar la cuenta" alone, for a layout that puts the
- * lines somewhere else (the meal item: the button under its carbs, the
- * lines across the card).
+ * The carbs of an item as the button of its calculation (spec §6.6, §6.7,
+ * UX-60): the number with a ⌄ next to it, which opens the lines in the
+ * bubble of #111, pointing to the number, without moving the page. The
+ * same button, a tap outside or a scroll close it. VoiceOver reads "29,0 g
+ * de HC. Ver la cuenta de Alfajor de chocolate", and the bubble right after.
  */
-export function CalculationToggle({
-  open,
-  controls,
-  onToggle,
+export function CalculationButton({
+  label,
+  foodName,
+  lines,
   className,
-}: ToggleProps) {
+}: Props) {
+  const [open, setOpen] = useState(false)
+  const id = useId()
+  const buttonRef = useRef<HTMLButtonElement>(null)
+
   return (
-    <button
-      type="button"
-      aria-expanded={open}
-      aria-controls={controls}
-      className={`${disclosure} text-sm whitespace-nowrap${className === undefined ? '' : ` ${className}`}`}
-      onClick={onToggle}
-    >
-      <DisclosureIcon open={open} />
-      {open ? 'Ocultar la cuenta' : 'Ver la cuenta'}
-    </button>
+    <>
+      <button
+        ref={buttonRef}
+        type="button"
+        aria-label={`${label}. Ver la cuenta de ${foodName}`}
+        aria-expanded={open}
+        aria-controls={id}
+        popoverTarget={id}
+        className={`inline-flex min-h-11 items-center gap-1 whitespace-nowrap tabular-nums${className === undefined ? '' : ` ${className}`}`}
+      >
+        {label}
+        <ChevronOpen open={open} />
+      </button>
+      <CalculationBubble
+        id={id}
+        anchorRef={buttonRef}
+        open={open}
+        onOpenChange={setOpen}
+        lines={lines}
+      />
+    </>
   )
 }
 
-export function CalculationLines({
-  id,
-  lines,
-  className,
+/** The ⌄ of a calculation (⌃ while it is open): 16 px and accent by default. */
+export function ChevronOpen({
+  open,
+  className = 'size-4 text-accent',
 }: {
-  id: string
-  lines: readonly string[]
+  open: boolean
   className?: string
 }) {
   return (
-    <div
+    <ChevronDown
+      aria-hidden="true"
+      className={`shrink-0 motion-safe:transition-transform motion-safe:duration-200 ${open ? 'rotate-180' : ''} ${className}`}
+    />
+  )
+}
+
+/**
+ * The lines of a calculation in the bubble (UX-60): 15 px, tabular, and a
+ * line is never cut in the middle of a number (balanced). The "=" is glued
+ * to the numbers on both sides with no-break spaces, so a line never starts
+ * (or ends) with it: "Cocido: 78,0 × 100 ÷ 260 = 30,0 g de HC cada 100 g"
+ * breaks elsewhere (UX-73).
+ */
+export function CalculationBubble({
+  id,
+  anchorRef,
+  open,
+  onOpenChange,
+  lines,
+}: {
+  id: string
+  anchorRef: RefObject<HTMLElement | null>
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  lines: readonly string[]
+}) {
+  return (
+    <Bubble
       id={id}
-      className={`flex flex-col gap-0.5 text-sm tabular-nums ${enter}${className === undefined ? '' : ` ${className}`}`}
+      anchorRef={anchorRef}
+      open={open}
+      onOpenChange={onOpenChange}
+      className="px-3 py-2 text-sm text-ink tabular-nums"
     >
       {lines.map((line, index) => (
-        <p key={index}>{line}</p>
+        <p key={index} className="text-balance">
+          {line.replaceAll(' = ', ' = ')}
+        </p>
       ))}
-    </div>
+    </Bubble>
   )
 }

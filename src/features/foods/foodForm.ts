@@ -135,15 +135,15 @@ export function unitLine(
   return `1 ${label} = ${formatUserNumber(weight.value)} g`
 }
 
-/** The label of the carbs field: "en crudo" when the food is cooked. */
+/** The label of the carbs field: "crudos" when the food is cooked. */
 export function carbsLabel(state: Food['state'] | null): string {
-  return state === 'raw_cooked' ? 'HC cada 100 g, en crudo' : 'HC cada 100 g'
+  return state === 'raw_cooked' ? 'HC cada 100 g crudos' : 'HC cada 100 g'
 }
 
 /**
  * Whether "Más opciones" starts open: closed for a new food; when editing,
- * open if something inside it is loaded (brand, unit or note) or the food
- * is cooked (how much it yields is inside).
+ * open if something inside it is loaded (brand, unit or note). How much a
+ * cooked food yields is outside, always at sight (UX-69).
  */
 export function startsWithMoreOptionsOpen(food?: Food): boolean {
   if (food === undefined) return false
@@ -151,19 +151,16 @@ export function startsWithMoreOptionsOpen(food?: Food): boolean {
     food.brand !== null ||
     food.unit_weight_g !== null ||
     food.unit_label !== null ||
-    food.notes !== null ||
-    food.state === 'raw_cooked'
+    food.notes !== null
   )
 }
 
-/** Whether a field inside "Más opciones" has an error. */
+/**
+ * Whether a field inside "Más opciones" has an error: only the unit's, since
+ * how much it yields is outside (UX-69).
+ */
 export function hasMoreOptionsErrors(errors: CommonFoodErrors): boolean {
-  return (
-    errors.unitWeight !== undefined ||
-    errors.rawWeight !== undefined ||
-    errors.cookedWeight !== undefined ||
-    errors.measuredFactor !== undefined
-  )
+  return errors.unitWeight !== undefined
 }
 
 /**

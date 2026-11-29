@@ -30,10 +30,7 @@ import {
   savedItemQuantityText,
   totalCarbsText,
 } from './features/meals/breakdown.ts'
-import {
-  foodDetailSentences,
-  foodKeyFigure,
-} from './features/foods/foodDetail.ts'
+import { foodDetailRows, foodKeyFigure } from './features/foods/foodDetail.ts'
 import {
   carbsLine,
   columnOptionText,
@@ -286,19 +283,23 @@ describe('plain words on the screen', () => {
         return [figure.amount, figure.rest]
       }),
       ...[2.6, null, 1e307].flatMap((factor) =>
-        foodDetailSentences({
+        foodDetailRows({
           state: 'raw_cooked',
+          carbs_per_100g: 78,
           cooking_factor: factor,
           unit_weight_g: null,
           unit_label: null,
-        }),
+          notes: null,
+        }).flatMap((row) => [row.label, row.value]),
       ),
-      ...foodDetailSentences({
+      ...foodDetailRows({
         state: 'as_eaten',
+        carbs_per_100g: 58,
         cooking_factor: null,
         unit_weight_g: 50,
         unit_label: 'alfajor',
-      }),
+        notes: null,
+      }).flatMap((row) => [row.label, row.value]),
     ])
   })
 
@@ -354,7 +355,7 @@ describe('plain words on the screen', () => {
     expectPlain([warning, ENERGY_CONFIRMATION_TEXT])
   })
 
-  it('the meal breakdown, in sight and inside "Ver la cuenta"', () => {
+  it('the meal breakdown, in sight and inside the calculation', () => {
     const result = calculateMeal(inputs, settings)
     expect(result.ok).toBe(true)
     if (!result.ok) return

@@ -9,7 +9,7 @@ import {
 import { formatMealDateTime, ofMealDateTime } from '../eatenAt.ts'
 import { appliedDoseParts } from '../history.ts'
 import type { SavedMeal } from '../types.ts'
-import { CalculationDetails } from './CalculationDetails.tsx'
+import { CalculationButton } from './CalculationDetails.tsx'
 import { CopyMealSection } from './CopyMealSection.tsx'
 import { DeleteMealSection } from './DeleteMealSection.tsx'
 import { MealGlucose } from './MealGlucose.tsx'
@@ -22,8 +22,9 @@ type Props = {
  * A saved meal (spec §6.7, UX-12), titled with its date and time ("Hoy,
  * 17:39", UX-66): first a summary with the look of the dose
  * display (the carbs, the applied dose, and the calculated dose and the
- * ratio, small), then its glucose before and after (UX-56), then each food with how much was eaten and its carbs in
- * sight and its calculation folded under "Ver la cuenta", and at the end
+ * ratio, small), then its glucose before and after (UX-56), then each food
+ * with how much was eaten and its carbs in sight, which open its
+ * calculation in a bubble (UX-60), and at the end
  * the actions. Everything comes from the values saved in the record, not
  * from the current catalog: nothing is calculated again.
  */
@@ -79,15 +80,17 @@ export function MealDetail({ meal }: Props) {
             {item.food_brand !== null && (
               <span className="text-sm text-ink-soft">{item.food_brand}</span>
             )}
-            <div className="flex items-baseline justify-between gap-3 pt-1">
+            <div className="flex flex-wrap items-center justify-between gap-x-3">
               <span className="tabular-nums">
                 {savedItemQuantityText(item)}
               </span>
-              <span className="shrink-0 font-display font-semibold tabular-nums">
-                {itemCarbsText(item.carbs_g)}
-              </span>
+              <CalculationButton
+                label={itemCarbsText(item.carbs_g)}
+                foodName={item.food_name}
+                lines={savedItemLines(item)}
+                className="ml-auto font-display font-semibold"
+              />
             </div>
-            <CalculationDetails lines={savedItemLines(item)} />
           </li>
         ))}
       </ul>

@@ -980,15 +980,24 @@ function buildStates(
     {
       name: 'inicio-ver-la-cuenta',
       description:
-        'Inicio con «Ver la cuenta» abierto en el alimento cocido y en el visor de la dosis.',
+        'Inicio con la cuenta del alimento cocido abierta en el globo, desde sus HC (UX-60).',
       run: async (page) => {
         await buildMeal(page)
         const cooked = need(foods.cooked, 'que se cocina, con cuánto rinde')
+        // The carbs of the item are the button of its calculation.
         await itemCard(page, cooked)
-          .getByRole('button', { name: 'Ver la cuenta' })
+          .getByRole('button', { name: /Ver la cuenta de/ })
           .click()
+      },
+    },
+    {
+      name: 'inicio-cuenta-visor',
+      description:
+        'Inicio con la cuenta de la dosis abierta en el globo, debajo del visor (UX-60).',
+      run: async (page) => {
+        await buildMeal(page)
         // The arrow of the dose display, the one that controls its
-        // calculation.
+        // calculation. Only one bubble is open at a time.
         await page
           .locator('button[aria-controls="meal-dose-calculation"]')
           .click()
@@ -1071,23 +1080,10 @@ function buildStates(
     // --- Mis alimentos (spec §6.5) ---
     {
       name: 'alimentos',
-      description:
-        'Mis alimentos sin búsqueda: la lista plegada detrás de «Ver todos los alimentos».',
+      description: 'Mis alimentos sin búsqueda: la lista completa, a la vista.',
       run: async (page) => {
         await go(page, '/foods')
-        await page
-          .getByRole('button', { name: /^Ver todos los alimentos/ })
-          .waitFor()
-      },
-    },
-    {
-      name: 'alimentos-todos',
-      description: 'Mis alimentos con «Ver todos los alimentos» abierto.',
-      run: async (page) => {
-        await go(page, '/foods')
-        await page
-          .getByRole('button', { name: /^Ver todos los alimentos/ })
-          .click()
+        await page.locator('li a[href^="/foods/"]').first().waitFor()
       },
     },
     {
@@ -1174,7 +1170,7 @@ function buildStates(
     {
       name: 'alimento-foto',
       description:
-        'Agregar con una foto sin una foto elegida: lo que queda de la pantalla intermedia, que solo se ve si se abre por URL o se recarga (desde «Con foto» y «Agregar con una foto» se abre directo la cámara o la galería, UX-16; el script no elige fotos).',
+        'Agregar con una foto sin una foto elegida: lo que queda de la pantalla intermedia, que solo se ve si se abre por URL o se recarga (desde «Con foto» se abre directo la cámara o la galería, UX-16; el script no elige fotos).',
       run: async (page) => {
         await go(page, '/foods/label')
         await page.getByText('Sacar o elegir la foto').waitFor()
@@ -1214,13 +1210,13 @@ function buildStates(
     {
       name: 'comida-ver-la-cuenta',
       description:
-        'Detalle de una comida con «Ver la cuenta» abierto en cada alimento (el resumen de arriba no tiene «Ver la cuenta» desde UX-12).',
+        'Detalle de una comida con la cuenta del primer alimento abierta en el globo, desde sus HC (UX-60; solo se abre un globo por vez).',
       run: async (page) => {
         await todayMeal(page)
-        const closed = page.getByRole('button', { name: 'Ver la cuenta' })
-        for (let i = 0; i < 20 && (await closed.count()) > 0; i++) {
-          await closed.first().click()
-        }
+        await page
+          .getByRole('button', { name: /Ver la cuenta de/ })
+          .first()
+          .click()
       },
     },
     {
@@ -1320,10 +1316,7 @@ function buildStates(
         const food = need(foods.cooked, 'que se cocina, con cuánto rinde')
         await go(page, `/foods/${food.id}/edit`)
         await saveButton(page).waitFor()
-        const more = page.getByRole('button', { name: 'Más opciones' })
-        if ((await more.getAttribute('aria-expanded')) !== 'true') {
-          await more.click()
-        }
+        // How much it yields is at sight, outside "Más opciones" (UX-69).
         const raw = page.locator('#food-rawWeight')
         const cooked = page.locator('#food-cookedWeight')
         await clearField(raw)
