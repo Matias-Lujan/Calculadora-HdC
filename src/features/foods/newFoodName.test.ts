@@ -1,4 +1,9 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+
+// mealHandoff imports lib/foods, which creates the Supabase client: without
+// the env vars (as in CI) it throws, so the client is mocked.
+vi.mock('../../lib/supabase.ts', () => ({ supabase: {} }))
+
 import { isFromMeal } from '../../lib/mealHandoff.ts'
 import { newFoodName, newFoodNameState } from './newFoodName.ts'
 
