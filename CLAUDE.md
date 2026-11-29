@@ -4,7 +4,8 @@ App web para contar hidratos de carbono y calcular el bolo de insulina rápida (
 
 ## Dónde está cada cosa
 
-- **[docs/plan.md](docs/plan.md)**: **el estado del proyecto** (encabezado). El MVP se construyó por etapas (0 a 7, terminadas); desde entonces se trabaja por **mejoras**, listadas en la sección "Después del MVP" con su estado. Es lo primero que hay que leer al arrancar una sesión. Se trabaja **una mejora por vez**, respetando su "Terminada cuando".
+- **[docs/plan.md](docs/plan.md)**: **el estado del proyecto** (encabezado). Se trabaja por **mejoras**, listadas en la sección "Después del MVP" con su estado. Es lo primero que hay que leer al arrancar una sesión. Se trabaja **una mejora por vez**, respetando su "Terminada cuando". Tiene solo lo que está en curso o pendiente: al cerrar una mejora, su subsección pasa a [docs/historia.md](docs/historia.md), junto con las etapas del MVP (0 a 7). La historia se lee solo cuando hace falta el detalle de algo ya hecho.
+- **[docs/prod.md](docs/prod.md)**: cómo se llevan a `prod` las migraciones, la Edge Function y los secrets. Lo lee solo la sesión principal, antes de tocar `prod`.
 - **[docs/spec.md](docs/spec.md)**: qué hace la app. Es la fuente de verdad para alcance, modelo de datos, cálculo y Edge Function. La arquitectura está en §4, §7, §8, §9 y §12.2; los entornos (proyectos de Supabase, Vercel), en §12.1. Dice **qué** hace la app, no cómo está escrito el código.
 - **[docs/decisiones.md](docs/decisiones.md)**: la tabla de decisiones tomadas (antes spec §14; las referencias "§14 #N" apuntan ahí). Se lee solo cuando hace falta el porqué de una decisión puntual.
 - **[docs/notas/](docs/notas/)**: resultados de pruebas. Hoy, [gemini-probe.md](docs/notas/gemini-probe.md), la prueba de Gemini con etiquetas reales (etapa 1b).
@@ -19,14 +20,14 @@ Si el spec no cubre un caso, elegí la opción más simple que lo resuelva y dej
 
 ## Flujo de trabajo
 
-Cada mejora se trabaja en una **sesión nueva**, que arranca solo con lo que está escrito en el repo. Por eso el estado tiene que quedar siempre al día. (Hasta el MVP la unidad de trabajo fue la etapa, con ramas `etapa-<n>-<tema>`; esas secciones del plan quedan como historia.)
+Cada mejora se trabaja en una **sesión nueva**, que arranca solo con lo que está escrito en el repo. Por eso el estado tiene que quedar siempre al día. (Hasta el MVP la unidad de trabajo fue la etapa, con ramas `etapa-<n>-<tema>`; esas secciones están en `docs/historia.md`.)
 
 1. **Al empezar**: leer el estado en `docs/plan.md`. Se toma la mejora que pida el usuario o, si no dice, la marcada como "Próxima" en la tabla de "Después del MVP". Si no está en la tabla, se agrega. Se crea su rama desde `main` actualizado (`mejora-<tema>`) y se escribe su subsección en el plan (objetivo, qué incluye y "Terminada cuando"), con el OK del usuario sobre el alcance. Si la mejora ya está en curso, el plan nombra su rama: se sigue en esa rama (`git checkout <rama>` y `git pull`), sin crear otra. Una mejora puede ocupar más de una sesión: si se hace en tandas (como las de diseño), **cada tanda va en una sesión nueva**, porque una sesión larga relee toda la conversación en cada respuesta y gasta mucho más.
 2. **Durante la mejora**: cada funcionalidad pasa por el [ciclo de agentes](#ciclo-por-funcionalidad-agentes). Una funcionalidad es un punto del "Incluye" de la mejora, o un grupo chico de puntos relacionados. Lo que el spec no cubra se resuelve con la opción más simple y se anota para el PR.
 3. **Al terminar**:
    - pasar los chequeos de la sección Comandos;
-   - si hay migraciones, Edge Function o secrets nuevos, llevarlos a `prod` como dice [Cambios que llegan a prod](#cambios-que-llegan-a-prod);
-   - marcar los "Terminada cuando" de la mejora y actualizar su fila en la tabla y el encabezado del plan;
+   - si hay migraciones, Edge Function o secrets nuevos, llevarlos a `prod` como dice [docs/prod.md](docs/prod.md);
+   - marcar los "Terminada cuando" de la mejora y actualizar su fila en la tabla y el encabezado del plan; si la mejora quedó terminada, mover su subsección a `docs/historia.md`;
    - registrar las decisiones nuevas en `docs/decisiones.md` y actualizar las secciones del spec que correspondan.
 4. **Pedir confirmación antes de cada commit, push y PR.** No se hacen sin el OK explícito del usuario.
 5. Los mensajes de commit van en inglés. La descripción del PR va en español: un resumen de lo hecho, cómo se probó, qué hay que hacer en `prod` (si hay algo) y una sección "Decisiones para revisar" con todo lo que se resolvió donde el spec no decía nada.
@@ -38,15 +39,11 @@ Solo se usa Claude Code. Si algún día se suma otro asistente que lee `AGENTS.m
 
 ### Cambios que llegan a prod
 
-`prod` tiene los datos de los usuarios y la app instalada apunta ahí. Vercel despliega `main` en producción (sobre `prod`) apenas se mergea un PR; las versiones de prueba de las ramas usan `dev`.
+`prod` tiene los datos de los usuarios, y Vercel despliega `main` sobre `prod` apenas se mergea un PR. El procedimiento completo (orden con migraciones, Edge Function, secrets, qué hacer si algo se rompe y los comandos) está en [docs/prod.md](docs/prod.md): **la sesión principal lo lee antes de llevar cualquier cosa a `prod`**. Lo que necesita saber todo el que escribe código:
 
-- **Se desarrolla y se prueba siempre en `dev`.** `prod` recibe solo lo que ya pasó por `dev`, con el OK del usuario en cada paso.
-- **Orden con migraciones**: (1) se aplican y se prueban en `dev`; (2) con el PR aprobado y **antes de mergear**, la sesión principal las aplica en `prod` (vincular `prod`, `db push --remote`, volver a vincular `dev`; ver Comandos); (3) si la migración crea una tabla o cambia RLS, corre `scripts/rls-check/` contra `prod` (con `.env.prod.local` y dos usuarios descartables creados en `prod` y borrados al terminar); (4) el usuario mergea.
-- **Toda migración tiene que ser compatible con la versión publicada**, porque entre el paso (2) y el (4) la app de producción corre el código viejo contra la base nueva. Agregar (columnas que aceptan `null` o tienen default, funciones, tablas) está bien. Renombrar, borrar o volver obligatorio algo que la versión publicada usa se hace en dos PR: primero el código deja de usarlo, después la migración.
-- **Edge Function y secrets**: se despliegan y se prueban en `dev`; antes de mergear, se despliegan en `prod` (también compatibles con la versión publicada). Un secret nuevo se carga en los dos proyectos; si es una key, el comando lo corre el usuario.
-- **Si algo se rompe en producción**: el frontend se vuelve a la versión anterior desde Vercel (*Instant Rollback* del deploy anterior) mientras se arregla. La base no se toca desde el panel: un arreglo es una migración nueva.
-- **Nunca** se usan cuentas ni datos reales para probar, se cargan datos de prueba (salvo `rls-check`, con usuarios descartables) ni se borran datos en `prod`. La única excepción es una cuenta real de LibreLink en los secrets de `dev`, para probar la glucosa en vivo (decisiones #89; con M9 pasa a cargarla cada usuario). Después del merge, se confirma en el iPhone que todo sigue andando.
-- Un usuario nuevo se crea siempre **después** de las migraciones: el trigger `on_auth_user_created` crea su configuración.
+- Se desarrolla y se prueba siempre en `dev`; `prod` recibe solo lo que ya pasó por `dev`, con el OK del usuario.
+- **Toda migración, Edge Function o secret tiene que ser compatible con la versión publicada**, porque se aplican en `prod` antes de mergear y la app de producción corre un rato el código viejo contra la base nueva. Agregar (columnas que aceptan `null` o tienen default, funciones, tablas) está bien. Renombrar, borrar o volver obligatorio algo que la versión publicada usa se hace en dos PR: primero el código deja de usarlo, después la migración.
+- **Nunca** se usan cuentas ni datos reales para probar, se cargan datos de prueba ni se borran datos en `prod` (las excepciones están en `docs/prod.md`).
 
 ### Ciclo por funcionalidad (agentes)
 
@@ -66,9 +63,11 @@ Los agentes están en `.claude/agents/`. La **sesión principal coordina**: le p
   - **Textos, pantallas o docs**: los hace la sesión principal, o un implementer si son muchos archivos. Sin planner, tester ni reviewer.
   - **Diseño (UI y UX)**: el `ux-designer` revisa con capturas y escribe un informe en `docs/ux/` con propuestas numeradas; **el usuario elige** cuáles se hacen (se anota en el informe). Las elegidas se implementan en tandas, con el ciclo que corresponda a lo que tocan, y al final de cada tanda el `ux-designer` verifica con capturas de antes y después. Después, el usuario las prueba en el iPhone con la versión de prueba de la rama.
   - Los tests se escriben para lo que tiene riesgo (el cálculo, la base, el guardado). No se testean textos uno por uno ni se hacen barridos masivos ni mutaciones fuera del cálculo.
-- **Cada pedido a un agente nombra las secciones del spec que hacen falta** (por ejemplo, "§6.1 y §9.3"), para que no lea el spec entero. El pedido es breve: el agente lee el resto del repo por su cuenta.
+- **Cada pedido a un agente nombra las secciones del spec que hacen falta** (por ejemplo, "§6.1 y §9.3"), para que no lea el spec entero, y **los archivos que va a tocar o revisar**, cuando la sesión principal ya los sabe. El pedido es breve: el agente lee el resto del repo por su cuenta.
+- **El implementer trabaja en partes chicas.** Cada agente relee todo su contexto en cada llamada, así que una corrida larga gasta mucho más que varias cortas: una corrida con una tanda entera llegó a 136 llamadas sobre 250k tokens (decisiones #134). Cada pedido al implementer cubre **una propuesta UX-xx, o un grupo chico que toca los mismos archivos** (como guía, hasta unos cinco archivos de código). Una tanda se hace con varios implementers seguidos, en la misma sesión, y el reviewer revisa al final el conjunto. El pedido **pega el texto de las propuestas** que implementa, en vez de mandarlo a leer el informe de UX entero.
+- **Modelo y esfuerzo por agente** (en la definición de cada uno): el planner y el reviewer van con esfuerzo medio; el reviewer y el tester, con Sonnet. El implementer, la sesión principal y el `ux-designer` en modo revisión quedan con el modelo y el esfuerzo de la sesión. Excepciones que pide la sesión principal al lanzar el agente: el **reviewer va con Opus** cuando el cambio toca `src/domain/`, migraciones o RLS, y el `ux-designer` va con **esfuerzo medio en modo verificación**.
 - **Si el reviewer encuentra problemas**, la funcionalidad vuelve al implementer con los hallazgos importantes. La segunda vuelta del reviewer va solo si el arreglo cambia lógica; si es chico (unas líneas, un botón, un texto), la sesión principal revisa el diff (y vuelve al tester si se tocó el cálculo). Los detalles menores de docs los arregla la sesión principal sin otra vuelta. **Máximo 2 vueltas**: si siguen los problemas, se frena y se consulta al usuario.
-- **Migraciones**: el implementer las crea, pero no las aplica. Antes del tester, la sesión principal las aplica en `dev` (`npx supabase db push --remote`), con el OK del usuario, o le pide que corra el comando. En `prod`, solo como dice [Cambios que llegan a prod](#cambios-que-llegan-a-prod).
+- **Migraciones**: el implementer las crea, pero no las aplica. Antes del tester, la sesión principal las aplica en `dev` (`npx supabase db push --remote`), con el OK del usuario, o le pide que corra el comando. En `prod`, solo como dice [docs/prod.md](docs/prod.md).
 - **Los agentes nunca** hacen commit, push ni PR, ni corren `db push`, `link`, `secrets set`, `functions deploy` o `config push`, ni cambian la configuración de Supabase o Vercel, ni tocan `prod` de ninguna forma (tampoco con `.env.prod.local`). Eso lo hace la sesión principal, con el OK del usuario (punto 4 del flujo).
 - Las restricciones de `Bash` del implementer y del reviewer están escritas en sus definiciones. La herramienta no permite limitar `Bash` a ciertos comandos.
 - **Cambios chicos** (corregir un texto, un comentario, un typo o una línea de documentación) no pasan por el ciclo: los hace la sesión principal, pasando igual los chequeos.
@@ -99,7 +98,7 @@ npm test              # vitest run (lo mismo que corre la CI)
 npm run test:watch    # vitest en modo watch
 ```
 
-Supabase (no hay Docker: se desarrolla contra el proyecto `dev` en la nube; `prod` solo recibe lo ya probado, ver [Cambios que llegan a prod](#cambios-que-llegan-a-prod)). La CLI está instalada como dependencia del proyecto, por eso se usa con `npx`. Los proyectos y sus *refs* están en spec §12.1. En esta máquina la CLI está vinculada a `dev`, y tiene que quedar así. Desde Claude Code, la CLI pide `--yes` para cambiar un proyecto remoto (`db push`, `functions deploy`): se agrega solo después del OK del usuario.
+Supabase (no hay Docker: se desarrolla contra el proyecto `dev` en la nube; `prod` solo recibe lo ya probado, y sus comandos están en [docs/prod.md](docs/prod.md)). La CLI está instalada como dependencia del proyecto, por eso se usa con `npx`. Los proyectos y sus *refs* están en spec §12.1. En esta máquina la CLI está vinculada a `dev`, y tiene que quedar así. Desde Claude Code, la CLI pide `--yes` para cambiar un proyecto remoto (`db push`, `functions deploy`): se agrega solo después del OK del usuario.
 
 ```bash
 npx supabase link --project-ref xyolhiklqqoejkapqbxt        # vincular dev (ya hecho)
@@ -110,18 +109,6 @@ npx supabase gen types typescript --project-id xyolhiklqqoejkapqbxt > src/lib/da
 npx supabase functions deploy transcribe-label --use-api
 npx supabase functions deploy glucose-latest --use-api --no-verify-jwt
 npx supabase secrets set GEMINI_API_KEY=... GEMINI_MODEL=...
-```
-
-En `prod` (solo la sesión principal, con el OK del usuario, antes de mergear; al terminar, siempre volver a vincular `dev`):
-
-```bash
-npx supabase link --project-ref zoxlvutjqolwfjcsbtog        # vincular prod (si está pausado, se reactiva desde el panel)
-npx supabase migration list --remote                        # confirmar el proyecto y qué falta aplicar
-npx supabase db push --remote
-npx supabase functions deploy transcribe-label --use-api   # solo si cambió la función
-npx supabase functions deploy glucose-latest --use-api --no-verify-jwt   # solo si cambió la función
-npx supabase link --project-ref xyolhiklqqoejkapqbxt        # volver a dev
-node --env-file=.env.prod.local scripts/rls-check/check.ts  # si cambió una tabla o RLS; usuarios descartables de prod
 ```
 
 **No usar `npx supabase config push`**: `supabase/config.toml` es solo para un stack local que no se usa, y pisaría la configuración real de Auth (por ejemplo, podría reabrir el registro). La configuración de Auth se cambia desde el panel.
@@ -213,4 +200,4 @@ Reglas:
 - `src/domain/` tiene que estar cubierto por tests, **con casos borde** y no solo el caso normal (lista mínima en spec §8.6). Un cambio en el cálculo sin test no se acepta.
 - Si cambia el comportamiento del cálculo, se sube `CALC_VERSION`.
 - El mapeo de errores de los dos `provider.ts` se testea con un `fetch` simulado.
-- El aislamiento por RLS se prueba con `scripts/rls-check/` (plan, etapa 2), y se actualiza con cada tabla o política nueva.
+- El aislamiento por RLS se prueba con `scripts/rls-check/` (`docs/historia.md`, etapa 2), y se actualiza con cada tabla o política nueva.
