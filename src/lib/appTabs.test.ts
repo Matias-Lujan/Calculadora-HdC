@@ -1,6 +1,10 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { FROM_TODAY_STATE, markedTab } from './appTabs.ts'
 import { FROM_MEAL_STATE } from './mealHandoff.ts'
+
+// mealHandoff imports foods, which loads the Supabase client (it needs the
+// env vars, missing in the CI).
+vi.mock('./supabase.ts', () => ({ supabase: {} }))
 
 describe('markedTab (UX-53)', () => {
   it('each tab marks itself', () => {
