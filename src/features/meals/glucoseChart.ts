@@ -32,9 +32,6 @@ export function periodWindowMs(period: ChartPeriod, now: number): number {
   return period * HOUR_MS
 }
 
-/** The window of the chart of the card of Hoy (UX-54). */
-export const TODAY_WINDOW_MS = 6 * HOUR_MS
-
 /**
  * More than this between two readings cuts the line: the sensor gives one
  * every ~15 min, so a longer gap means readings are missing.

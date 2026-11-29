@@ -775,14 +775,8 @@ function buildStates(
   // The states after the --sin-alerta ones need the dose alert back.
   putDoseAlertBack: () => Promise<void>,
 ): State[] {
-  // A load of `/` opens the glucose chart (src/main.tsx): Hoy is reached
-  // from there, with its tab, as in the app.
   const go = async (page: Page, route: string) => {
     await page.goto(`${baseUrl}${route}`)
-    if (route === '/') {
-      await page.getByRole('link', { name: 'Hoy', exact: true }).click()
-      await page.getByRole('heading', { level: 1, name: 'Hoy' }).waitFor()
-    }
   }
 
   // Comida (`/meal`, UX-53) with an empty meal: the meal in progress lives
@@ -1070,7 +1064,7 @@ function buildStates(
     {
       name: 'hoy-comida-guardada',
       description:
-        'Hoy después de guardar una comida en Comida (se guarda de verdad; UX-59): debajo de la fecha, «Listo, guardada.», la dosis y los hidratos, y la comida nueva en «Comidas de hoy».',
+        'Hoy después de guardar una comida en Comida (se guarda de verdad; UX-59): debajo del título, «Listo, guardada.», la dosis y los hidratos, arriba del gráfico.',
       run: async (page) => {
         await buildMeal(page)
         await saveButton(page).click()
@@ -1474,7 +1468,7 @@ function buildStates(
         'Gráfico de la glucosa de las últimas 24 horas (lecturas inventadas, con un hueco de dos horas sin lecturas): el valor actual arriba, el selector de horas, la franja verde de 70 a 180, las guías, el más bajo y el más alto, el punto de ahora y un ícono por cada comida guardada en esas horas.',
       run: async (page) => {
         await fakeGlucose(page)
-        await go(page, '/glucose')
+        await go(page, '/')
         await page
           .getByRole('slider', { name: 'Lecturas de glucosa' })
           .waitFor()
@@ -1486,7 +1480,7 @@ function buildStates(
         'Gráfico de la glucosa con el período "Día": las lecturas de hoy desde las 0, con las horas debajo según cuánto va del día.',
       run: async (page) => {
         await fakeGlucose(page)
-        await go(page, '/glucose')
+        await go(page, '/')
         await page.getByRole('button', { name: 'Hoy, desde las 0' }).click()
         await page
           .getByRole('slider', { name: 'Lecturas de glucosa' })
@@ -1499,7 +1493,7 @@ function buildStates(
         'Gráfico de la glucosa sin lecturas guardadas (el usuario de demo no tiene sensor).',
       run: async (page) => {
         await realGlucose(page)
-        await go(page, '/glucose')
+        await go(page, '/')
         await page.getByText('Todavía no hay lecturas guardadas').waitFor()
       },
     },
@@ -1510,7 +1504,7 @@ function buildStates(
         'Gráfico de la glucosa en 6 horas, con el dedo apoyado sobre la línea a un poco más de la mitad: la línea vertical, el punto, el valor arriba como texto y su hora abajo, en lugar de las horas del eje (#116).',
       run: async (page) => {
         await fakeGlucose(page)
-        await go(page, '/glucose')
+        await go(page, '/')
         await page.getByRole('button', { name: '6 horas' }).click()
         const chart = page.getByRole('slider', { name: 'Lecturas de glucosa' })
         await chart.waitFor()
@@ -1524,20 +1518,6 @@ function buildStates(
     },
     // Added in the detail batch of revision 2 (UX-42): the ⓘ opens a
     // bubble over the screen.
-    {
-      name: 'hoy-glucosa-info',
-      description:
-        'Hoy con el ⓘ de la tarjeta de la glucosa abierto: la explicación en un globo encima, sin mover nada (UX-42, UX-54).',
-      run: async (page) => {
-        await fakeGlucose(page)
-        await go(page, '/')
-        await page
-          .getByRole('slider', { name: 'Lecturas de glucosa' })
-          .waitFor()
-        await toTop(page)
-        await openInfo(page)
-      },
-    },
     {
       name: 'alimento-tabla-info',
       description:
@@ -1608,43 +1588,12 @@ function buildStates(
       run: async (page) => {
         await fakeGlucose(page)
         await fakeDayMeals(page)
-        await go(page, '/glucose')
+        await go(page, '/')
         await page
           .getByRole('slider', { name: 'Lecturas de glucosa' })
           .waitFor()
         await page.getByRole('button', { name: /^2 comidas: / }).click()
         await page.locator('[popover]:popover-open').waitFor()
-      },
-    },
-
-    // --- Added in batch 4 of M11 (UX-53 and UX-54): Hoy, the first tab. ---
-    {
-      name: 'hoy',
-      description:
-        'Hoy con la glucosa (lecturas inventadas, respondidas en el navegador): el encabezado con la fecha y el engranaje, la tarjeta de la glucosa con el valor y la curva de 6 horas con el carril de comidas, el campo para empezar una comida y «Comidas de hoy», arriba de todo, como al abrir la app.',
-      run: async (page) => {
-        await fakeGlucose(page)
-        await emptyMeal(page)
-        await go(page, '/')
-        await page
-          .getByRole('slider', { name: 'Lecturas de glucosa' })
-          .waitFor()
-        await toTop(page)
-      },
-    },
-    {
-      name: 'hoy-sin-glucosa',
-      description:
-        'Hoy sin la glucosa configurada (el usuario de demo no tiene sensor): sin la tarjeta, con el campo para empezar una comida y «Comidas de hoy» arriba.',
-      run: async (page) => {
-        await realGlucose(page)
-        await emptyMeal(page)
-        await go(page, '/')
-        await page.getByRole('heading', { name: 'Comidas de hoy' }).waitFor()
-        await page
-          .locator('[data-loading]')
-          .first()
-          .waitFor({ state: 'detached' })
       },
     },
 
@@ -1674,7 +1623,7 @@ function buildStates(
     {
       name: 'hoy-guardada-glucosa',
       description:
-        'Hoy después de guardar una comida con la glucosa (se guarda de verdad; lecturas inventadas): el aviso debajo de la fecha, antes de la tarjeta (UX-59).',
+        'Hoy después de guardar una comida con la glucosa (se guarda de verdad; lecturas inventadas): el aviso debajo del título, arriba del valor y del gráfico (UX-59).',
       run: async (page) => {
         await fakeGlucose(page)
         await buildMeal(page)
@@ -1687,18 +1636,6 @@ function buildStates(
         await page
           .getByRole('slider', { name: 'Lecturas de glucosa' })
           .waitFor()
-        await toTop(page)
-      },
-    },
-    {
-      name: 'hoy-sin-guardar',
-      description:
-        'Hoy con una comida a medio cargar en Comida: «Tenés una comida sin guardar · 1 alimento» con «Seguir», y el punto en la pestaña Comida.',
-      run: async (page) => {
-        await emptyMeal(page)
-        await addItem(page, need(foods.table, 'copiado de la tabla'), '120')
-        await go(page, '/')
-        await page.getByRole('link', { name: 'Seguir' }).waitFor()
         await toTop(page)
       },
     },
@@ -1917,8 +1854,8 @@ async function signInThroughUi(page: Page, baseUrl: string) {
   await page.getByLabel('Email').fill(demoEmail)
   await page.getByLabel('Contraseña').fill(demoPassword)
   await page.getByRole('button', { name: 'Entrar' }).click()
-  // The glucose chart, the first screen.
-  await page.waitForURL(`${baseUrl}/glucose`)
+  // Hoy, the glucose chart (#139).
+  await page.waitForURL(`${baseUrl}/`)
 }
 
 async function startVite(): Promise<ViteDevServer> {

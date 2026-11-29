@@ -1,15 +1,18 @@
-import { ChevronLeft } from 'lucide-react'
-import { useState } from 'react'
-import { Link, useLocation } from 'react-router'
+import { ChevronLeft, Settings } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { LoadingShapes } from '../../../components/LoadingShapes.tsx'
+import { InfoTip } from '../../../components/InfoTip.tsx'
 import { Notice } from '../../../components/Notice.tsx'
 import { backLink, button, segmented } from '../../../components/styles.ts'
 import { LOAD_ERROR_MESSAGE } from '../../../lib/errors.ts'
 import { isFromMeal } from '../../../lib/mealHandoff.ts'
 import { GlucoseChart } from '../components/GlucoseChart.tsx'
-import { GlucoseNow } from '../components/GlucoseNow.tsx'
+import { LatestGlucose } from '../components/LatestGlucose.tsx'
+import { SavedMealNotice } from '../components/SavedMealNotice.tsx'
 import {
   GLUCOSE_CHART_EMPTY_HINT,
+  GLUCOSE_INFO,
   GLUCOSE_CHART_EMPTY_TEXT,
   GLUCOSE_CHART_PERIODS_LABEL,
   GLUCOSE_CHART_PERIOD_EMPTY_HINT,
@@ -26,13 +29,14 @@ import {
   type ChartPeriod,
 } from '../glucoseChart.ts'
 import { useGlucoseDay, useLatestGlucose, useMealMarks } from '../queries.ts'
+import { savedNoticeFromState, type SavedNotice } from '../savedNotice.ts'
 import { useNow } from '../useNow.ts'
 
 /**
- * The glucose of the last hours (`/glucose`, spec §6.10): the first screen
- * when the app opens (main.tsx), and opened from the card of Hoy or from
- * the row of the glucose of Comida (UX-53, UX-55). Only from Comida does
- * it have a way back on top ("‹ Comida"); otherwise the bar is the way.
+ * The glucose of the last hours (spec §6.10): Hoy (`/`), the first tab and
+ * the screen the app opens on (#139), with Configuración on top and the
+ * notice of a meal just saved; and `/glucose`, opened from the row of the
+ * glucose of Comida (UX-55), with "‹ Comida" to go back.
  * Only a reference: it never goes into the calculation (CLAUDE.md, rule
  * 7). On top, the current value (as on Hoy); then the period (6, 12 or 24
  * hours, or the day since 00:00, always starting at 24) and the chart: the
@@ -44,9 +48,27 @@ export function GlucoseChartPage() {
   const marks = useMealMarks()
   const latest = useLatestGlucose()
   const now = useNow()
+  const location = useLocation()
+  const navigate = useNavigate()
   // Opened from the row of Comida, "‹ Comida" (the meal in progress is
-  // kept); otherwise nothing: it is the first screen of the app.
-  const fromMeal = isFromMeal(useLocation().state)
+  // kept); otherwise it is Hoy, with Configuración.
+  const fromMeal = isFromMeal(location.state)
+
+  // The notice of a meal just saved (UX-59), read once: the state that
+  // carried it is taken out right away, so leaving and coming back, or a
+  // reload, do not show it again.
+  const [saved] = useState<SavedNotice | null>(() =>
+    savedNoticeFromState(location.state),
+  )
+  useEffect(() => {
+    if (saved !== null) {
+      void navigate(location.pathname, {
+        replace: true,
+        state: null,
+        preventScrollReset: true,
+      })
+    }
+  }, [saved, navigate, location.pathname])
   const [period, setPeriod] = useState<ChartPeriod>(24)
   const windowMs = periodWindowMs(period, now)
 
@@ -126,9 +148,9 @@ export function GlucoseChartPage() {
       data-fixed-screen
       className="-mb-8 flex min-h-[calc(100svh-88px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex-col gap-3"
     >
-      {/* One row on top (UX-39): back to Comida if it came from there, and
-          the title small, centered on the screen (UX-41: without an ⓘ, the
-          card of Hoy has it). */}
+      {/* One row on top (UX-39): back to Comida if it came from there, the
+          title small, centered on the screen, with the ⓘ that says it does
+          not change the dose, and on Hoy, Configuración (UX-53). */}
       <div className="grid min-h-11 grid-cols-[1fr_auto_1fr] items-center gap-x-2">
         {fromMeal ? (
           <Link to="/meal" className={`${backLink} justify-self-start`}>
@@ -138,14 +160,25 @@ export function GlucoseChartPage() {
         ) : (
           <span />
         )}
-        <h1 className="col-start-2 text-center font-display text-base font-semibold">
-          {GLUCOSE_CHART_TITLE}
-        </h1>
+        <div className="col-start-2 flex items-center gap-1">
+          <h1 className="font-display text-base font-semibold">
+            {GLUCOSE_CHART_TITLE}
+          </h1>
+          <InfoTip text={GLUCOSE_INFO} />
+        </div>
+        {fromMeal ? null : (
+          <Link
+            to="/settings"
+            aria-label="Configuración"
+            className="-mr-2 flex size-11 items-center justify-center justify-self-end rounded-full text-ink-soft active:brightness-90"
+          >
+            <Settings aria-hidden="true" className="size-6" />
+          </Link>
+        )}
       </div>
+      {saved !== null && <SavedMealNotice notice={saved} now={new Date(now)} />}
       {/* The current value never changes while a reading is picked. */}
-      {latest.data !== undefined && latest.data !== null ? (
-        <GlucoseNow reading={latest.data} now={now} />
-      ) : null}
+      <LatestGlucose reading={latest.data} error={latest.error} now={now} />
       {periodsShown ? (
         <div
           role="group"

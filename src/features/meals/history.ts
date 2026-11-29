@@ -254,38 +254,6 @@ export function daySummaryText(day: MealDay): string | null {
   return total === null ? count : `${count} · ${formatCarbs(total)} g de HC`
 }
 
-/**
- * The total of the meals of today, next to "Comidas de hoy" on Hoy (UX-54):
- * "273,1 g de HC" (the meals are counted in the list). Null if the day is
- * not complete (see MealDay) or the total can't be shown.
- */
-export function todaySummaryText(day: MealDay): string | null {
-  if (!day.complete) return null
-  const total = sumCarbs(day.meals.map((meal) => meal.total_carbs_g))
-  return total === null ? null : `${formatCarbs(total)} g de HC`
-}
-
-/**
- * The meals of the day `today` ("YYYY-MM-DD"), from the first pages of the
- * history list, with whether the list loaded all of them (complete).
- */
-export function todayMeals(
-  meals: readonly ListedMeal[],
-  hasMore: boolean,
-  today: string,
-): MealDay {
-  return (
-    groupMealsByDay(meals, hasMore).find((day) => day.day === today) ?? {
-      day: today,
-      meals: [],
-      // Without meals of today loaded: the list is newest first, so a next
-      // page only has older ones, unless nothing of an earlier day is loaded.
-      complete:
-        !hasMore || meals.some((meal) => eatenDay(meal.eaten_at) < today),
-    }
-  )
-}
-
 const openDaysStateSchema = z.object({ openDays: z.array(z.string()) })
 
 /**

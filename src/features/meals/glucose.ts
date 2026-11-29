@@ -45,10 +45,6 @@ export function glucoseAgoSpoken(minutes: number): string {
   return 'hace más de una hora'
 }
 
-/** The chart of the card of Hoy without readings in its 6 hours (UX-54). */
-export const TODAY_GLUCOSE_EMPTY_TEXT =
-  'No hay lecturas de las últimas 6 horas.'
-
 // The row of the glucose on top of Comida (UX-55): short texts, the long
 // ones of §6.9 stay on Hoy.
 
