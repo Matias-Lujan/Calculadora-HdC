@@ -1,51 +1,19 @@
-import { Plus, Search } from 'lucide-react'
-import {
-  Fragment,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
-import { Link, useLocation, useNavigate } from 'react-router'
-import { Confirmation } from '../../../components/Confirmation.tsx'
-import { FieldMessage } from '../../../components/FieldMessage.tsx'
-import { InfoTip } from '../../../components/InfoTip.tsx'
-import { Notice } from '../../../components/Notice.tsx'
-import { NumberInput } from '../../../components/NumberInput.tsx'
+import { useLocation, useNavigate } from 'react-router'
 import { PhotoPickerButton } from '../../../components/PhotoPickerButton.tsx'
 import { revealAndFocus } from '../../../components/focusProblem.ts'
 import { APP_NAV_ID } from '../../../components/AppLayout.tsx'
+import { pageTitle } from '../../../components/styles.ts'
 import {
-  button,
-  chip,
-  enter,
-  field,
-  fieldLabel,
-  pageTitle,
-} from '../../../components/styles.ts'
-import {
-  appliedDoseShortcuts,
   calculateMeal,
-  formatDose,
-  formatDoseCompact,
-  formatUserNumber,
   parseNonNegativeUserNumber,
-  unitsWord,
-  withUnitsWord,
   type NonNegativeNumberError,
   type PositiveNumberError,
   type QuantityMode,
 } from '../../../domain/dose/index.ts'
 import {
-  EATEN_AT_ERROR_MESSAGE,
-  SAVE_ERROR_MESSAGE,
-  appliedDoseErrorMessage,
-  mealCopySkipMessage,
   mealLiveWarningMessage,
-  mealProblemMessage,
-  mealSaveWarningMessage,
   type MealProblem,
 } from '../../../lib/errors.ts'
 import type { Food } from '../../../lib/foods.ts'
@@ -57,22 +25,15 @@ import {
 } from '../../../lib/mealDraftStorage.ts'
 import { FROM_MEAL_STATE, foodToAddToMeal } from '../../../lib/mealHandoff.ts'
 import type { Settings } from '../../../lib/settings.ts'
-import {
-  dateTimeInputValue,
-  eatenAtFromInput,
-  ofMealMoment,
-} from '../eatenAt.ts'
+import { eatenAtFromInput } from '../eatenAt.ts'
 import { FOOD_SEARCH_STATE, isFoodSearchState } from '../foodSearchState.ts'
 import { mealCopyRequest } from '../mealCopy.ts'
 import { recentFoods, suggestedMeals } from '../recentMeals.ts'
 import {
   appliedDose,
-  appliedDoseFieldText,
   doseWarning,
   eatenAtToSave,
   firstMealProblem,
-  isAppliedDoseShortcut,
-  itemWarnings,
   newItemDraft,
   quantityError,
   removeItem,
@@ -91,8 +52,6 @@ import {
   mealChanged,
   newClientKey,
   parseStoredMealDraft,
-  pickedFoodFromState,
-  pickedMealForm,
   type InitialMealForm,
   type KeyedMeal,
   type StoredMealDraft,
@@ -106,9 +65,21 @@ import type {
 } from '../types.ts'
 import { DoseDisplay } from './DoseDisplay.tsx'
 import { FOOD_SEARCH_INPUT_ID, FoodSearchSheet } from './FoodSearchSheet.tsx'
-import { MealItemCard } from './MealItemCard.tsx'
-import { MealSuggestions } from './MealSuggestions.tsx'
-import { RecentFoods } from './RecentFoods.tsx'
+import { AddFoodSection } from './mealForm/AddFoodSection.tsx'
+import { AppliedDoseField } from './mealForm/AppliedDoseField.tsx'
+import { CorrectionNotice } from './mealForm/CorrectionNotice.tsx'
+import { EatenAtField } from './mealForm/EatenAtField.tsx'
+import { MealItemList } from './mealForm/MealItemList.tsx'
+import { MealNotices } from './mealForm/MealNotices.tsx'
+import { SaveSection } from './mealForm/SaveSection.tsx'
+import {
+  ADD_FOOD_BUTTON_ID,
+  COPY_NOTICE_ID,
+  CORRECTION_NOTICE_ID,
+  SEARCH_FIELD_ID,
+  errorOf,
+  problemElementId,
+} from './mealForm/formIds.ts'
 
 type Props = {
   foods: Food[]
@@ -131,57 +102,8 @@ type Props = {
 /** The title of Comida without foods (UX-23); with them, "Nueva comida". */
 export const EMPTY_MEAL_TITLE = '¿Qué vas a comer?'
 
-const APPLIED_DOSE_ID = 'meal-applied-dose'
-const EATEN_AT_ID = 'meal-eaten-at'
 // How long "Quitaste {nombre}." and its "Deshacer" stay (spec §6.6).
 const UNDO_MS = 5000
-// What opens the search: "+ Agregar alimento" (with items) and the search
-// field of an empty Comida. The focus goes back to them when it closes, and
-// to them when no card is left after a removed one.
-const ADD_FOOD_BUTTON_ID = 'meal-add-food'
-const SEARCH_FIELD_ID = 'meal-food-search-open'
-// The notices of a saved meal just loaded ("Repetir"), which get the focus.
-const COPY_NOTICE_ID = 'meal-copy-notice'
-// The notice of a correction, which gets the focus when it is loaded.
-const CORRECTION_NOTICE_ID = 'meal-correction-notice'
-// The ⓘ of the notice of a correction (UX-63).
-const CORRECTION_INFO =
-  'Al guardar, la comida anterior se borra y queda esta. Se usan los valores de hoy de cada alimento.'
-
-/**
- * The notice of a correction (UX-63): "Reemplaza a la de hoy 00:17", split
- * before its last word, which goes with the ⓘ so it is never alone on a
- * line.
- */
-function correctionNoticeText(eatenAt: string, now: Date) {
-  const text = `Reemplaza a la ${ofMealMoment(eatenAt, now)}`
-  const cut = text.lastIndexOf(' ') + 1
-  return { lead: text.slice(0, cut), last: text.slice(cut) }
-}
-
-/** The element to take the user to for a problem (UX-14), or null. */
-function problemElementId(
-  problem: MealProblem,
-  itemKey: number | null,
-): string | null {
-  switch (problem.code) {
-    case 'QUANTITY':
-      return `meal-item-${itemKey}-quantity`
-    case 'FOOD':
-      return `meal-item-${itemKey}`
-    case 'APPLIED_DOSE':
-      return APPLIED_DOSE_ID
-    case 'EATEN_AT':
-      return EATEN_AT_ID
-    case 'MEAL':
-      // The total and the dose: the dose display, always in sight.
-      return null
-  }
-}
-
-function errorOf<E>(result: { value: number } | { error: E }): E | null {
-  return 'error' in result ? result.error : null
-}
 
 /**
  * The meal being entered (spec §6.6): the dose display, the items, the live
@@ -203,18 +125,15 @@ export function MealForm({
   const location = useLocation()
   const navigate = useNavigate()
   // The meal kept while the app is open, and the food the photo (or the
-  // manual form) sent back, or the one picked in the search of Hoy, if any
-  // (spec §6.6, §14 #61, UX-54); or a saved meal the detail sent to repeat
-  // or correct, which replaces it. Read once, when Comida opens.
+  // manual form) sent back, if any (spec §6.6, §14 #61); or a saved meal
+  // the detail sent to repeat or correct, which replaces it. Read once, when
+  // Comida opens.
   const [initial] = useState(() => {
     const stored = parseStoredMealDraft(readMealDraft())
     const copy = mealCopyRequest(location.state)
-    const picked = pickedFoodFromState(location.state)
     return copy !== null
       ? copiedMealForm(stored, copy, foods)
-      : picked !== null
-        ? pickedMealForm(stored, picked)
-        : initialMealForm(stored, foodToAddToMeal(location.state))
+      : initialMealForm(stored, foodToAddToMeal(location.state))
   })
   // "Hoy" and "Ayer", and "A esta hora comiste", are worked out when Comida
   // opens (like the history).
@@ -251,8 +170,6 @@ export function MealForm({
   // sessionStorage).
   const [removed, setRemoved] = useState<RemovedItem | null>(null)
   const undoButtonRef = useRef<HTMLButtonElement>(null)
-  const penShortcutsRef = useRef<HTMLDivElement>(null)
-  const appliedDoseGroupRef = useRef<HTMLDivElement>(null)
   // The meal just saved: the form goes to Hoy with its notice (UX-59).
   const [saved, setSaved] = useState<SavedNotice | null>(null)
   // The saved meal this one corrects ("Corregir", spec §6.7), kept with the
@@ -318,7 +235,6 @@ export function MealForm({
   const [addedFromPhoto] = useState(
     () =>
       foodToAddToMeal(location.state) !== null ||
-      pickedFoodFromState(location.state) !== null ||
       mealCopyRequest(location.state) !== null ||
       isFoodSearchState(location.state),
   )
@@ -717,18 +633,7 @@ export function MealForm({
 
   const warnings =
     confirming && result.ok ? saveWarnings(items, result, settings) : []
-  const confirmationOpen = warnings.length > 0
-  const appliedDoseInvalid = appliedDoseShownError !== null
   const liveDoseWarning = doseWarning(result, settings)
-  const shortcuts = appliedDoseShortcuts(
-    result.ok ? result.doseUnits : Number.NaN,
-  )
-  // "Volver a 8,55" (#124): only while the field does not follow the
-  // calculated dose, and only when no pen value already says it.
-  const backToCalculated =
-    appliedDoseText !== null && shortcuts.showCalculated && result.ok
-      ? formatDose(result.doseUnits)
-      : null
   // The shortcuts of an empty Comida (UX-08, UX-09), from the last meals and
   // today's catalog.
   const recents = useMemo(
@@ -739,30 +644,6 @@ export function MealForm({
     () => (recentMeals === undefined ? null : suggestedMeals(recentMeals, now)),
     [recentMeals, now],
   )
-
-  // "Quitaste {nombre}." with "Deshacer", for a while, in the place of the
-  // removed card (at the end at most), so it never covers "Guardar comida"
-  // (spec §6.6). Announced when it shows; the focus goes to "Deshacer".
-  const undoIndex =
-    removed === null ? -1 : Math.min(removed.index, items.length)
-  const undoNotice =
-    removed === null ? null : (
-      <li
-        key={`removed-${removed.item.key}`}
-        role="status"
-        className={`flex items-center justify-between gap-3 rounded-card border border-dashed border-line-strong bg-sunken py-1 pr-2 pl-4 ${enter}`}
-      >
-        <p className="min-w-0">{`Quitaste ${removed.item.food.name}.`}</p>
-        <button
-          ref={undoButtonRef}
-          type="button"
-          className={`${button.text} shrink-0 px-2`}
-          onClick={undoRemove}
-        >
-          Deshacer
-        </button>
-      </li>
-    )
 
   // "Con foto" opens the camera or the gallery in the same tap (UX-16); the
   // photo screen starts with the photo picked, comes back here after saving
@@ -805,95 +686,20 @@ export function MealForm({
         disabled={saving}
         inert={searchOpen}
       >
-        {/* Fixed until saving or cancelling (UX-63): one line with its ⓘ
-            and "Cancelar", and under it, in amber, the items not brought. */}
         {correcting !== null && (
-          <div
-            id={CORRECTION_NOTICE_ID}
-            tabIndex={-1}
-            className="flex flex-col gap-3"
-          >
-            <div className="flex items-center gap-2 rounded-card border border-line bg-sunken py-1 pr-2 pl-4">
-              {/* A div, not a p: the bubble of the ⓘ is a div. */}
-              <div className="min-w-0 flex-1 text-sm font-semibold">
-                {correctionNoticeText(correcting.eatenAt, now).lead}
-                <span className="whitespace-nowrap">
-                  {correctionNoticeText(correcting.eatenAt, now).last}{' '}
-                  <InfoTip text={CORRECTION_INFO} />
-                </span>
-              </div>
-              <button
-                type="button"
-                aria-label="Cancelar la corrección"
-                className={`${button.text} shrink-0 px-2`}
-                onClick={cancelCorrection}
-              >
-                Cancelar
-              </button>
-            </div>
-            {correcting.skipped.length > 0 && (
-              <Notice tone="warning">
-                <p>
-                  {`Al guardar, la comida nueva no va a tener: ${correcting.skipped.map((item) => `“${item.foodName}”`).join(', ')}.`}
-                </p>
-              </Notice>
-            )}
-          </div>
+          <CorrectionNotice
+            correcting={correcting}
+            now={now}
+            onCancel={cancelCorrection}
+          />
         )}
 
-        {settings.max_dose_warning_units === null && (
-          <Notice tone="warning">
-            <p>
-              Todavía no configuraste la alerta de dosis máxima: si una dosis es
-              alta, la app no te va a avisar.
-            </p>
-            <Link to="/settings" className={`${button.text} self-start`}>
-              Ir a Configuración
-            </Link>
-          </Notice>
-        )}
-
-        {copyNotice !== null &&
-          (copyNotice.repeatedFrom !== null ||
-            copyNotice.skipped.length > 0) && (
-            <div
-              id={COPY_NOTICE_ID}
-              tabIndex={-1}
-              role="status"
-              className="flex flex-col gap-3"
-            >
-              {copyNotice.repeatedFrom !== null && (
-                <Notice tone="info">
-                  <p>
-                    {`Copiaste la comida ${ofMealMoment(copyNotice.repeatedFrom, now)}. Revisá las cantidades antes de guardar.`}
-                  </p>
-                </Notice>
-              )}
-              {copyNotice.skipped.length > 0 && (
-                <Notice tone="warning">
-                  {copyNotice.skipped.map((item, index) => (
-                    <p key={index}>
-                      {mealCopySkipMessage(item.foodName, item.reason)}
-                    </p>
-                  ))}
-                </Notice>
-              )}
-            </div>
-          )}
-
-        {notUsableFood !== null && (
-          <Notice tone="warning">
-            <p role="status">
-              {`Guardaste “${notUsableFood.name}”. Para usarlo en una comida, cargá cuánto rinde al cocinarlo.`}
-            </p>
-            <Link
-              to={`/foods/${notUsableFood.id}/edit`}
-              className={`${button.text} self-start`}
-            >
-              Cargar cuánto rinde
-            </Link>
-          </Notice>
-        )}
+        <MealNotices
+          doseAlertMissing={settings.max_dose_warning_units === null}
+          copyNotice={copyNotice}
+          notUsableFood={notUsableFood}
+          now={now}
+        />
 
         {/* Without items there is no dose display: the search comes first. */}
         {items.length > 0 && (
@@ -909,331 +715,67 @@ export function MealForm({
         )}
 
         {(items.length > 0 || removed !== null) && (
-          <ul className="flex flex-col gap-3">
-            {items.map((item, index) => (
-              <Fragment key={item.key}>
-                {removed !== null && undoIndex === index && undoNotice}
-                <MealItemCard
-                  key={item.key}
-                  item={item}
-                  input={inputs[index] ?? toMealItemInput(item)}
-                  result={result.items[index]}
-                  shownError={shownErrors[item.key] ?? null}
-                  warnings={itemWarnings(
-                    item,
-                    result.items[index],
-                    settings,
-                  ).map(mealLiveWarningMessage)}
-                  onQuantityChange={(text) =>
-                    updateItem(item.key, { quantityText: text })
-                  }
-                  onQuantityBlur={() =>
-                    setShownError(
-                      item.key,
-                      quantityError(item.quantityText, result.items[index]),
-                    )
-                  }
-                  onModeChange={(mode) => handleModeChange(item.key, mode)}
-                  onRemove={() => handleRemove(item.key)}
-                />
-              </Fragment>
-            ))}
-            {removed !== null && undoIndex === items.length && undoNotice}
-          </ul>
+          <MealItemList
+            items={items}
+            inputs={inputs}
+            result={result}
+            settings={settings}
+            shownErrors={shownErrors}
+            removed={removed}
+            undoButtonRef={undoButtonRef}
+            onUndo={undoRemove}
+            onQuantityChange={(key, text) =>
+              updateItem(key, { quantityText: text })
+            }
+            onShownError={setShownError}
+            onModeChange={handleModeChange}
+            onRemove={handleRemove}
+          />
         )}
 
-        {/* "+ Agregar alimento" (soft) and "Con foto" (secondary), on one line
-          under the items, where the next one goes (UX-06). Without items,
-          the search field comes first, with "Con foto" at its right, and
-          under them the shortcuts (UX-08, UX-09). Both the button and the
-          field open the search over the whole screen. */}
-        {items.length > 0 ? (
-          <div className="flex gap-3">
-            <button
-              id={ADD_FOOD_BUTTON_ID}
-              type="button"
-              aria-haspopup="dialog"
-              className={`${button.soft} min-w-0 flex-1`}
-              onClick={() => openSearch(ADD_FOOD_BUTTON_ID)}
-            >
-              <Plus aria-hidden="true" className="shrink-0" />
-              Agregar alimento
-            </button>
-            {photoButton}
-          </div>
-        ) : (
-          <div className="flex flex-col gap-6">
-            {/* Without a label above (UX-65): the field already says
-                "Buscar alimento", which is also its name for VoiceOver. */}
-            <div className="flex gap-3">
-              <button
-                id={SEARCH_FIELD_ID}
-                type="button"
-                aria-haspopup="dialog"
-                className={`${field} flex min-w-0 flex-1 items-center gap-2 text-left`}
-                onClick={() => openSearch(SEARCH_FIELD_ID)}
-              >
-                <Search aria-hidden="true" className="shrink-0 text-ink-soft" />
-                <span className="truncate text-ink-soft">Buscar alimento</span>
-              </button>
-              {photoButton}
-            </div>
-            <RecentFoods foods={recents} onPick={handlePick} />
-            {suggestions !== null && (
-              <MealSuggestions
-                suggestions={suggestions}
-                now={now}
-                onRepeat={handleRepeat}
-              />
-            )}
-          </div>
-        )}
+        <AddFoodSection
+          hasItems={items.length > 0}
+          photoButton={photoButton}
+          onOpenSearch={openSearch}
+          recents={recents}
+          suggestions={suggestions}
+          now={now}
+          onPick={handlePick}
+          onRepeat={handleRepeat}
+        />
 
         {items.length > 0 && (
           <div className="flex flex-col gap-4">
-            {/* A group named by its label, focusable only from code: where
-                "Volver a…" leaves the focus when there are no pen values. */}
-            <div
-              ref={appliedDoseGroupRef}
-              role="group"
-              aria-labelledby={`${APPLIED_DOSE_ID}-label`}
-              tabIndex={-1}
-              className="flex flex-col gap-1 outline-none"
-            >
-              <label
-                id={`${APPLIED_DOSE_ID}-label`}
-                htmlFor={APPLIED_DOSE_ID}
-                className={fieldLabel}
-              >
-                Me apliqué
-                {/* "unidades" is written inside the field, only seen. */}
-                <span className="sr-only"> (unidades)</span>
-              </label>
-              {/* NumberInput writes a value that changes from outside to the
-                field, so while it follows the calculated dose it updates
-                with each change of the meal. */}
-              <NumberInput
-                id={APPLIED_DOSE_ID}
-                name={APPLIED_DOSE_ID}
-                value={appliedDoseFieldText(appliedDoseText, result)}
-                onValueChange={(text) => {
-                  touch()
-                  setAppliedDoseText(text)
-                }}
-                onBlur={() =>
-                  setAppliedDoseShownError(
-                    appliedDoseText === null
-                      ? null
-                      : errorOf(parseNonNegativeUserNumber(appliedDoseText)),
-                  )
-                }
-                invalid={appliedDoseInvalid}
-                describedBy={
-                  appliedDoseInvalid ? `${APPLIED_DOSE_ID}-error` : undefined
-                }
-                suffix="unidades"
-                boxClassName="w-[11rem]"
-                className="font-display text-xl font-semibold"
-              />
-              {appliedDoseShownError !== null && (
-                <FieldMessage id={`${APPLIED_DOSE_ID}-error`}>
-                  {appliedDoseErrorMessage(appliedDoseShownError)}
-                </FieldMessage>
-              )}
-              {/* Only the pen values around the calculated dose (spec §6.6,
-                #71, #124). None starts chosen: until one is tapped (or
-                something is typed), the field follows the calculated dose,
-                exact. When it does not, a text button goes back to it. */}
-              {(shortcuts.penUnits.length > 0 || backToCalculated !== null) && (
-                <div className="flex flex-wrap items-center gap-2 pt-1">
-                  {shortcuts.penUnits.length > 0 && (
-                    <div
-                      ref={penShortcutsRef}
-                      id={`${APPLIED_DOSE_ID}-shortcuts`}
-                      tabIndex={-1}
-                      role="group"
-                      aria-label="Valores de la lapicera"
-                      className="flex flex-wrap gap-2"
-                    >
-                      {shortcuts.penUnits.map((units) => {
-                        const text = formatDoseCompact(units)
-                        return (
-                          <button
-                            key={units}
-                            type="button"
-                            aria-pressed={isAppliedDoseShortcut(
-                              appliedDoseText,
-                              units,
-                            )}
-                            className={chip}
-                            onClick={() => {
-                              touch()
-                              setAppliedDoseText(formatUserNumber(units))
-                              setAppliedDoseShownError(null)
-                            }}
-                          >
-                            {text}
-                            <span className="sr-only">{` ${unitsWord(text)}`}</span>
-                          </button>
-                        )
-                      })}
-                    </div>
-                  )}
-                  {backToCalculated !== null && (
-                    <button
-                      type="button"
-                      aria-label={`Volver a ${withUnitsWord(backToCalculated)}, la dosis calculada`}
-                      className={`${button.text} px-1 text-sm`}
-                      onClick={() => {
-                        touch()
-                        setAppliedDoseText(null)
-                        setAppliedDoseShownError(null)
-                        // This button goes away: keep the focus nearby, on
-                        // the pen values group or, without pen values, on
-                        // the group of "Me apliqué" (never the field, which
-                        // would open the keyboard). Both stay on screen.
-                        const target =
-                          penShortcutsRef.current ?? appliedDoseGroupRef.current
-                        target?.focus()
-                      }}
-                    >
-                      Volver a {backToCalculated}
-                    </button>
-                  )}
-                </div>
-              )}
-            </div>
-
-            <div className="flex flex-col gap-1">
-              {eatenAtText === null ? (
-                // One row of 44 px (UX-63): "¿Cuándo?" and "Ahora" at the
-                // left, "Cambiar" at the right.
-                <div className="flex min-h-11 flex-wrap items-center gap-x-2">
-                  <span className={fieldLabel}>¿Cuándo?</span>
-                  <span>Ahora</span>
-                  <button
-                    type="button"
-                    className={`${button.text} ml-auto`}
-                    onClick={() => {
-                      touch()
-                      setEatenAtText(dateTimeInputValue(new Date()))
-                      setEatenAtShownError(false)
-                    }}
-                  >
-                    Cambiar
-                  </button>
-                </div>
-              ) : (
-                <>
-                  <label htmlFor={EATEN_AT_ID} className={fieldLabel}>
-                    ¿Cuándo?
-                  </label>
-                  <input
-                    id={EATEN_AT_ID}
-                    name={EATEN_AT_ID}
-                    type="datetime-local"
-                    className={`${field} appearance-none`}
-                    value={eatenAtText}
-                    onChange={(event) => {
-                      touch()
-                      setEatenAtText(event.target.value)
-                    }}
-                    onBlur={() =>
-                      setEatenAtShownError(
-                        eatenAtFromInput(eatenAtText) === null,
-                      )
-                    }
-                    aria-invalid={eatenAtShownError}
-                    aria-describedby={
-                      eatenAtShownError ? `${EATEN_AT_ID}-error` : undefined
-                    }
-                  />
-                  {eatenAtShownError && (
-                    <FieldMessage id={`${EATEN_AT_ID}-error`}>
-                      {EATEN_AT_ERROR_MESSAGE}
-                    </FieldMessage>
-                  )}
-                  <button
-                    type="button"
-                    className={`${button.text} self-start`}
-                    onClick={() => {
-                      touch()
-                      setEatenAtText(null)
-                      setEatenAtShownError(false)
-                    }}
-                  >
-                    Usar ahora
-                  </button>
-                </>
-              )}
-            </div>
-
-            {/* The confirmation takes the place of "Guardar" (spec §8.5), with
-              "Revisar" as the main button. */}
-            {confirmationOpen ? (
-              <Confirmation focusRef={reviewButtonRef}>
-                <p className="font-semibold">Revisá antes de guardar</p>
-                <ul className="flex list-disc flex-col gap-1 pl-5">
-                  {warnings.map((warning, index) => {
-                    const { before, strong, after } =
-                      mealSaveWarningMessage(warning)
-                    return (
-                      <li key={index}>
-                        {before}
-                        {strong !== '' && (
-                          <strong className="font-display font-bold tabular-nums">
-                            {strong}
-                          </strong>
-                        )}
-                        {after}
-                      </li>
-                    )
-                  })}
-                </ul>
-                <div className="flex flex-col gap-3">
-                  <button
-                    ref={reviewButtonRef}
-                    type="button"
-                    className={`${button.primary} w-full`}
-                    onClick={review}
-                  >
-                    Revisar
-                  </button>
-                  <button
-                    type="button"
-                    className={`${button.secondary} w-full`}
-                    onClick={save}
-                  >
-                    Guardar igual
-                  </button>
-                </div>
-              </Confirmation>
-            ) : (
-              <>
-                {blockedProblem !== null ? (
-                  <Notice tone="error" role="alert">
-                    <p>{mealProblemMessage(blockedProblem)}</p>
-                  </Notice>
-                ) : (
-                  createMeal.isError && (
-                    <Notice tone="error" role="alert">
-                      <p>{SAVE_ERROR_MESSAGE}</p>
-                    </Notice>
-                  )
-                )}
-
-                {/* type="button" and outside a <form>: the "Ir" key of the
-                  search keyboard never saves. */}
-                <button
-                  ref={saveButtonRef}
-                  type="button"
-                  className={button.primary}
-                  onClick={handleSave}
-                >
-                  {saving ? 'Guardando…' : 'Guardar comida'}
-                </button>
-              </>
-            )}
+            <AppliedDoseField
+              text={appliedDoseText}
+              shownError={appliedDoseShownError}
+              result={result}
+              onTextChange={(text) => {
+                touch()
+                setAppliedDoseText(text)
+              }}
+              onShownErrorChange={setAppliedDoseShownError}
+            />
+            <EatenAtField
+              text={eatenAtText}
+              shownError={eatenAtShownError}
+              onTextChange={(text) => {
+                touch()
+                setEatenAtText(text)
+              }}
+              onShownErrorChange={setEatenAtShownError}
+            />
+            <SaveSection
+              warnings={warnings}
+              reviewButtonRef={reviewButtonRef}
+              saveButtonRef={saveButtonRef}
+              onReview={review}
+              onSaveAnyway={save}
+              blockedProblem={blockedProblem}
+              saveFailed={createMeal.isError}
+              saving={saving}
+              onSave={handleSave}
+            />
           </div>
         )}
       </fieldset>

@@ -292,10 +292,6 @@ describe('the paging with react-query', () => {
 })
 
 describe('detailBackFromState', () => {
-  it('a detail opened from Hoy (UX-53)', () => {
-    expect(detailBackFromState({ back: 'today' })).toEqual({ back: 'today' })
-  })
-
   it('a detail opened from a mark of the chart, or of the chart of a meal', () => {
     expect(detailBackFromState({ back: 'glucose' })).toEqual({
       back: 'glucose',

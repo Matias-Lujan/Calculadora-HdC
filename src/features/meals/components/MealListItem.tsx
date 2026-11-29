@@ -1,5 +1,4 @@
 import { Link } from 'react-router'
-import { FROM_TODAY_STATE } from '../../../lib/appTabs.ts'
 import { formatEatenTime } from '../eatenAt.ts'
 import {
   appliedDoseParts,
@@ -11,11 +10,6 @@ import type { ListedMeal } from '../types.ts'
 
 type Props = {
   meal: ListedMeal
-  /**
-   * Where the row is: the history list (by default) or "Comidas de hoy" on
-   * Hoy (UX-54), whose detail says "‹ Hoy".
-   */
-  from?: 'history' | 'today'
   /** Extra classes for the row (the fade of a meal just saved, UX-59). */
   className?: string
 }
@@ -24,19 +18,15 @@ type Props = {
  * A meal in a day of the history list (UX-11), in three columns: the time;
  * the names of its foods and, under them, its carbs and the calculated dose;
  * and the applied dose, big, at the right ("—" without one). VoiceOver reads
- * the whole row at once (mealRowLabel). The state tells the detail where it
- * was opened from (isFromHistoryList, or FROM_TODAY_STATE from Hoy).
+ * the whole row at once (mealRowLabel). The state tells the detail it was
+ * opened from the list (isFromHistoryList).
  */
-export function MealListItem({
-  meal,
-  from = 'history',
-  className = '',
-}: Props) {
+export function MealListItem({ meal, className = '' }: Props) {
   const applied = appliedDoseParts(meal.applied_dose_units)
   return (
     <Link
       to={`/history/${meal.id}`}
-      state={from === 'today' ? FROM_TODAY_STATE : { fromHistory: true }}
+      state={{ fromHistory: true }}
       aria-label={mealRowLabel(meal)}
       className={`flex min-h-14 w-full items-start gap-3 py-3 ${className}`}
     >

@@ -504,3 +504,22 @@ Hecho por el implementer, parte 2 (pantalla y gráfico, #100 a #104): `glucoseCh
 - [x] Spec y `docs/decisiones.md` al día.
 - [ ] Migración, función y tarea en `prod` antes de mergear, con `rls-check` contra `prod`; se confirmó en el iPhone.
 
+
+### M15 — Ordenar el código
+
+Rama: `mejora-dividir-archivos` (alcance acordado con el usuario, 2026-11-29).
+
+**Objetivo**: código más fácil de leer y de cambiar, sin cambiar nada de lo que se ve ni de lo que hace la app.
+
+Incluye:
+1. Sacar los caminos de "volver a Hoy" que quedaron sin uso con la tanda 6 de M11 (`FROM_TODAY_STATE`, `fromToday`, `pickedFoodState`).
+2. Partir `src/features/meals/components/GlucoseChart.tsx` en archivos más chicos.
+3. Partir `src/features/meals/components/MealForm.tsx` en archivos más chicos.
+
+No incluye: cambios de pantalla, de textos ni del cálculo (`src/domain/` no se toca).
+
+**Terminada cuando**:
+- [x] Los tres puntos están hechos, sin cambios de comportamiento, y revisados por el reviewer.
+- [x] Pasan typecheck, lint, format y los tests.
+
+Resultado: 193 líneas menos de caminos sin uso; `GlucoseChart.tsx` de 1130 a 537 líneas (subcarpeta `glucoseChart/`) y `MealForm.tsx` de 1254 a 796 (subcarpeta `mealForm/`), sin cambios de comportamiento.

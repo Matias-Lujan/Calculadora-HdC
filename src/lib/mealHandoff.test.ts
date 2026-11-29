@@ -6,8 +6,6 @@ import {
   foodToAddToMeal,
   fromMealState,
   isFromMeal,
-  isFromToday,
-  mealBackTarget,
   nameFromMeal,
 } from './mealHandoff.ts'
 
@@ -59,31 +57,6 @@ describe('fromMealState and nameFromMeal ("Agregar a mano")', () => {
     expect(nameFromMeal({ name: 'milanesa' })).toBe('')
     expect(isFromMeal({ fromMeal: true, name: 3 })).toBe(false)
     expect(nameFromMeal({ fromMeal: true, name: 3 })).toBe('')
-  })
-})
-
-describe('opened from Hoy (UX-54)', () => {
-  it('goes back to Hoy, and is still for the meal', () => {
-    const state: unknown = JSON.parse(
-      JSON.stringify(fromMealState('milanesa', 'today')),
-    )
-    expect(isFromMeal(state)).toBe(true)
-    expect(isFromToday(state)).toBe(true)
-    expect(nameFromMeal(state)).toBe('milanesa')
-    expect(mealBackTarget(state)).toEqual({ to: '/', label: 'Hoy' })
-    expect(isFromToday(fromMealState(undefined, 'today'))).toBe(true)
-  })
-
-  it('from Comida, or anything else, goes back to Comida', () => {
-    for (const state of [
-      FROM_MEAL_STATE,
-      fromMealState('milanesa'),
-      { fromMeal: true, from: 'hoy' },
-      null,
-    ]) {
-      expect(isFromToday(state)).toBe(false)
-      expect(mealBackTarget(state)).toEqual({ to: '/meal', label: 'Comida' })
-    }
   })
 })
 

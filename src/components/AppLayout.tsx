@@ -22,8 +22,8 @@ export function AppLayout() {
   // Comida itself, where the meal is in sight.
   const mealInProgress = pathname !== '/meal' && hasMealDraft()
   // A screen that is not a tab marks the one it was opened from (UX-53):
-  // Configuración and the chart, Hoy (or Comida); a meal opened from Hoy,
-  // Hoy.
+  // Configuración and the chart, Hoy (or Comida); a meal opened from the
+  // 24-hour chart, Hoy.
   const markedPath = markedTab(pathname, state)
   const marked = (to: TabPath) => to === markedPath
 

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { FROM_TODAY_STATE, markedTab } from './appTabs.ts'
+import { markedTab } from './appTabs.ts'
 import { FROM_MEAL_STATE } from './mealHandoff.ts'
 
 // mealHandoff imports foods, which loads the Supabase client (it needs the
@@ -25,8 +25,7 @@ describe('markedTab (UX-53)', () => {
     expect(markedTab('/glucose', 'fromMeal')).toBe('/')
   })
 
-  it('a meal opened from Hoy or from the 24-hour chart marks Hoy', () => {
-    expect(markedTab('/history/abc', FROM_TODAY_STATE)).toBe('/')
+  it('a meal opened from the 24-hour chart marks Hoy', () => {
     expect(markedTab('/history/abc', { back: 'glucose' })).toBe('/')
   })
 
