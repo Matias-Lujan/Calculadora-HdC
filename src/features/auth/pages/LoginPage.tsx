@@ -25,9 +25,9 @@ export function LoginPage() {
   }
 
   // After a successful login, onAuthStateChange emits SIGNED_IN and this
-  // redirect takes the user to Inicio.
+  // redirect takes the user to the glucose chart, the first screen.
   if (session) {
-    return <Navigate to="/" replace />
+    return <Navigate to="/glucose" replace />
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {

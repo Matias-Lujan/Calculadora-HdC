@@ -775,8 +775,14 @@ function buildStates(
   // The states after the --sin-alerta ones need the dose alert back.
   putDoseAlertBack: () => Promise<void>,
 ): State[] {
+  // A load of `/` opens the glucose chart (src/main.tsx): Hoy is reached
+  // from there, with its tab, as in the app.
   const go = async (page: Page, route: string) => {
     await page.goto(`${baseUrl}${route}`)
+    if (route === '/') {
+      await page.getByRole('link', { name: 'Hoy', exact: true }).click()
+      await page.getByRole('heading', { level: 1, name: 'Hoy' }).waitFor()
+    }
   }
 
   // Comida (`/meal`, UX-53) with an empty meal: the meal in progress lives
@@ -1475,6 +1481,19 @@ function buildStates(
       },
     },
     {
+      name: 'glucosa-dia',
+      description:
+        'Gráfico de la glucosa con el período "Día": las lecturas de hoy desde las 0, con las horas debajo según cuánto va del día.',
+      run: async (page) => {
+        await fakeGlucose(page)
+        await go(page, '/glucose')
+        await page.getByRole('button', { name: 'Hoy, desde las 0' }).click()
+        await page
+          .getByRole('slider', { name: 'Lecturas de glucosa' })
+          .waitFor()
+      },
+    },
+    {
       name: 'glucosa-sin-lecturas',
       description:
         'Gráfico de la glucosa sin lecturas guardadas (el usuario de demo no tiene sensor).',
@@ -1898,8 +1917,8 @@ async function signInThroughUi(page: Page, baseUrl: string) {
   await page.getByLabel('Email').fill(demoEmail)
   await page.getByLabel('Contraseña').fill(demoPassword)
   await page.getByRole('button', { name: 'Entrar' }).click()
-  // Hoy (UX-53).
-  await page.getByRole('heading', { level: 1, name: 'Hoy' }).waitFor()
+  // The glucose chart, the first screen.
+  await page.waitForURL(`${baseUrl}/glucose`)
 }
 
 async function startVite(): Promise<ViteDevServer> {

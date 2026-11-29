@@ -70,7 +70,7 @@ import {
   trendLabel,
 } from './features/meals/glucose.ts'
 import {
-  CHART_PERIODS_MS,
+  CHART_PERIODS,
   HOUR_MS,
   chartDescription,
   chartHours,
@@ -560,9 +560,12 @@ describe('plain words: every code, exhaustively', () => {
       GLUCOSE_CHART_EMPTY_HINT,
       GLUCOSE_CHART_LABEL,
       GLUCOSE_CHART_PERIODS_LABEL,
-      chartPeriodEmptyText(3),
+      chartPeriodEmptyText(6),
+      chartPeriodEmptyText('day'),
       GLUCOSE_CHART_PERIOD_EMPTY_HINT,
-      ...[3, 24].flatMap((hours) => Object.values(chartPeriodText(hours))),
+      ...CHART_PERIODS.flatMap((period) =>
+        Object.values(chartPeriodText(period)),
+      ),
       chartGapText(0, 1),
       chartGapText(null, 1),
       chartGapText(0, null),
@@ -571,6 +574,7 @@ describe('plain words: every code, exhaustively', () => {
       chartReadingValueText(0, 132),
       chartDescription([], 0, HOUR_MS * 24),
       chartDescription([{ time: 0, mgdl: 100 }], 1, HOUR_MS * 3),
+      chartDescription([], 0, HOUR_MS, true),
       chartDescription(
         [
           { time: 0, mgdl: 90 },
@@ -594,7 +598,10 @@ describe('plain words: every code, exhaustively', () => {
       mealMarkLabel(0, 'Arroz'),
       mealGroupLabel([0, 1]),
       mealChartDescription([{ time: 0, mgdl: 100 }], 0, 1, null),
-      ...CHART_PERIODS_MS.flatMap((windowMs) =>
+      ...[
+        ...CHART_PERIODS.filter((p) => p !== 'day').map((p) => p * HOUR_MS),
+        HOUR_MS * 15.3,
+      ].flatMap((windowMs) =>
         chartHours(Date.parse('2026-11-27T15:20:00Z'), windowMs, 274).flatMap(
           (hour) => (hour.label === null ? [] : [hour.label]),
         ),

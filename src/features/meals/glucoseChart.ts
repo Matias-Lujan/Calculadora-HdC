@@ -5,6 +5,7 @@
 // Only drawing, not a calculation: the glucose never goes into the dose
 // (CLAUDE.md, rule 7), so none of this is in src/domain/.
 
+import { startOfDayAt } from './eatenAt.ts'
 import { clockText } from './glucose.ts'
 
 const MINUTE_MS = 60 * 1000
@@ -13,13 +14,23 @@ export const HOUR_MS = 60 * MINUTE_MS
 /** The longest window: only the last 24 hours are kept. */
 export const CHART_WINDOW_MS = 24 * HOUR_MS
 
-/** The periods to choose on the chart (UX-31), shortest first. */
-export const CHART_PERIODS_MS = [
-  3 * HOUR_MS,
-  6 * HOUR_MS,
-  12 * HOUR_MS,
-  CHART_WINDOW_MS,
-] as const
+/**
+ * A period of the chart (UX-31): a number of hours back from now, or 'day',
+ * today since 00:00 in Argentina.
+ */
+export type ChartPeriod = 6 | 12 | 24 | 'day'
+
+/** The periods to choose on the chart, in the order of the selector. */
+export const CHART_PERIODS: readonly ChartPeriod[] = [6, 12, 24, 'day']
+
+/**
+ * How long the window of a period is at `now`, in ms. The day is at least
+ * a minute long, so the chart never divides by 0 right at 00:00.
+ */
+export function periodWindowMs(period: ChartPeriod, now: number): number {
+  if (period === 'day') return Math.max(now - startOfDayAt(now), MINUTE_MS)
+  return period * HOUR_MS
+}
 
 /** The window of the chart of the card of Hoy (UX-54). */
 export const TODAY_WINDOW_MS = 6 * HOUR_MS
@@ -509,7 +520,7 @@ export const CHART_HOUR_CLEARANCE = 52
 
 /**
  * The hours under the chart, in Argentina time, inside the window and
- * before now, oldest first: every hour for 3 and 6 hours, every 3 for 12
+ * before now, oldest first: every hour for 6 hours (and a day of up to 6), every 3 for 12
  * and 00, 06, 12 and 18 for 24 (every hour in the 5 hours of a meal,
  * UX-56). The time of now goes at the end, so an hour less than `clearance`
  * from the right edge of a drawing `width` wide keeps its line but not its
@@ -536,15 +547,18 @@ export function chartHours(
 }
 
 /**
- * What a screen reader hears of the chart, in plain words: the period, how
- * many readings, the lowest and the highest, and how many meals.
+ * What a screen reader hears of the chart, in plain words: the period
+ * (`today`, for the period 'day'), how many readings, the lowest and the highest, and how many meals.
  */
 export function chartDescription(
   points: readonly ChartPoint[],
   marks: number,
   windowMs: number,
+  today = false,
 ): string {
-  const period = `Glucosa de las últimas ${windowMs / HOUR_MS} horas`
+  const period = today
+    ? 'Glucosa de hoy'
+    : `Glucosa de las últimas ${windowMs / HOUR_MS} horas`
   const meals =
     marks === 0
       ? 'sin comidas guardadas'

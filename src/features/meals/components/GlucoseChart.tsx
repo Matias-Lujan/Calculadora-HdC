@@ -61,8 +61,10 @@ type Props = {
   meals: readonly MealMark[]
   /** The time now, in ms. */
   now: number
-  /** How long the window is, in ms (3, 6, 12 or 24 hours, UX-31). */
+  /** How long the window is, in ms (6, 12 or 24 hours, or today, UX-31). */
   windowMs: number
+  /** The window is today since 00:00 (the period 'day'). */
+  today?: boolean
   /**
    * The end of the window, in ms: now by default. The chart of a meal
    * (UX-56) ends 4 hours after it, maybe after now.
@@ -209,6 +211,7 @@ export function GlucoseChart({
   meals,
   now,
   windowMs,
+  today = false,
   end = now,
   currentMealId,
   height,
@@ -287,7 +290,7 @@ export function GlucoseChart({
     LEFT + plotW - MARK_R,
   )
   const spoken =
-    description ?? chartDescription(points, laneMeals.length, windowMs)
+    description ?? chartDescription(points, laneMeals.length, windowMs, today)
 
   const pick = picked === null ? null : pickAt(points, picked)
   const pickTime =

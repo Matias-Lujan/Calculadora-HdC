@@ -137,6 +137,12 @@ export function secondOfDayAt(time: number): number {
   return c.hour * 3600 + c.minute * 60 + c.second
 }
 
+/** The instant 00:00 of the day of Buenos Aires of `time`, in ms. */
+export function startOfDayAt(time: number): number {
+  const millisecond = ((time % 1000) + 1000) % 1000
+  return time - secondOfDayAt(time) * 1000 - millisecond
+}
+
 /**
  * The days of Buenos Aires that are "Hoy" and "Ayer" at `now`, as
  * "YYYY-MM-DD" (eatenDay).

@@ -27,6 +27,7 @@ import {
   monotonePath,
   monotoneY,
   nearestIndex,
+  periodWindowMs,
   pickAt,
   withLatest,
   type ChartPoint,
@@ -924,6 +925,38 @@ describe('mealChartDescription', () => {
   it('without readings', () => {
     expect(mealChartDescription([], start, end, null)).toBe(
       'Glucosa de 12:05 a 17:05: sin lecturas.',
+    )
+  })
+})
+
+describe('periodWindowMs', () => {
+  it('the hours are the hours', () => {
+    expect(periodWindowMs(6, 0)).toBe(6 * HOUR_MS)
+    expect(periodWindowMs(24, 0)).toBe(CHART_WINDOW_MS)
+  })
+
+  it('the day starts at 00:00 in Argentina', () => {
+    // 15:20 in Argentina (UTC−3): 15 h 20 min since midnight.
+    expect(periodWindowMs('day', Date.parse('2026-11-27T18:20:00Z'))).toBe(
+      15 * HOUR_MS + 20 * 60 * 1000,
+    )
+    // 23:59 in Argentina is still the same day, though UTC is the next one.
+    expect(periodWindowMs('day', Date.parse('2026-11-28T02:59:00Z'))).toBe(
+      23 * HOUR_MS + 59 * 60 * 1000,
+    )
+  })
+
+  it('right at 00:00 it is a minute, never 0', () => {
+    expect(periodWindowMs('day', Date.parse('2026-11-27T03:00:00Z'))).toBe(
+      60 * 1000,
+    )
+  })
+})
+
+describe('chartDescription of the day', () => {
+  it('says today, not the hours', () => {
+    expect(chartDescription([], 0, 5.5 * HOUR_MS, true)).toBe(
+      'Glucosa de hoy: sin lecturas, sin comidas guardadas.',
     )
   })
 })
