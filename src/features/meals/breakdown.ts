@@ -30,18 +30,26 @@ export function itemCarbsText(carbsG: number): string {
 }
 
 /**
- * The notice after saving a meal (UX-23): "Listo, guardada. 128,3 g de HC ·
- * te aplicaste 8,5 unidades." ("corregida" for a correction). The applied
- * dose without trailing zeros, as it is marked on the pen.
+ * The first line of the notice after saving a meal, on Hoy (UX-23, UX-59):
+ * "Listo, guardada." or, for a correction, "Listo, corregida.".
  */
-export function savedMealText(
+export function savedMealTitle(corrected: boolean): string {
+  return corrected ? 'Listo, corregida.' : 'Listo, guardada.'
+}
+
+/**
+ * The second line of that notice, in its two groups, each one kept on one
+ * line: "128,3 g de HC" and "8,5 unidades" (after "te aplicaste"; the
+ * applied dose without trailing zeros, as it is marked on the pen).
+ */
+export function savedMealDetail(
   totalCarbsG: number,
   appliedDoseUnits: number,
-  corrected: boolean,
-): string {
-  const word = corrected ? 'corregida' : 'guardada'
-  const applied = withUnitsWord(formatDoseCompact(appliedDoseUnits))
-  return `Listo, ${word}. ${itemCarbsText(totalCarbsG)} · te aplicaste ${applied}.`
+): { carbs: string; applied: string } {
+  return {
+    carbs: itemCarbsText(totalCarbsG),
+    applied: withUnitsWord(formatDoseCompact(appliedDoseUnits)),
+  }
 }
 
 /** The meal total, in sight: "HC total 128,2 g". */

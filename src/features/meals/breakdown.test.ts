@@ -23,7 +23,8 @@ import {
   itemCarbsText,
   ratioText,
   savedDoseNoteLines,
-  savedMealText,
+  savedMealDetail,
+  savedMealTitle,
   savedItemLines,
   savedItemQuantityText,
   totalCarbsText,
@@ -1011,16 +1012,24 @@ describe('savedDoseNoteLines', () => {
   })
 })
 
-describe('savedMealText', () => {
-  it('says the total and the applied dose without trailing zeros (UX-23)', () => {
-    expect(savedMealText(128.25, 8.5, false)).toBe(
-      'Listo, guardada. 128,3 g de HC · te aplicaste 8,5 unidades.',
-    )
-    expect(savedMealText(15, 1, true)).toBe(
-      'Listo, corregida. 15,0 g de HC · te aplicaste 1 unidad.',
-    )
-    expect(savedMealText(0, 0, false)).toBe(
-      'Listo, guardada. 0,0 g de HC · te aplicaste 0 unidades.',
-    )
+describe('the notice after saving (UX-23, UX-59)', () => {
+  it('"Listo, guardada." or "Listo, corregida."', () => {
+    expect(savedMealTitle(false)).toBe('Listo, guardada.')
+    expect(savedMealTitle(true)).toBe('Listo, corregida.')
+  })
+
+  it('says the total and the applied dose without trailing zeros', () => {
+    expect(savedMealDetail(128.25, 8.5)).toEqual({
+      carbs: '128,3 g de HC',
+      applied: '8,5 unidades',
+    })
+    expect(savedMealDetail(15, 1)).toEqual({
+      carbs: '15,0 g de HC',
+      applied: '1 unidad',
+    })
+    expect(savedMealDetail(0, 0)).toEqual({
+      carbs: '0,0 g de HC',
+      applied: '0 unidades',
+    })
   })
 })

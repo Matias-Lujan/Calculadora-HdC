@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import {
+  GLUCOSE_ROW_ERROR_TEXT,
+  GLUCOSE_ROW_NO_READING_TEXT,
   GLUCOSE_STALE_MINUTES,
+  glucoseAgoSpoken,
   glucoseAgoText,
+  glucoseRowLabel,
+  glucoseRowMessageLabel,
   glucoseRetryText,
   isStaleReading,
   mealGlucoseCompletesText,
@@ -142,6 +147,48 @@ describe('the texts of the glucose of a meal', () => {
     )
     expect(mealGroupLabel([MEAL, MEAL + 10 * MINUTE, MEAL + 20 * MINUTE])).toBe(
       '3 comidas: 13:05, 13:15 y 13:25. Elegir una.',
+    )
+  })
+})
+
+describe('the row of the glucose in Comida (UX-55)', () => {
+  const reading = {
+    mgdl: 135,
+    trend: 'steady' as const,
+    measured_at: MEASURED,
+  }
+
+  it('glucoseAgoSpoken says the whole words', () => {
+    expect(glucoseAgoSpoken(0)).toBe('ahora')
+    expect(glucoseAgoSpoken(1)).toBe('hace 1 minuto')
+    expect(glucoseAgoSpoken(3)).toBe('hace 3 minutos')
+    expect(glucoseAgoSpoken(59)).toBe('hace 59 minutos')
+    expect(glucoseAgoSpoken(60)).toBe('hace más de una hora')
+  })
+
+  it('a current reading: value, trend and when, and that it does not change the dose', () => {
+    expect(glucoseRowLabel(reading, AT + 3 * 60_000)).toBe(
+      'Glucosa del sensor: 135 mg/dL, estable, hace 3 minutos. No cambia la dosis. Ver el gráfico.',
+    )
+    expect(glucoseRowLabel({ ...reading, trend: null }, AT)).toBe(
+      'Glucosa del sensor: 135 mg/dL, ahora. No cambia la dosis. Ver el gráfico.',
+    )
+  })
+
+  it('an old reading: without the trend and with "puede no ser la actual"', () => {
+    expect(
+      glucoseRowLabel(reading, AT + (GLUCOSE_STALE_MINUTES + 5) * 60_000),
+    ).toBe(
+      'Glucosa del sensor: 135 mg/dL, hace 20 minutos, puede no ser la actual. No cambia la dosis. Ver el gráfico.',
+    )
+  })
+
+  it('the messages', () => {
+    expect(glucoseRowMessageLabel(GLUCOSE_ROW_ERROR_TEXT)).toBe(
+      'Glucosa del sensor: no se pudo leer. Ver el gráfico.',
+    )
+    expect(glucoseRowMessageLabel(GLUCOSE_ROW_NO_READING_TEXT)).toBe(
+      'Glucosa del sensor: el sensor no tiene lecturas por ahora. Ver el gráfico.',
     )
   })
 })

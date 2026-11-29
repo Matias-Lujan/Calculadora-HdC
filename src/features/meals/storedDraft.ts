@@ -60,6 +60,20 @@ const mealFoodSchema = foodSchema.extend({
   id: z.string().nullable(),
 }) satisfies z.ZodType<MealFood>
 
+/**
+ * A food not copied yet can only be one of the reference table, which
+ * saving copies by its code (spec §6.2).
+ */
+function isSavableFood(food: MealFood): boolean {
+  return (
+    food.id !== null ||
+    (food.source === 'reference' &&
+      food.reference_db === 'usda_fdc' &&
+      food.reference_code !== null &&
+      food.state === 'as_eaten')
+  )
+}
+
 const storedItemSchema = z
   .object({
     key: z.number().int().nonnegative(),
@@ -69,16 +83,7 @@ const storedItemSchema = z
   })
   // Units only where the form offers them (spec §6.6).
   .refine((item) => item.quantityMode === 'grams' || canUseUnits(item.food))
-  // A food not copied yet can only be one of the reference table, which
-  // saving copies by its code (spec §6.2).
-  .refine(
-    ({ food }) =>
-      food.id !== null ||
-      (food.source === 'reference' &&
-        food.reference_db === 'usda_fdc' &&
-        food.reference_code !== null &&
-        food.state === 'as_eaten'),
-  ) satisfies z.ZodType<MealItemDraft>
+  .refine(({ food }) => isSavableFood(food)) satisfies z.ZodType<MealItemDraft>
 
 const correctedMealSchema = z.object({
   mealId: z.guid(),
@@ -200,6 +205,47 @@ export function initialMealForm(
     clientKey: newClientKey(),
     nextKey: nextKey + 1,
     focusKey: nextKey,
+  }
+}
+
+// A food picked in the search of Hoy (UX-54): Hoy goes to Comida with it
+// in the navigation state, and Comida adds it as if it had been picked in
+// its own search. It survives a reload (history.state), so it enters as
+// `unknown` and is validated.
+
+const pickedFoodStateSchema = z.object({
+  pickedFood: mealFoodSchema.refine(isSavableFood),
+})
+
+/** The navigation state that takes a food picked on Hoy to Comida. */
+export function pickedFoodState(food: MealFood): { pickedFood: MealFood } {
+  return { pickedFood: food }
+}
+
+/** The food picked on Hoy, or null if the state does not carry one. */
+export function pickedFoodFromState(state: unknown): MealFood | null {
+  const parsed = pickedFoodStateSchema.safeParse(state)
+  return parsed.success ? parsed.data.pickedFood : null
+}
+
+/**
+ * The meal form with a food picked on Hoy: the stored draft (or an empty
+ * meal) with that food as a new item at the end, its quantity with the
+ * focus, as when it is picked in the search of Comida (which lists a
+ * cooked food without how much it yields but does not let it be picked).
+ */
+export function pickedMealForm(
+  stored: StoredMealDraft | null,
+  food: MealFood,
+): InitialMealForm {
+  const base = initialMealForm(stored, null)
+  return {
+    ...base,
+    items: [...base.items, newItemDraft(base.nextKey, food)],
+    // A food added is a change: another meal, with a new key.
+    clientKey: newClientKey(),
+    nextKey: base.nextKey + 1,
+    focusKey: base.nextKey,
   }
 }
 

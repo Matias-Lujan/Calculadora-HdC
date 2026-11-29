@@ -18,6 +18,8 @@ import {
   mealRowLabel,
   nextMealsOffset,
   openDaysFromState,
+  todayMeals,
+  todaySummaryText,
   toggledDays,
   withoutMeal,
 } from './history.ts'
@@ -292,6 +294,10 @@ describe('the paging with react-query', () => {
 })
 
 describe('detailBackFromState', () => {
+  it('a detail opened from Hoy (UX-53)', () => {
+    expect(detailBackFromState({ back: 'today' })).toEqual({ back: 'today' })
+  })
+
   it('a detail opened from a mark of the chart, or of the chart of a meal', () => {
     expect(detailBackFromState({ back: 'glucose' })).toEqual({
       back: 'glucose',
@@ -310,6 +316,7 @@ describe('detailBackFromState', () => {
       undefined,
       { fromHistory: true },
       { back: 'settings' },
+      { back: 'Today' },
       { back: 'meal', mealId: 'm1' },
       { back: 'meal', mealId: 'm1', eatenAt: 'ayer' },
     ]) {
@@ -872,6 +879,74 @@ describe('daySummaryText', () => {
         ]),
       ),
     ).toBe('2 comidas')
+  })
+})
+
+describe('todaySummaryText (UX-54)', () => {
+  function day(meals: ListedMeal[], complete = true) {
+    return { day: '2026-11-14', meals, complete }
+  }
+
+  it('the count and the total, rounded once', () => {
+    expect(
+      todaySummaryText(
+        day([
+          meal(0, { total_carbs_g: 1.05 }),
+          meal(1, { total_carbs_g: 1.05 }),
+          meal(2, { total_carbs_g: 271 }),
+        ]),
+      ),
+    ).toBe('273,1 g de HC')
+    expect(todaySummaryText(day([meal(0, { total_carbs_g: 0 })]))).toBe(
+      '0,0 g de HC',
+    )
+  })
+
+  it('a day that is not complete, or that overflows, shows nothing', () => {
+    expect(todaySummaryText(day([meal(0)], false))).toBeNull()
+    expect(
+      todaySummaryText(
+        day([
+          meal(0, { total_carbs_g: Number.MAX_VALUE }),
+          meal(1, { total_carbs_g: Number.MAX_VALUE }),
+        ]),
+      ),
+    ).toBeNull()
+  })
+})
+
+describe('todayMeals (UX-54)', () => {
+  // 2026-11-14 in Buenos Aires: 13:05 and 21:00; the 13th, 20:00.
+  const lunch = meal(0, { eaten_at: '2026-11-14T16:05:00+00:00' })
+  const dinner = meal(1, { eaten_at: '2026-11-15T00:00:00+00:00' })
+  const yesterday = meal(2, { eaten_at: '2026-11-13T23:00:00+00:00' })
+
+  it('only the meals of today, in the order of the list', () => {
+    expect(todayMeals([dinner, lunch, yesterday], true, '2026-11-14')).toEqual({
+      day: '2026-11-14',
+      meals: [dinner, lunch],
+      complete: true,
+    })
+  })
+
+  it('a next page may still have meals of today', () => {
+    expect(todayMeals([dinner, lunch], true, '2026-11-14').complete).toBe(false)
+    expect(todayMeals([dinner, lunch], false, '2026-11-14').complete).toBe(true)
+  })
+
+  it('without meals of today', () => {
+    expect(todayMeals([yesterday], true, '2026-11-14')).toEqual({
+      day: '2026-11-14',
+      meals: [],
+      complete: true,
+    })
+    expect(todayMeals([], false, '2026-11-14')).toEqual({
+      day: '2026-11-14',
+      meals: [],
+      complete: true,
+    })
+    // Only a meal of tomorrow loaded: the next page may have today's.
+    expect(todayMeals([meal(3)], true, '2026-11-13').complete).toBe(false)
   })
 })
 

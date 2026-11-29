@@ -4,34 +4,39 @@ import { backLink } from '../../../components/styles.ts'
 import {
   addToMealState,
   isFromMeal,
+  mealBackTarget,
   nameFromMeal,
 } from '../../../lib/mealHandoff.ts'
 import { FoodForm } from '../components/FoodForm.tsx'
 
 /**
- * A new food, by hand (spec §6.3). Opened from the search of Inicio
- * ("Agregar a mano", spec §6.6), it starts with what was searched as the
- * name, "← Inicio" and "Cancelar" go back to Inicio, and saving goes back
- * there with the food, which Inicio adds to the meal (like the photo,
- * src/lib/mealHandoff.ts).
+ * A new food, by hand (spec §6.3). Opened from the search of Comida or of
+ * Hoy ("Agregar a mano", spec §6.6, §6.11), it starts with what was
+ * searched as the name, "‹ Comida" (or "‹ Hoy") and "Cancelar" go back
+ * there, and saving goes to Comida with the food, which Comida adds to the
+ * meal (like the photo, src/lib/mealHandoff.ts).
  */
 export function NewFoodPage() {
   const state: unknown = useLocation().state
   const navigate = useNavigate()
   const fromMeal = isFromMeal(state)
+  const mealBack = mealBackTarget(state)
   return (
     <section className="flex flex-col gap-4">
-      <Link to={fromMeal ? '/' : '/foods'} className={backLink}>
+      <Link to={fromMeal ? mealBack.to : '/foods'} className={backLink}>
         <ChevronLeft aria-hidden="true" className="shrink-0" />
-        {fromMeal ? 'Inicio' : 'Mis alimentos'}
+        {fromMeal ? mealBack.label : 'Mis alimentos'}
       </Link>
       {fromMeal ? (
         <FoodForm
           mode="create"
           initialName={nameFromMeal(state)}
-          cancelTo="/"
+          cancelTo={mealBack.to}
           onSaved={(food) =>
-            void navigate('/', { replace: true, state: addToMealState(food) })
+            void navigate('/meal', {
+              replace: true,
+              state: addToMealState(food),
+            })
           }
         />
       ) : (

@@ -11,6 +11,7 @@ import { flushSync } from 'react-dom'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { Confirmation } from '../../../components/Confirmation.tsx'
 import { FieldMessage } from '../../../components/FieldMessage.tsx'
+import { InfoTip } from '../../../components/InfoTip.tsx'
 import { Notice } from '../../../components/Notice.tsx'
 import { NumberInput } from '../../../components/NumberInput.tsx'
 import { PhotoPickerButton } from '../../../components/PhotoPickerButton.tsx'
@@ -38,7 +39,6 @@ import {
   type QuantityMode,
 } from '../../../domain/dose/index.ts'
 import {
-  CORRECTION_DELETE_ERROR_MESSAGE,
   EATEN_AT_ERROR_MESSAGE,
   SAVE_ERROR_MESSAGE,
   appliedDoseErrorMessage,
@@ -83,14 +83,16 @@ import {
   toNewMealRecord,
   type RemovedItem,
 } from '../mealDraft.ts'
-import { savedMealText } from '../breakdown.ts'
 import { useCreateMeal, useOtherMealSave } from '../queries.ts'
+import { savedNoticeState, type SavedNotice } from '../savedNotice.ts'
 import {
   copiedMealForm,
   initialMealForm,
   mealChanged,
   newClientKey,
   parseStoredMealDraft,
+  pickedFoodFromState,
+  pickedMealForm,
   type InitialMealForm,
   type KeyedMeal,
   type StoredMealDraft,
@@ -101,7 +103,6 @@ import type {
   MealItemDraft,
   RecentMeal,
   ReferenceFood,
-  SavedMealResult,
 } from '../types.ts'
 import { DoseDisplay } from './DoseDisplay.tsx'
 import { FOOD_SEARCH_INPUT_ID, FoodSearchSheet } from './FoodSearchSheet.tsx'
@@ -115,18 +116,19 @@ type Props = {
   referenceFoods: ReferenceFood[]
   settings: Settings
   /**
-   * The last meals, for the shortcuts of an empty Inicio; undefined while
+   * The last meals, for the shortcuts of an empty Comida; undefined while
    * they load (or if they could not be read): then they are not shown.
    */
   recentMeals: RecentMeal[] | undefined
   /**
-   * The box of the glucose, on top only while the meal has no foods:
-   * entering one, the screen is for the meal.
+   * The row of the glucose (UX-55), on top of everything, with or without
+   * foods. Not fixed: scrolling, it goes away and the dose display stays
+   * alone.
    */
   glucose: ReactNode
 }
 
-/** The title of Inicio without foods (UX-23); with them, "Nueva comida". */
+/** The title of Comida without foods (UX-23); with them, "Nueva comida". */
 export const EMPTY_MEAL_TITLE = '¿Qué vas a comer?'
 
 const APPLIED_DOSE_ID = 'meal-applied-dose'
@@ -134,7 +136,7 @@ const EATEN_AT_ID = 'meal-eaten-at'
 // How long "Quitaste {nombre}." and its "Deshacer" stay (spec §6.6).
 const UNDO_MS = 5000
 // What opens the search: "+ Agregar alimento" (with items) and the search
-// field of an empty Inicio. The focus goes back to them when it closes, and
+// field of an empty Comida. The focus goes back to them when it closes, and
 // to them when no card is left after a removed one.
 const ADD_FOOD_BUTTON_ID = 'meal-add-food'
 const SEARCH_FIELD_ID = 'meal-food-search-open'
@@ -142,14 +144,19 @@ const SEARCH_FIELD_ID = 'meal-food-search-open'
 const COPY_NOTICE_ID = 'meal-copy-notice'
 // The notice of a correction, which gets the focus when it is loaded.
 const CORRECTION_NOTICE_ID = 'meal-correction-notice'
+// The ⓘ of the notice of a correction (UX-63).
+const CORRECTION_INFO =
+  'Al guardar, la comida anterior se borra y queda esta. Se usan los valores de hoy de cada alimento.'
 
-/** The notice after saving, until the next change. */
-type SavedNotice = SavedMealResult & {
-  /** The meal it corrected, or null. */
-  replaced: string | null
-  /** What was saved, for "Listo, guardada…" (UX-23). */
-  totalCarbsG: number
-  appliedDoseUnits: number
+/**
+ * The notice of a correction (UX-63): "Reemplaza a la de hoy 00:17", split
+ * before its last word, which goes with the ⓘ so it is never alone on a
+ * line.
+ */
+function correctionNoticeText(eatenAt: string, now: Date) {
+  const text = `Reemplaza a la ${ofMealMoment(eatenAt, now)}`
+  const cut = text.lastIndexOf(' ') + 1
+  return { lead: text.slice(0, cut), last: text.slice(cut) }
 }
 
 /** The element to take the user to for a problem (UX-14), or null. */
@@ -196,17 +203,20 @@ export function MealForm({
   const location = useLocation()
   const navigate = useNavigate()
   // The meal kept while the app is open, and the food the photo (or the
-  // manual form) sent back, if any (spec §6.6, §14 #61); or a saved meal the
-  // detail sent to repeat or correct, which replaces it. Read once, when
-  // Inicio opens.
+  // manual form) sent back, or the one picked in the search of Hoy, if any
+  // (spec §6.6, §14 #61, UX-54); or a saved meal the detail sent to repeat
+  // or correct, which replaces it. Read once, when Comida opens.
   const [initial] = useState(() => {
     const stored = parseStoredMealDraft(readMealDraft())
     const copy = mealCopyRequest(location.state)
+    const picked = pickedFoodFromState(location.state)
     return copy !== null
       ? copiedMealForm(stored, copy, foods)
-      : initialMealForm(stored, foodToAddToMeal(location.state))
+      : picked !== null
+        ? pickedMealForm(stored, picked)
+        : initialMealForm(stored, foodToAddToMeal(location.state))
   })
-  // "Hoy" and "Ayer", and "A esta hora comiste", are worked out when Inicio
+  // "Hoy" and "Ayer", and "A esta hora comiste", are worked out when Comida
   // opens (like the history).
   const [now] = useState(() => new Date())
   const [items, setItems] = useState<MealItemDraft[]>(initial.items)
@@ -243,8 +253,7 @@ export function MealForm({
   const undoButtonRef = useRef<HTMLButtonElement>(null)
   const penShortcutsRef = useRef<HTMLDivElement>(null)
   const appliedDoseGroupRef = useRef<HTMLDivElement>(null)
-  // The meal just saved ("Comida guardada." or "Comida corregida.", and its
-  // link to the history), until the next change.
+  // The meal just saved: the form goes to Hoy with its notice (UX-59).
   const [saved, setSaved] = useState<SavedNotice | null>(null)
   // The saved meal this one corrects ("Corregir", spec §6.7), kept with the
   // meal in progress.
@@ -284,7 +293,7 @@ export function MealForm({
   // search is not opened again until it lands.
   const leavingSearchRef = useRef(false)
   const createMeal = useCreateMeal()
-  // A save of this meal that an earlier Inicio started (the user left while
+  // A save of this meal that an earlier Comida started (the user left while
   // it was saving and came back, spec §6.6, §14 #85): while it is in
   // progress the form is saving; when it ends well, the form empties as
   // after its own save (in the render, so the old meal is not shown).
@@ -309,6 +318,7 @@ export function MealForm({
   const [addedFromPhoto] = useState(
     () =>
       foodToAddToMeal(location.state) !== null ||
+      pickedFoodFromState(location.state) !== null ||
       mealCopyRequest(location.state) !== null ||
       isFoodSearchState(location.state),
   )
@@ -316,7 +326,11 @@ export function MealForm({
     if (!addedFromPhoto) return
     // preventScrollReset: the new history entry would scroll to the top and
     // hide the item that just got the focus.
-    void navigate('/', { replace: true, state: null, preventScrollReset: true })
+    void navigate('/meal', {
+      replace: true,
+      state: null,
+      preventScrollReset: true,
+    })
     if (initial.focusKey !== null) {
       document.getElementById(`meal-item-${initial.focusKey}-quantity`)?.focus()
     } else if (fromDetail) {
@@ -328,6 +342,14 @@ export function MealForm({
       )?.focus()
     }
   }, [addedFromPhoto, fromDetail, initial.focusKey, navigate])
+
+  // After a save (of this form, or of an earlier Comida, below), the app
+  // goes to Hoy with the notice, replacing this entry of the browser
+  // history: "atrás" does not come back to the empty meal (UX-59).
+  useEffect(() => {
+    if (saved === null) return
+    void navigate('/', { replace: true, state: savedNoticeState(saved) })
+  }, [saved, navigate])
 
   // While the search is open, the bar at the bottom is inert too (outside
   // this component; aria-modal alone does not keep the keyboard out).
@@ -402,13 +424,14 @@ export function MealForm({
     writeMealDraft(draft)
   }, [items, appliedDoseText, eatenAtText, correcting, clientKey])
 
-  // The save an earlier Inicio started ended well: the same as after a save
+  // The save an earlier Comida started ended well: the same as after a save
   // of this form. reset gives a new key, so this runs once.
   if (otherSave?.status === 'success') {
     const { saved: other, result: otherResult } = otherSave
     reset({
       ...otherResult,
       replaced: other.replaces,
+      eatenAt: other.record.meal.eaten_at,
       totalCarbsG: other.record.meal.total_carbs_g,
       appliedDoseUnits: other.record.meal.applied_dose_units,
     })
@@ -456,7 +479,10 @@ export function MealForm({
     flushSync(() => setSearchOpen(true))
     document.getElementById(FOOD_SEARCH_INPUT_ID)?.focus()
     if (!searchInHistory) {
-      void navigate('/', { state: FOOD_SEARCH_STATE, preventScrollReset: true })
+      void navigate('/meal', {
+        state: FOOD_SEARCH_STATE,
+        preventScrollReset: true,
+      })
     }
   }
 
@@ -479,7 +505,7 @@ export function MealForm({
   }
 
   // "Repetir" on a meal of "A esta hora comiste": the same as from the
-  // detail (spec §6.6). Inicio has no items here, so nothing is replaced.
+  // detail (spec §6.6). Comida has no items here, so nothing is replaced.
   function handleRepeat(meal: RecentMeal) {
     const form = copiedMealForm(
       { items, appliedDoseText, eatenAtText, correcting, clientKey },
@@ -517,7 +543,7 @@ export function MealForm({
     document.getElementById(COPY_NOTICE_ID)?.focus()
   }
 
-  // "Cancelar la corrección": Inicio empties, and the corrected meal is
+  // "Cancelar la corrección": Comida empties, and the corrected meal is
   // shown again, untouched.
   function cancelCorrection() {
     if (correcting === null) return
@@ -573,8 +599,8 @@ export function MealForm({
     document.getElementById(`meal-item-${removed.item.key}`)?.focus()
   }
 
-  // After a save: an empty form and "Comida guardada." (or "Comida
-  // corregida."), with the id that saveMeal returned.
+  // After a save: an empty form, and the notice for Hoy with the id that
+  // saveMeal returned.
   function reset(notice: SavedNotice) {
     setItems([])
     setRemoved(null)
@@ -585,7 +611,7 @@ export function MealForm({
     setEatenAtShownError(false)
     setCorrecting(null)
     // Right away (the change of the meal gives another one too, a render
-    // later): the save of an earlier Inicio must stop matching.
+    // later): the save of an earlier Comida must stop matching.
     setClientKey(newClientKey())
     setSaved(notice)
   }
@@ -630,6 +656,7 @@ export function MealForm({
           reset({
             ...savedMeal,
             replaced: replaces,
+            eatenAt: record.meal.eaten_at,
             totalCarbsG: record.meal.total_carbs_g,
             appliedDoseUnits: applied.value,
           }),
@@ -702,7 +729,7 @@ export function MealForm({
     appliedDoseText !== null && shortcuts.showCalculated && result.ok
       ? formatDose(result.doseUnits)
       : null
-  // The shortcuts of an empty Inicio (UX-08, UX-09), from the last meals and
+  // The shortcuts of an empty Comida (UX-08, UX-09), from the last meals and
   // today's catalog.
   const recents = useMemo(
     () => recentFoods(recentMeals ?? [], foods),
@@ -763,7 +790,7 @@ export function MealForm({
     // under it), and 5rem more leave the name of a food in grams (or the
     // "1 alfajor = 50 g" hint of one in units) in sight.
     <>
-      {items.length === 0 && glucose}
+      {glucose}
       <h1 className={pageTitle}>
         {correcting !== null
           ? 'Corregir comida'
@@ -778,26 +805,39 @@ export function MealForm({
         disabled={saving}
         inert={searchOpen}
       >
-        {/* Fixed until saving or cancelling, with the items not brought. */}
+        {/* Fixed until saving or cancelling (UX-63): one line with its ⓘ
+            and "Cancelar", and under it, in amber, the items not brought. */}
         {correcting !== null && (
-          <div id={CORRECTION_NOTICE_ID} tabIndex={-1}>
-            <Notice tone="info">
-              <p>
-                {`Estás corrigiendo la comida ${ofMealMoment(correcting.eatenAt, now)}. Al guardar, reemplaza a la anterior. Se usan los valores de hoy de cada alimento.`}
-              </p>
-              {correcting.skipped.length > 0 && (
+          <div
+            id={CORRECTION_NOTICE_ID}
+            tabIndex={-1}
+            className="flex flex-col gap-3"
+          >
+            <div className="flex items-center gap-2 rounded-card border border-line bg-sunken py-1 pr-2 pl-4">
+              {/* A div, not a p: the bubble of the ⓘ is a div. */}
+              <div className="min-w-0 flex-1 text-sm font-semibold">
+                {correctionNoticeText(correcting.eatenAt, now).lead}
+                <span className="whitespace-nowrap">
+                  {correctionNoticeText(correcting.eatenAt, now).last}{' '}
+                  <InfoTip text={CORRECTION_INFO} />
+                </span>
+              </div>
+              <button
+                type="button"
+                aria-label="Cancelar la corrección"
+                className={`${button.text} shrink-0 px-2`}
+                onClick={cancelCorrection}
+              >
+                Cancelar
+              </button>
+            </div>
+            {correcting.skipped.length > 0 && (
+              <Notice tone="warning">
                 <p>
                   {`Al guardar, la comida nueva no va a tener: ${correcting.skipped.map((item) => `“${item.foodName}”`).join(', ')}.`}
                 </p>
-              )}
-              <button
-                type="button"
-                className={`${button.text} self-start`}
-                onClick={cancelCorrection}
-              >
-                Cancelar la corrección
-              </button>
-            </Notice>
+              </Notice>
+            )}
           </div>
         )}
 
@@ -812,35 +852,6 @@ export function MealForm({
             </Link>
           </Notice>
         )}
-
-        {saved !== null &&
-          (saved.replacedDeleted === false && saved.replaced !== null ? (
-            <Notice tone="warning">
-              <p role="status">{CORRECTION_DELETE_ERROR_MESSAGE}</p>
-              <Link
-                to={`/history/${saved.replaced}`}
-                className={`${button.text} self-start`}
-              >
-                Ir a la comida anterior
-              </Link>
-            </Notice>
-          ) : (
-            <Notice tone="success">
-              <p role="status">
-                {savedMealText(
-                  saved.totalCarbsG,
-                  saved.appliedDoseUnits,
-                  saved.replaced !== null,
-                )}
-              </p>
-              <Link
-                to={`/history/${saved.id}`}
-                className={`${button.text} self-start`}
-              >
-                Ver en el historial
-              </Link>
-            </Notice>
-          ))}
 
         {copyNotice !== null &&
           (copyNotice.repeatedFrom !== null ||
@@ -1095,23 +1106,23 @@ export function MealForm({
 
             <div className="flex flex-col gap-1">
               {eatenAtText === null ? (
-                <>
+                // One row of 44 px (UX-63): "¿Cuándo?" and "Ahora" at the
+                // left, "Cambiar" at the right.
+                <div className="flex min-h-11 flex-wrap items-center gap-x-2">
                   <span className={fieldLabel}>¿Cuándo?</span>
-                  <div className="flex items-center justify-between gap-2">
-                    <span>Ahora</span>
-                    <button
-                      type="button"
-                      className={button.text}
-                      onClick={() => {
-                        touch()
-                        setEatenAtText(dateTimeInputValue(new Date()))
-                        setEatenAtShownError(false)
-                      }}
-                    >
-                      Cambiar
-                    </button>
-                  </div>
-                </>
+                  <span>Ahora</span>
+                  <button
+                    type="button"
+                    className={`${button.text} ml-auto`}
+                    onClick={() => {
+                      touch()
+                      setEatenAtText(dateTimeInputValue(new Date()))
+                      setEatenAtShownError(false)
+                    }}
+                  >
+                    Cambiar
+                  </button>
+                </div>
               ) : (
                 <>
                   <label htmlFor={EATEN_AT_ID} className={fieldLabel}>

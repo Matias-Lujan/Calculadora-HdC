@@ -9,6 +9,9 @@ import {
   newClientKey,
   nextItemKey,
   parseStoredMealDraft,
+  pickedFoodFromState,
+  pickedFoodState,
+  pickedMealForm,
   type StoredMealDraft,
 } from './storedDraft.ts'
 import { tableFoodAsMealFood } from './tableFoods.ts'
@@ -274,6 +277,61 @@ describe('initialMealForm', () => {
 })
 
 // The meal being corrected (spec §6.7, "Corregir"), kept with the meal.
+describe('a food picked on Hoy (UX-54)', () => {
+  it('travels in the navigation state and is read back', () => {
+    expect(pickedFoodFromState(roundTrip(pickedFoodState(banana)))).toEqual(
+      banana,
+    )
+    expect(pickedFoodFromState(roundTrip(pickedFoodState(tableApple)))).toEqual(
+      tableApple,
+    )
+  })
+
+  it('anything else is not one', () => {
+    for (const state of [
+      null,
+      undefined,
+      'banana',
+      { pickedFood: null },
+      { pickedFood: { ...banana, carbs_per_100g: 'mucho' } },
+      // Not copied and not of the table: saving could not copy it.
+      { pickedFood: { ...banana, id: null } },
+      addToMealState(banana),
+    ]) {
+      expect(pickedFoodFromState(state)).toBeNull()
+    }
+  })
+
+  it('an empty meal gets it as its first item, with the focus on it', () => {
+    const form = pickedMealForm(null, tableApple)
+    expect(form.items).toEqual([
+      { key: 0, food: tableApple, quantityMode: 'grams', quantityText: '' },
+    ])
+    expect(form.focusKey).toBe(0)
+    expect(form.nextKey).toBe(1)
+    expect(form.correcting).toBeNull()
+    expect(form.clientKey).toMatch(UUID)
+  })
+
+  it('a meal in progress keeps what it had and gets it at the end, with a new key', () => {
+    const form = pickedMealForm(draft, alfajor)
+    expect(form.items.slice(0, 3)).toEqual(draft.items)
+    expect(form.items[3]).toEqual({
+      key: 5,
+      food: alfajor,
+      quantityMode: 'units',
+      quantityText: '',
+    })
+    expect(form.focusKey).toBe(5)
+    expect(form.nextKey).toBe(6)
+    expect(form.appliedDoseText).toBe('8')
+    expect(form.eatenAtText).toBe('2026-11-16T13:30')
+    expect(form.clientKey).not.toBe(draft.clientKey)
+    expect(form.notUsableFood).toBeNull()
+    expect(form.copyNotice).toBeNull()
+  })
+})
+
 describe('parseStoredMealDraft: the correction', () => {
   const correcting = {
     mealId: '00000000-0000-4000-8000-0000000000aa',

@@ -80,6 +80,13 @@ type Props = {
   height?: number
   /** What a screen reader hears of the chart: by default, its period. */
   description?: string
+  /**
+   * The small chart of the card of Hoy (UX-54): guides every 100, and only
+   * the ones that can carry their number (no line without its number); no
+   * numbers on the lowest and the highest, and no "mg/dL" over the axis
+   * (the value above says it).
+   */
+  compact?: boolean
   /** The location state of the detail a mark opens: where it goes back. */
   markState: DetailBack
 }
@@ -206,6 +213,7 @@ export function GlucoseChart({
   currentMealId,
   height,
   description,
+  compact = false,
   markState,
 }: Props) {
   const [picked, setPicked] = useState<number | null>(null)
@@ -356,7 +364,7 @@ export function GlucoseChart({
     cx + MARK_R > span.left - BUBBLE_AIR &&
     cx - MARK_R < span.left + span.width + BUBBLE_AIR
   // While a finger is down, "mg/dL" of the axis goes away (#116).
-  const unitHidden = dragging || (span !== null && span.left < LEFT)
+  const unitHidden = compact || dragging || (span !== null && span.left < LEFT)
 
   const timeAt = (event: PointerEvent<HTMLDivElement>) => {
     // In px of the drawing: the viewBox is the measured box, so the scale
@@ -430,7 +438,7 @@ export function GlucoseChart({
   // The value labels of the lowest and the highest, unless they are the
   // point of now or too close to it (it is already in big above).
   const extremeLabels =
-    extremes === null || ofMeal
+    extremes === null || ofMeal || compact
       ? []
       : [
           { point: extremes.highest, above: true },
@@ -463,7 +471,8 @@ export function GlucoseChart({
 
   // Under a grouped mark, a stroke at the foot of the lane from the first
   // to the last line of its meals (┬), so the mark sits on them; not for
-  // lines closer than 4 px.
+  // lines closer than the circle of the mark (28 px): then the bracket and
+  // the two lines would read as a dashed box.
   const brackets = groups.flatMap((group) => {
     const xs = group.members.flatMap((index) => {
       const time = marks[index]
@@ -471,7 +480,7 @@ export function GlucoseChart({
     })
     const from = Math.min(...xs)
     const to = Math.max(...xs)
-    return xs.length > 1 && to - from >= 4 ? [{ from, to }] : []
+    return xs.length > 1 && to - from >= 2 * MARK_R ? [{ from, to }] : []
   })
 
   // A meal line closer than 32 px to the finger's would read as a double
@@ -572,12 +581,14 @@ export function GlucoseChart({
             />
           ))}
 
-          {chartGuides(top).map((mgdl) => {
+          {chartGuides(top, compact ? 100 : 50).map((mgdl) => {
             const at = y(mgdl)
-            // A guide too close to 80 or 170 keeps its line, not its label.
+            // A guide too close to 80 or 170 keeps its line, not its label
+            // (in the compact one, neither: no line without its number).
             const labeled =
               Math.abs(at - bandTop) >= LABEL_CLEARANCE &&
               Math.abs(at - bandBottom) >= LABEL_CLEARANCE
+            if (compact && !labeled) return null
             return (
               <g key={mgdl}>
                 <line

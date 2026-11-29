@@ -77,12 +77,14 @@ export function FoodDetail({ food }: Props) {
 
       <div className="flex flex-col gap-3">
         {action === 'use' && (
-          // Inicio adds the food at the end of the meal in progress and
+          // Comida adds the food at the end of the meal in progress and
           // puts the focus in its quantity (spec §6.6), as after the photo.
           <button
             type="button"
             className={button.primary}
-            onClick={() => void navigate('/', { state: addToMealState(food) })}
+            onClick={() =>
+              void navigate('/meal', { state: addToMealState(food) })
+            }
           >
             <Plus aria-hidden="true" className="shrink-0" />
             Usar en una comida

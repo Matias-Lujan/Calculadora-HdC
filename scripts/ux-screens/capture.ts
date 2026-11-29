@@ -779,10 +779,10 @@ function buildStates(
     await page.goto(`${baseUrl}${route}`)
   }
 
-  // Inicio with an empty meal: the meal in progress lives in sessionStorage
-  // (spec §6.6), so it is removed and the page reloaded.
+  // Comida (`/meal`, UX-53) with an empty meal: the meal in progress lives
+  // in sessionStorage (spec §6.6), so it is removed and the page reloaded.
   const emptyMeal = async (page: Page) => {
-    await go(page, '/')
+    await go(page, '/meal')
     await page.evaluate(`sessionStorage.removeItem('${MEAL_DRAFT_KEY}')`)
     await page.reload()
     await page.locator('#meal-food-search-open').waitFor()
@@ -846,7 +846,12 @@ function buildStates(
     }
   }
 
-  // "Guardar comida" in Inicio, "Guardar" in the other screens.
+  // At the top of the page, as when it opens: ScrollRestoration may have
+  // restored the place a former state left (the key of a new load is
+  // always "default").
+  const toTop = (page: Page) => page.evaluate('window.scrollTo(0, 0)')
+
+  // "Guardar comida" in Comida, "Guardar" in the other screens.
   const saveButton = (page: Page) =>
     page.getByRole('button', { name: /^Guardar( comida)?$/ })
 
@@ -1048,9 +1053,9 @@ function buildStates(
       },
     },
     {
-      name: 'inicio-comida-guardada',
+      name: 'hoy-comida-guardada',
       description:
-        'Inicio después de guardar una comida (se guarda de verdad): «Listo, guardada.» con los hidratos y la dosis, y «Ver en el historial», con la comida vacía.',
+        'Hoy después de guardar una comida en Comida (se guarda de verdad; UX-59): debajo de la fecha, «Listo, guardada.», la dosis y los hidratos, y la comida nueva en «Comidas de hoy».',
       run: async (page) => {
         await buildMeal(page)
         await saveButton(page).click()
@@ -1432,7 +1437,7 @@ function buildStates(
     {
       name: 'inicio-corrigiendo',
       description:
-        'Inicio después de tocar «Corregir» en el detalle de la comida más reciente de hoy (reemplazando la comida a medio cargar, si había): arriba, «Estás corrigiendo la comida de…» con «Cancelar la corrección», y la comida con su fecha y hora y su dosis aplicada (no se guarda).',
+        'Inicio después de tocar «Corregir» en el detalle de la comida más reciente de hoy (reemplazando la comida a medio cargar, si había): arriba, en un renglón, «Reemplaza a la de…» con su ⓘ y «Cancelar» (UX-63), y la comida con su fecha y hora y su dosis aplicada (no se guarda).',
       run: async (page) => {
         await todayMeal(page)
         await page
@@ -1442,7 +1447,7 @@ function buildStates(
           name: 'Reemplazar',
           exact: true,
         })
-        const correcting = page.getByText(/^Estás corrigiendo la comida /)
+        const correcting = page.getByText(/^Reemplaza a la /)
         await replace.or(correcting).first().waitFor()
         if (await replace.isVisible()) await replace.click()
         await correcting.waitFor()
@@ -1457,7 +1462,7 @@ function buildStates(
     {
       name: 'inicio-glucosa',
       description:
-        'Inicio con el recuadro de la glucosa (lecturas inventadas, respondidas en el navegador): el valor, la curva de las últimas 3 horas y la flecha; todo el recuadro abre el gráfico.',
+        'Comida vacía con el renglón de la glucosa arriba de todo (lecturas inventadas, respondidas en el navegador; UX-55): «Glucosa», el valor, «mg/dL», la flecha y «hace 3 min»; abre el gráfico.',
       run: async (page) => {
         await fakeGlucose(page)
         await emptyMeal(page)
@@ -1508,13 +1513,16 @@ function buildStates(
     // Added in the detail batch of revision 2 (UX-42): the ⓘ opens a
     // bubble over the screen.
     {
-      name: 'inicio-glucosa-info',
+      name: 'hoy-glucosa-info',
       description:
-        'Inicio con el ⓘ del recuadro de la glucosa abierto: la explicación en un globo encima, sin mover nada (UX-42).',
+        'Hoy con el ⓘ de la tarjeta de la glucosa abierto: la explicación en un globo encima, sin mover nada (UX-42, UX-54).',
       run: async (page) => {
         await fakeGlucose(page)
-        await emptyMeal(page)
-        await page.getByRole('link', { name: /^Glucosa del sensor/ }).waitFor()
+        await go(page, '/')
+        await page
+          .getByRole('slider', { name: 'Lecturas de glucosa' })
+          .waitFor()
+        await toTop(page)
         await openInfo(page)
       },
     },
@@ -1594,6 +1602,92 @@ function buildStates(
           .waitFor()
         await page.getByRole('button', { name: /^2 comidas: / }).click()
         await page.locator('[popover]:popover-open').waitFor()
+      },
+    },
+
+    // --- Added in batch 4 of M11 (UX-53 and UX-54): Hoy, the first tab. ---
+    {
+      name: 'hoy',
+      description:
+        'Hoy con la glucosa (lecturas inventadas, respondidas en el navegador): el encabezado con la fecha y el engranaje, la tarjeta de la glucosa con el valor y la curva de 6 horas con el carril de comidas, el campo para empezar una comida y «Comidas de hoy», arriba de todo, como al abrir la app.',
+      run: async (page) => {
+        await fakeGlucose(page)
+        await emptyMeal(page)
+        await go(page, '/')
+        await page
+          .getByRole('slider', { name: 'Lecturas de glucosa' })
+          .waitFor()
+        await toTop(page)
+      },
+    },
+    {
+      name: 'hoy-sin-glucosa',
+      description:
+        'Hoy sin la glucosa configurada (el usuario de demo no tiene sensor): sin la tarjeta, con el campo para empezar una comida y «Comidas de hoy» arriba.',
+      run: async (page) => {
+        await realGlucose(page)
+        await emptyMeal(page)
+        await go(page, '/')
+        await page.getByRole('heading', { name: 'Comidas de hoy' }).waitFor()
+        await page
+          .locator('[data-loading]')
+          .first()
+          .waitFor({ state: 'detached' })
+      },
+    },
+
+    // --- Added with the fixes of the verification of batch 4 of M11. ---
+    {
+      name: 'comida-glucosa-items',
+      description:
+        'Comida con tres alimentos y el renglón de la glucosa arriba de todo (lecturas inventadas, respondidas en el navegador; UX-55), sin desplazar.',
+      run: async (page) => {
+        await fakeGlucose(page)
+        await buildMeal(page)
+        await page.getByRole('link', { name: /^Glucosa del sensor/ }).waitFor()
+        await toTop(page)
+      },
+    },
+    {
+      name: 'comida-glucosa-items-desplazada',
+      description:
+        'Comida con tres alimentos y la glucosa, desplazada 240 px: el renglón de la glucosa se fue por arriba y el visor queda fijo, solo (regla 7).',
+      run: async (page) => {
+        await fakeGlucose(page)
+        await buildMeal(page)
+        await page.getByRole('link', { name: /^Glucosa del sensor/ }).waitFor()
+        await page.evaluate('window.scrollTo(0, 240)')
+      },
+    },
+    {
+      name: 'hoy-guardada-glucosa',
+      description:
+        'Hoy después de guardar una comida con la glucosa (se guarda de verdad; lecturas inventadas): el aviso debajo de la fecha, antes de la tarjeta (UX-59).',
+      run: async (page) => {
+        await fakeGlucose(page)
+        await buildMeal(page)
+        await saveButton(page).click()
+        const saved = page.getByText('Listo, guardada.')
+        const anyway = page.getByRole('button', { name: 'Guardar igual' })
+        await saved.or(anyway).first().waitFor()
+        if (await anyway.isVisible()) await anyway.click()
+        await saved.waitFor({ timeout: 30_000 })
+        await page
+          .getByRole('slider', { name: 'Lecturas de glucosa' })
+          .waitFor()
+        await toTop(page)
+      },
+    },
+    {
+      name: 'hoy-sin-guardar',
+      description:
+        'Hoy con una comida a medio cargar en Comida: «Tenés una comida sin guardar · 1 alimento» con «Seguir», y el punto en la pestaña Comida.',
+      run: async (page) => {
+        await emptyMeal(page)
+        await addItem(page, need(foods.table, 'copiado de la tabla'), '120')
+        await go(page, '/')
+        await page.getByRole('link', { name: 'Seguir' }).waitFor()
+        await toTop(page)
       },
     },
   ]
@@ -1811,10 +1905,8 @@ async function signInThroughUi(page: Page, baseUrl: string) {
   await page.getByLabel('Email').fill(demoEmail)
   await page.getByLabel('Contraseña').fill(demoPassword)
   await page.getByRole('button', { name: 'Entrar' }).click()
-  // Inicio: «¿Qué vas a comer?» empty, «Nueva comida» with a meal kept.
-  await page
-    .getByRole('heading', { level: 1, name: /¿Qué vas a comer\?|Nueva comida/ })
-    .waitFor()
+  // Hoy (UX-53).
+  await page.getByRole('heading', { level: 1, name: 'Hoy' }).waitFor()
 }
 
 async function startVite(): Promise<ViteDevServer> {

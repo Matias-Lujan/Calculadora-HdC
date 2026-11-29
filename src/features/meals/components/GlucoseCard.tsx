@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { InfoTip } from '../../../components/InfoTip.tsx'
 import { card } from '../../../components/styles.ts'
+import { FROM_TODAY_STATE } from '../../../lib/appTabs.ts'
 import {
   GLUCOSE_READ_ERROR_MESSAGE,
   GLUCOSE_UPDATE_ERROR_MESSAGE,
@@ -12,50 +13,48 @@ import {
 import {
   GLUCOSE_INFO,
   GLUCOSE_NO_READING_TEXT,
+  TODAY_GLUCOSE_EMPTY_TEXT,
   glucoseRetryText,
 } from '../glucose.ts'
 import {
-  SPARKLINE_WINDOW_MS,
+  TODAY_WINDOW_MS,
+  chartPoints,
   withLatest,
   type ChartReading,
 } from '../glucoseChart.ts'
-import type { GlucoseReading } from '../types.ts'
+import type { GlucoseReading, MealMark } from '../types.ts'
 import { useNow } from '../useNow.ts'
+import { GlucoseChart } from './GlucoseChart.tsx'
 import { GlucoseNow } from './GlucoseNow.tsx'
-import { GlucoseSparkline } from './GlucoseSparkline.tsx'
+
+// The drawing of the curve is 160 px; with the lane of meals (32), 192.
+const CHART_HEIGHT = 192
 
 type ShellProps = { children: ReactNode }
 
 /**
- * The box, in every state: all of it opens the 24-hour chart (spec §6.10).
- * The link is the title, stretched over the box with an ::after; the ⓘ
- * comes after it in the page and is positioned (InfoTip), so it is drawn
- * over the link and still opens its explanation. Nothing else inside can
- * be tapped.
+ * The card, in every state (UX-54): on top, in a row of 44 px, "Glucosa"
+ * with its ⓘ and, at the right, "24 h ›", the link to the 24-hour chart
+ * (spec §6.10). The rest of the card is not a link: the curve is touched
+ * and dragged like the big one.
  */
 function GlucoseCardShell({ children }: ShellProps) {
   return (
-    <div
-      className={`${card} relative flex flex-col gap-1 pr-10 has-[a:active]:brightness-95`}
-    >
-      <div className="flex flex-wrap items-center gap-x-2">
-        <h2 className="text-sm font-medium text-ink-soft">
-          <Link
-            to="/glucose"
-            className="after:absolute after:inset-0 after:rounded-card focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-accent"
-          >
-            Glucosa del sensor
-            <span className="sr-only">. Ver las últimas 24 horas</span>
-          </Link>
-        </h2>
+    <section className={`${card} flex flex-col gap-1`}>
+      <div className="flex min-h-11 items-center gap-2">
+        <h2 className="text-sm font-medium text-ink-soft">Glucosa</h2>
         <InfoTip text={GLUCOSE_INFO} />
+        <Link
+          to="/glucose"
+          aria-label="Ver las últimas 24 horas"
+          className="ml-auto flex min-h-11 items-center gap-0.5 text-sm font-medium text-accent"
+        >
+          24 h
+          <ChevronRight aria-hidden="true" className="size-4 shrink-0" />
+        </Link>
       </div>
       {children}
-      <ChevronRight
-        aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 right-3 size-6 -translate-y-1/2 text-ink-soft"
-      />
-    </div>
+    </section>
   )
 }
 
@@ -65,21 +64,31 @@ type Props = {
   error: unknown
   isPending: boolean
   /**
-   * The saved readings of the last 24 hours, for the small curve
-   * (UX-35); undefined while they never loaded or if they fail: Inicio
-   * does not wait for them, and the box goes without the curve.
+   * The saved readings of the last 24 hours, for the curve of 6 hours;
+   * undefined while they never loaded or if they fail.
    */
   readings: readonly ChartReading[] | undefined
+  /** Whether the saved readings failed without data: then no curve. */
+  readingsFailed: boolean
+  /** The meals of the last 24 hours, for the marks of the curve. */
+  meals: readonly MealMark[] | undefined
 }
 
 /**
- * The glucose of the sensor on Inicio (spec §6.9), only as a reference: it
- * never goes into the calculation. Without range colors on the value (red,
- * amber and green are for errors, warnings and saving); beside it, the
- * curve of the last 3 hours. For a user without the glucose set up,
- * nothing is shown.
+ * The glucose of the sensor on Hoy (spec §6.9, UX-54), only as a reference:
+ * it never goes into the calculation. Without range colors on the value.
+ * Under it, the curve of the last 6 hours, with the same chart of `/glucose`
+ * (the band, the guides every 100, the lane of meals). For a user without
+ * the glucose set up, nothing is shown.
  */
-export function GlucoseCard({ reading, error, isPending, readings }: Props) {
+export function GlucoseCard({
+  reading,
+  error,
+  isPending,
+  readings,
+  readingsFailed,
+  meals,
+}: Props) {
   const now = useNow()
   if (
     error instanceof GlucoseError &&
@@ -88,11 +97,16 @@ export function GlucoseCard({ reading, error, isPending, readings }: Props) {
     return null
   }
 
-  // First load: a gray shape the size of the value and its time.
+  // First load: gray shapes the size of the value and the curve.
   if (isPending) {
     return (
       <GlucoseCardShell>
-        <div aria-hidden="true" className="h-16 rounded-lg bg-sunken" />
+        <div aria-hidden="true" className="h-10 rounded-lg bg-sunken" />
+        <div
+          aria-hidden="true"
+          className="rounded-lg bg-sunken"
+          style={{ height: CHART_HEIGHT }}
+        />
       </GlucoseCardShell>
     )
   }
@@ -138,21 +152,47 @@ export function GlucoseCard({ reading, error, isPending, readings }: Props) {
     )
   }
 
+  let curve: ReactNode = null
+  if (readings !== undefined && meals !== undefined) {
+    const all = withLatest(readings, reading, now)
+    curve =
+      chartPoints(all, now, TODAY_WINDOW_MS).length === 0 ? (
+        // The card keeps its height.
+        <div
+          className="flex items-center justify-center px-4 text-center"
+          style={{ height: CHART_HEIGHT }}
+        >
+          <p className="text-sm text-ink-soft">{TODAY_GLUCOSE_EMPTY_TEXT}</p>
+        </div>
+      ) : (
+        // From edge to edge of the card: the axis starts at its padding.
+        <div className="-mx-4">
+          <GlucoseChart
+            readings={all}
+            meals={meals}
+            now={now}
+            windowMs={TODAY_WINDOW_MS}
+            height={CHART_HEIGHT}
+            compact
+            markState={FROM_TODAY_STATE}
+          />
+        </div>
+      )
+  } else if (!readingsFailed) {
+    curve = (
+      <div
+        aria-hidden="true"
+        className="rounded-lg bg-sunken"
+        style={{ height: CHART_HEIGHT }}
+      />
+    )
+  }
+
   return (
     <GlucoseCardShell>
-      <div className="flex items-center gap-3">
-        <div className="min-w-0 flex-1">
-          <GlucoseNow reading={reading} now={now} />
-        </div>
-        {readings !== undefined ? (
-          <GlucoseSparkline
-            readings={withLatest(readings, reading, now)}
-            now={now}
-            windowMs={SPARKLINE_WINDOW_MS}
-          />
-        ) : null}
-      </div>
+      <GlucoseNow reading={reading} now={now} />
       {updateFailed}
+      {curve}
     </GlucoseCardShell>
   )
 }

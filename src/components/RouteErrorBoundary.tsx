@@ -15,7 +15,7 @@ function RouteErrorContent() {
       </h1>
       <div className="flex gap-3">
         <Link to="/" className={`${button.secondary} flex-1`}>
-          Ir al inicio
+          Ir a Hoy
         </Link>
         <button
           type="button"

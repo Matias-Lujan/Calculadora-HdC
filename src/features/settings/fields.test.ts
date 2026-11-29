@@ -21,12 +21,14 @@ describe('the settings fields', () => {
     expect(ALERT_FIELDS.map((field) => field.name)).toEqual(Object.keys(alerts))
   })
 
-  it('the labels of the alerts, in plain words and without "U"', () => {
-    expect(ALERT_FIELDS.map((field) => field.label)).toEqual([
-      'Alerta de dosis máxima (unidades)',
-      'Alerta de gramos por alimento (g)',
-    ])
-    for (const { label } of ALERT_FIELDS) expect(label).not.toMatch(/\bU\b/)
+  it('the labels of the alerts, in plain words, with the unit in the field and without "U"', () => {
+    expect(
+      ALERT_FIELDS.map(({ label, suffix }) => `${label} [ ] ${suffix}`),
+    ).toEqual(['Dosis máxima [ ] unidades', 'Gramos por alimento [ ] g'])
+    for (const { label, suffix } of ALERT_FIELDS) {
+      expect(label).not.toMatch(/\bU\b/)
+      expect(suffix).not.toMatch(/\bU\b/)
+    }
   })
 
   it('each alert has its own ⓘ', () => {
@@ -50,11 +52,11 @@ describe('the settings fields', () => {
 
   it('the ratio is a phrase, and its field is named with all of it', () => {
     expect(`${RATIO_PHRASE_START} [ 15 ] ${RATIO_PHRASE_END}`).toBe(
-      '1 unidad de insulina cada [ 15 ] g de HC',
+      '1 unidad cada [ 15 ] g de HC',
     )
     // The accessible name starts with the visible text (WCAG 2.5.3).
     expect(`${RATIO_PHRASE_START} ${RATIO_LABEL_REST}`).toBe(
-      '1 unidad de insulina cada cuántos gramos de HC',
+      '1 unidad cada cuántos gramos de HC',
     )
   })
 })

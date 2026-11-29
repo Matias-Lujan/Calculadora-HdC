@@ -162,6 +162,21 @@ const WEEKDAYS = [
 ]
 
 /**
+ * The day of the week and the date of a day ("Lunes 09/11"), with the year
+ * if it is not the one of `today` ("Viernes 31/12/2027"). Both "YYYY-MM-DD".
+ */
+function weekdayAndDate(day: string, today: string): string {
+  const [year = NaN, month = NaN, dayOfMonth = NaN] = day.split('-').map(Number)
+  const todayYear = Number(today.slice(0, 4))
+  const weekday =
+    WEEKDAYS[new Date(Date.UTC(year, month - 1, dayOfMonth)).getUTCDay()] ?? ''
+  const date = `${pad(dayOfMonth, 2)}/${pad(month, 2)}`
+  return year === todayYear
+    ? `${weekday} ${date}`
+    : `${weekday} ${date}/${pad(year, 4)}`
+}
+
+/**
  * The title of a day of the history: "Hoy", "Ayer", or the day of the week
  * and the date ("Lunes 09/11"), with the year if it is not the current one
  * ("Viernes 31/12/2027"). `day` is "YYYY-MM-DD" (eatenDay); today is the day
@@ -171,15 +186,44 @@ export function formatDayTitle(day: string, now: Date): string {
   const [today, yesterday] = todayAndYesterday(now)
   if (day === today) return 'Hoy'
   if (day === yesterday) return 'Ayer'
-  const [year = NaN, month = NaN, dayOfMonth = NaN] = day.split('-').map(Number)
-  const todayYear = Number(today.slice(0, 4))
+  return weekdayAndDate(day, today)
+}
 
+/**
+ * A day inside a phrase, always with its weekday and date, in lowercase:
+ * "el lunes 09/11" (also for yesterday; "el viernes 31/12/2027" in another
+ * year). For "Está en el historial, el…" (UX-59).
+ */
+export function theDayText(day: string, now: Date): string {
+  const [today] = todayAndYesterday(now)
+  return `el ${weekdayAndDate(day, today).toLowerCase()}`
+}
+
+const MONTHS = [
+  'enero',
+  'febrero',
+  'marzo',
+  'abril',
+  'mayo',
+  'junio',
+  'julio',
+  'agosto',
+  'septiembre',
+  'octubre',
+  'noviembre',
+  'diciembre',
+]
+
+/**
+ * Today under the title of Hoy (UX-54): "Sábado 28 de noviembre", the day
+ * of Buenos Aires at `now`, without the year; with a capital, because it
+ * starts a line (UX-66).
+ */
+export function formatLongDate(now: Date): string {
+  const c = wallClockAt(now.getTime())
   const weekday =
-    WEEKDAYS[new Date(Date.UTC(year, month - 1, dayOfMonth)).getUTCDay()] ?? ''
-  const date = `${pad(dayOfMonth, 2)}/${pad(month, 2)}`
-  return year === todayYear
-    ? `${weekday} ${date}`
-    : `${weekday} ${date}/${pad(year, 4)}`
+    WEEKDAYS[new Date(Date.UTC(c.year, c.month - 1, c.day)).getUTCDay()] ?? ''
+  return `${weekday} ${c.day} de ${MONTHS[c.month - 1] ?? ''}`
 }
 
 /**

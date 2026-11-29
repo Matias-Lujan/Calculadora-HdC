@@ -28,7 +28,7 @@ export function CopyMealSection({ meal }: Props) {
   const correctButtonRef = useRef<HTMLButtonElement>(null)
 
   function load(mode: MealCopyMode) {
-    void navigate('/', {
+    void navigate('/meal', {
       state: mealCopyState({
         mode,
         mealId: meal.id,

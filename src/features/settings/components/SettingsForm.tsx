@@ -198,15 +198,19 @@ export function SettingsForm({ saved }: Props) {
         </Notice>
       )}
 
-      {/* The ratio, in its own card and written as a phrase (spec §6.8). */}
+      {/* The ratio, in its own card and written as a phrase of one line
+          (spec §6.8, UX-71); with the letter bigger, it goes to two. */}
       <section className={`flex flex-col gap-2 ${card}`}>
         <h2 className={cardTitle}>Tu ratio</h2>
-        <label htmlFor={RATIO_ID}>
-          {RATIO_PHRASE_START}
-          <span className="sr-only"> {RATIO_LABEL_REST}</span>
-        </label>
-        <div className="flex items-start gap-2">
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <label htmlFor={RATIO_ID}>
+            {RATIO_PHRASE_START}
+            <span className="sr-only"> {RATIO_LABEL_REST}</span>
+          </label>
+          {/* In its own column: the line of NumberInput's notice under the
+              field would otherwise be one more item of the row, with its
+              own 8 px (UX-71). */}
+          <div className="flex flex-col">
             <NumberInput
               id={RATIO_ID}
               name="carb_ratio_g_per_unit"
@@ -222,11 +226,11 @@ export function SettingsForm({ saved }: Props) {
               describedBy={
                 ratioDescribedBy === '' ? undefined : ratioDescribedBy
               }
+              boxClassName="w-[5.5rem]"
+              className="font-display text-xl font-semibold"
             />
           </div>
-          <span aria-hidden="true" className="flex min-h-12 items-center">
-            {RATIO_PHRASE_END}
-          </span>
+          <span aria-hidden="true">{RATIO_PHRASE_END}</span>
         </div>
         {ratioError !== null && (
           <FieldMessage id={ratioErrorId}>
@@ -245,7 +249,7 @@ export function SettingsForm({ saved }: Props) {
       <section className={`flex flex-col gap-4 ${card}`}>
         <h2 className={cardTitle}>Alertas</h2>
 
-        {ALERT_FIELDS.map(({ name, label, info }) => {
+        {ALERT_FIELDS.map(({ name, label, suffix, info }) => {
           const shownError = shownErrors[name]
           const showError = shownError !== null
           const inputId = `settings-${name}`
@@ -255,6 +259,8 @@ export function SettingsForm({ saved }: Props) {
               <div className="flex flex-wrap items-center gap-x-1.5">
                 <label htmlFor={inputId} className={fieldLabel}>
                   {label}
+                  {/* The unit is written inside the field, only seen. */}
+                  <span className="sr-only">{` (${suffix})`}</span>
                 </label>
                 <InfoTip text={info} />
               </div>
@@ -271,6 +277,9 @@ export function SettingsForm({ saved }: Props) {
                 }
                 invalid={showError}
                 describedBy={showError ? errorId : undefined}
+                suffix={suffix}
+                boxClassName="w-[11rem]"
+                className="font-display text-xl font-semibold"
               />
               {shownError !== null && (
                 <FieldMessage id={errorId}>

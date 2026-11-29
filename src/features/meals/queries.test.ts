@@ -253,7 +253,7 @@ describe('otherMealSave', () => {
     expect(otherMealSave([], KEY, MOUNTED_AT)).toBeNull()
   })
 
-  it('a save of this meal in progress, started before this Inicio opened', () => {
+  it('a save of this meal in progress, started before this Comida opened', () => {
     expect(otherMealSave([pending()], KEY, MOUNTED_AT)).toEqual({
       status: 'pending',
     })
@@ -284,13 +284,26 @@ describe('otherMealSave', () => {
     ).toBeNull()
   })
 
-  it('the saves of this Inicio itself (started after it opened) do not count', () => {
+  it('the saves of this Comida itself (started after it opened) do not count', () => {
     expect(
       otherMealSave(
         [pending(KEY, MOUNTED_AT), success(KEY, MOUNTED_AT + 5)],
         KEY,
         MOUNTED_AT,
       ),
+    ).toBeNull()
+  })
+
+  it('from Hoy (useMealSavePending): any save of the meal counts, whenever it started', () => {
+    expect(
+      otherMealSave(
+        [pending(KEY, MOUNTED_AT + 5)],
+        KEY,
+        Number.POSITIVE_INFINITY,
+      ),
+    ).toEqual({ status: 'pending' })
+    expect(
+      otherMealSave([pending(OTHER_KEY)], KEY, Number.POSITIVE_INFINITY),
     ).toBeNull()
   })
 

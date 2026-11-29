@@ -1,12 +1,4 @@
 import {
-  ArrowDown,
-  ArrowDownRight,
-  ArrowRight,
-  ArrowUp,
-  ArrowUpRight,
-  type LucideIcon,
-} from 'lucide-react'
-import {
   GLUCOSE_STALE_TEXT,
   glucoseAgoText,
   isStaleReading,
@@ -14,16 +6,7 @@ import {
   trendLabel,
 } from '../glucose.ts'
 import type { GlucoseReading } from '../types.ts'
-
-type Trend = NonNullable<GlucoseReading['trend']>
-
-const TREND_ICONS: Record<Trend, LucideIcon> = {
-  falling_fast: ArrowDown,
-  falling: ArrowDownRight,
-  steady: ArrowRight,
-  rising: ArrowUpRight,
-  rising_fast: ArrowUp,
-}
+import { TREND_ICONS } from './trendIcons.ts'
 
 type Props = {
   reading: GlucoseReading
@@ -33,8 +16,8 @@ type Props = {
 
 /**
  * The current glucose (spec §6.9 and §6.10): the value in big, "mg/dL",
- * the arrow of the trend and when it was measured. The same on Inicio and
- * on the chart (UX-28). A reading of more than 15 minutes goes in gray,
+ * the arrow of the trend and when it was measured. The same on the card
+ * of Hoy and on the chart (UX-28). A reading of more than 15 minutes goes in gray,
  * without arrow, and says that it may not be the current one. Only a
  * reference: it never goes into the calculation.
  */

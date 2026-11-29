@@ -28,7 +28,6 @@ import {
   monotoneY,
   nearestIndex,
   pickAt,
-  sparklineScale,
   withLatest,
   type ChartPoint,
   type ChartXY,
@@ -331,19 +330,7 @@ describe('chartX and chartTime with a shorter period', () => {
   })
 })
 
-describe('sparklineScale', () => {
-  it('always the whole band, with 10 mg/dL of air', () => {
-    expect(sparklineScale([point(0, 120)])).toEqual({ bottom: 70, top: 180 })
-    expect(sparklineScale([])).toEqual({ bottom: 70, top: 180 })
-  })
-
-  it('goes beyond the band when a reading does', () => {
-    expect(sparklineScale([point(30, 55), point(0, 250)])).toEqual({
-      bottom: 45,
-      top: 260,
-    })
-  })
-
+describe('chartY with another bottom', () => {
   it('chartY with its bottom', () => {
     expect(chartY(60, 190, 40, 60)).toBe(40)
     expect(chartY(190, 190, 40, 60)).toBe(0)
@@ -356,6 +343,12 @@ describe('chartGuides', () => {
     expect(chartGuides(300)).toEqual([100, 150, 200, 250, 300])
     expect(chartGuides(350)).toEqual([100, 150, 200, 250, 300, 350])
     expect(chartGuides(400)).toEqual([100, 150, 200, 250, 300, 350, 400])
+  })
+
+  it('every 100 in the small chart of Hoy (UX-54)', () => {
+    expect(chartGuides(300, 100)).toEqual([100, 200, 300])
+    expect(chartGuides(350, 100)).toEqual([100, 200, 300])
+    expect(chartGuides(400, 100)).toEqual([100, 200, 300, 400])
   })
 })
 

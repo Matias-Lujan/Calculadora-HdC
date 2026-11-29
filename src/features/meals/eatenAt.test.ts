@@ -6,11 +6,13 @@ import {
   formatDayTitle,
   formatEatenAt,
   formatEatenTime,
+  formatLongDate,
   formatMealDateTime,
   formatMealMoment,
   ofMealDateTime,
   ofMealMoment,
   secondOfDayAt,
+  theDayText,
   todayAndYesterday,
 } from './eatenAt.ts'
 
@@ -490,6 +492,43 @@ describe('formatDayTitle', () => {
     const march = new Date('2028-03-01T12:00:00Z')
     expect(formatDayTitle('2028-02-29', march)).toBe('Ayer')
     expect(formatDayTitle('2028-02-28', march)).toBe('Lunes 28/02')
+  })
+})
+
+describe('theDayText (UX-59)', () => {
+  // Monday 16/11/2026, 10:00 in Buenos Aires.
+  const now = new Date('2026-11-16T13:00:00Z')
+
+  it('always the weekday and the date, in lowercase, also yesterday and today', () => {
+    expect(theDayText('2026-11-15', now)).toBe('el domingo 15/11')
+    expect(theDayText('2026-11-16', now)).toBe('el lunes 16/11')
+    expect(theDayText('2026-11-11', now)).toBe('el miércoles 11/11')
+    expect(theDayText('2026-11-17', now)).toBe('el martes 17/11')
+  })
+
+  it('another year: with the year', () => {
+    expect(theDayText('2025-12-31', now)).toBe('el miércoles 31/12/2025')
+  })
+})
+
+describe('formatLongDate (UX-54)', () => {
+  it('the weekday (with a capital), the day and the month of Buenos Aires', () => {
+    expect(formatLongDate(new Date('2026-11-28T15:00:00Z'))).toBe(
+      'Sábado 28 de noviembre',
+    )
+    expect(formatLongDate(new Date('2027-01-01T12:00:00Z'))).toBe(
+      'Viernes 1 de enero',
+    )
+  })
+
+  it('the day of Buenos Aires, not the one of UTC', () => {
+    // 23:30 of the 28th in Buenos Aires is 02:30 UTC of the 29th.
+    expect(formatLongDate(new Date('2026-11-29T02:30:00Z'))).toBe(
+      'Sábado 28 de noviembre',
+    )
+    expect(formatLongDate(new Date('2026-11-29T03:00:00Z'))).toBe(
+      'Domingo 29 de noviembre',
+    )
   })
 })
 

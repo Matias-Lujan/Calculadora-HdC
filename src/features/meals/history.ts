@@ -32,15 +32,19 @@ export function isFromHistoryList(state: unknown): boolean {
 }
 
 /**
- * Where a detail opened from a mark of a glucose chart goes back to (UX-57):
- * the chart (`/glucose`), or the detail of the meal whose chart it was
+ * Where a detail opened from Hoy or from a mark of a glucose chart goes back
+ * to: Hoy (its list or its chart, UX-53, FROM_TODAY_STATE), the 24-hour
+ * chart (`/glucose`, UX-57), or the detail of the meal whose chart it was
  * opened from (UX-56), with its time for the text of the link. It travels
  * as the location state of the detail.
  */
 export type DetailBack =
-  { back: 'glucose' } | { back: 'meal'; mealId: string; eatenAt: string }
+  | { back: 'today' }
+  | { back: 'glucose' }
+  | { back: 'meal'; mealId: string; eatenAt: string }
 
 const detailBackSchema = z.union([
+  z.object({ back: z.literal('today') }),
   z.object({ back: z.literal('glucose') }),
   z.object({
     back: z.literal('meal'),
@@ -51,7 +55,7 @@ const detailBackSchema = z.union([
 
 /**
  * The DetailBack of the location state of a detail, or null when it was
- * not opened from a mark (the list, a typed URL, "Ver en el historial").
+ * opened otherwise (the history list, a typed URL, "Ver").
  */
 export function detailBackFromState(state: unknown): DetailBack | null {
   const parsed = detailBackSchema.safeParse(state)
@@ -248,6 +252,38 @@ export function daySummaryText(day: MealDay): string | null {
     day.meals.length === 1 ? '1 comida' : `${day.meals.length} comidas`
   const total = sumCarbs(day.meals.map((meal) => meal.total_carbs_g))
   return total === null ? count : `${count} · ${formatCarbs(total)} g de HC`
+}
+
+/**
+ * The total of the meals of today, next to "Comidas de hoy" on Hoy (UX-54):
+ * "273,1 g de HC" (the meals are counted in the list). Null if the day is
+ * not complete (see MealDay) or the total can't be shown.
+ */
+export function todaySummaryText(day: MealDay): string | null {
+  if (!day.complete) return null
+  const total = sumCarbs(day.meals.map((meal) => meal.total_carbs_g))
+  return total === null ? null : `${formatCarbs(total)} g de HC`
+}
+
+/**
+ * The meals of the day `today` ("YYYY-MM-DD"), from the first pages of the
+ * history list, with whether the list loaded all of them (complete).
+ */
+export function todayMeals(
+  meals: readonly ListedMeal[],
+  hasMore: boolean,
+  today: string,
+): MealDay {
+  return (
+    groupMealsByDay(meals, hasMore).find((day) => day.day === today) ?? {
+      day: today,
+      meals: [],
+      // Without meals of today loaded: the list is newest first, so a next
+      // page only has older ones, unless nothing of an earlier day is loaded.
+      complete:
+        !hasMore || meals.some((meal) => eatenDay(meal.eaten_at) < today),
+    }
+  )
 }
 
 const openDaysStateSchema = z.object({ openDays: z.array(z.string()) })

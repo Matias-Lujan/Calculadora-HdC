@@ -1,10 +1,11 @@
 import { ChevronLeft } from 'lucide-react'
 import { useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { LoadingShapes } from '../../../components/LoadingShapes.tsx'
 import { Notice } from '../../../components/Notice.tsx'
 import { backLink, button, segmented } from '../../../components/styles.ts'
 import { LOAD_ERROR_MESSAGE } from '../../../lib/errors.ts'
+import { isFromMeal } from '../../../lib/mealHandoff.ts'
 import { GlucoseChart } from '../components/GlucoseChart.tsx'
 import { GlucoseNow } from '../components/GlucoseNow.tsx'
 import {
@@ -28,8 +29,9 @@ import { useNow } from '../useNow.ts'
 
 /**
  * The glucose of the last hours (`/glucose`, spec §6.10), opened from the
- * box of Inicio. Only a reference: it never goes into the calculation
- * (CLAUDE.md, rule 7). On top, the current value (as on Inicio); then the
+ * card of Hoy, or from the row of the glucose of Comida (UX-53, UX-55),
+ * which it goes back to. Only a reference: it never goes into the calculation
+ * (CLAUDE.md, rule 7). On top, the current value (as on Hoy); then the
  * period (3, 6, 12 or 24 hours, always starting at 24) and the chart: the
  * saved readings, plus the live one when it is newer, and a mark for each
  * meal saved in those hours.
@@ -39,6 +41,9 @@ export function GlucoseChartPage() {
   const marks = useMealMarks()
   const latest = useLatestGlucose()
   const now = useNow()
+  // Opened from the row of Comida, "‹ Comida" (the meal in progress is
+  // kept); otherwise, "‹ Hoy" (UX-53).
+  const fromMeal = isFromMeal(useLocation().state)
   const [windowMs, setWindowMs] = useState<number>(CHART_WINDOW_MS)
   const hours = windowMs / HOUR_MS
 
@@ -118,11 +123,14 @@ export function GlucoseChartPage() {
       className="-mb-8 flex min-h-[calc(100svh-88px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex-col gap-3"
     >
       {/* One row on top (UX-39): back, and the title small, centered on
-          the screen (UX-41: without an ⓘ, the box of Inicio has it). */}
+          the screen (UX-41: without an ⓘ, the card of Hoy has it). */}
       <div className="grid min-h-11 grid-cols-[1fr_auto_1fr] items-center gap-x-2">
-        <Link to="/" className={`${backLink} justify-self-start`}>
+        <Link
+          to={fromMeal ? '/meal' : '/'}
+          className={`${backLink} justify-self-start`}
+        >
           <ChevronLeft aria-hidden="true" className="shrink-0" />
-          Inicio
+          {fromMeal ? 'Comida' : 'Hoy'}
         </Link>
         <h1 className="text-center font-display text-base font-semibold">
           {GLUCOSE_CHART_TITLE}
