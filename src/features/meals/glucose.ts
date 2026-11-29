@@ -17,9 +17,6 @@ import type { GlucoseReading } from './types.ts'
 export const GLUCOSE_STALE_MINUTES = 15
 
 /** The ⓘ of the card of Hoy. */
-export const GLUCOSE_INFO =
-  'Es la última lectura de tu sensor, para tenerla a mano. No cambia la dosis.'
-
 /** Added to the time of a reading that may no longer be the current one. */
 export const GLUCOSE_STALE_TEXT = 'puede no ser la actual'
 
@@ -133,7 +130,7 @@ export function glucoseRowLabel(reading: GlucoseReading, now: number): string {
   if (!stale && reading.trend !== null) parts.push(trendLabel(reading.trend))
   parts.push(glucoseAgoSpoken(minutes))
   if (stale) parts.push(GLUCOSE_STALE_TEXT)
-  return `Glucosa del sensor: ${parts.join(', ')}. No cambia la dosis. Ver el gráfico.`
+  return `Glucosa del sensor: ${parts.join(', ')}. No cambia la dosis.`
 }
 
 /**
@@ -141,7 +138,7 @@ export function glucoseRowLabel(reading: GlucoseReading, now: number): string {
  * "Glucosa del sensor: no se pudo leer. Ver el gráfico."
  */
 export function glucoseRowMessageLabel(message: string): string {
-  return `Glucosa del sensor: ${message.replace(/^Glucosa: /, '')} Ver el gráfico.`
+  return `Glucosa del sensor: ${message.replace(/^Glucosa: /, '')}`
 }
 
 const TREND_LABELS: Record<NonNullable<GlucoseReading['trend']>, string> = {

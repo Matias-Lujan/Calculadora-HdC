@@ -15,7 +15,7 @@ type Props = {
   now: number
   /** The text of "mg/dL" and the time: ink-soft, or white on the low. */
   soft: string
-  /** The ⓘ and Configuración, on the top right (only on Hoy). */
+  /** Configuración, on the top right. */
   corner: ReactNode
 }
 

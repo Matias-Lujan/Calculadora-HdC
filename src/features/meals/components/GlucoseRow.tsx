@@ -1,7 +1,4 @@
-import { ChevronRight } from 'lucide-react'
-import { Link } from 'react-router'
 import { GlucoseError } from '../../../lib/errors.ts'
-import { FROM_MEAL_STATE } from '../../../lib/mealHandoff.ts'
 import {
   GLUCOSE_ROW_ERROR_TEXT,
   GLUCOSE_ROW_NO_READING_TEXT,
@@ -23,12 +20,11 @@ type Props = {
   isPending: boolean
 }
 
-const row =
-  'flex min-h-11 items-center gap-2 text-sm text-ink-soft active:brightness-95'
+const row = 'flex min-h-11 items-center gap-2 text-sm text-ink-soft'
 
 /**
  * The glucose on top of Comida (UX-55, spec §6.9): one row, without a box,
- * that opens the 24-hour chart ("‹ Comida" to come back). Only a reference,
+ * only to read (it opens nothing, to keep Comida simple). Only a reference,
  * kept apart from the dose: another place (over the title, it goes away
  * scrolling), another letter (17 px of the system, not the rounded one of
  * the dose) and always "Glucosa" and "mg/dL". Without a curve. For a user
@@ -45,23 +41,14 @@ export function GlucoseRow({ reading, error, isPending }: Props) {
   // First load: the place of the row, so the title does not jump.
   if (isPending) return <div aria-hidden="true" className="min-h-11" />
 
-  const chevron = (
-    <ChevronRight aria-hidden="true" className="ml-auto size-4 shrink-0" />
-  )
-
   if (reading === undefined || reading === null) {
     const message =
       reading === null ? GLUCOSE_ROW_NO_READING_TEXT : GLUCOSE_ROW_ERROR_TEXT
     return (
-      <Link
-        to="/glucose"
-        state={FROM_MEAL_STATE}
-        aria-label={glucoseRowMessageLabel(message)}
-        className={row}
-      >
-        <span>{message}</span>
-        {chevron}
-      </Link>
+      <p className={row}>
+        <span className="sr-only">{glucoseRowMessageLabel(message)}</span>
+        <span aria-hidden="true">{message}</span>
+      </p>
     )
   }
 
@@ -72,13 +59,12 @@ export function GlucoseRow({ reading, error, isPending }: Props) {
   const ago = glucoseAgoText(minutes)
 
   return (
-    <Link
-      to="/glucose"
-      state={FROM_MEAL_STATE}
-      aria-label={glucoseRowLabel(reading, now)}
-      className={row}
-    >
-      <span className="flex min-w-0 flex-wrap items-baseline gap-x-1.5">
+    <p className={row}>
+      <span className="sr-only">{glucoseRowLabel(reading, now)}</span>
+      <span
+        aria-hidden="true"
+        className="flex min-w-0 flex-wrap items-baseline gap-x-1.5"
+      >
         <span>Glucosa</span>
         <span
           className={`text-base font-semibold tabular-nums ${stale ? 'text-ink-soft' : 'text-ink'}`}
@@ -94,7 +80,6 @@ export function GlucoseRow({ reading, error, isPending }: Props) {
           <span className="whitespace-nowrap">{`· ${GLUCOSE_STALE_TEXT}`}</span>
         ) : null}
       </span>
-      {chevron}
-    </Link>
+    </p>
   )
 }
