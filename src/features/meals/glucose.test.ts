@@ -192,10 +192,10 @@ describe('the row of the glucose in Comida (UX-55)', () => {
 
   it('a current reading: value, trend and when, and that it does not change the dose', () => {
     expect(glucoseRowLabel(reading, AT + 3 * 60_000)).toBe(
-      'Glucosa del sensor: 135 mg/dL, estable, hace 3 minutos. No cambia la dosis. Ver el gráfico.',
+      'Glucosa del sensor: 135 mg/dL, estable, hace 3 minutos. No cambia la dosis.',
     )
     expect(glucoseRowLabel({ ...reading, trend: null }, AT)).toBe(
-      'Glucosa del sensor: 135 mg/dL, ahora. No cambia la dosis. Ver el gráfico.',
+      'Glucosa del sensor: 135 mg/dL, ahora. No cambia la dosis.',
     )
   })
 
@@ -228,16 +228,16 @@ describe('the row of the glucose in Comida (UX-55)', () => {
     expect(
       glucoseRowLabel(reading, AT + (GLUCOSE_STALE_MINUTES + 5) * 60_000),
     ).toBe(
-      'Glucosa del sensor: 135 mg/dL, hace 20 minutos, puede no ser la actual. No cambia la dosis. Ver el gráfico.',
+      'Glucosa del sensor: 135 mg/dL, hace 20 minutos, puede no ser la actual. No cambia la dosis.',
     )
   })
 
   it('the messages', () => {
     expect(glucoseRowMessageLabel(GLUCOSE_ROW_ERROR_TEXT)).toBe(
-      'Glucosa del sensor: no se pudo leer. Ver el gráfico.',
+      'Glucosa del sensor: no se pudo leer.',
     )
     expect(glucoseRowMessageLabel(GLUCOSE_ROW_NO_READING_TEXT)).toBe(
-      'Glucosa del sensor: el sensor no tiene lecturas por ahora. Ver el gráfico.',
+      'Glucosa del sensor: el sensor no tiene lecturas por ahora.',
     )
   })
 })

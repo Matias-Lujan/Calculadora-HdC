@@ -1,7 +1,6 @@
-import { ChevronLeft, Settings } from 'lucide-react'
+import { Settings } from 'lucide-react'
 import { Link } from 'react-router'
-import { InfoTip } from '../../../components/InfoTip.tsx'
-import { backLink, segmented } from '../../../components/styles.ts'
+import { segmented } from '../../../components/styles.ts'
 import {
   GLUCOSE_READ_ERROR_MESSAGE,
   GLUCOSE_UPDATE_ERROR_MESSAGE,
@@ -11,7 +10,6 @@ import {
 import {
   GLUCOSE_CHART_PERIODS_LABEL,
   GLUCOSE_CHART_TITLE,
-  GLUCOSE_INFO,
   chartPeriodText,
   glucoseRetryText,
   headerLevel,
@@ -26,9 +24,7 @@ type Props = {
   reading: GlucoseReading | null | undefined
   error: Error | null
   now: number
-  /** Opened from Comida: "‹ Comida" on top, and no Configuración. */
-  fromMeal: boolean
-  /** On Hoy, where the focus goes when the notice of a saved meal closes. */
+  /** Where the focus goes when the notice of a saved meal closes. */
   focusId?: string
   period: ChartPeriod
   onPeriodChange: (period: ChartPeriod) => void
@@ -46,7 +42,7 @@ const LEVEL_BACKGROUNDS: Record<GlucoseLevel, string> = {
 /**
  * The header of Hoy and /glucose (spec §6.10, UX-79): a band from the top
  * of the screen, behind the status bar, in the color of the level of the
- * last reading, with the value, the ⓘ, Configuración and the period of the
+ * last reading, with the value, Configuración and the period of the
  * chart. Neutral (sunken) while loading, with an old reading, without
  * readings or when the sensor is not set up (UX-81, UX-84); then, the
  * title "Glucosa" and, if the sensor fails, its message. With a reading,
@@ -57,7 +53,6 @@ export function LatestGlucose({
   reading,
   error,
   now,
-  fromMeal,
   focusId,
   period,
   onPeriodChange,
@@ -77,16 +72,10 @@ export function LatestGlucose({
       ? glucoseRetryText(error.retryAt)
       : null
 
-  const info = (
-    <span className="flex size-11 shrink-0 items-center justify-center">
-      <InfoTip text={GLUCOSE_INFO} color={soft} />
-    </span>
-  )
   // The gear with a negative margin, so its drawing lines up with the
   // margin of the screen.
-  const icons = fromMeal ? null : (
+  const icons = (
     <div className="-mr-2.5 flex shrink-0">
-      {info}
       <Link
         to="/settings"
         aria-label="Configuración"
@@ -96,10 +85,7 @@ export function LatestGlucose({
       </Link>
     </div>
   )
-  const corner =
-    icons === null ? null : (
-      <div className="absolute top-0 right-0">{icons}</div>
-    )
+  const corner = <div className="absolute top-0 right-0">{icons}</div>
 
   let content
   if (loading) {
@@ -169,19 +155,6 @@ export function LatestGlucose({
       tabIndex={focusId === undefined ? undefined : -1}
       className={`-mx-4 -mt-[calc(24px+env(safe-area-inset-top))] px-4 pt-[calc(24px+env(safe-area-inset-top))] pb-3 outline-none motion-safe:transition-colors motion-safe:duration-[600ms] ease-out ${level === null ? 'bg-sunken' : LEVEL_BACKGROUNDS[level]} ${text}`}
     >
-      {fromMeal ? (
-        // Opened from Comida (UX-39): "‹ Comida" and the ⓘ, over the value.
-        <div className="-mr-2.5 flex min-h-11 items-center justify-between">
-          <Link
-            to="/meal"
-            className={`${backLink} ${low ? 'text-on-glucose-level-low!' : ''}`}
-          >
-            <ChevronLeft aria-hidden="true" className="shrink-0" />
-            Comida
-          </Link>
-          {info}
-        </div>
-      ) : null}
       {content}
       {periodsShown ? (
         <div

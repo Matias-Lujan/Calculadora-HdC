@@ -18,11 +18,8 @@ describe('markedTab (UX-53)', () => {
     expect(markedTab('/settings', null)).toBe('/')
   })
 
-  it('the 24-hour chart: Comida if opened from the meal, Hoy otherwise', () => {
-    expect(markedTab('/glucose', FROM_MEAL_STATE)).toBe('/meal')
+  it('the 24-hour chart marks Hoy', () => {
     expect(markedTab('/glucose', null)).toBe('/')
-    expect(markedTab('/glucose', { fromMeal: false })).toBe('/')
-    expect(markedTab('/glucose', 'fromMeal')).toBe('/')
   })
 
   it('a meal opened from the 24-hour chart marks Hoy', () => {

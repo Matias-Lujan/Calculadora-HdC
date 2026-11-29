@@ -1455,7 +1455,7 @@ function buildStates(
     {
       name: 'inicio-glucosa',
       description:
-        'Comida vacía con el renglón de la glucosa arriba de todo (lecturas inventadas, respondidas en el navegador; UX-55): «Glucosa», el valor, «mg/dL», la flecha y «hace 3 min»; abre el gráfico.',
+        'Comida vacía con el renglón de la glucosa arriba de todo (lecturas inventadas, respondidas en el navegador; UX-55): «Glucosa», el valor, «mg/dL», la flecha y «hace 3 min»; solo se lee.',
       run: async (page) => {
         await fakeGlucose(page)
         await emptyMeal(page)

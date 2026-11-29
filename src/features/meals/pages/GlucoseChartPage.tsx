@@ -4,7 +4,6 @@ import { LoadingShapes } from '../../../components/LoadingShapes.tsx'
 import { Notice } from '../../../components/Notice.tsx'
 import { button } from '../../../components/styles.ts'
 import { GlucoseError, LOAD_ERROR_MESSAGE } from '../../../lib/errors.ts'
-import { isFromMeal } from '../../../lib/mealHandoff.ts'
 import { GlucoseChart } from '../components/GlucoseChart.tsx'
 import { LatestGlucose } from '../components/LatestGlucose.tsx'
 import { SavedMealNotice } from '../components/SavedMealNotice.tsx'
@@ -47,9 +46,6 @@ export function GlucoseChartPage() {
   const now = useNow()
   const location = useLocation()
   const navigate = useNavigate()
-  // Opened from the row of Comida, "‹ Comida" (the meal in progress is
-  // kept); otherwise it is Hoy, with Configuración.
-  const fromMeal = isFromMeal(location.state)
 
   // The notice of a meal just saved (UX-59), read once: the state that
   // carried it is taken out right away, so leaving and coming back, or a
@@ -165,15 +161,13 @@ export function GlucoseChartPage() {
       data-fixed-screen
       className="-mb-8 flex min-h-[calc(100svh-88px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex-col"
     >
-      {/* The value, the ⓘ, Configuración (only on Hoy, UX-76) and the
-          period, in the band on top (UX-79). The current value never
+      {/* The value, Configuración and the period, in the band on top (UX-79). The current value never
           changes while a reading is picked. */}
       <LatestGlucose
         reading={latest.data}
         error={latest.error}
         now={now}
-        fromMeal={fromMeal}
-        focusId={fromMeal ? undefined : TOP_ROW_ID}
+        focusId={TOP_ROW_ID}
         period={period}
         onPeriodChange={setPeriod}
         periodsShown={periodsShown}
@@ -181,7 +175,7 @@ export function GlucoseChartPage() {
       {/* Floating 12 px over the tab bar, in reach of the thumb (UX-82):
           it covers the hours of the chart while it is there, and nothing
           moves. It goes only with its ✕ (UX-78). */}
-      {!fromMeal && saved !== null && (
+      {saved !== null && (
         <div className="fixed inset-x-0 bottom-[calc(76px+env(safe-area-inset-bottom))] z-20 mx-auto max-w-md px-4 motion-safe:animate-enter">
           <SavedMealNotice
             notice={saved}

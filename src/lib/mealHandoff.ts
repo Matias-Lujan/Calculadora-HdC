@@ -7,8 +7,7 @@ import { foodSchema, type Food } from './foods.ts'
 // - Comida opens /foods/label or /foods/new with fromMealState() (the
 //   manual one, with what was searched as the name to start with);
 // - the screen, opened that way, goes back to Comida after saving with
-//   addToMealState(food), and Comida adds that food to the meal. The 24-hour
-//   chart opened with FROM_MEAL_STATE goes back to Comida too (UX-55).
+//   addToMealState(food), and Comida adds that food to the meal.
 // The navigation state survives a reload (history.state), so it enters as
 // `unknown` and is validated here.
 
