@@ -891,3 +891,9 @@ No empeoró nada alrededor: el visor, su banda, "Me apliqué" y el renglón de l
 - Tocar "29,0 g de HC" con el dedo: que abra el globo al primer toque, que se cierre al desplazar o tocar afuera, y que con el visor fijo el globo de una tarjeta no quede tapado por el visor.
 - VoiceOver en un alimento: que lea "29,0 g de HC. Ver la cuenta de Alfajor de chocolate" y después las líneas del globo.
 - Con la letra agrandada: que los HC bajen enteros a su renglón y que la ficha del alimento no corte "50 g = 29,0 g de HC" (si no entra, que el dato baje debajo del rótulo).
+
+### Arreglos de la verificación de la tanda 5
+
+2026-11-29: el usuario eligió los cuatro. Hechos: (1) el campo de la cantidad de Comida en 160 px, con la reserva del sufijo medida en `NumberInput` (antes, una estimación que dejaba unos 30 px de más), comprobado con capturas en `out/tanda-m11-5c-claro/` y `tanda-m11-5c-mini/`; (2) sin coincidencias en Mis alimentos, solo el mensaje, y "A mano" lleva lo buscado como nombre; (3) "crudos" en todos los textos de HC cada 100 g, y en el globo el "=" pegado a los dos lados; (4) "Falta cuánto rinde" dentro de la ficha, en la fila "Al cocinarlo".
+
+**A probar en el iPhone**: que "1.250," con "g cocidos" entre entero en el campo de 160 px, también con la letra agrandada (si no, se vuelve a 176 px).

@@ -148,7 +148,7 @@ export function MealItemCard({
           right (never "g de HC" cut). Under the field, the notice of
           NumberInput and the "1 alfajor = 50 g" hint. */}
       <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
-        <div className="flex w-44 max-w-full flex-col gap-1">
+        <div className="flex w-40 max-w-full flex-col gap-1">
           <NumberInput
             id={inputId}
             name={inputId}
