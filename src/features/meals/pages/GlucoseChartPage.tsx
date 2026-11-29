@@ -128,7 +128,7 @@ export function GlucoseChartPage() {
     }
   } else if (failed.length > 0) {
     body = (
-      <div className="flex flex-col gap-3">
+      <div className="mt-3 flex flex-col gap-3">
         <Notice tone="error" role="alert">
           <p>{LOAD_ERROR_MESSAGE}</p>
         </Notice>
@@ -146,7 +146,11 @@ export function GlucoseChartPage() {
     )
   } else {
     // The chart, in its panel.
-    body = <LoadingShapes shapes={['min-h-70']} />
+    body = (
+      <div className="mt-3">
+        <LoadingShapes shapes={['min-h-70']} />
+      </div>
+    )
   }
 
   return (
@@ -159,7 +163,7 @@ export function GlucoseChartPage() {
     // goes up into them with a negative margin, so the height stays.
     <section
       data-fixed-screen
-      className="-mb-8 flex min-h-[calc(100svh-88px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex-col gap-3"
+      className="-mb-8 flex min-h-[calc(100svh-88px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex-col"
     >
       {/* The value, the ⓘ, Configuración (only on Hoy, UX-76) and the
           period, in the band on top (UX-79). The current value never
@@ -194,11 +198,11 @@ export function GlucoseChartPage() {
 /**
  * The block of the chart (UX-38): from edge to edge of the screen, without
  * the sides of a card, on surface (the contrasts of the band were measured
- * on it); it grows down to the tab bar (UX-37, UX-49), without a border
- * at the bottom: the bar already has one on top.
+ * on it), joined to the band of the header, without a gap or a border
+ * between them (#143); it grows down to the tab bar (UX-37, UX-49),
+ * without a border at the bottom: the bar already has one on top.
  */
-const panel =
-  '-mx-4 flex flex-1 flex-col border-t border-line bg-surface pt-3 pb-2'
+const panel = '-mx-4 flex flex-1 flex-col bg-surface pt-3 pb-2'
 
 type EmptyChartProps = { text: string; hint?: string }
 

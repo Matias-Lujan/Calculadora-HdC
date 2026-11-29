@@ -167,7 +167,7 @@ export function LatestGlucose({
     <header
       id={focusId}
       tabIndex={focusId === undefined ? undefined : -1}
-      className={`-mx-4 -mt-[calc(24px+env(safe-area-inset-top))] rounded-b-display px-4 pt-[calc(24px+env(safe-area-inset-top))] pb-3 outline-none motion-safe:transition-colors motion-safe:duration-[600ms] ease-out ${level === null ? 'bg-sunken' : LEVEL_BACKGROUNDS[level]} ${text}`}
+      className={`-mx-4 -mt-[calc(24px+env(safe-area-inset-top))] px-4 pt-[calc(24px+env(safe-area-inset-top))] pb-3 outline-none motion-safe:transition-colors motion-safe:duration-[600ms] ease-out ${level === null ? 'bg-sunken' : LEVEL_BACKGROUNDS[level]} ${text}`}
     >
       {fromMeal ? (
         // Opened from Comida (UX-39): "‹ Comida" and the ⓘ, over the value.
