@@ -8,7 +8,7 @@ import { backLink, button, segmented } from '../../../components/styles.ts'
 import { LOAD_ERROR_MESSAGE } from '../../../lib/errors.ts'
 import { isFromMeal } from '../../../lib/mealHandoff.ts'
 import { GlucoseChart } from '../components/GlucoseChart.tsx'
-import { GlucoseNow } from '../components/GlucoseNow.tsx'
+import { LatestGlucose } from '../components/LatestGlucose.tsx'
 import { SavedMealNotice } from '../components/SavedMealNotice.tsx'
 import {
   GLUCOSE_CHART_EMPTY_HINT,
@@ -178,9 +178,7 @@ export function GlucoseChartPage() {
       </div>
       {saved !== null && <SavedMealNotice notice={saved} now={new Date(now)} />}
       {/* The current value never changes while a reading is picked. */}
-      {latest.data !== undefined && latest.data !== null ? (
-        <GlucoseNow reading={latest.data} now={now} />
-      ) : null}
+      <LatestGlucose reading={latest.data} error={latest.error} now={now} />
       {periodsShown ? (
         <div
           role="group"
