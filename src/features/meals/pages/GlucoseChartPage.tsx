@@ -156,16 +156,15 @@ export function GlucoseChartPage() {
   }
 
   return (
-    // Just the visible height (UX-37), down to the tab bar (UX-49). On top,
-    // right under the safe area, or 8 px from the edge without one (UX-75):
-    // the negative margin takes back the 24 px and the safe area that
-    // <main> leaves. The height takes out that top, the 64 of the bar and
-    // the safe area at the bottom, and -mb-8 eats the 32 px of margin
-    // <main> leaves under the page, only here. svh, so the chart does not
-    // change size while Safari hides or shows its bars.
+    // Just the visible height (UX-37), down to the tab bar (UX-49): the 24
+    // px that <main> leaves above, the 64 of the bar and the safe areas are
+    // taken out, and -mb-8 eats the 32 px of margin <main> leaves under the
+    // page, only here. svh, so the chart does not change size while Safari
+    // hides or shows its bars. The 24 px on top stay (UX-75 undone, #141):
+    // right under the safe area, iOS blurs the top of the page.
     <section
       data-fixed-screen
-      className="mt-[calc(max(8px,env(safe-area-inset-top))-24px-env(safe-area-inset-top))] -mb-8 flex min-h-[calc(100svh-64px-max(8px,env(safe-area-inset-top))-env(safe-area-inset-bottom))] flex-col gap-3"
+      className="-mb-8 flex min-h-[calc(100svh-88px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex-col gap-3"
     >
       {fromMeal ? (
         <>

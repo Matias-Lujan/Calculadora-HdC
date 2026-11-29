@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hoy · Concepto C: el número primero, el gráfico en una hoja</title>
+<script src="hoy-base.js"></script>
+<style>
+  /* Hoy abre en el número, a tamaño de mesa de luz (como Sugarmate o una
+     esfera del reloj); el gráfico vive en una hoja que se sube con el dedo,
+     como en Mapas o Acciones. */
+  .hero{position:relative;flex:1;display:flex;flex-direction:column;padding:86px 16px 0;transition:background-color .6s ease;overflow:hidden}
+  .icons{position:absolute;top:78px;right:6px;display:flex}
+  .big{display:flex;align-items:stretch;gap:12px;margin-top:56px}
+  .big .num{font-size:136px;letter-spacing:-.05em}
+  .unitcol{display:flex;flex-direction:column;justify-content:space-between;padding:20px 0 22px}
+  .unit{font-size:17px;line-height:24px;font-weight:500}
+  .ago{font-size:17px;line-height:24px;margin-top:4px}
+  .spark{margin-top:20px}
+  .sheet{position:absolute;left:0;right:0;bottom:98px;background:var(--surface);border-radius:20px 20px 0 0;box-shadow:0 -8px 24px rgb(34 27 31 / .12);z-index:8;display:flex;flex-direction:column}
+  .grab{width:36px;height:5px;border-radius:3px;background:var(--line-strong);opacity:.5;margin:8px auto 4px}
+  .sheethead{display:flex;align-items:center;justify-content:space-between;padding:0 16px;height:44px}
+  .sheethead b{font-family:var(--font-display);font-size:18px}
+  .seg{display:flex;gap:2px;background:var(--sunken);border-radius:12px;padding:2px}
+  .seg span{min-width:44px;height:40px;display:flex;align-items:center;justify-content:center;font-size:15px;border-radius:10px;color:var(--ink-soft)}
+  .seg span.on{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:var(--shadow-1)}
+  .mini{display:flex;align-items:center;gap:8px;padding:86px 16px 12px}
+  .mini .num{font-size:36px}
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>Concepto C · El número primero, el gráfico en una hoja</h1>
+  <p>Rompe la forma de hoy: Hoy abre en el número, a 136 px sobre el color del nivel, legible con el teléfono apoyado en la mesa, más las últimas 3 horas en una línea fina. El gráfico de 24 h es una hoja que asoma abajo (con sus períodos) y se sube con el dedo hasta casi arriba; ahí el número se achica a un renglón de color. Es lo que hacen Mapas y Acciones con sus hojas, y Sugarmate o una esfera del reloj con el número.</p>
+  <p>Lo que arriesga: deshace #139 (Hoy era el gráfico a pantalla completa); el gráfico chico al abrir; un gesto que hay que descubrir.</p>
+</div>
+<div class="frames" id="frames"></div>
+<script>
+  function spark(vals, color) {
+    const last = vals.slice(-13)
+    const min = 40, max = 320, w = 370, h = 64
+    const d = last.map((v, i) => `${i ? 'L' : 'M'}${((w * i) / 12).toFixed(1)} ${(h - ((v - min) / (max - min)) * h).toFixed(1)}`).join('')
+    return `<svg class="spark" width="${w}" height="${h}" aria-hidden="true"><path d="${d}" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/></svg>`
+  }
+  function sheet(st, h, top, bottom = 98) {
+    return `<div class="sheet" style="top:${top}px;bottom:${bottom}px;overflow:hidden"><span class="grab"></span><div class="sheethead"><b>Últimas horas</b><span class="seg">${['6 h', '12 h', '24 h', 'Día'].map((p) => `<span class="${p === '24 h' ? 'on' : ''}">${p}</span>`).join('')}</span></div>${B.chart(st.vals, { h })}</div>`
+  }
+  function screen(st) {
+    const lv = B.level(st.v)
+    const onLow = lv === 'low'
+    const fg = onLow ? '#fff' : 'var(--ink)'
+    const soft = onLow ? '#fff' : 'var(--ink-soft)'
+    return (
+      `<div class="hero" style="background:var(--glucose-level-${lv});color:${fg}">` +
+      `<span class="icons" style="color:${soft}"><span class="ib">${B.icon('info')}</span><span class="ib">${B.icon('gear')}</span></span>` +
+      `<div class="big"><span class="num">${st.v}</span><span class="unitcol">${B.icon(st.trend, 48, 2.5)}<span class="unit" style="color:${soft}">mg/dL</span></span></div>` +
+      `<p class="ago" style="color:${soft}">hace 1 min</p>${spark(st.vals, fg)}</div>` +
+      sheet(st, 240, 470)
+    )
+  }
+  function expanded(st) {
+    const lv = B.level(st.v)
+    return (
+      `<div class="mini" style="background:var(--glucose-level-${lv})"><span class="num">${st.v}</span>${B.icon(st.trend, 28, 2.5)}<span style="font-size:13px;color:var(--ink-soft)">mg/dL</span><span style="flex:1"></span><span style="font-size:15px;color:var(--ink-soft)">hace 1 min</span></div>` +
+      `<div style="flex:1;position:relative">${sheet(st, 580, -12, 0)}</div>`
+    )
+  }
+  const S = B.states
+  document.getElementById('frames').innerHTML = [
+    B.frame(screen(S.in), '<b>1 · En la franja (124)</b>El número a 136 px; la hoja asoma con 300 px de gráfico.'),
+    B.frame(screen(S.high), '<b>2 · Fuera de la franja (212)</b>Miel. La línea fina muestra hacia dónde viene en las últimas 3 horas.'),
+    B.frame(screen(S.low), '<b>3 · Baja (62)</b>Rojo lleno, número blanco de 136 px: se lee desde lejos.'),
+    B.frame(expanded(S.in), '<b>4 · La hoja subida</b>El número queda en un renglón de color; el gráfico ocupa casi todo.'),
+  ].join('')
+</script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hoy · Concepto A: la franja de color (recomendado)</title>
+<script src="hoy-base.js"></script>
+<style>
+  /* La franja: llega hasta arriba, detrás de la barra de estado; el texto
+     arranca 24 px debajo de la zona segura (62 + 24 = 86, #141). */
+  .band{flex:none;padding:86px 16px 12px;border-radius:0 0 20px 20px;transition:background-color .6s ease}
+  .hero{display:grid;grid-template-columns:auto auto 1fr;column-gap:10px;height:72px}
+  .hero .num{font-size:72px}
+  /* La flecha arriba, a la altura de la parte de arriba de las cifras;
+     "mg/dL" abajo, sobre la línea base del número. */
+  .unitcol{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:5px 0 7px}
+  .unit{font-size:13px;line-height:16px;font-weight:500}
+  .right{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;margin:0 -10px 0 0}
+  .icons{display:flex}
+  .time{font-size:15px;line-height:20px;padding:0 10px 6px 0;font-variant-numeric:tabular-nums}
+  .note{font-size:15px;line-height:20px;margin-top:8px}
+  .periods{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:16px}
+  .per{height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:500;border:2px solid transparent}
+  .per.on{font-weight:600;background:var(--surface);color:var(--ink);border-color:var(--accent);box-shadow:var(--shadow-1)}
+  .titlerow{display:flex;align-items:center;justify-content:space-between;height:44px;margin-right:-10px}
+  .titlerow h2{font-family:var(--font-display);font-size:24px;font-weight:600}
+  .panel{flex:1;margin-top:12px;border-top:1px solid var(--line);background:var(--surface);padding-top:12px;overflow:hidden;display:flex;flex-direction:column}
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>Concepto A · La franja de color (recomendado)</h1>
+  <p>El encabezado es una franja que baja desde arriba de todo (detrás de la barra de estado) y toma el color del nivel de la última lectura: verde agua en la franja de 80 a 170, miel fuera de ella, naranja arriba de 250 y rojo lleno debajo de 70. El número va a 72 px; la flecha arriba y "mg/dL" chico debajo, en una columna al lado del número; la hora abajo a la derecha, sobre la misma línea base; el ⓘ y el engranaje arriba a la derecha. El selector de horas vive adentro de la franja, sin bandeja. El gráfico de abajo no cambia.</p>
+  <p>iPhone de 402 × 874 pt. La barra de estado es de mentira (con el estilo <code>default</code>: letras negras en claro, blancas en oscuro).</p>
+</div>
+<div class="frames" id="frames"></div>
+<script>
+  const PERIODS = ['6 h', '12 h', '24 h', 'Día']
+
+  function periods(soft) {
+    return `<div class="periods">${PERIODS.map((p) => `<span class="per ${p === '24 h' ? 'on' : ''}" style="${p === '24 h' ? '' : `color:${soft}`}">${p}</span>`).join('')}</div>`
+  }
+
+  // st: un estado de B.states. opts.stale: lectura vieja; opts.note: un
+  // renglón debajo del número (error del sensor).
+  function band(st, opts = {}) {
+    const lv = opts.stale ? null : B.level(st.v)
+    const bg = opts.stale ? 'var(--sunken)' : `var(--glucose-level-${lv})`
+    const onLow = lv === 'low'
+    const fg = onLow ? 'var(--on-glucose-level-low)' : opts.stale ? 'var(--ink-soft)' : 'var(--ink)'
+    const soft = onLow ? 'var(--on-glucose-level-low)' : 'var(--ink-soft)'
+    const arrow = !opts.stale && st.trend ? B.icon(st.trend, 32, 2.5) : '<span></span>'
+    const time = opts.stale ? '' : `<span class="time" style="color:${soft}">${opts.ago ?? 'hace 1 min'}</span>`
+    const note = opts.stale
+      ? `<p class="note" style="color:var(--ink-soft)">Hace 22 min · puede no ser la actual</p>`
+      : opts.note
+        ? `<p class="note" style="color:${soft}">${opts.note}</p>`
+        : ''
+    return (
+      `<header class="band" style="background:${bg};color:${fg}">` +
+      `<div class="hero"><span class="num">${st.v}</span>` +
+      `<span class="unitcol">${arrow}<span class="unit" style="color:${soft}">mg/dL</span></span>` +
+      `<span class="right"><span class="icons" style="color:${soft}"><span class="ib">${B.icon('info')}</span><span class="ib">${B.icon('gear')}</span></span>${time}</span></div>` +
+      note +
+      periods(soft) +
+      `</header>`
+    )
+  }
+
+  function screen(st, opts = {}) {
+    const h = 874 - 98 - (230 + (opts.stale || opts.note ? 28 : 0)) - 12 - 1 - 12 - 8
+    return band(st, opts) + `<main class="panel">${B.chart(st.vals, { h })}</main>` + (opts.saved ? B.savedNotice() : '')
+  }
+
+  const S = B.states
+  const html = [
+    B.frame(screen(S.in), '<b>1 · En la franja (124, estable)</b>Verde agua: el mismo color que la franja del gráfico. Número 72 px, ink sobre glucose-level-in, 13,7:1.'),
+    B.frame(screen(S.high), '<b>2 · Fuera de la franja (212, subiendo)</b>Miel, glucose-level-out (también de 70 a 79). Ink 13,4:1.'),
+    B.frame(screen(S.veryHigh), '<b>3 · Muy alta (284, subiendo rápido)</b>Naranja, glucose-level-very-high, arriba de 250. Ink 10,9:1; "mg/dL" y la hora 4,6:1.'),
+    B.frame(screen(S.low), '<b>4 · Baja (62, bajando)</b>El único fondo lleno: rojo glucose-level-low con el número en blanco, 5,5:1. Lo que más urge es lo que más se ve.'),
+    B.frame(screen(S.stale, { stale: true }), '<b>5 · Lectura vieja (más de 15 min)</b>Sin color, sin flecha, el número en gris y un renglón que lo dice. Un color seguro sobre un dato viejo sería engañoso.'),
+    B.frame(screen(S.in, { saved: true }), '<b>6 · Después de guardar</b>"Listo, guardada." flota abajo, en la zona del pulgar, encima del gráfico (UX-82): no corre nada y la ✕ queda a mano.'),
+    B.frame(screen(S.high, { note: 'No se pudo actualizar.', ago: 'hace 4 min' }), '<b>7 · El sensor no responde, lectura reciente</b>El valor sigue con su color mientras tenga menos de 15 min; el aviso va en un renglón debajo.'),
+    B.frame(screen(S.in), '<b>8 · Oscuro, en la franja</b>glucose-level-in oscuro #183a34, ink 10,7:1.', true),
+    B.frame(screen(S.low), '<b>9 · Oscuro, baja</b>El mismo rojo lleno en los dos modos, blanco 5,5:1.', true),
+    B.frame(
+      `<header class="band" style="background:var(--sunken)"><div class="titlerow"><h2>Glucosa</h2><span class="icons" style="display:flex;color:var(--ink-soft)"><span class="ib">${B.icon('info')}</span><span class="ib">${B.icon('gear')}</span></span></div></header>` +
+        `<main class="panel"><div class="empty"><p>Todavía no hay lecturas guardadas.</p><p>Se guardan solas, aunque la app esté cerrada. Volvé en un rato.</p></div></main>`,
+      '<b>10 · Sin lecturas</b>Franja neutra y baja (sunken), con "Glucosa" a 24 px. Sin selector (UX-74).',
+    ),
+    B.frame(
+      `<header class="band" style="background:var(--sunken)"><div class="hero"><span class="skel" style="width:136px;height:56px;margin-top:8px"></span><span></span><span class="right"><span class="icons" style="color:var(--ink-soft)"><span class="ib">${B.icon('info')}</span><span class="ib">${B.icon('gear')}</span></span></span></div>${periods('var(--ink-soft)')}</header>` +
+        `<main class="panel" style="padding:16px"><div class="skel" style="flex:1;border-radius:16px"></div></main>`,
+      '<b>11 · Cargando</b>Neutra hasta tener el dato; después el color entra con un fundido de 600 ms.',
+    ),
+  ]
+  document.getElementById('frames').innerHTML = html.join('')
+</script>
+</body>
+</html>

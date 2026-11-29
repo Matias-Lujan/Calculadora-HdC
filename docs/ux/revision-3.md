@@ -1118,3 +1118,185 @@ Capturas de antes en `scripts/ux-screens/out/hoy-arriba-antes/`, de después en 
 2. `/glucose` desde Comida: que "‹ Comida" no quede pegado a la barra de estado (le aplica el mismo tope).
 3. Con letra agrandada: que "hace 3 min" baje debajo del número y el ⓘ y el engranaje queden a la derecha.
 4. Con VoiceOver: que lea "Glucosa" como título y que, al cerrar el aviso, el foco caiga en el valor.
+
+## Hoy: el encabezado, rediseño (UX-79 a UX-84)
+
+2026-11-29, rama `mejora-repensar-app`. Pedido del usuario, con una captura de la app instalada en su iPhone: que el encabezado aproveche el espacio de verdad, como otras apps de glucosa: **el número en grande, con un fondo de color según el nivel y "mg/dL" chico debajo de la flecha**. Sintió que UX-75 a UX-78 fueron simétricas y tímidas, y tiene razón: corrieron márgenes, pero el número siguió en 36 px, el 9 % del ancho de la pantalla. Alcance: Hoy (`/`) y, de rebote, `/glucose` (es la misma página, spec §6.10 y §6.11; decisiones #139 a #141).
+
+Capturas de hoy: `scripts/ux-screens/out/hoy-rediseno-antes/43-glucosa.png`, `56-hoy-guardada-glucosa.png` y `45-glucosa-sin-lecturas.png` (WebKit, 393 × 659, sin zona segura), y la del usuario (402 × 874 pt, app instalada).
+
+Bocetos (se abren en el navegador; cada teléfono mide 402 × 874 y usa los tokens de `src/index.css`):
+
+- `docs/ux/bocetos/hoy-a-franja.html`: concepto A, el recomendado, con todos los estados (11 teléfonos, claro y oscuro).
+- `docs/ux/bocetos/hoy-b-cielo.html`: concepto B.
+- `docs/ux/bocetos/hoy-c-numero-y-hoja.html`: concepto C.
+- `docs/ux/bocetos/hoy-base.js`: lo que comparten (tokens, barra de estado y de pestañas de mentira, el gráfico).
+
+### Lo que se ve hoy (captura del usuario)
+
+- **El número no manda.** 36 px en una pantalla de 402: entre el número, "mg/dL", la flecha, "hace 1 min", el ⓘ y el engranaje hay seis cosas en el mismo renglón y casi del mismo peso. "mg/dL" va a 17 px, el tamaño del texto común: le compite al número en vez de acompañarlo.
+- **Tres alineaciones en un renglón.** El número y "mg/dL" van por la línea base, la flecha va al centro y "hace 1 min" va por la línea base pero del otro lado, a ~50 pt de la flecha: se lee como parte del ⓘ y no del valor.
+- **El nivel no se ve.** 184 está arriba de la franja, pero el encabezado es igual con 68, 124 o 303. Para saber si está bien hay que bajar la vista al gráfico y buscar el punto. Dexcom y Libre lo resuelven con color en el lugar del número.
+- **Dos fondos y una línea para separar cosas que van juntas.** El encabezado y el selector van en papel, el gráfico en blanco, con una línea entre los dos. El selector, en su bandeja hundida y con el borde berenjena de 2 px en la opción elegida, es lo que más pesa visualmente de todo el encabezado después del número, y es un control secundario.
+- **Arriba, ~38 pt de papel difuminado sin nada**, entre los íconos de la barra de estado y el número: lo que el usuario leyó como espacio perdido. No se puede poner texto ahí (#141), pero sí color.
+
+### Referencias
+
+| App | Qué hace | Qué tomo |
+|---|---|---|
+| **FreeStyle Libre 3** (Abbott) | La lectura actual va en una franja arriba de la pantalla cuyo **fondo cambia de color según la glucosa** (verde, amarillo, naranja o rojo; naranja arriba de 250 mg/dL), con la flecha y el gráfico de 12 h abajo. | La franja de color de borde a borde, arriba de todo, y los cuatro niveles, con el corte de 250. El usuario ya conoce ese código (ley de Jakob: la gente espera que una app funcione como las que ya usa). |
+| **Dexcom G7** | El número va dentro de un círculo **gris en el objetivo, amarillo arriba de la alerta alta y rojo debajo de la baja**, y la flecha va pegada al borde derecho del círculo. | La flecha pegada al número, como parte del mismo bloque; el rojo reservado para la baja. |
+| **Gluroo** | Los valores van siempre coloreados por nivel (rojo bajo, verde en rango, naranja o amarillo alto); en 2025 colorearon también las flechas. | Que el color del encabezado sea **el mismo** que el de la zona del gráfico: el verde agua del número es el de la franja de 80 a 170. |
+| **Sugarmate** | Un modo "mesa de luz": el número enorme, para leerlo de lejos y volver a dormir. | El número como tipografía protagonista (concepto C). |
+| **Clima de Apple** | El fondo de toda la pantalla es el estado (cielo, lluvia, noche) y el número es el protagonista, sin tarjetas. | El fondo como dato (concepto B) y el cambio de color con un fundido lento. |
+| **Acciones y Mapas de Apple** | Precio grande y gráfico abajo; en Mapas, una hoja que se sube con el dedo y tiene alturas fijas. | El selector de período pegado al dato, sin bandeja; la hoja con alturas (concepto C). |
+
+### Tres conceptos
+
+**A · La franja de color** (el seguro, mejorado) — `docs/ux/bocetos/hoy-a-franja.html`. Una franja de color baja desde arriba de todo (detrás de la barra de estado) hasta debajo del selector, con las esquinas de abajo redondeadas (20 px). Adentro: el número a 72 px a la izquierda; al lado, una columna con la flecha arriba y "mg/dL" chico abajo; a la derecha, el ⓘ y el engranaje arriba y "hace 1 min" abajo, sobre la línea base del número. El selector, sin bandeja, adentro de la franja. El gráfico, igual que hoy.
+- Gana: el nivel se lee en el primer vistazo, sin mirar el gráfico; el número es el doble; el color usa el espacio de arriba que el texto no puede usar; es el patrón que el usuario ya conoce de Libre.
+- Arriesga: el gráfico pierde 36 pt (el bloque empieza en 242 en vez de 206); el amarillo de "fuera de la franja" se parece al ámbar de las advertencias.
+
+**B · Toda la pantalla teñida** (el audaz) — `docs/ux/bocetos/hoy-b-cielo.html`. El color del nivel tiñe toda la pantalla, lleno arriba y fundido hacia el papel abajo, como el cielo de Clima. Número a 104 px, sin paneles: el gráfico se dibuja directo sobre el color, con la franja en blanco translúcido. Los períodos, en píldoras alineadas a la izquierda.
+- Gana: la pantalla más propia y más linda de las tres; nada parece "una app de salud".
+- Arriesga: la curva, la franja y las marcas de comida cambian de contraste según el fondo (cuatro fondos por dos modos: ocho combinaciones que hay que medir y mantener); con una baja, media pantalla roja mientras dure, que cansa y se vuelve ruido; la franja verde agua del gráfico pierde su color (pasa a blanco) y con eso su coherencia con el resto de la app.
+
+**C · El número primero, el gráfico en una hoja** (el que rompe la forma) — `docs/ux/bocetos/hoy-c-numero-y-hoja.html`. Hoy abre en el número, a 136 px sobre el color del nivel, con una línea fina de las últimas 3 h. El gráfico es una hoja que asoma abajo con los períodos y se sube con el dedo; arriba, el número se achica a un renglón de color.
+- Gana: el número se lee con el teléfono apoyado en la mesa; la pantalla tiene un solo protagonista.
+- Arriesga: deshace #139 (Hoy era el gráfico entero, y el usuario lo eligió hace un día); al abrir, el gráfico mide 240 en vez de 534; una hoja arrastrable en una web instalada es trabajo de L y pelea con el desplazamiento de iOS.
+
+### Recomendación: A, con el fundido de B
+
+**A**, porque es la que pidió el usuario llevada a fondo y la que mejor cumple lo que no se negocia: el color dice el nivel sin que haya que interpretar nada, pero el número sigue siendo el dato (el color nunca va solo, WCAG 1.4.1), y el gráfico sigue a pantalla completa, como decidió #139. De B tomo el cambio de color con un fundido de 600 ms y la idea de que el color se pinte también detrás de la barra de estado. De C no tomo nada para esta tanda: si en el uso el gráfico de 24 h se mira poco, C es el siguiente paso natural.
+
+Lo que hace A distinta de un encabezado de Libre, y propia de la app: el verde agua del número es exactamente la familia de la franja del gráfico (el encabezado dice "estás adentro de la franja de abajo"), la baja es el único fondo lleno (lo que más urge es lo que más se ve; el resto son tintes cálidos sobre el papel de la app), los números van en la letra redondeada de la app y las esquinas de 20 px son las del cuadro de la dosis.
+
+Lo que cuesta: 36 pt de gráfico (de 570 a 534 de bloque, −6 %) a cambio de un número del doble y del nivel a la vista. Lo vale.
+
+### UX-79 — El encabezado de Hoy: la franja de color
+
+- **Pantallas**: Hoy y `/glucose`. Capturas: `scripts/ux-screens/out/hoy-rediseno-antes/43-glucosa.png` y la del usuario. Boceto: `hoy-a-franja.html`, teléfonos 1 a 4.
+- **Qué se observa**: lo de "Lo que se ve hoy".
+- **Por qué importa**: jerarquía (Refactoring UI: lo importante se distingue por tamaño, peso y color, y lo secundario baja); ley de proximidad (lo que va junto, junto: la flecha y "mg/dL" con el número, el ⓘ y el engranaje entre ellos); visibilidad del estado del sistema (heurística 1 de Nielsen).
+- **La propuesta** (medidas en el iPhone del usuario; zona segura de arriba, 62):
+  - **La franja**: un `<header>` que se sale del relleno de `<main>` (`-mx-4` y `-mt-[calc(24px+env(safe-area-inset-top))]`) y lo devuelve adentro (`px-4`, `pt-[calc(24px+env(safe-area-inset-top))]`, `pb-3`), con `rounded-b-display` (20 px) y el fondo del nivel (UX-80). El color llega hasta arriba de todo; el texto empieza 24 px debajo de la zona segura, como pide #141. Alto: 62 + 24 + 72 + 16 + 44 + 12 = **230**.
+  - **El renglón del valor**, de 72 de alto, en tres columnas (`grid-cols-[auto_auto_1fr]`, `gap-x-2.5`):
+    1. **El número**: `font-display font-bold tabular-nums leading-none tracking-tight`, a **72 px** (token nuevo `--text-hero: 72px`, fijo como `2xs`: con la letra más grande, tres cifras a 94 px no entran con la columna; 72 ya es más de cuatro veces la letra del cuerpo).
+    2. **La columna de la unidad**: la flecha arriba, de 32 px con trazo de 2,5, con su punta a la altura de la parte de arriba de las cifras (`pt-[5px]`); "mg/dL" abajo, a **13 px** (`text-xs`, peso 500, `text-ink-soft`), sobre la línea base del número (`pb-[7px]`). Sin flecha (sensor sin tendencia), queda solo "mg/dL", en el mismo lugar.
+    3. **A la derecha**: arriba, el ⓘ y el engranaje, en cajas de 44 (el engranaje con `-mr-2.5`, para que su dibujo quede en el margen de 16); abajo, "hace 1 min" (`text-sm`, `text-ink-soft`, `tabular-nums`), a la derecha, sobre la línea base del número.
+  - **El selector**, 16 px debajo, sin bandeja: cuatro opciones de 44 de alto en una grilla de 4 con 4 px entre ellas; las no elegidas, solo texto (`text-ink-soft`, peso 500); la elegida, como hoy (`bg-surface`, `text-ink`, seminegrita, borde de 2 px `accent`) más `shadow-level-1`. El borde berenjena sigue siendo lo que dice cuál está elegida, con 3:1 o más sobre cualquier fondo de la franja.
+  - **El gráfico**, 12 px debajo de la franja, igual que hoy (su panel sigue en `surface`, de borde a borde).
+  - **En `/glucose` abierto desde Comida**: la misma franja, con un renglón de 44 arriba del valor: "‹ Comida" a la izquierda y el ⓘ a la derecha (sin engranaje); el título "Glucosa" pasa a solo VoiceOver, como en Hoy.
+  - **Con la letra agrandada**: el número no crece; si "hace 1 min" no entra a la derecha, baja a un renglón debajo del número (como hoy).
+  - **Movimiento**: el fondo cambia de color con `transition-colors duration-[600ms] ease-out`, solo con `motion-safe:`. Las cifras nunca se animan (como en la dosis).
+- **Prioridad**: Identidad (y Uso diario). **Esfuerzo**: M (`GlucoseChartPage.tsx`, `GlucoseNow.tsx` con una variante grande, `styles.ts` para el selector sobre color, `index.css`). **Depende de**: UX-80. **Cambia**: #140 (UX-76: el renglón de 44 pasa a una franja de 230) y spec §6.10 (el renglón de arriba) y §6.11 ("Arriba"). #141 sigue: el texto queda a 24 de la zona segura; lo que sube es solo el fondo.
+
+### UX-80 — La familia de colores del nivel
+
+- **Pantallas**: el encabezado de Hoy y de `/glucose`, y **solo ahí**. Boceto: `hoy-a-franja.html`, teléfonos 1 a 4, 8 y 9.
+- **Qué se observa**: el valor actual no dice nada de su nivel; la familia `glucose-*` hoy se usa solo dentro de los gráficos (#125).
+- **Por qué importa**: ley de Jakob (las apps de los sensores ya enseñaron el código: rojo bajo, amarillo y naranja alto); WCAG 1.4.1 (el color no puede ser la única forma de dar la información: acá el número la da igual, y el color la refuerza); 1.4.3 (contraste del texto: 4,5:1, o 3:1 para el texto grande, desde 18 pt o 14 pt en negrita).
+- **La propuesta**:
+  - **Los niveles** (una función nueva, `glucoseLevel(mgdl)`, junto a `isStaleReading` en `src/features/meals/glucose.ts`, con tests de los bordes 69, 70, 79, 80, 170, 171, 250 y 251; no es una cuenta de HC ni de dosis, así que no va en `src/domain/`):
+
+    | Nivel | Rango | Token del fondo | Claro | Oscuro | Para VoiceOver |
+    |---|---|---|---|---|---|
+    | Baja | menos de 70 | `glucose-level-low` | `#c62f2a` | `#c62f2a` | "debajo de 70" |
+    | Fuera de la franja | 70 a 79 y 171 a 250 | `glucose-level-out` | `#fbe3a6` | `#4a3500` | "debajo de 80" o "arriba de 170" |
+    | En la franja | 80 a 170 | `glucose-level-in` | `#d7ece6` | `#183a34` | "entre 80 y 170" |
+    | Muy alta | más de 250 | `glucose-level-very-high` | `#f8c79a` | `#5a2a10` | "arriba de 250" |
+    | Vieja o sin dato | más de 15 min, cargando, sin lecturas | `sunken` (ya existe) | `#f1ebe0` | `#120e11` | — |
+
+    Los cortes de 70, 80 y 170 son los del gráfico (#119 y la línea roja de UX-58). El de 250 es nuevo: es el naranja de Libre 3, y separa un alto de uno muy alto, que en la franja actual se ven igual. La baja es el **único fondo lleno**, con el texto en blanco (`on-glucose-level-low: #ffffff`); los demás son tintes claros con el texto en `ink`, así se leen bien al sol y la barra de estado (letras negras con `default`) se lee arriba de todos.
+  - **Contrastes** (calculados con la fórmula de WCAG sobre los hex de arriba):
+
+    | Fondo | Número | "mg/dL" y la hora | Íconos (ⓘ, engranaje) |
+    |---|---|---|---|
+    | `level-in` claro | `ink` 13,7:1 | `ink-soft` 5,8:1 | 5,8:1 |
+    | `level-out` claro | `ink` 13,4:1 | `ink-soft` 5,7:1 | 5,7:1 |
+    | `level-very-high` claro | `ink` 10,9:1 | `ink-soft` 4,6:1 | 4,6:1 |
+    | `level-low` (los dos modos) | blanco 5,5:1 | blanco 5,5:1 | 5,5:1; la barra de estado negra, 3,8:1 |
+    | `sunken` claro (vieja) | `ink-soft` 6,0:1 | `ink-soft` 6,0:1 | 6,0:1 |
+    | `level-in` oscuro | `ink` 10,7:1 | `ink-soft` 5,7:1 | 5,7:1 |
+    | `level-out` oscuro | `ink` 10,0:1 | `ink-soft` 5,4:1 | 5,4:1 |
+    | `level-very-high` oscuro | `ink` 10,2:1 | `ink-soft` 5,5:1 | 5,5:1 |
+    | `sunken` oscuro (vieja) | `ink-soft` 8,8:1 | `ink-soft` 8,8:1 | 8,8:1 |
+
+  - **VoiceOver**: el renglón se lee entero, con el nivel en palabras de datos, no de indicación: "Glucosa del sensor: 212 mg/dL, subiendo, hace 1 minuto, arriba de 170. No cambia la dosis."
+  - **Nunca en Comida** (ni en el renglón de la glucosa de Comida ni cerca de la dosis): ahí un fondo rojo o amarillo junto al número de la dosis puede leerse como "corregí la dosis", y la glucosa no entra al cálculo (regla 7).
+- **Prioridad**: Seguridad (el nivel a la vista, el dato viejo sin color) e Identidad. **Esfuerzo**: S (tokens en `index.css`, la función y sus tests). **Depende de**: nada. **Cambia**: **#125 y la convención de estilos de `CLAUDE.md`**: la familia de la glucosa se usa en los gráficos **y en el fondo del encabezado de Hoy y de `/glucose`** (`glucose-level-*`), nunca en Comida; también la escala cerrada de letras de #125 (UX-72) suma el tamaño `hero` de 72 px. **Decisión nueva**: los cuatro niveles y el corte de 250.
+
+### UX-81 — Los estados del encabezado
+
+- **Pantallas**: Hoy y `/glucose`. Capturas: `45-glucosa-sin-lecturas.png`. Boceto: `hoy-a-franja.html`, teléfonos 5, 7, 10 y 11.
+- **Por qué importa**: un color seguro sobre un dato viejo engaña (prevención de errores, heurística 5 de Nielsen; IEC 62366-1: que el estado de la información se vea).
+- **La propuesta**:
+  - **Lectura reciente con flecha**: UX-79.
+  - **Lectura vieja (más de 15 min)**: fondo `sunken`, número en `ink-soft`, sin flecha (queda "mg/dL" solo en su lugar), sin la hora a la derecha, y un renglón debajo del número: **"Hace 22 min · puede no ser la actual"** (`text-sm`, `ink-soft`, 8 px arriba). La franja crece 28. Tres señales a la vez (gris, sin flecha, el texto) para el caso en que el color podría mentir.
+  - **El sensor no responde, con lectura**: el valor sigue con su nivel y su color mientras la lectura tenga 15 min o menos, y debajo del número, en el mismo lugar que el renglón de la vieja: **"No se pudo actualizar."** (y, si corresponde, el texto de cuándo vuelve a probar, en el mismo renglón separado por " · "). Pasados los 15 min, es una lectura vieja con este renglón.
+  - **Sin lecturas, o error sin ninguna lectura**: franja `sunken`, baja (62 + 24 + 44 + 12 = 142), con **"Glucosa"** a 24 px (`font-display`, seminegrita) a la izquierda y el ⓘ y el engranaje a la derecha; sin selector (UX-74). El mensaje del error (el de `glucoseErrorMessage`) va en un renglón debajo de "Glucosa", en `text-sm`.
+  - **Sin sensor configurado**: como sin lecturas, con el texto de UX-84 en el panel.
+  - **Cargando**: franja `sunken` con una forma de carga de 136 × 56 en el lugar del número (la de `LoadingShapes`), el ⓘ, el engranaje y el selector; cuando llega el dato, el color entra con el fundido de UX-79. Si react-query ya tiene la última lectura, se muestra enseguida con su color (y su hora dice cuán vieja es).
+- **Prioridad**: Seguridad. **Esfuerzo**: M (con UX-79, en `GlucoseChartPage.tsx` y `LatestGlucose.tsx`). **Depende de**: UX-79 y UX-80. **Cambia**: spec §6.11 (dónde van los mensajes del sensor).
+
+### UX-82 — "Listo, guardada." flota abajo, sin correr el gráfico
+
+- **Pantallas**: Hoy después de guardar. Captura: `56-hoy-guardada-glucosa.png`. Boceto: `hoy-a-franja.html`, teléfono 6.
+- **Qué se observa**: el aviso se mete entre el renglón del valor y el selector y achica el gráfico 72 px; al cerrarlo, todo salta para arriba. Su ✕ queda arriba a la derecha, la zona más lejana del pulgar. Con la franja de UX-79 quedaría además partida en dos (el aviso adentro o afuera del color).
+- **Por qué importa**: nada empuja la pantalla (lo que aparece se apoya encima, no corre el contenido); la zona del pulgar (Hoober): lo que se toca, abajo.
+- **La propuesta**: el mismo aviso (los mismos textos, el ✓, la ✕ de 44 y el ámbar de la corrección), como una tarjeta que flota **12 px arriba de la barra de pestañas**, con 16 px a los lados, `rounded-card`, `shadow-level-2` y un borde de 1 px del color del aviso al 25 %. Entra subiendo 8 px con un fundido de 200 ms (`motion-safe:`) y se va al tocar la ✕, al instante. Tapa las horas del gráfico mientras está, y nada más se mueve. Sigue sin irse solo (UX-78), y el foco va al renglón del valor al cerrarlo.
+- **Prioridad**: Uso diario. **Esfuerzo**: S (`SavedMealNotice.tsx` y dónde se monta). **Depende de**: nada (va mejor con UX-79). **Cambia**: UX-59 y UX-78 en el lugar del aviso; spec §6.11 ("El aviso de una comida recién guardada").
+
+### UX-83 — La barra de estado: queda `default`, y el color va detrás
+
+- **Qué se observa**: `index.html` tiene `apple-mobile-web-app-status-bar-style` en `default`; con `viewport-fit=cover` la página ya se dibuja detrás de la barra (por eso se ve el papel difuminado en la captura).
+- **Por qué importa**: en iOS 26, `theme-color` no cambia la barra (lo reportan los foros de Apple y WebKit: el color sale del fondo de la página), y `black-translucent` es la forma de pantalla completa, pero con letras blancas siempre.
+- **La propuesta**: **dejar `default`** y no agregar `theme-color` para esto. Con `black-translucent` las letras de la barra serían blancas en todas las pantallas, invisibles sobre el papel claro de las otras diez; con `default` son negras en claro, y se leen sobre los tres tintes y sobre el rojo de la baja (3,8:1, más que el 3:1 de los elementos que no son texto). El color llega arriba porque la franja de UX-79 se dibuja hasta el borde de la pantalla; iOS 26 lo difumina, y un color plano difuminado se ve igual.
+- **Prioridad**: Pulido. **Esfuerzo**: S (nada que cambiar en `index.html`; es parte de UX-79). **Depende de**: UX-79. **Cambia**: nada.
+
+### UX-84 — Sin sensor configurado: decirlo y llevar a Configuración
+
+- **Qué se observa**: sin la glucosa configurada, Hoy muestra "Todavía no hay lecturas guardadas. Se guardan solas, aunque la app esté cerrada. Volvé en un rato." (spec §6.11): es falso, porque no van a llegar nunca, y no dice qué hacer.
+- **Por qué importa**: heurística 9 de Nielsen (decir qué pasa y cómo salir), y que la primera pantalla de la app no mienta.
+- **La propuesta**: en el panel, **"Todavía no conectaste tu sensor."** y debajo un botón secundario **"Conectarlo en Configuración"** que abre `/settings`. La franja, como sin lecturas (UX-81).
+- **Prioridad**: Uso diario. **Esfuerzo**: S. **Depende de**: nada. **Cambia**: spec §6.11 ("Sin la glucosa configurada, el gráfico muestra su estado sin lecturas").
+
+### Flujos
+
+| Tarea | Hoy | Con UX-79 a UX-82 |
+|---|---|---|
+| Abrir la app y saber cómo estoy | 0 toques; el número a 36 px y el nivel hay que buscarlo en el gráfico | 0 toques; el número a 72 px y el nivel en el color de la franja |
+| Guardar una comida y cerrar el aviso | La ✕ arriba a la derecha, fuera de la zona del pulgar; al cerrarla, el gráfico salta | La ✕ abajo a la derecha, en la zona del pulgar; nada salta |
+| Cambiar el período | 1 toque, igual | 1 toque, igual |
+
+### Lo que consideré y no recomiendo
+
+- **`black-translucent`**: letras blancas en todas las pantallas; obligaría a que todas tengan un fondo oscuro arriba.
+- **Una palabra visible del nivel** ("Alta", "Baja") al lado del número: el número ya lo dice, y la palabra suena a indicación; queda para VoiceOver.
+- **El número pegado a la curva** (una burbuja que sigue al punto de ahora): cambia de lugar con cada lectura y se pisa con los picos; un dato que se mira de reojo tiene que estar siempre en el mismo lugar.
+- **El color en el renglón de la glucosa de Comida**: ver UX-80.
+- **Widgets o actividades en vivo en la pantalla de bloqueo**: una web instalada en iOS no puede tenerlos.
+
+### A probar en el iPhone
+
+1. **El color detrás de la barra de estado** con el difuminado de iOS 26: que se vea como un color parejo hasta arriba. Si iOS pinta su propia franja encima, agregar el mismo color de fondo al `html` mientras se ve Hoy.
+2. **La barra de estado en modo oscuro** con `default`: que las letras sean blancas. Si salen negras, sobre los fondos oscuros no se leen: ahí la recomendación cambia a dejar la franja `sunken` hasta la zona segura en modo oscuro y el color solo desde el texto para abajo.
+3. **Al sol**: que el miel (`level-out`) y el naranja (`level-very-high`) se distingan. Si no, oscurecer el naranja a `#f4b483` (`ink` 9,4:1; ahí "mg/dL" y la hora pasan a `ink`, porque `ink-soft` queda en 4,0:1).
+4. **El aviso flotante** con el indicador de inicio y la barra de pestañas: que no se confunda con la barra ni tape la última hora del gráfico más de lo necesario.
+5. **Con letra agrandada**: que "hace 1 min" baje debajo del número y el número no cambie.
+6. **VoiceOver**: que lea el nivel ("arriba de 170") y "No cambia la dosis".
+
+### Fuentes
+
+- Libre 3, el fondo de arriba según la glucosa: https://www.freestyle.abbott/en-us/libre-living/understanding-glucose-levels.html y https://www.freestyle.abbott/uk-en/products/connected-care/freestyle-libre-3-app.html
+- Dexcom G7, los colores del círculo y la flecha: https://www.dexcom.com/en-ie/g7-support
+- Gluroo, valores y flechas por color: https://gluroo.com/blog/releases/gluroo-april-2025-new-release-bye-bye-status-tabs-menu-changes-insights-and-trends-cgm-arrow-colors-and-more/
+- Sugarmate: https://apps.apple.com/us/app/sugarmate/id1111093108
+- `apple-mobile-web-app-status-bar-style` y `theme-color` en iOS: https://firt.dev/notes/pwa-ios/ y https://developer.apple.com/forums/thread/801239
+- WCAG 2.2 (1.4.1, 1.4.3, 1.4.11 y la definición de texto grande): https://www.w3.org/TR/WCAG22/
+- Heurísticas de Nielsen: https://www.nngroup.com/articles/ten-usability-heuristics/
+- Ley de Jakob: https://lawsofux.com/jakobs-law/
+
+### Lo que eligió el usuario (rediseño del encabezado)
+
+El usuario eligió el **concepto A, la franja de color** (2026-11-29), con las propuestas que lo forman: UX-79 a UX-84. Se implementan en una tanda nueva, en su propia sesión. Sobre la presentación, pidió que las próximas hablen como a un gerente o CEO (lo que gana el usuario y el producto), sin px, colores en hex ni tokens en lo que él lee; eso quedó en la definición del `ux-designer`.

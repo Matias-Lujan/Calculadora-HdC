@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hoy · Concepto B: toda la pantalla teñida</title>
+<script src="hoy-base.js"></script>
+<style>
+  /* Como Clima de Apple: el color del nivel tiñe toda la pantalla, de
+     arriba (lleno) hacia abajo (papel). El gráfico va sin panel, sobre el
+     color. */
+  .sky{flex:1;display:flex;flex-direction:column;transition:background .8s ease}
+  .top{padding:86px 16px 0;display:grid;grid-template-columns:auto auto 1fr;column-gap:12px}
+  .top .num{font-size:104px;letter-spacing:-.04em}
+  .unitcol{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:10px 0 12px}
+  .unit{font-size:15px;line-height:20px;font-weight:500}
+  .icons{display:flex;justify-content:flex-end;margin:-8px -10px 0 0}
+  .ago{padding:4px 16px 0;font-size:17px;line-height:24px}
+  .chips{display:flex;gap:4px;padding:12px 12px 0}
+  .chip{height:44px;padding:0 14px;border-radius:22px;display:flex;align-items:center;font-size:15px;font-weight:500}
+  .chip.on{font-weight:600}
+  .plot{flex:1;display:flex;align-items:flex-end;overflow:hidden}
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>Concepto B · Toda la pantalla teñida</h1>
+  <p>El nivel no está en una franja sino en el aire de toda la pantalla, como el cielo de Clima: el color arriba es lleno y se funde con el papel hacia la barra de pestañas. El número sube a 104 px y no hay paneles: el gráfico se dibuja directo sobre el color, con la franja de 80 a 170 en blanco translúcido. El selector pasa a ser una fila de píldoras alineada a la izquierda. Cuando el nivel cambia, el cielo cambia de color en 800 ms.</p>
+  <p>Lo que arriesga: la curva y la franja cambian de contraste según el fondo, y una baja tiñe de rojo media pantalla (alarma visual mientras dure).</p>
+</div>
+<div class="frames" id="frames"></div>
+<script>
+  function sky(st, dark) {
+    const lv = B.level(st.v)
+    const c = `var(--glucose-level-${lv})`
+    const onLow = lv === 'low'
+    const fg = onLow ? '#fff' : 'var(--ink)'
+    const soft = onLow ? '#fff' : 'var(--ink-soft)'
+    const stop = onLow ? '38%' : '30%'
+    const bg = `linear-gradient(180deg, ${c} 0, ${c} ${stop}, var(--paper) 92%)`
+    const translucent = dark ? 'rgb(255 255 255 / .08)' : 'rgb(255 255 255 / .5)'
+    return (
+      `<div class="sky" style="background:${bg};color:${fg}">` +
+      `<div class="top"><span class="num">${st.v}</span>` +
+      `<span class="unitcol">${B.icon(st.trend, 40, 2.5)}<span class="unit" style="color:${soft}">mg/dL</span></span>` +
+      `<span class="icons" style="color:${soft}"><span class="ib">${B.icon('info')}</span><span class="ib">${B.icon('gear')}</span></span></div>` +
+      `<p class="ago" style="color:${soft}">hace 1 min</p>` +
+      `<div class="chips">${['6 h', '12 h', '24 h', 'Día'].map((p) => `<span class="chip ${p === '24 h' ? 'on' : ''}" style="${p === '24 h' ? `background:var(--surface);color:var(--ink)` : `color:${soft}`}">${p}</span>`).join('')}</div>` +
+      `<div class="plot">${B.chart(st.vals, {
+        h: 470,
+        band: translucent,
+        grid: dark ? 'rgb(255 255 255 / .08)' : 'rgb(34 27 31 / .08)',
+        ring: 'transparent',
+        markFill: 'var(--surface)',
+      })}</div></div>`
+    )
+  }
+  const S = B.states
+  document.getElementById('frames').innerHTML = [
+    B.frame(sky(S.in), '<b>1 · En la franja (124)</b>Número de 104 px. Sin panel blanco: el gráfico es parte del cielo.'),
+    B.frame(sky(S.high), '<b>2 · Fuera de la franja (212)</b>Miel. La franja verde agua del gráfico pasa a blanco translúcido para no pelear con el fondo.'),
+    B.frame(sky(S.low), '<b>3 · Baja (62)</b>Rojo lleno arriba, fundido hacia abajo. Imposible de pasar por alto; también cansa si dura.'),
+    B.frame(sky(S.in, true), '<b>4 · Oscuro, en la franja</b>El cielo verde agua profundo se funde con el papel oscuro.', true),
+  ].join('')
+</script>
+</body>
+</html>
