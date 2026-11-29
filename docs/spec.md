@@ -1081,7 +1081,9 @@ CLAUDE.md                 # reglas, convenciones y flujo de trabajo
 README.md
 docs/
   spec.md                 # qué hace la app (este documento)
-  plan.md                 # etapas, estado y criterios de "terminada"
+  plan.md                 # estado y mejoras en curso o pendientes
+  historia.md             # etapas del MVP y mejoras terminadas
+  prod.md                 # cómo se llevan los cambios a prod
   notas/                  # resultados de pruebas (gemini-probe.md)
 src/
   domain/dose/            # cálculo puro, formato y conversión de lo tipeado + tests

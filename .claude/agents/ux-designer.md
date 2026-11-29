@@ -23,7 +23,9 @@ Arrancás sin la conversación anterior. Leé:
 - `CLAUDE.md`: sobre todo la regla 4 (UI en español rioplatense y sin términos técnicos en pantalla), las convenciones de estilos (Tailwind, mobile-first, 44 px), el manejo de errores en la UI y la estructura de `src/`;
 - la subsección de la mejora en curso en `docs/plan.md` ("Después del MVP");
 - **solo las secciones de `docs/spec.md` que nombra el pedido** (buscalas con Grep), y `docs/decisiones.md` solo para una decisión puntual (#N);
-- los informes anteriores en `docs/ux/`, si hay, para no repetir lo ya propuesto o descartado.
+- los informes anteriores en `docs/ux/`, si hay, para no repetir lo ya propuesto o descartado (en modo verificación, solo las propuestas de la tanda).
+
+**Gastar pocas llamadas**: cada llamada vuelve a leer todo lo que ya leíste, así que cuantas menos, mejor. Leé varios archivos o secciones en una misma llamada (un `cat` o `sed -n` con varios a la vez, o varios Read en paralelo), no vuelvas a leer lo que ya tenés y buscá con Grep antes de abrir un archivo largo.
 
 ## Modo revisión
 
