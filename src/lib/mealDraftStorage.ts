@@ -1,5 +1,5 @@
-// The meal being entered on Inicio, kept in sessionStorage while the app is
-// open (spec §6.6, §14 #61): leaving Inicio and coming back does not lose
+// The meal being entered in Comida, kept in sessionStorage while the app is
+// open (spec §6.6, §14 #61): leaving Comida and coming back does not lose
 // it, and closing the app for good starts empty. It lives in lib because it
 // is cleared on every sign-out (queryClient.ts), so another account on the
 // same device never sees the previous one's meal. The meals feature
@@ -22,9 +22,9 @@ export function readMealDraft(): unknown {
 }
 
 /**
- * Whether there is a meal in progress, for the dot on Inicio in the bar
+ * Whether there is a meal in progress, for the dot on Comida in the bar
  * (UX-20): a stored draft with at least one item. Only its shape is looked
- * at; the meals feature validates the rest when Inicio reads it.
+ * at; the meals feature validates the rest when Comida reads it.
  */
 export function hasMealDraft(): boolean {
   const draft = readMealDraft()
@@ -38,7 +38,7 @@ export function writeMealDraft(draft: unknown): void {
   try {
     sessionStorage.setItem(MEAL_DRAFT_KEY, JSON.stringify(draft))
   } catch {
-    // Not kept: the meal stays in the form while Inicio is open.
+    // Not kept: the meal stays in the form while Comida is open.
   }
 }
 

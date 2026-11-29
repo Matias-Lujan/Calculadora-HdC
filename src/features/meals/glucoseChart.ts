@@ -1,5 +1,5 @@
-// The drawing of the glucose chart (spec §6.10) and of the small curve of
-// Inicio (spec §6.9), also the one of a meal (UX-56): which readings and
+// The drawing of the glucose chart (spec §6.10), also the one of the card
+// of Hoy (UX-54) and the one of a meal (UX-56): which readings and
 // meals go in, where each one goes, how the marks of the meals go together,
 // which hours and guides are labeled and which reading is under the finger.
 // Only drawing, not a calculation: the glucose never goes into the dose
@@ -21,8 +21,8 @@ export const CHART_PERIODS_MS = [
   CHART_WINDOW_MS,
 ] as const
 
-/** The window of the small curve of Inicio (UX-35). */
-export const SPARKLINE_WINDOW_MS = 3 * HOUR_MS
+/** The window of the chart of the card of Hoy (UX-54). */
+export const TODAY_WINDOW_MS = 6 * HOUR_MS
 
 /**
  * More than this between two readings cuts the line: the sensor gives one
@@ -86,7 +86,7 @@ export function chartPoints(
 }
 
 /**
- * The saved readings plus the live one of Inicio, only if it is newer than
+ * The saved readings plus the live one of the sensor, only if it is newer than
  * the last saved one and inside the 24 hours: the saved ones come every
  * ~15 min, the live one fills the end of the line.
  */
@@ -277,13 +277,15 @@ export function chartTop(points: readonly ChartPoint[]): number {
 }
 
 /**
- * The horizontal guides (UX-30, UX-44): from 100 up to the top, every 50.
- * None at 50: the bottom of the scale is 40, so it would be a second line
- * glued to the axis, and the 70 of the band already marks that zone.
+ * The horizontal guides (UX-30, UX-44): from 100 up to the top, every 50
+ * (every 100 in the small chart of Hoy, UX-54, where the ones of 50 are too
+ * close). None at 50: the bottom of the scale is 40, so it would be a
+ * second line glued to the axis, and the 70 of the band already marks that
+ * zone.
  */
-export function chartGuides(top: number): number[] {
+export function chartGuides(top: number, step = 50): number[] {
   const guides: number[] = []
-  for (let mgdl = 100; mgdl <= top; mgdl += 50) guides.push(mgdl)
+  for (let mgdl = 100; mgdl <= top; mgdl += step) guides.push(mgdl)
   return guides
 }
 
@@ -314,7 +316,7 @@ export function chartTime(
 /**
  * Where a value goes up and down: `height` at the bottom of the scale and 0
  * at the top (SVG grows downwards). A value below the bottom stays on it.
- * The bottom is CHART_BOTTOM_MGDL, except on the small curve of Inicio.
+ * The bottom is CHART_BOTTOM_MGDL unless another one is given.
  */
 export function chartY(
   mgdl: number,
@@ -324,22 +326,6 @@ export function chartY(
 ): number {
   const clamped = Math.max(bottom, mgdl)
   return height - ((clamped - bottom) / (top - bottom)) * height
-}
-
-/**
- * The scale of the small curve of Inicio (UX-35): in 40 px, the scale of
- * the chart (40 to 300) leaves the line almost flat, so it goes from a bit
- * under the lowest to a bit over the highest, always with the whole band.
- */
-export function sparklineScale(points: readonly ChartPoint[]): {
-  bottom: number
-  top: number
-} {
-  const values = points.map((point) => point.mgdl)
-  return {
-    bottom: Math.min(BAND_LOW_MGDL, ...values) - 10,
-    top: Math.max(BAND_HIGH_MGDL, ...values) + 10,
-  }
 }
 
 /**

@@ -33,7 +33,7 @@ export const mealsKeys = {
   all: ['meals'] as const,
   list: ['meals', 'list'] as const,
   detail: (id: string) => ['meals', 'detail', id] as const,
-  // The last meals, for the shortcuts of an empty Inicio (spec §6.6).
+  // The last meals, for the shortcuts of an empty Comida (spec §6.6).
   recent: ['meals', 'recent'] as const,
   // The meals of the last 24 hours, for the marks of the glucose chart
   // (spec §6.10, UX-57): saving or deleting a meal reads them again. It is
@@ -63,15 +63,15 @@ export function useReferenceFoods() {
   return useQuery(referenceFoodsOptions)
 }
 
-// No optimistic updates (CLAUDE.md): "Comida guardada." is shown only when
+// No optimistic updates (CLAUDE.md): "Listo, guardada." is shown only when
 // the server confirms. A 401 is handled by the global MutationCache. Saving
 // can copy reference table foods to the catalog (spec §6.2), so the catalog
 // list is read again too. The meal kept while the app is open is cleared
-// here, and not only by the form: this runs even if the user left Inicio
+// here, and not only by the form: this runs even if the user left Comida
 // while saving, so a saved meal is never restored (spec §6.6, §14 #61).
 // It also saves a correction (saveMeal): the corrected meal leaves the
-// history and the shortcuts of Inicio with the same invalidation.
-// Its key lets an Inicio opened while a save of its meal is in progress
+// history and the shortcuts of Comida with the same invalidation.
+// Its key lets a Comida opened while a save of its meal is in progress
 // find it (useOtherMealSave).
 export function useCreateMeal() {
   const queryClient = useQueryClient()
@@ -131,7 +131,7 @@ export function useMeal(id: string) {
 // too (otherwise, going back would show it until the list is read again),
 // and the list is read again. The detail being shown is not invalidated: it
 // would show "No encontramos esta comida." before navigating to the list.
-// The shortcuts of Inicio and the marks of the glucose chart are read
+// The shortcuts of Comida and the marks of the glucose chart are read
 // again too.
 export function useDeleteMeal() {
   const queryClient = useQueryClient()
@@ -161,7 +161,7 @@ export type MealSaveSnapshot = Pick<
 >
 
 /**
- * A save of the meal in progress that another Inicio started (spec §6.6,
+ * A save of the meal in progress that another Comida started (spec §6.6,
  * §14 #85): pending, done (with what was saved and its result), or none.
  */
 export type OtherMealSave =
@@ -171,7 +171,7 @@ export type OtherMealSave =
 
 /**
  * Among the saves of the cache, the ones of the meal with `clientKey` that
- * started before this Inicio opened (`mountedAt`; its own saves start after
+ * started before this Comida opened (`mountedAt`; its own saves start after
  * it). One that ended well wins: the meal is saved. Failed ones count as
  * none, so the meal stays to retry.
  */
@@ -199,7 +199,7 @@ export function otherMealSave(
 }
 
 /**
- * The save of the meal in progress started by an Inicio that is no longer
+ * The save of the meal in progress started by a Comida that is no longer
  * open (the user left while it was saving and came back, spec §6.6): the
  * form shows it as saving and, when it ends well, empties as after its own
  * save.
@@ -224,18 +224,28 @@ export function useOtherMealSave(
   return otherMealSave(saves, clientKey, mountedAt)
 }
 
+/**
+ * Whether a save of the meal in progress (its key, `clientKey`) is still
+ * going, wherever it started (UX-54): Hoy says "Guardando…" instead of
+ * offering to go on with it. False without a meal in progress.
+ */
+export function useMealSavePending(clientKey: string | null): boolean {
+  const save = useOtherMealSave(clientKey ?? '', Number.POSITIVE_INFINITY)
+  return clientKey !== null && save?.status === 'pending'
+}
+
 export const glucoseKeys = {
   // The last reading of the sensor (spec §6.9). Outside mealsKeys.all:
   // saving a meal does not change it.
   latest: ['glucose', 'latest'] as const,
   // The saved readings of the last 24 hours, for the chart and the small
-  // curve of the glucose card on Home (spec §6.9 and §6.10).
+  // chart of the card of Hoy (spec §6.9 and §6.10).
   day: ['glucose', 'day'] as const,
   // The saved readings of the window of a meal (UX-56), by its time.
   meal: (eatenAt: string) => ['glucose', 'meal', eatenAt] as const,
 }
 
-/** How often the glucose is read again while Inicio is in sight. */
+/** How often the glucose is read again while Hoy or Comida is in sight. */
 export const GLUCOSE_REFETCH_MS = 60_000
 
 /**
@@ -270,12 +280,12 @@ export function useLatestGlucose({ live = true }: { live?: boolean } = {}) {
   })
 }
 
-/** How often the saved readings are read again while Home or the chart is in sight. */
+/** How often the saved readings are read again while Hoy or the chart is in sight. */
 export const GLUCOSE_DAY_REFETCH_MS = 5 * 60_000
 
 /**
  * The saved readings of the last 24 hours (spec §6.9 and §6.10), used by the
- * chart and by the small curve on Home (also for a user without glucose: it
+ * chart and by the card of Hoy (also for a user without glucose: it
  * comes back empty). Read again every 5 min while either is in sight and
  * when going back to it
  * (refetchOnWindowFocus, on by default): they are saved every 15 min at

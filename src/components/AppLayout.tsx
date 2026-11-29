@@ -1,12 +1,14 @@
-import { Apple, History, Settings, Utensils } from 'lucide-react'
-import { NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router'
+import { Apple, History, Sun, Utensils } from 'lucide-react'
+import { Link, Outlet, ScrollRestoration, useLocation } from 'react-router'
+import { markedTab, type TabPath } from '../lib/appTabs.ts'
 import { hasMealDraft } from '../lib/mealDraftStorage.ts'
 
-const sections = [
-  { to: '/', label: 'Inicio', Icon: Utensils },
-  { to: '/foods', label: 'Alimentos', Icon: Apple },
+// The four tabs (UX-53). Configuración is not one: it opens from Hoy.
+const sections: { to: TabPath; label: string; Icon: typeof Sun }[] = [
+  { to: '/', label: 'Hoy', Icon: Sun },
+  { to: '/meal', label: 'Comida', Icon: Utensils },
   { to: '/history', label: 'Historial', Icon: History },
-  { to: '/settings', label: 'Configuración', Icon: Settings },
+  { to: '/foods', label: 'Alimentos', Icon: Apple },
 ]
 
 /** The bar at the bottom: a screen over everything makes it inert. */
@@ -14,15 +16,16 @@ export const APP_NAV_ID = 'app-nav'
 
 export function AppLayout() {
   // Read again on every navigation (this layout renders again when the
-  // location changes): leaving Inicio, the meal it kept is already stored.
-  const { pathname } = useLocation()
-  // The dot on Inicio (UX-20): a meal left half entered. Not on Inicio
-  // itself, where the meal is in sight.
-  const mealInProgress = pathname !== '/' && hasMealDraft()
-  // The chart of the glucose opens from Inicio and goes back to it, so
-  // Inicio stays marked there (UX-40), as a detail marks its tab.
-  const marked = (to: string, isActive: boolean) =>
-    isActive || (to === '/' && pathname.startsWith('/glucose'))
+  // location changes): leaving Comida, the meal it kept is already stored.
+  const { pathname, state } = useLocation()
+  // The dot on Comida (UX-20, UX-53): a meal left half entered. Not on
+  // Comida itself, where the meal is in sight.
+  const mealInProgress = pathname !== '/meal' && hasMealDraft()
+  // A screen that is not a tab marks the one it was opened from (UX-53):
+  // Configuración and the chart, Hoy (or Comida); a meal opened from Hoy,
+  // Hoy.
+  const markedPath = markedTab(pathname, state)
+  const marked = (to: TabPath) => to === markedPath
 
   return (
     <>
@@ -42,39 +45,33 @@ export function AppLayout() {
         <ul className="mx-auto flex max-w-md">
           {sections.map(({ to, label, Icon }) => (
             <li key={to} className="min-w-0 flex-1">
-              <NavLink
+              {/* A Link, not a NavLink: what is marked is not only the path
+                  (markedTab), and aria-current has to follow it. */}
+              <Link
                 to={to}
-                end={to === '/'}
-                className={({ isActive }) =>
-                  `flex min-h-16 flex-col items-center justify-center gap-0.5 px-1 text-2xs font-medium ${
-                    marked(to, isActive) ? 'text-ink' : 'text-ink-soft'
-                  }`
-                }
+                aria-current={marked(to) ? 'page' : undefined}
+                className={`flex min-h-16 flex-col items-center justify-center gap-0.5 px-1 text-2xs font-medium ${
+                  marked(to) ? 'text-ink' : 'text-ink-soft'
+                }`}
               >
-                {({ isActive }) => (
-                  <>
+                <span
+                  className={`relative flex h-8 w-14 items-center justify-center rounded-full motion-safe:transition-colors motion-safe:duration-200 ${
+                    marked(to) ? 'bg-accent-soft text-accent' : ''
+                  }`}
+                >
+                  <Icon aria-hidden="true" className="size-6" />
+                  {to === '/meal' && mealInProgress && (
                     <span
-                      className={`relative flex h-8 w-14 items-center justify-center rounded-full motion-safe:transition-colors motion-safe:duration-200 ${
-                        marked(to, isActive) ? 'bg-accent-soft text-accent' : ''
-                      }`}
-                    >
-                      <Icon aria-hidden="true" className="size-6" />
-                      {to === '/' && mealInProgress && (
-                        <span
-                          aria-hidden="true"
-                          className="absolute top-0.5 right-3 size-2.5 rounded-full bg-accent ring-2 ring-surface"
-                        />
-                      )}
-                    </span>
-                    <span className="max-w-full truncate">{label}</span>
-                    {to === '/' && mealInProgress && (
-                      <span className="sr-only">
-                        , con una comida sin guardar
-                      </span>
-                    )}
-                  </>
+                      aria-hidden="true"
+                      className="absolute top-0.5 right-3 size-2.5 rounded-full bg-accent ring-2 ring-surface"
+                    />
+                  )}
+                </span>
+                <span className="max-w-full truncate">{label}</span>
+                {to === '/meal' && mealInProgress && (
+                  <span className="sr-only">, con una comida sin guardar</span>
                 )}
-              </NavLink>
+              </Link>
             </li>
           ))}
         </ul>

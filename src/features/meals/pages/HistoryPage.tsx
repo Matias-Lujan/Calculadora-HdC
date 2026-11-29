@@ -45,7 +45,7 @@ export function HistoryPage() {
       {days !== undefined ? (
         days.length === 0 ? (
           <p>
-            Acá van a aparecer tus comidas. La primera se carga desde Inicio.
+            Acá van a aparecer tus comidas. La primera se carga desde Comida.
           </p>
         ) : (
           <>

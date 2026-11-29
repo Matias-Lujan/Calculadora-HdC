@@ -1,6 +1,9 @@
+import { ChevronLeft } from 'lucide-react'
+import { Link } from 'react-router'
 import { LoadingShapes } from '../../../components/LoadingShapes.tsx'
 import { Notice } from '../../../components/Notice.tsx'
 import {
+  backLink,
   button,
   card,
   cardTitle,
@@ -14,13 +17,20 @@ import { useSettings } from '../../../lib/settings.ts'
 import { SettingsForm } from '../components/SettingsForm.tsx'
 import { useSignOut } from '../queries.ts'
 
+/** Configuración (`/settings`, spec §6.8): opens from Hoy (UX-53, UX-71). */
 export function SettingsPage() {
   const settings = useSettings()
   const signOut = useSignOut()
 
   return (
     <section className="flex flex-col gap-6">
-      <h1 className={pageTitle}>Configuración</h1>
+      <div className="flex flex-col gap-4">
+        <Link to="/" className={backLink}>
+          <ChevronLeft aria-hidden="true" className="shrink-0" />
+          Hoy
+        </Link>
+        <h1 className={pageTitle}>Configuración</h1>
+      </div>
 
       {/* With data, the form stays even if a later refetch fails, so what
           the user is editing is not lost. The data takes the row of each
