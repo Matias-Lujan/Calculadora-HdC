@@ -882,6 +882,22 @@ function buildStates(
       .waitFor()
   }
 
+  // The most recent meal of today, as todayMeal, but its time can be moved
+  // to yesterday (fakeMealGlucose); "Glucosa antes y después" on top.
+  const openMealGlucose = async (page: Page) => {
+    await go(page, '/history')
+    await openDay(page, /^Hoy\b/)
+    await page.locator('a[href^="/history/"]').first().click()
+    const title = page.getByRole('heading', {
+      name: 'Glucosa antes y después',
+    })
+    await title.waitFor()
+    await settle(page)
+    await title.evaluate((element) =>
+      element.scrollIntoView({ block: 'start' }),
+    )
+  }
+
   const breadQuery = firstWord(foods.bread?.name ?? 'pan').toLowerCase()
 
   // Cooked grams of a food that, alone, give more than the dose alert with
@@ -1520,7 +1536,223 @@ function buildStates(
         await openInfo(page)
       },
     },
+
+    // --- Added in tanda 3 of M11 (UX-56 and UX-57), at the end so the
+    // numbers above do not move. The most recent meal of today, with its
+    // time moved and invented readings, in the browser only (nothing is
+    // saved). ---
+    {
+      name: 'comida-glucosa-reciente',
+      description:
+        'Detalle de una comida de hace 1 h 40 min (hora cambiada en el navegador) con «Glucosa antes y después»: la línea hasta la última lectura con el punto de ahora, el resto de las 4 horas con la franja y sin línea, «Al comer» y «Más alta», y «Se completa a las…» (lecturas inventadas).',
+      run: async (page) => {
+        await fakeMealGlucose(page, { minutesAgo: 100 })
+        await openMealGlucose(page)
+      },
+    },
+    {
+      name: 'comida-glucosa-completa',
+      description:
+        'Detalle de una comida de hace 6 horas con «Glucosa antes y después» completa: de 1 h antes a 4 h después, la línea continua de esta comida, la marca de otra comida de esas horas (se toca y la abre), una bajada debajo de 70 en rojo y, debajo, «Al comer», «Más alta» y «● Más baja» (lecturas inventadas).',
+      run: async (page) => {
+        await fakeMealGlucose(page, {
+          minutesAgo: 360,
+          low: true,
+          otherMeal: true,
+        })
+        await openMealGlucose(page)
+      },
+    },
+    {
+      name: 'comida-glucosa-hueco',
+      description:
+        'Detalle de una comida de hace 6 horas con un hueco de casi una hora sin lecturas: la línea cortada y la punteada fina del hueco, y «Faltan lecturas entre las … y las …» (lecturas inventadas).',
+      run: async (page) => {
+        await fakeMealGlucose(page, { minutesAgo: 360, gap: [65, 125] })
+        await openMealGlucose(page)
+      },
+    },
+    {
+      name: 'comida-glucosa-sin-lecturas',
+      description:
+        'Detalle de una comida de hace 6 horas sin lecturas guardadas (con la glucosa configurada): la tarjeta con su alto y «No hay lecturas guardadas de esta comida.».',
+      run: async (page) => {
+        await fakeMealGlucose(page, { minutesAgo: 360, none: true })
+        await openMealGlucose(page)
+      },
+    },
+    {
+      name: 'glucosa-comidas-juntas',
+      description:
+        'Gráfico de la glucosa de 24 horas con dos comidas a 20 minutos y una aparte (comidas y lecturas inventadas, en el navegador): las dos juntas en una marca con «2», abierta, con el globo de una fila por comida («13:05 · Milanesa, Puré ›»); la otra, con sus cubiertos (UX-57).',
+      run: async (page) => {
+        await fakeGlucose(page)
+        await fakeDayMeals(page)
+        await go(page, '/glucose')
+        await page
+          .getByRole('slider', { name: 'Lecturas de glucosa' })
+          .waitFor()
+        await page.getByRole('button', { name: /^2 comidas: / }).click()
+        await page.locator('[popover]:popover-open').waitFor()
+      },
+    },
   ]
+}
+
+// The meals of the glucose charts (UX-56, UX-57): the requests of the
+// detail of a meal and of the marks, answered or changed in the browser.
+const MEALS_ROUTE = '**/rest/v1/meals?*'
+
+// The marks read `id, eaten_at, meal_items!inner(position, food_name)`;
+// the other reads of meals ask for more columns.
+const isMarksRequest = (url: URL) =>
+  (url.searchParams.get('select') ?? '').startsWith('id,eaten_at,meal_items')
+
+// Invented ids of invented meals: tapping their marks finds nothing.
+const FAKE_MEAL_IDS = [
+  '00000000-0000-4000-8000-00000000f001',
+  '00000000-0000-4000-8000-00000000f002',
+  '00000000-0000-4000-8000-00000000f003',
+]
+
+type FakeMealGlucose = {
+  /** How long ago the meal was eaten. */
+  minutesAgo: number
+  /** A dip under 70 about 3 h 20 min after the meal. */
+  low?: boolean
+  /** Minutes after the meal without readings. */
+  gap?: [number, number]
+  /** No readings at all. */
+  none?: boolean
+  /** Another meal 2 h 30 min after, with its own mark. */
+  otherMeal?: boolean
+}
+
+// The detail opened next (todayMeal) gets its time moved to `minutesAgo`,
+// the marks around it are that meal (and maybe another one), and the
+// readings are one every 15 min from 1 hour before up to 4 hours after or
+// now, invented. glucose-latest answers the last one.
+async function fakeMealGlucose(
+  page: Page,
+  {
+    minutesAgo,
+    low = false,
+    gap,
+    none = false,
+    otherMeal = false,
+  }: FakeMealGlucose,
+): Promise<void> {
+  await realGlucose(page)
+  await page.unroute(MEALS_ROUTE)
+  const eaten = Date.now() - minutesAgo * 60_000
+  const eatenAt = new Date(eaten).toISOString()
+  let names: { position: number; food_name: string }[] = []
+  let mealId: string | null = null
+
+  await page.route(MEALS_ROUTE, async (route) => {
+    const url = new URL(route.request().url())
+    if (url.searchParams.has('id')) {
+      // The detail: the real meal, eaten `minutesAgo` ago. maybeSingle()
+      // asks for an array in a GET and picks the row in the client.
+      const response = await route.fetch()
+      const body: unknown = await response.json()
+      const row: unknown = Array.isArray(body) ? body[0] : body
+      if (typeof row === 'object' && row !== null && 'id' in row) {
+        const meal = row as {
+          id: string
+          eaten_at: string
+          meal_items: { position: number; food_name: string }[]
+        }
+        meal.eaten_at = eatenAt
+        mealId = meal.id
+        names = meal.meal_items.map(({ position, food_name }) => ({
+          position,
+          food_name,
+        }))
+      }
+      await route.fulfill({ response, json: body })
+      return
+    }
+    if (isMarksRequest(url) && mealId !== null) {
+      const marks = [{ id: mealId, eaten_at: eatenAt, meal_items: names }]
+      if (otherMeal) {
+        marks.push({
+          id: FAKE_MEAL_IDS[0] ?? '',
+          eaten_at: new Date(eaten + 150 * 60_000).toISOString(),
+          meal_items: [{ position: 0, food_name: 'Yogur con granola' }],
+        })
+      }
+      await route.fulfill({ json: marks })
+      return
+    }
+    await route.fallback()
+  })
+
+  const readings: { measured_at: string; mgdl: number }[] = []
+  const last = Math.min(240, minutesAgo - 3)
+  for (let minute = -60; !none && minute <= last; minute += 15) {
+    if (gap !== undefined && minute > gap[0] && minute < gap[1]) continue
+    const rise = 85 * Math.exp(-(((minute - 70) / 45) ** 2))
+    const dip = low ? 55 * Math.exp(-(((minute - 200) / 18) ** 2)) : 0
+    readings.push({
+      measured_at: new Date(eaten + minute * 60_000).toISOString(),
+      mgdl: Math.round(108 + rise - dip + 4 * Math.sin(minute / 11)),
+    })
+  }
+  const latest = readings.at(-1)
+  await page.route(LATEST_GLUCOSE_ROUTE, (route) =>
+    route.fulfill({
+      json: {
+        ok: true,
+        reading:
+          latest === undefined
+            ? null
+            : {
+                mgdl: latest.mgdl,
+                trend: 'steady',
+                measured_at: latest.measured_at,
+              },
+      },
+    }),
+  )
+  await page.route(SAVED_GLUCOSE_ROUTE, (route) =>
+    route.fulfill({ json: readings }),
+  )
+}
+
+// The marks of the 24-hour chart: two meals 20 minutes apart about 14
+// hours ago (one mark with "2") and one about 4 hours ago.
+async function fakeDayMeals(page: Page): Promise<void> {
+  await page.unroute(MEALS_ROUTE)
+  const at = (minutesAgo: number) =>
+    new Date(Date.now() - minutesAgo * 60_000).toISOString()
+  const meals = [
+    {
+      id: FAKE_MEAL_IDS[0] ?? '',
+      eaten_at: at(14 * 60),
+      meal_items: [
+        { position: 0, food_name: 'Milanesa' },
+        { position: 1, food_name: 'Puré' },
+      ],
+    },
+    {
+      id: FAKE_MEAL_IDS[1] ?? '',
+      eaten_at: at(14 * 60 - 20),
+      meal_items: [{ position: 0, food_name: 'Flan' }],
+    },
+    {
+      id: FAKE_MEAL_IDS[2] ?? '',
+      eaten_at: at(4 * 60),
+      meal_items: [{ position: 0, food_name: 'Yogur con granola' }],
+    },
+  ]
+  await page.route(MEALS_ROUTE, async (route) => {
+    if (isMarksRequest(new URL(route.request().url()))) {
+      await route.fulfill({ json: meals })
+      return
+    }
+    await route.fallback()
+  })
 }
 
 // The glucose of the demo user, which has no sensor, answered in the

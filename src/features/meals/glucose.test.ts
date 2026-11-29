@@ -4,6 +4,11 @@ import {
   glucoseAgoText,
   glucoseRetryText,
   isStaleReading,
+  mealGlucoseCompletesText,
+  mealGroupLabel,
+  mealMarkLabel,
+  mealMarkText,
+  missingReadingsText,
   minutesSince,
   trendLabel,
 } from './glucose.ts'
@@ -88,5 +93,55 @@ describe('glucoseRetryText', () => {
 
   it('una fecha rota no da texto', () => {
     expect(glucoseRetryText('no es fecha')).toBeNull()
+  })
+})
+
+// "Glucosa antes y después" and the marks of the meals (UX-56, UX-57).
+// 16:05 UTC is 13:05 in Argentina.
+describe('the texts of the glucose of a meal', () => {
+  const MEAL = Date.parse('2026-11-27T16:05:00.000Z')
+  const MINUTE = 60_000
+
+  it('when it is complete', () => {
+    expect(mealGlucoseCompletesText(MEAL + 240 * MINUTE)).toBe(
+      'Se completa a las 17:05.',
+    )
+  })
+
+  it('the stretches without readings: none, one or more', () => {
+    expect(missingReadingsText([])).toBeNull()
+    expect(
+      missingReadingsText([
+        { from: MEAL + 65 * MINUTE, to: MEAL + 115 * MINUTE, open: false },
+      ]),
+    ).toBe('Faltan lecturas entre las 14:10 y las 15:00.')
+    expect(
+      missingReadingsText([
+        { from: MEAL + 90 * MINUTE, to: MEAL + 150 * MINUTE, open: true },
+      ]),
+    ).toBe('Faltan lecturas desde las 14:35.')
+    expect(
+      missingReadingsText([
+        { from: MEAL, to: MEAL + 40 * MINUTE, open: false },
+        { from: MEAL + 60 * MINUTE, to: MEAL + 100 * MINUTE, open: false },
+        { from: MEAL + 120 * MINUTE, to: MEAL + 160 * MINUTE, open: false },
+      ]),
+    ).toBe('Faltan lecturas en 3 tramos.')
+  })
+
+  it('a mark: its time and its foods, without carbs nor doses', () => {
+    expect(mealMarkText(MEAL, 'Milanesa, Puré')).toBe('13:05 · Milanesa, Puré')
+    expect(mealMarkLabel(MEAL, 'Milanesa, Puré')).toBe(
+      'Comida de las 13:05: Milanesa, Puré. Abrir.',
+    )
+  })
+
+  it('a mark of several meals', () => {
+    expect(mealGroupLabel([MEAL, MEAL + 20 * MINUTE])).toBe(
+      '2 comidas: 13:05 y 13:25. Elegir una.',
+    )
+    expect(mealGroupLabel([MEAL, MEAL + 10 * MINUTE, MEAL + 20 * MINUTE])).toBe(
+      '3 comidas: 13:05, 13:15 y 13:25. Elegir una.',
+    )
   })
 })

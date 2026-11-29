@@ -31,6 +31,33 @@ export function isFromHistoryList(state: unknown): boolean {
   )
 }
 
+/**
+ * Where a detail opened from a mark of a glucose chart goes back to (UX-57):
+ * the chart (`/glucose`), or the detail of the meal whose chart it was
+ * opened from (UX-56), with its time for the text of the link. It travels
+ * as the location state of the detail.
+ */
+export type DetailBack =
+  { back: 'glucose' } | { back: 'meal'; mealId: string; eatenAt: string }
+
+const detailBackSchema = z.union([
+  z.object({ back: z.literal('glucose') }),
+  z.object({
+    back: z.literal('meal'),
+    mealId: z.string(),
+    eatenAt: z.iso.datetime({ offset: true }),
+  }),
+])
+
+/**
+ * The DetailBack of the location state of a detail, or null when it was
+ * not opened from a mark (the list, a typed URL, "Ver en el historial").
+ */
+export function detailBackFromState(state: unknown): DetailBack | null {
+  const parsed = detailBackSchema.safeParse(state)
+  return parsed.success ? parsed.data : null
+}
+
 /** The parts of a click that say whether the browser should handle it. */
 export type ClickModifiers = {
   button: number

@@ -9,6 +9,7 @@ import {
   appliedDoseParts,
   appliedDoseText,
   daySummaryText,
+  detailBackFromState,
   groupMealsByDay,
   isFromHistoryList,
   isPlainLeftClick,
@@ -287,6 +288,33 @@ describe('the paging with react-query', () => {
     expect(loadedIds(client)).toHaveLength(119)
     expect(new Set(loadedIds(client)).size).toBe(119)
     expect(observer.getCurrentResult().hasNextPage).toBe(false)
+  })
+})
+
+describe('detailBackFromState', () => {
+  it('a detail opened from a mark of the chart, or of the chart of a meal', () => {
+    expect(detailBackFromState({ back: 'glucose' })).toEqual({
+      back: 'glucose',
+    })
+    const fromMeal = {
+      back: 'meal',
+      mealId: 'm1',
+      eatenAt: '2026-11-27T16:05:00+00:00',
+    }
+    expect(detailBackFromState(fromMeal)).toEqual(fromMeal)
+  })
+
+  it('anything else is not one', () => {
+    for (const state of [
+      null,
+      undefined,
+      { fromHistory: true },
+      { back: 'settings' },
+      { back: 'meal', mealId: 'm1' },
+      { back: 'meal', mealId: 'm1', eatenAt: 'ayer' },
+    ]) {
+      expect(detailBackFromState(state)).toBeNull()
+    }
   })
 })
 

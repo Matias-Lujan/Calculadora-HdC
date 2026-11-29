@@ -310,10 +310,23 @@ export const savedGlucoseReadingSchema = z.object({
 
 export type SavedGlucoseReading = z.infer<typeof savedGlucoseReadingSchema>
 
-/** When a saved meal was eaten, for its mark on the chart (spec §6.10). */
-export const mealTimeSchema = z.object({
+/**
+ * A saved meal as its mark on a glucose chart reads it (spec §6.10, UX-57):
+ * when it was eaten, its id (the mark opens it) and the names of its foods
+ * (for the bubble of grouped marks and VoiceOver). Never carbs nor doses
+ * (#102). The `meal_items!inner` embed keeps only meals with items.
+ */
+export const mealMarkSchema = z.object({
+  id: z.string(),
   eaten_at: z.iso.datetime({ offset: true }),
-}) satisfies z.ZodType<Pick<Tables<'meals'>, 'eaten_at'>>
+  meal_items: listedMealSchema.shape.meal_items,
+}) satisfies z.ZodType<
+  Pick<Tables<'meals'>, 'id' | 'eaten_at'> & {
+    meal_items: Pick<Tables<'meal_items'>, 'position' | 'food_name'>[]
+  }
+>
+
+export type MealMark = z.infer<typeof mealMarkSchema>
 
 /**
  * The body of an expected error of glucose-latest. A code the app does not

@@ -13,7 +13,7 @@ import { foodsKeys } from '../../lib/foods.ts'
 import { clearMealDraftOf } from '../../lib/mealDraftStorage.ts'
 import {
   deleteMeal,
-  fetchDayMealTimes,
+  fetchDayMealMarks,
   fetchGlucoseDay,
   fetchLatestGlucose,
   fetchRecentMeals,
@@ -25,6 +25,7 @@ import {
   GLUCOSE_REFETCH_MS,
   glucoseKeys,
   glucoseRefetchInterval,
+  mealGlucoseRefetchInterval,
   mealListOptions,
   mealsKeys,
   otherMealSave,
@@ -381,7 +382,30 @@ describe('useMealMarks', () => {
     useMealMarks()
     expect(vi.mocked(useQuery).mock.calls[0]?.[0]).toEqual({
       queryKey: mealsKeys.glucoseMarks,
-      queryFn: fetchDayMealTimes,
+      queryFn: fetchDayMealMarks,
     })
+  })
+})
+
+describe('the glucose of a meal (UX-56)', () => {
+  const EATEN_AT = '2026-11-27T16:05:00+00:00'
+  const EATEN = Date.parse(EATEN_AT)
+
+  it('its marks go under the prefix of the marks, so deleting a meal reads them again', () => {
+    expect(mealsKeys.glucoseMarksAround(EATEN_AT).slice(0, 2)).toEqual([
+      ...mealsKeys.glucoseMarks,
+    ])
+  })
+
+  it('its readings are read again every 5 min until 4 hours after the meal', () => {
+    expect(mealGlucoseRefetchInterval(EATEN_AT, EATEN)).toBe(
+      GLUCOSE_DAY_REFETCH_MS,
+    )
+    expect(
+      mealGlucoseRefetchInterval(EATEN_AT, EATEN + 4 * 60 * MINUTE - 1),
+    ).toBe(GLUCOSE_DAY_REFETCH_MS)
+    expect(mealGlucoseRefetchInterval(EATEN_AT, EATEN + 4 * 60 * MINUTE)).toBe(
+      false,
+    )
   })
 })

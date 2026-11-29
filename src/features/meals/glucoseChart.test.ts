@@ -15,14 +15,20 @@ import {
   chartTop,
   chartX,
   chartY,
-  mealMarkTimes,
+  chartMeals,
+  groupMarks,
+  MEAL_WINDOW_MS,
+  mealChartDescription,
+  mealGlucoseSummary,
+  mealGlucoseTiming,
+  mealWindow,
+  missingStretches,
   mealNear,
   monotonePath,
   monotoneY,
   nearestIndex,
   pickAt,
   sparklineScale,
-  spreadMarks,
   withLatest,
   type ChartPoint,
   type ChartXY,
@@ -170,22 +176,41 @@ describe('withLatest', () => {
   })
 })
 
-describe('mealMarkTimes', () => {
-  it('keeps the meals inside the window, oldest first', () => {
+describe('chartMeals', () => {
+  const meal = (id: string, eaten_at: string) => ({ id, eaten_at })
+
+  it('keeps the meals inside the window, oldest first, with their time', () => {
     const start = NOW - CHART_WINDOW_MS
     expect(
-      mealMarkTimes(
+      chartMeals(
         [
-          iso(NOW - 60 * MINUTE),
-          iso(start - 1),
-          iso(start),
-          iso(NOW + MINUTE),
-          '2026-11-27T15:20:00+00:00',
+          meal('a', iso(NOW - 60 * MINUTE)),
+          meal('b', iso(start - 1)),
+          meal('c', iso(start)),
+          meal('d', iso(NOW + MINUTE)),
+          meal('e', '2026-11-27T15:20:00+00:00'),
         ],
         NOW,
         CHART_WINDOW_MS,
-      ),
-    ).toEqual([start, NOW - 60 * MINUTE, NOW])
+        NOW,
+      ).map(({ id, time }) => ({ id, time })),
+    ).toEqual([
+      { id: 'c', time: start },
+      { id: 'a', time: NOW - 60 * MINUTE },
+      { id: 'e', time: NOW },
+    ])
+  })
+
+  it('a window that goes on after now still leaves out the meals after now', () => {
+    const end = NOW + 3 * HOUR_MS
+    expect(
+      chartMeals(
+        [meal('a', iso(NOW - MINUTE)), meal('b', iso(NOW + MINUTE))],
+        end,
+        MEAL_WINDOW_MS,
+        NOW,
+      ).map(({ id }) => id),
+    ).toEqual(['a'])
   })
 })
 
@@ -261,6 +286,16 @@ describe('chartHours', () => {
       null,
     ])
     expect(labels(NOW, 12 * HOUR_MS)).toEqual(['03 h', '06 h', '09 h', null])
+  })
+
+  it('the 5 hours of a meal, without the time of now at the end: every hour, all written', () => {
+    // A meal at 13:05 in Argentina: from 12:05 to 17:05.
+    const end = AT('2026-11-27T20:05:00Z')
+    expect(
+      chartHours(end, MEAL_WINDOW_MS, WIDTH, 0).map((hour) => hour.label),
+    ).toEqual(['13 h', '14 h', '15 h', '16 h', '17 h'])
+    // With the clearance of the chart of the last hours, 17 h would lose it.
+    expect(chartHours(end, MEAL_WINDOW_MS, WIDTH).at(-1)?.label).toBeNull()
   })
 })
 
@@ -442,23 +477,48 @@ describe('chartExtremes', () => {
   })
 })
 
-describe('spreadMarks', () => {
-  it('icons far apart stay at their marks', () => {
-    expect(spreadMarks([50, 100, 200], 12, 40, 300)).toEqual([50, 100, 200])
+describe('groupMarks', () => {
+  it('marks far apart stay at their places, one each', () => {
+    expect(groupMarks([50, 100, 200], 32, 40, 300)).toEqual([
+      { x: 50, members: [0] },
+      { x: 100, members: [1] },
+      { x: 200, members: [2] },
+    ])
   })
 
-  it('two close together are moved apart, one a bit over the other', () => {
-    expect(spreadMarks([100, 104, 106], 12, 40, 300)).toEqual([100, 112, 124])
+  it('exactly 32 px apart do not go together; closer, they do, at their average', () => {
+    expect(groupMarks([100, 132], 32, 40, 300)).toEqual([
+      { x: 100, members: [0] },
+      { x: 132, members: [1] },
+    ])
+    expect(groupMarks([100, 120], 32, 40, 300)).toEqual([
+      { x: 110, members: [0, 1] },
+    ])
   })
 
-  it('they stay between the edges, pushed back from the end', () => {
-    expect(spreadMarks([20], 12, 40, 300)).toEqual([40])
-    expect(spreadMarks([295, 298], 12, 40, 300)).toEqual([288, 300])
-    expect(spreadMarks([310], 12, 40, 300)).toEqual([300])
+  it('a chain of close marks ends in one, and a group close to the next takes it too', () => {
+    // 100 and 125 make 112.5, 27.5 from 140: then the three go together.
+    const [only, ...rest] = groupMarks([100, 125, 140], 32, 40, 300)
+    expect(rest).toEqual([])
+    expect(only?.members).toEqual([0, 1, 2])
+    expect(only?.x).toBeCloseTo(365 / 3)
+    // 160 is 47.5 from 112.5: it stays alone.
+    expect(
+      groupMarks([100, 125, 160], 32, 40, 300).map((group) => group.members),
+    ).toEqual([[0, 1], [2]])
+  })
+
+  it('they stay between the edges, and two pushed together there are one', () => {
+    expect(groupMarks([20], 32, 40, 300)).toEqual([{ x: 40, members: [0] }])
+    expect(groupMarks([310], 32, 40, 300)).toEqual([{ x: 300, members: [0] }])
+    // 0 and 45 are 45 apart, but at the edge they are 40 and 45.
+    expect(groupMarks([0, 45], 32, 40, 300)).toEqual([
+      { x: 40, members: [0, 1] },
+    ])
   })
 
   it('without meals, nothing', () => {
-    expect(spreadMarks([], 12, 40, 300)).toEqual([])
+    expect(groupMarks([], 32, 40, 300)).toEqual([])
   })
 })
 
@@ -656,5 +716,221 @@ describe('monotoneY', () => {
       10,
     )
     expect(y).toBe(80)
+  })
+})
+
+// "Glucosa antes y después" (UX-56): a meal at 13:05 in Argentina.
+const MEAL = Date.parse('2026-11-27T16:05:00.000Z')
+const afterMeal = (minutesAfterMeal: number, mgdl: number): ChartPoint => ({
+  time: MEAL + minutesAfterMeal * MINUTE,
+  mgdl,
+})
+
+describe('mealWindow and mealGlucoseTiming', () => {
+  it('from 1 hour before to 4 hours after', () => {
+    expect(mealWindow(MEAL)).toEqual({
+      start: MEAL - HOUR_MS,
+      end: MEAL + 4 * HOUR_MS,
+    })
+    expect(MEAL_WINDOW_MS).toBe(5 * HOUR_MS)
+  })
+
+  it('future before its time, recent until 4 hours after, complete from then', () => {
+    expect(mealGlucoseTiming(MEAL, MEAL - 1)).toBe('future')
+    expect(mealGlucoseTiming(MEAL, MEAL)).toBe('recent')
+    expect(mealGlucoseTiming(MEAL, MEAL + 4 * HOUR_MS - 1)).toBe('recent')
+    expect(mealGlucoseTiming(MEAL, MEAL + 4 * HOUR_MS)).toBe('complete')
+    expect(mealGlucoseTiming(MEAL, MEAL + 48 * HOUR_MS)).toBe('complete')
+  })
+})
+
+describe('mealGlucoseSummary', () => {
+  it('the reading at the meal, the highest, and no low over 70', () => {
+    expect(
+      mealGlucoseSummary(
+        [
+          afterMeal(-30, 120),
+          afterMeal(-3, 112),
+          afterMeal(75, 197),
+          afterMeal(180, 105),
+        ],
+        MEAL,
+      ),
+    ).toEqual({
+      only: null,
+      atMeal: afterMeal(-3, 112),
+      highest: afterMeal(75, 197),
+      low: null,
+    })
+  })
+
+  it('at the meal: 15 minutes away still counts, 16 does not', () => {
+    expect(mealGlucoseSummary([afterMeal(15, 100)], MEAL).atMeal).toEqual(
+      afterMeal(15, 100),
+    )
+    expect(mealGlucoseSummary([afterMeal(-15, 100)], MEAL).atMeal).toEqual(
+      afterMeal(-15, 100),
+    )
+    expect(mealGlucoseSummary([afterMeal(16, 100)], MEAL).atMeal).toBeNull()
+  })
+
+  it('at the meal, on a tie, the newer one', () => {
+    expect(
+      mealGlucoseSummary([afterMeal(-5, 100), afterMeal(5, 110)], MEAL).atMeal,
+    ).toEqual(afterMeal(5, 110))
+  })
+
+  it('the lowest only under 70 (69 yes, 70 no), and the newer on a tie', () => {
+    expect(
+      mealGlucoseSummary(
+        [afterMeal(0, 100), afterMeal(60, 69), afterMeal(90, 69)],
+        MEAL,
+      ).low,
+    ).toEqual(afterMeal(90, 69))
+    expect(
+      mealGlucoseSummary([afterMeal(0, 100), afterMeal(60, 70)], MEAL).low,
+    ).toBeNull()
+  })
+
+  it('the highest, on a tie, the newer one; with one reading, that one, also as the only one', () => {
+    expect(
+      mealGlucoseSummary([afterMeal(30, 150), afterMeal(60, 150)], MEAL)
+        .highest,
+    ).toEqual(afterMeal(60, 150))
+    expect(mealGlucoseSummary([afterMeal(30, 62)], MEAL)).toEqual({
+      only: afterMeal(30, 62),
+      atMeal: null,
+      highest: afterMeal(30, 62),
+      low: afterMeal(30, 62),
+    })
+  })
+
+  it('without readings, nothing', () => {
+    expect(mealGlucoseSummary([], MEAL)).toEqual({
+      only: null,
+      atMeal: null,
+      highest: null,
+      low: null,
+    })
+  })
+})
+
+describe('missingStretches', () => {
+  const { start, end } = mealWindow(MEAL)
+
+  it('a reading every 15 minutes misses nothing', () => {
+    const points = Array.from({ length: 21 }, (_, i) =>
+      afterMeal(-60 + i * 15, 100),
+    )
+    expect(missingStretches(points, start, end)).toEqual([])
+  })
+
+  it('more than 30 minutes between two readings is a stretch; exactly 30 is not', () => {
+    expect(
+      missingStretches(
+        [
+          afterMeal(-60, 100),
+          afterMeal(-30, 100),
+          afterMeal(65, 100),
+          afterMeal(240, 100),
+        ],
+        start,
+        end,
+      ),
+    ).toEqual([
+      { from: MEAL - 30 * MINUTE, to: MEAL + 65 * MINUTE, open: false },
+      { from: MEAL + 65 * MINUTE, to: MEAL + 240 * MINUTE, open: false },
+    ])
+  })
+
+  it('the start and the end of the window count too', () => {
+    expect(
+      missingStretches([afterMeal(0, 100), afterMeal(15, 100)], start, end),
+    ).toEqual([
+      { from: start, to: MEAL, open: false },
+      { from: MEAL + 15 * MINUTE, to: end, open: false },
+    ])
+    // 30 minutes from the start, and 30 to the end, are not.
+    expect(
+      missingStretches(
+        [afterMeal(-30, 100), afterMeal(0, 100), afterMeal(210, 100)],
+        start,
+        end,
+      ),
+    ).toEqual([{ from: MEAL, to: MEAL + 210 * MINUTE, open: false }])
+  })
+
+  it('for a recent meal, up to now', () => {
+    const now = MEAL + 90 * MINUTE
+    expect(
+      missingStretches(
+        [
+          afterMeal(-60, 100),
+          afterMeal(-45, 100),
+          afterMeal(-30, 100),
+          afterMeal(-15, 100),
+          afterMeal(0, 100),
+          afterMeal(80, 100),
+        ],
+        start,
+        now,
+      ),
+    ).toEqual([{ from: MEAL, to: MEAL + 80 * MINUTE, open: false }])
+  })
+
+  it('for a recent meal without readings lately, the last one is open', () => {
+    const now = MEAL + 150 * MINUTE
+    expect(
+      missingStretches(
+        [afterMeal(-60, 100), afterMeal(-45, 100), afterMeal(-30, 100)],
+        start,
+        now,
+        true,
+      ),
+    ).toEqual([{ from: MEAL - 30 * MINUTE, to: now, open: true }])
+    // Only the one that gets to now: one in the middle is closed.
+    expect(
+      missingStretches(
+        [afterMeal(-60, 100), afterMeal(30, 100), afterMeal(45, 100)],
+        start,
+        MEAL + 50 * MINUTE,
+        true,
+      ),
+    ).toEqual([
+      { from: MEAL - 60 * MINUTE, to: MEAL + 30 * MINUTE, open: false },
+    ])
+  })
+
+  it('without readings, none: the chart does not show', () => {
+    expect(missingStretches([], start, end)).toEqual([])
+  })
+})
+
+describe('mealChartDescription', () => {
+  const { start, end } = mealWindow(MEAL)
+
+  it('the window, how many readings, the lowest and the highest, and at the meal', () => {
+    expect(
+      mealChartDescription(
+        [afterMeal(-30, 98), afterMeal(0, 112), afterMeal(75, 197)],
+        start,
+        end,
+        afterMeal(0, 112),
+      ),
+    ).toBe(
+      'Glucosa de 12:05 a 17:05: 3 lecturas, entre 98 y 197 mg/dL. Al comer, 112.',
+    )
+  })
+
+  it('one reading, without one at the meal', () => {
+    expect(mealChartDescription([afterMeal(60, 140)], start, end, null)).toBe(
+      'Glucosa de 12:05 a 17:05: 1 lectura, de 140 mg/dL.',
+    )
+  })
+
+  it('without readings', () => {
+    expect(mealChartDescription([], start, end, null)).toBe(
+      'Glucosa de 12:05 a 17:05: sin lecturas.',
+    )
   })
 })

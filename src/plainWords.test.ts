@@ -59,6 +59,16 @@ import {
   GLUCOSE_NO_READING_TEXT,
   GLUCOSE_STALE_TEXT,
   glucoseAgoText,
+  MEAL_GLUCOSE_EMPTY_TEXT,
+  MEAL_GLUCOSE_FUTURE_TEXT,
+  MEAL_GLUCOSE_INFO,
+  MEAL_GLUCOSE_LOAD_ERROR,
+  MEAL_GLUCOSE_TITLE,
+  mealGlucoseCompletesText,
+  mealGroupLabel,
+  mealMarkLabel,
+  mealMarkText,
+  missingReadingsText,
   trendLabel,
 } from './features/meals/glucose.ts'
 import {
@@ -66,6 +76,7 @@ import {
   HOUR_MS,
   chartDescription,
   chartHours,
+  mealChartDescription,
 } from './features/meals/glucoseChart.ts'
 import {
   appliedDoseText,
@@ -565,6 +576,21 @@ describe('plain words: every code, exhaustively', () => {
         3,
         HOUR_MS * 6,
       ),
+      MEAL_GLUCOSE_TITLE,
+      MEAL_GLUCOSE_INFO,
+      MEAL_GLUCOSE_EMPTY_TEXT,
+      MEAL_GLUCOSE_FUTURE_TEXT,
+      MEAL_GLUCOSE_LOAD_ERROR,
+      mealGlucoseCompletesText(0),
+      missingReadingsText([{ from: 0, to: 1, open: false }]) ?? '',
+      missingReadingsText([
+        { from: 0, to: 1, open: false },
+        { from: 2, to: 3, open: false },
+      ]) ?? '',
+      mealMarkText(0, 'Arroz'),
+      mealMarkLabel(0, 'Arroz'),
+      mealGroupLabel([0, 1]),
+      mealChartDescription([{ time: 0, mgdl: 100 }], 0, 1, null),
       ...CHART_PERIODS_MS.flatMap((windowMs) =>
         chartHours(Date.parse('2026-11-27T15:20:00Z'), windowMs, 274).flatMap(
           (hour) => (hour.label === null ? [] : [hour.label]),

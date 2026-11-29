@@ -142,3 +142,64 @@ export function chartMealText(time: number): string {
 export function chartReadingValueText(time: number, mgdl: number): string {
   return `${clockText(time)}, ${mgdl} mg/dL`
 }
+
+// "Glucosa antes y después" in the detail of a meal (UX-56).
+
+export const MEAL_GLUCOSE_TITLE = 'Glucosa antes y después'
+
+/** The ⓘ of the section (UX-56). */
+export const MEAL_GLUCOSE_INFO =
+  'Las lecturas de tu sensor desde 1 hora antes hasta 4 horas después de esta comida. Se guardan con la comida.'
+
+export const MEAL_GLUCOSE_EMPTY_TEXT =
+  'No hay lecturas guardadas de esta comida.'
+
+export const MEAL_GLUCOSE_FUTURE_TEXT =
+  'Todavía no llegó la hora de esta comida.'
+
+export const MEAL_GLUCOSE_LOAD_ERROR = 'No se pudo cargar la glucosa.'
+
+/** Under a recent meal: when its 4 hours after end. */
+export function mealGlucoseCompletesText(end: number): string {
+  return `Se completa a las ${clockText(end)}.`
+}
+
+/**
+ * The stretches without readings of a meal: "Faltan lecturas entre las
+ * 14:10 y las 15:00." with one ("Faltan lecturas desde las 18:35." if it
+ * goes on until now), "Faltan lecturas en 3 tramos." with more, null with
+ * none.
+ */
+export function missingReadingsText(
+  stretches: readonly { from: number; to: number; open: boolean }[],
+): string | null {
+  const [only] = stretches
+  if (only === undefined) return null
+  if (stretches.length === 1) {
+    if (only.open) return `Faltan lecturas desde las ${clockText(only.from)}.`
+
+    return `Faltan lecturas entre las ${clockText(only.from)} y las ${clockText(only.to)}.`
+  }
+  return `Faltan lecturas en ${stretches.length} tramos.`
+}
+
+// The marks of the meals on the charts (UX-57): the time and the foods,
+// never carbs nor doses (#102).
+
+/** A row of the bubble of grouped meals: "13:05 · Milanesa, puré". */
+export function mealMarkText(time: number, foods: string): string {
+  return `${clockText(time)} · ${foods}`
+}
+
+/** What VoiceOver says of a mark: "Comida de las 13:05: Milanesa, puré. Abrir." */
+export function mealMarkLabel(time: number, foods: string): string {
+  return `Comida de las ${clockText(time)}: ${foods}. Abrir.`
+}
+
+/** What VoiceOver says of a mark of several meals: "2 comidas: 13:05 y 13:25. Elegir una." */
+export function mealGroupLabel(times: readonly number[]): string {
+  const clocks = times.map(clockText)
+  const last = clocks.pop() ?? ''
+  const list = clocks.length === 0 ? last : `${clocks.join(', ')} y ${last}`
+  return `${times.length} comidas: ${list}. Elegir una.`
+}

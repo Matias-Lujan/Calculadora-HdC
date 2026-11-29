@@ -1,8 +1,11 @@
 // The drawing of the glucose chart (spec §6.10) and of the small curve of
-// Inicio (spec §6.9): which readings and meals go in, where each one goes,
+// Inicio (spec §6.9), also the one of a meal (UX-56): which readings and
+// meals go in, where each one goes, how the marks of the meals go together,
 // which hours and guides are labeled and which reading is under the finger.
 // Only drawing, not a calculation: the glucose never goes into the dose
 // (CLAUDE.md, rule 7), so none of this is in src/domain/.
+
+import { clockText } from './glucose.ts'
 
 const MINUTE_MS = 60 * 1000
 export const HOUR_MS = 60 * MINUTE_MS
@@ -339,42 +342,62 @@ export function sparklineScale(points: readonly ChartPoint[]): {
   }
 }
 
-/** The times of the meals inside the window, oldest first. */
-export function mealMarkTimes(
-  eatenAt: readonly string[],
-  now: number,
+/**
+ * The meals inside the window that ends at `end`, oldest first, each with
+ * its time in ms. A meal after `now` is not drawn (spec §6.10), even if the
+ * window goes on after now (the chart of a recent meal, UX-56).
+ */
+export function chartMeals<T extends { eaten_at: string }>(
+  meals: readonly T[],
+  end: number,
   windowMs: number,
-): number[] {
-  return eatenAt
-    .map((time) => Date.parse(time))
-    .filter((time) => inChartWindow(time, now, windowMs))
-    .sort((a, b) => a - b)
+  now: number,
+): (T & { time: number })[] {
+  return meals
+    .map((meal) => ({ ...meal, time: Date.parse(meal.eaten_at) }))
+    .filter(
+      (meal) => inChartWindow(meal.time, end, windowMs) && meal.time <= now,
+    )
+    .sort((a, b) => a.time - b.time)
 }
 
+/** Meal marks closer than this, in px, go together in one (UX-57). */
+export const MARK_GROUP_PX = 32
+
+/** A mark of the lane of meals: where it goes and which meals it holds. */
+export type MarkGroup = { x: number; members: number[] }
+
 /**
- * Where the meal icons go across (UX-33): each one at its mark, but at
- * least `gap` after the one before, so two meals close together show two
- * icons, one a bit over the other. All of them stay between `min` and
- * `max`; if there is no room, the last ones are pushed back.
+ * The marks of the lane of meals (UX-57), from the place of each meal
+ * across (`xs`, left to right): marks closer than `gap` go together in one,
+ * at the average of their places (that is, of their times), with the
+ * indexes of their meals in order. Every mark stays between `min` and
+ * `max`; two that end up closer than `gap` there go together too.
  */
-export function spreadMarks(
+export function groupMarks(
   xs: readonly number[],
   gap: number,
   min: number,
   max: number,
-): number[] {
-  const spread: number[] = []
-  for (const x of xs) {
-    const previous = spread.at(-1)
-    const at = Math.max(min, x)
-    spread.push(previous === undefined ? at : Math.max(at, previous + gap))
+): MarkGroup[] {
+  type Pending = { sum: number; members: number[] }
+  const groups: Pending[] = xs.map((x, index) => ({ sum: x, members: [index] }))
+  const place = (group: Pending) =>
+    Math.min(max, Math.max(min, group.sum / group.members.length))
+  for (;;) {
+    const close = groups.findIndex((group, index) => {
+      const next = groups[index + 1]
+      return next !== undefined && place(next) - place(group) < gap
+    })
+    const group = groups[close]
+    const next = groups[close + 1]
+    if (group === undefined || next === undefined) break
+    groups.splice(close, 2, {
+      sum: group.sum + next.sum,
+      members: [...group.members, ...next.members],
+    })
   }
-  for (let i = spread.length - 1; i >= 0; i--) {
-    const next = spread[i + 1]
-    const limit = next === undefined ? max : next - gap
-    spread[i] = Math.min(spread[i] ?? limit, limit)
-  }
-  return spread
+  return groups.map((group) => ({ x: place(group), members: group.members }))
 }
 
 /**
@@ -501,15 +524,18 @@ export const CHART_HOUR_CLEARANCE = 52
 /**
  * The hours under the chart, in Argentina time, inside the window and
  * before now, oldest first: every hour for 3 and 6 hours, every 3 for 12
- * and 00, 06, 12 and 18 for 24. The time of now goes at the end, so an hour less
- * than CHART_HOUR_CLEARANCE from the right edge of a drawing `width` wide
- * keeps its line but not its text. They are looked for among the whole UTC
- * hours, so they stay right if the offset of Argentina ever changes.
+ * and 00, 06, 12 and 18 for 24 (every hour in the 5 hours of a meal,
+ * UX-56). The time of now goes at the end, so an hour less than `clearance`
+ * from the right edge of a drawing `width` wide keeps its line but not its
+ * text; the chart of a meal has no time at the end, and passes 0. They are
+ * looked for among the whole UTC hours, so they stay right if the offset of
+ * Argentina ever changes. `now` is the end of the window.
  */
 export function chartHours(
   now: number,
   windowMs: number,
   width: number,
+  clearance = CHART_HOUR_CLEARANCE,
 ): ChartHour[] {
   const step = hourStep(windowMs)
   const hours: ChartHour[] = []
@@ -517,8 +543,7 @@ export function chartHours(
   for (let time = first; time < now; time += HOUR_MS) {
     const hour = argentinaHour.format(time)
     if (Number(hour) % step !== 0) continue
-    const clear =
-      width - chartX(time, now, width, windowMs) >= CHART_HOUR_CLEARANCE
+    const clear = width - chartX(time, now, width, windowMs) >= clearance
     hours.push({ time, label: clear ? `${hour} h` : null })
   }
   return hours
@@ -553,4 +578,140 @@ export function chartDescription(
       ? `de ${lowest} mg/dL`
       : `entre ${lowest} y ${highest} mg/dL`
   return `${period}: ${readings}, ${range}, ${meals}.`
+}
+
+// "Glucosa antes y después" in the detail of a meal (UX-56, #121): the
+// saved readings from 1 hour before to 4 hours after it, on the same chart.
+
+/** How far before and after a meal its glucose goes (#121, #123). */
+export const MEAL_BEFORE_MS = HOUR_MS
+export const MEAL_AFTER_MS = 4 * HOUR_MS
+export const MEAL_WINDOW_MS = MEAL_BEFORE_MS + MEAL_AFTER_MS
+
+/** The window of a meal: from 1 hour before it to 4 hours after (ms). */
+export function mealWindow(eatenAt: number): { start: number; end: number } {
+  return { start: eatenAt - MEAL_BEFORE_MS, end: eatenAt + MEAL_AFTER_MS }
+}
+
+/**
+ * Where a meal is in time: `future` while its time did not come (a meal
+ * can be saved with a later time, spec §6.6), `recent` while its 4 hours
+ * after did not pass (the chart goes on filling), and `complete` after.
+ */
+export type MealGlucoseTiming = 'future' | 'recent' | 'complete'
+
+export function mealGlucoseTiming(
+  eatenAt: number,
+  now: number,
+): MealGlucoseTiming {
+  if (eatenAt > now) return 'future'
+  return now < mealWindow(eatenAt).end ? 'recent' : 'complete'
+}
+
+/**
+ * What the lines under the chart of a meal say (UX-56): the reading
+ * closest to the meal, at most CHART_MEAL_NEAR_MS before or after (on a
+ * tie, the newer one); the highest; and the lowest, only if it is under
+ * LOW_MGDL. On a tie, the newer one, as the points on the chart
+ * (chartExtremes). null where there is none. With one reading in the
+ * window, `only` is it, and the text says only that one.
+ */
+export type MealGlucoseSummary = {
+  only: ChartPoint | null
+  atMeal: ChartPoint | null
+  highest: ChartPoint | null
+  low: ChartPoint | null
+}
+
+export function mealGlucoseSummary(
+  points: readonly ChartPoint[],
+  eatenAt: number,
+): MealGlucoseSummary {
+  const index = nearestIndex(points, eatenAt)
+  const nearest = index === null ? undefined : points[index]
+  const atMeal =
+    nearest !== undefined &&
+    Math.abs(nearest.time - eatenAt) <= CHART_MEAL_NEAR_MS
+      ? nearest
+      : null
+  let highest: ChartPoint | null = null
+  let lowest: ChartPoint | null = null
+  for (const point of points) {
+    if (highest === null || point.mgdl >= highest.mgdl) highest = point
+    if (lowest === null || point.mgdl <= lowest.mgdl) lowest = point
+  }
+  return {
+    only: points.length === 1 ? (points[0] ?? null) : null,
+    atMeal,
+    highest,
+    low: lowest !== null && lowest.mgdl < LOW_MGDL ? lowest : null,
+  }
+}
+
+/**
+ * A stretch of time without readings: from one time to another (ms).
+ * `open` when it goes on until now: its end is not a reading.
+ */
+export type MissingStretch = { from: number; to: number; open: boolean }
+
+/**
+ * The stretches of more than CHART_GAP_MS without readings between `start`
+ * and `end` (exactly CHART_GAP_MS is not one, as the cuts of the line,
+ * #101), oldest first: between two readings, and also from `start` to the
+ * first one and from the last one to `end`. For a recent meal, `end` is
+ * now (`endIsNow`), and the last stretch, if it gets there, is open.
+ * Without readings, none: the chart is not shown.
+ */
+export function missingStretches(
+  points: readonly ChartPoint[],
+  start: number,
+  end: number,
+  endIsNow = false,
+): MissingStretch[] {
+  const first = points[0]
+  const last = points.at(-1)
+  if (first === undefined || last === undefined) return []
+  const stretches: MissingStretch[] = []
+  if (first.time - start > CHART_GAP_MS) {
+    stretches.push({ from: start, to: first.time, open: false })
+  }
+  for (let i = 1; i < points.length; i++) {
+    const from = points[i - 1]
+    const to = points[i]
+    if (from === undefined || to === undefined) continue
+    if (to.time - from.time > CHART_GAP_MS) {
+      stretches.push({ from: from.time, to: to.time, open: false })
+    }
+  }
+  if (end - last.time > CHART_GAP_MS) {
+    stretches.push({ from: last.time, to: end, open: endIsNow })
+  }
+  return stretches
+}
+
+/**
+ * What a screen reader hears of the chart of a meal (UX-56): "Glucosa de
+ * 12:05 a 17:05: 20 lecturas, entre 98 y 197 mg/dL. Al comer, 112.". The
+ * times are the window; without a reading near the meal, the last sentence
+ * does not go.
+ */
+export function mealChartDescription(
+  points: readonly ChartPoint[],
+  start: number,
+  end: number,
+  atMeal: ChartPoint | null,
+): string {
+  const period = `Glucosa de ${clockText(start)} a ${clockText(end)}`
+  const meal = atMeal === null ? '' : ` Al comer, ${atMeal.mgdl}.`
+  if (points.length === 0) return `${period}: sin lecturas.${meal}`
+  const values = points.map((point) => point.mgdl)
+  const readings =
+    points.length === 1 ? '1 lectura' : `${points.length} lecturas`
+  const lowest = Math.min(...values)
+  const highest = Math.max(...values)
+  const range =
+    lowest === highest
+      ? `de ${lowest} mg/dL`
+      : `entre ${lowest} y ${highest} mg/dL`
+  return `${period}: ${readings}, ${range}.${meal}`
 }

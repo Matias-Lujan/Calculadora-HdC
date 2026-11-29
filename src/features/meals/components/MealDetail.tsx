@@ -12,6 +12,7 @@ import type { SavedMeal } from '../types.ts'
 import { CalculationDetails } from './CalculationDetails.tsx'
 import { CopyMealSection } from './CopyMealSection.tsx'
 import { DeleteMealSection } from './DeleteMealSection.tsx'
+import { MealGlucose } from './MealGlucose.tsx'
 
 type Props = {
   meal: SavedMeal
@@ -21,7 +22,7 @@ type Props = {
  * A saved meal (spec §6.7, UX-12), titled with its date and time ("Hoy,
  * 17:39", UX-66): first a summary with the look of the dose
  * display (the carbs, the applied dose, and the calculated dose and the
- * ratio, small), then each food with how much was eaten and its carbs in
+ * ratio, small), then its glucose before and after (UX-56), then each food with how much was eaten and its carbs in
  * sight and its calculation folded under "Ver la cuenta", and at the end
  * the actions. Everything comes from the values saved in the record, not
  * from the current catalog: nothing is calculated again.
@@ -68,6 +69,8 @@ export function MealDetail({ meal }: Props) {
           ))}
         </div>
       </div>
+
+      <MealGlucose meal={meal} />
 
       <ul className="flex flex-col divide-y divide-line rounded-card border border-line bg-surface px-4 shadow-level-1">
         {meal.meal_items.map((item) => (

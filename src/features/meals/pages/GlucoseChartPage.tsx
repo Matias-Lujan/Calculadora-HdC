@@ -76,9 +76,10 @@ export function GlucoseChartPage() {
         <div key={windowMs} className={`${panel} motion-safe:animate-fade`}>
           <GlucoseChart
             readings={readings}
-            mealTimes={marks.data}
+            meals={marks.data}
             now={now}
             windowMs={windowMs}
+            markState={{ back: 'glucose' }}
           />
         </div>
       )
