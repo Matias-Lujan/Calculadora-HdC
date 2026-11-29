@@ -14,7 +14,6 @@ import { GlucoseChartPage } from './features/meals/pages/GlucoseChartPage.tsx'
 import { HistoryPage } from './features/meals/pages/HistoryPage.tsx'
 import { MealDetailPage } from './features/meals/pages/MealDetailPage.tsx'
 import { NewMealPage } from './features/meals/pages/NewMealPage.tsx'
-import { TodayPage } from './features/meals/pages/TodayPage.tsx'
 import { SettingsPage } from './features/settings/pages/SettingsPage.tsx'
 
 // App wiring: the only file outside the features that imports their pages.
@@ -31,7 +30,7 @@ export const router = createBrowserRouter([
     children: [
       {
         index: true,
-        Component: TodayPage,
+        Component: GlucoseChartPage,
         ErrorBoundary: RouteErrorBoundary,
       },
       {
