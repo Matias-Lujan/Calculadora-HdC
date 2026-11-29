@@ -541,7 +541,7 @@ export function GlucoseChart({
         }
         aria-valuetext={valueText(pick, meal, last)}
         style={height === undefined ? undefined : { height: height - LANE }}
-        className={`relative cursor-crosshair touch-pan-y rounded-control select-none ${height === undefined ? 'max-h-[488px] min-h-[228px] flex-1' : 'shrink-0'}`}
+        className={`relative cursor-crosshair touch-pan-y rounded-control select-none ${height === undefined ? 'max-h-[640px] min-h-[228px] flex-1' : 'shrink-0'}`}
         onPointerDown={(event) => {
           if (fingerRef.current !== null) return
           fingerRef.current = event.pointerId

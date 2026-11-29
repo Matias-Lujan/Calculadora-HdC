@@ -8,6 +8,7 @@ import { backLink, button, segmented } from '../../../components/styles.ts'
 import { LOAD_ERROR_MESSAGE } from '../../../lib/errors.ts'
 import { isFromMeal } from '../../../lib/mealHandoff.ts'
 import { GlucoseChart } from '../components/GlucoseChart.tsx'
+import { GlucoseNow } from '../components/GlucoseNow.tsx'
 import { LatestGlucose } from '../components/LatestGlucose.tsx'
 import { SavedMealNotice } from '../components/SavedMealNotice.tsx'
 import {
@@ -43,6 +44,9 @@ import { useNow } from '../useNow.ts'
  * saved readings, plus the live one when it is newer, and a mark for each
  * meal saved in those hours.
  */
+/** The row of the value on Hoy: the focus goes there when the notice closes. */
+const TOP_ROW_ID = 'glucose-top-row'
+
 export function GlucoseChartPage() {
   const day = useGlucoseDay()
   const marks = useMealMarks()
@@ -57,18 +61,31 @@ export function GlucoseChartPage() {
   // The notice of a meal just saved (UX-59), read once: the state that
   // carried it is taken out right away, so leaving and coming back, or a
   // reload, do not show it again.
-  const [saved] = useState<SavedNotice | null>(() =>
+  const [saved, setSaved] = useState<SavedNotice | null>(() =>
     savedNoticeFromState(location.state),
   )
+  // Read once: closing the notice must not take the state out again.
+  const [hadNotice] = useState(saved !== null)
   useEffect(() => {
-    if (saved !== null) {
+    if (hadNotice) {
       void navigate(location.pathname, {
         replace: true,
         state: null,
         preventScrollReset: true,
       })
     }
-  }, [saved, navigate, location.pathname])
+  }, [hadNotice, navigate, location.pathname])
+
+  // On Hoy the value goes in the row on top, with the ⓘ and Configuración
+  // (UX-76); without a value, the title "Glucosa" in its place.
+  const value =
+    latest.data !== undefined && latest.data !== null ? latest.data : null
+
+  function closeNotice() {
+    setSaved(null)
+    // The focus goes to the row of the value (UX-78).
+    document.getElementById(TOP_ROW_ID)?.focus()
+  }
   const [period, setPeriod] = useState<ChartPeriod>(24)
   const windowMs = periodWindowMs(period, now)
 
@@ -139,46 +156,86 @@ export function GlucoseChartPage() {
   }
 
   return (
-    // Just the visible height (UX-37), down to the tab bar (UX-49): the 24
-    // px that <main> leaves above, the 64 of the bar and the safe areas are
-    // taken out, and -mb-8 eats the 32 px of margin <main> leaves under the
-    // page, only here. svh, so the chart does not change size while Safari
-    // hides or shows its bars.
+    // Just the visible height (UX-37), down to the tab bar (UX-49). On top,
+    // right under the safe area, or 8 px from the edge without one (UX-75):
+    // the negative margin takes back the 24 px and the safe area that
+    // <main> leaves. The height takes out that top, the 64 of the bar and
+    // the safe area at the bottom, and -mb-8 eats the 32 px of margin
+    // <main> leaves under the page, only here. svh, so the chart does not
+    // change size while Safari hides or shows its bars.
     <section
       data-fixed-screen
-      className="-mb-8 flex min-h-[calc(100svh-88px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex-col gap-3"
+      className="mt-[calc(max(8px,env(safe-area-inset-top))-24px-env(safe-area-inset-top))] -mb-8 flex min-h-[calc(100svh-64px-max(8px,env(safe-area-inset-top))-env(safe-area-inset-bottom))] flex-col gap-3"
     >
-      {/* One row on top (UX-39): back to Comida if it came from there, the
-          title small, centered on the screen, with the ⓘ that says it does
-          not change the dose, and on Hoy, Configuración (UX-53). */}
-      <div className="grid min-h-11 grid-cols-[1fr_auto_1fr] items-center gap-x-2">
-        {fromMeal ? (
-          <Link to="/meal" className={`${backLink} justify-self-start`}>
-            <ChevronLeft aria-hidden="true" className="shrink-0" />
-            Comida
-          </Link>
-        ) : (
-          <span />
-        )}
-        <div className="col-start-2 flex items-center gap-1">
-          <h1 className="font-display text-base font-semibold">
-            {GLUCOSE_CHART_TITLE}
-          </h1>
-          <InfoTip text={GLUCOSE_INFO} />
-        </div>
-        {fromMeal ? null : (
-          <Link
-            to="/settings"
-            aria-label="Configuración"
-            className="-mr-2 flex size-11 items-center justify-center justify-self-end rounded-full text-ink-soft active:brightness-90"
+      {fromMeal ? (
+        <>
+          {/* Opened from Comida (UX-39): "‹ Comida", and the title small,
+              centered on the screen, with the ⓘ that says it does not
+              change the dose. */}
+          <div className="grid min-h-11 grid-cols-[1fr_auto_1fr] items-center gap-x-2">
+            <Link to="/meal" className={`${backLink} justify-self-start`}>
+              <ChevronLeft aria-hidden="true" className="shrink-0" />
+              Comida
+            </Link>
+            <div className="flex items-center gap-1">
+              <h1 className="font-display text-base font-semibold">
+                {GLUCOSE_CHART_TITLE}
+              </h1>
+              <InfoTip text={GLUCOSE_INFO} />
+            </div>
+          </div>
+          {/* The current value never changes while a reading is picked. */}
+          <LatestGlucose reading={latest.data} error={latest.error} now={now} />
+        </>
+      ) : (
+        <>
+          {/* Hoy (UX-76): one row, the value (or the title, without one),
+              then the ⓘ and Configuración. The title stays for VoiceOver. */}
+          <div
+            id={TOP_ROW_ID}
+            tabIndex={-1}
+            className="flex min-h-11 items-center gap-1 outline-none"
           >
-            <Settings aria-hidden="true" className="size-6" />
-          </Link>
-        )}
-      </div>
-      {saved !== null && <SavedMealNotice notice={saved} now={new Date(now)} />}
-      {/* The current value never changes while a reading is picked. */}
-      <LatestGlucose reading={latest.data} error={latest.error} now={now} />
+            <h1
+              className={
+                value === null
+                  ? 'flex-1 font-display text-base font-semibold'
+                  : 'sr-only'
+              }
+            >
+              {GLUCOSE_CHART_TITLE}
+            </h1>
+            {value !== null && (
+              <div className="min-w-0 flex-1">
+                <GlucoseNow reading={value} now={now} />
+              </div>
+            )}
+            <span className="flex size-11 shrink-0 items-center justify-center">
+              <InfoTip text={GLUCOSE_INFO} />
+            </span>
+            <Link
+              to="/settings"
+              aria-label="Configuración"
+              className="-mr-2 flex size-11 shrink-0 items-center justify-center rounded-full text-ink-soft active:brightness-90"
+            >
+              <Settings aria-hidden="true" className="size-6" />
+            </Link>
+          </div>
+          <LatestGlucose
+            reading={latest.data}
+            error={latest.error}
+            now={now}
+            withValue={false}
+          />
+          {saved !== null && (
+            <SavedMealNotice
+              notice={saved}
+              now={new Date(now)}
+              onClose={closeNotice}
+            />
+          )}
+        </>
+      )}
       {periodsShown ? (
         <div
           role="group"

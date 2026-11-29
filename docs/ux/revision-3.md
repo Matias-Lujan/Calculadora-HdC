@@ -897,3 +897,224 @@ No empeoró nada alrededor: el visor, su banda, "Me apliqué" y el renglón de l
 2026-11-29: el usuario eligió los cuatro. Hechos: (1) el campo de la cantidad de Comida en 160 px, con la reserva del sufijo medida en `NumberInput` (antes, una estimación que dejaba unos 30 px de más), comprobado con capturas en `out/tanda-m11-5c-claro/` y `tanda-m11-5c-mini/`; (2) sin coincidencias en Mis alimentos, solo el mensaje, y "A mano" lleva lo buscado como nombre; (3) "crudos" en todos los textos de HC cada 100 g, y en el globo el "=" pegado a los dos lados; (4) "Falta cuánto rinde" dentro de la ficha, en la fila "Al cocinarlo".
 
 **A probar en el iPhone**: que "1.250," con "g cocidos" entre entero en el campo de 160 px, también con la letra agrandada (si no, se vuelve a 176 px).
+
+---
+
+## Hoy: aprovechar el espacio de arriba (UX-75 a UX-78)
+
+2026-11-29, rama `mejora-repensar-app`. Pedido del usuario, con una captura de la app instalada en su iPhone: "Aprovechá el espacio que hay arriba." Alcance: solo Hoy (`/`, decisiones #139), y de rebote `/glucose`, que es la misma página.
+
+Capturas de hoy: `scripts/ux-screens/out/hoy-arriba-antes/43-glucosa.png`, `56-hoy-guardada-glucosa.png` y `45-glucosa-sin-lecturas.png` (WebKit, 393 × 659, **sin zona segura**: es Safari, no la app instalada), y la del usuario (402 × 874 pt, app instalada, con la zona segura real).
+
+### De dónde sale el espacio
+
+Medido en la captura del usuario (1206 × 2622 px, a 3 px por punto) y confirmado con el código (`AppLayout.tsx`, `GlucoseChartPage.tsx`, `GlucoseNow.tsx`, `styles.ts`). Las capturas de WebKit dan los mismos 192 px de encabezado, empezando en 0 en lugar de en 62.
+
+| Tramo | Alto | De dónde sale |
+|---|---|---|
+| Zona segura de arriba | 62 | La barra de estado y la isla del iPhone (`env(safe-area-inset-top)`). Los íconos de la barra terminan a unos 42 pt: los últimos ~20 pt de la zona segura ya son aire. |
+| Relleno de `<main>` | 24 | `pt-[calc(24px+env(safe-area-inset-top))]`, igual en todas las pantallas. |
+| Renglón del título | 44 | `min-h-11`: "Glucosa" (17 px) con su ⓘ y el engranaje. El texto ocupa ~24 px; los otros 20 son aire repartido arriba y abajo. |
+| Separación | 12 | `gap-3` de la `<section>`. |
+| Valor actual | 36 | `text-4xl leading-none` (36 px). |
+| Separación | 12 | |
+| Selector de período | 52 | `segmented.group`: 44 de los botones + 4 + 4 de la bandeja. |
+| Separación | 12 | Hasta el borde del bloque del gráfico (a 254 pt; en la captura, 255). |
+| **Total arriba del gráfico** | **254** | **29 % de la pantalla.** Sin la zona segura, 192. |
+
+El hueco que se ve en la captura, entre el fin de los íconos de la barra de estado y el comienzo de la palabra "Glucosa", es de **~57 pt sin nada**: ~20 de la zona segura, los 24 del relleno y ~10 del renglón del título. Es lo que el ojo lee como "espacio desperdiciado".
+
+Lo que queda para el gráfico (iPhone de 402 × 874): el bloque va de 254 a 776 (donde empieza la barra de pestañas), 522 pt; menos su relleno (12 + 8) y el carril de las comidas (32), el dibujo mide **470**, y la zona de la línea (sin los 12 de arriba y los 26 de las horas), **432**.
+
+**Un tope que se come lo que se gane.** El área del dibujo tiene `max-h-[488px]` (`GlucoseChart.tsx`, de UX-37: "que en un iPad no se vuelva un afiche"). En el iPhone del usuario sobran solo 18 px hasta el tope: **cualquier opción que gane más de 18 queda como un hueco abajo del gráfico**, no como gráfico. Y en un iPhone Pro Max (440 × 956) ya pasa hoy: el bloque mide 604, el dibujo se queda en 488 y quedan **~64 px vacíos** entre las horas y la barra de pestañas. Por eso UX-77 va con cualquiera de las otras.
+
+### UX-75 — El encabezado pegado a la zona segura
+
+- **Pantallas y capturas**: la del usuario; `scripts/ux-screens/out/hoy-arriba-antes/43-glucosa.png`.
+- **Qué se observa**: el renglón del título arranca 24 px por debajo de la zona segura, que a su vez ya deja ~20 pt de aire debajo de los íconos de la barra de estado. Son dos márgenes sumados para el mismo fin.
+- **Por qué importa**: la zona segura existe justamente para que el contenido no choque con la barra de estado y la isla; respetarla alcanza ("Respecting the safe area is essential to make sure system UI and hardware features like the Dynamic Island don't obstruct content and controls", [HIG, Layout](https://developer.apple.com/design/human-interface-guidelines/layout)). En las apps de Apple (Salud, Clima, Ajustes) la barra de navegación empieza justo donde termina la zona segura, sin relleno extra. *Refactoring UI*: el espacio en blanco separa grupos; entre la barra del sistema y el primer renglón no hay nada que separar.
+- **Propuesta**: solo en esta página (Hoy y `/glucose`), el relleno de arriba pasa de `24px + zona segura` a **`max(8px, zona segura)`**: en la app instalada en un iPhone con isla, 62 (el renglón arranca justo debajo de la zona segura); en Safari o donde la zona segura es 0, 8 px, para que el engranaje no toque el borde. Las otras pantallas no cambian (tienen títulos grandes que sí piden aire). Se hace en la página, por ejemplo con un margen negativo de 24 px y su relleno propio, o con una clase en `<main>` según la ruta: lo decide el implementer; el `min-h` de la `<section>` se recalcula con el mismo número (hoy resta 88 = 24 + 64).
+- **Cuánto gana**: **24 pt** en la app instalada (dibujo de 470 a 494); 16 px en Safari.
+- **Prioridad**: Uso diario. **Esfuerzo**: S.
+- **Depende de**: UX-77 (sin ella, de los 24 se aprovechan 18).
+- **Cambia**: nada del spec.
+
+### UX-76 — El valor en el renglón de arriba, sin el título "Glucosa"
+
+- **Pantallas y capturas**: la del usuario; `scripts/ux-screens/out/hoy-arriba-antes/43-glucosa.png`, `45-glucosa-sin-lecturas.png`.
+- **Qué se observa**: "Glucosa" ocupa un renglón entero de 44 + 12 para decir algo que el número ya dice: "127 mg/dL" con su flecha no puede ser otra cosa, y la pestaña de abajo dice "Hoy". El título es una etiqueta encima de otra.
+- **Por qué importa**: cada renglón tiene que ganarse su lugar (*Refactoring UI*, "Labels are a last resort"); el título repite lo que la pantalla ya muestra. Las apps de sensores bien resueltas (Dexcom G7, LibreLink) y Acciones de Apple abren con el número grande arriba de todo, sin rótulo. Es una cuestión de jerarquía: lo primero que se lee tiene que ser lo más importante, y así el dato que la persona vino a ver queda más arriba y el gráfico, más grande.
+- **Propuesta**:
+  1. **Un solo renglón arriba** (`min-h-11`, alineado al centro): a la izquierda, el valor como hoy (`GlucoseNow`: el número en 36 px, "mg/dL", la flecha); a la derecha, en este orden, "hace 3 min" (15 px `ink-soft`, como hoy), el ⓘ de la glucosa y el engranaje de 44 px (con su `-mr-2`). El ⓘ queda pegado al dato que explica ("Es solo una referencia: no cambia la dosis").
+  2. **El título sigue para VoiceOver**: `<h1>Glucosa</h1>` con `sr-only` cuando hay valor.
+  3. **Sin valor** (cargando, sin lecturas, glucosa sin configurar o con error): en el lugar del valor se ve el título "Glucosa" (17 px seminegrita, alineado a la izquierda, ya no centrado), con el ⓘ y el engranaje a la derecha; el renglón mide lo mismo (44), así que al llegar el valor nada salta. Los mensajes de error y "No se pudo actualizar." siguen debajo del renglón, como hoy.
+  4. **Letra agrandada**: el grupo de la izquierda es `flex-wrap` (valor y hora) y el ⓘ y el engranaje quedan fijos a la derecha; si no entra, "hace 3 min" baja debajo del número. La lectura vieja ("puede no ser la actual") sigue debajo, como hoy.
+  5. **El aviso de "Listo, guardada."** va debajo de este renglón (antes del selector), así el valor y el engranaje no se mueven nunca de lugar.
+  6. **`/glucose`** (abierto desde Comida) conserva el renglón actual con "‹ Comida", "Glucosa" y el ⓘ: es una pantalla que se abre encima y necesita su "volver". Solo cambia Hoy.
+  - Ancho, en el iPhone más angosto con barra de pestañas (375, 343 de contenido): valor ~146 + "hace 12 min" ~80 + ⓘ 44 + engranaje 44 + separaciones 12 = ~326. Entra.
+- **Cuánto gana**: **48 pt** (se van 44 + 12 del título; el renglón del valor pasa de 36 a 44). Sola, dibujo de 470 a 518; con UX-75, **72 pt**: dibujo de **470 a 542** (+15 %) y zona de la línea de 432 a 504 (+17 %).
+- **Prioridad**: Uso diario. **Esfuerzo**: S.
+- **Depende de**: UX-77.
+- **Cambia**: spec §6.10 y §6.11 (el encabezado de Hoy: sin el título visible) y el renglón de UX-39 en Hoy.
+
+### UX-77 — El gráfico de Hoy sin el tope de 488
+
+- **Pantallas y capturas**: no se ve en las capturas de 659 px de alto; sale de la cuenta de arriba y del código (`GlucoseChart.tsx`, `max-h-[488px]`).
+- **Qué se observa**: el tope deja hoy ~64 px vacíos en un Pro Max y se comería lo que ganen UX-75 y UX-76 en cualquier iPhone grande.
+- **Por qué importa**: un hueco abajo del gráfico se ve como un error de armado, y es justo el espacio que se quiso ganar. El motivo del tope (un iPad) sigue valiendo, pero con un número que no toque a los teléfonos.
+- **Propuesta**: el tope pasa de 488 a **640 px**. Con UX-75 y UX-76, el dibujo mide 542 en el iPhone del usuario y 624 en un Pro Max: los dos debajo del tope. El mínimo (228) no cambia.
+- **Cuánto gana**: nada por sí sola en el iPhone del usuario; ~64 px en un Pro Max; y es lo que hace que las otras se vean.
+- **Prioridad**: Pulido. **Esfuerzo**: S.
+- **Depende de**: nada. **Cambia**: el punto 5 de UX-37 (revisión 2).
+
+### UX-78 — "Listo, guardada." con ✕ para cerrarlo
+
+- **Pantallas y capturas**: `scripts/ux-screens/out/hoy-arriba-antes/56-hoy-guardada-glucosa.png`.
+- **Qué se observa**: después de guardar, el aviso ocupa 102 + 12 px y el gráfico se achica hasta casi su mínimo (en la captura, la zona de la línea queda en ~150 px). Una vez leído, no hay forma de sacarlo sin irse de la pantalla.
+- **Por qué importa**: control y libertad del usuario (NN/g, heurística 3). El aviso muestra la dosis aplicada, así que **no se achica ni se va solo** (ISMP: la dosis se lee entera, con "unidades" escrito completo): se va cuando la persona decide.
+- **Propuesta**: un botón ✕ de 44 × 44 en la esquina de arriba a la derecha del aviso, en el renglón de "Listo, guardada." (no agrega alto), ícono `X` de lucide de 20 px en `success` (el mismo color del texto del aviso), `aria-label="Cerrar aviso"`. Al tocarlo, el aviso se va con el mismo fundido corto de la app y el gráfico vuelve a crecer. El foco pasa al renglón del valor. El aviso ámbar de la corrección (con "Ir a la comida anterior") lleva el mismo ✕.
+- **Cuánto gana**: los **114 px** del aviso, cuando la persona quiere.
+- **Prioridad**: Pulido. **Esfuerzo**: S.
+- **Depende de**: nada. **Cambia**: UX-59 (agrega el ✕).
+
+### Bocetos
+
+Al ancho de 393 (1 carácter ≈ 10 px), en el iPhone del usuario; los números de la derecha son pt.
+
+**Hoy (medido):**
+
+```
+┌───────────────────────────────────────┐
+│ 15:39                       5G  [44]  │  zona segura          62
+│                                       │  relleno de <main>    24
+│              Glucosa ⓘ           [⚙]  │  renglón del título   44
+│                                       │                       12
+│ 127 mg/dL →                    ahora  │  valor                36
+│                                       │                       12
+│ [ 6 h ][ 12 h ][▌24 h▐][ Día ]        │  selector             52
+│                                       │                       12
+├───────────────────────────────────────┤  ← 254
+│ mg/dL                                 │
+│ 350 ─────────────────────────────     │
+│  …                                    │  dibujo 470
+│ 18 h     00 h     06 h       15:39    │
+├───────────────────────────────────────┤  ← 776, barra de pestañas
+```
+
+**UX-75 sola** (el título sube 24):
+
+```
+┌───────────────────────────────────────┐
+│ 15:39                       5G  [44]  │  zona segura          62
+│              Glucosa ⓘ           [⚙]  │  renglón del título   44
+│                                       │                       12
+│ 127 mg/dL →                    ahora  │  valor                36
+│                                       │                       12
+│ [ 6 h ][ 12 h ][▌24 h▐][ Día ]        │  selector             52
+│                                       │                       12
+├───────────────────────────────────────┤  ← 230
+│  …                                    │  dibujo 494 (+24)
+```
+
+**UX-75 + UX-76 + UX-77 (recomendado):**
+
+```
+┌───────────────────────────────────────┐
+│ 15:39                       5G  [44]  │  zona segura          62
+│ 127 mg/dL →          ahora   ⓘ   [⚙]  │  valor, ⓘ y engranaje 44
+│                                       │                       12
+│ [ 6 h ][ 12 h ][▌24 h▐][ Día ]        │  selector             52
+│                                       │                       12
+├───────────────────────────────────────┤  ← 182
+│ mg/dL                                 │
+│ 350 ─────────────────────────────     │
+│  …                                    │  dibujo 542 (+72)
+│ 18 h     00 h     06 h       15:39    │
+├───────────────────────────────────────┤  ← 776
+```
+
+**Recomendado, sin lecturas o sin glucosa configurada** (el renglón mide lo mismo; el selector ya no está, UX-74):
+
+```
+┌───────────────────────────────────────┐
+│ 15:39                       5G  [44]  │
+│ Glucosa                      ⓘ   [⚙]  │  44, título a la izquierda
+│                                       │  12
+├───────────────────────────────────────┤
+│                                       │
+│   Todavía no hay lecturas guardadas.  │
+│  Se guardan solas, aunque la app esté │
+│     cerrada. Volvé en un rato.        │
+```
+
+**Recomendado, recién guardada** (UX-78):
+
+```
+┌───────────────────────────────────────┐
+│ 15:39                       5G  [44]  │
+│ 127 mg/dL →          ahora   ⓘ   [⚙]  │  44
+│ ┌───────────────────────────────────┐ │
+│ │ ✓ Listo, guardada.            [✕] │ │  el ✕ en el renglón del título
+│ │   Te aplicaste 8,55 unidades      │ │  del aviso: no agrega alto
+│ │   128,3 g de HC                   │ │
+│ └───────────────────────────────────┘ │
+│ [ 6 h ][ 12 h ][▌24 h▐][ Día ]        │
+├───────────────────────────────────────┤
+│  …  (al tocar ✕, el gráfico recupera 114)
+```
+
+### Recomendación
+
+**UX-75 + UX-76 + UX-77 juntas** (las tres son S y tocan dos archivos: `GlucoseChartPage.tsx` y `GlucoseChart.tsx`, más el `min-h` de la página): el gráfico gana **72 pt** en el iPhone del usuario (de 470 a 542, +15 %), el número que se vino a mirar queda pegado a la barra de estado, y en un Pro Max desaparece el hueco de abajo. UX-78 es aparte y chica: la sumaría en la misma tanda.
+
+### Lo que consideré y no recomiendo
+
+- **Un selector de período más bajo** (la bandeja de 52 a 44, con la pastilla elegida dibujada más chica adentro de un toque de 44): gana 8 px y deja una pastilla de 36 que se ve apretada al lado del número de 36. No vale el cambio.
+- **El selector abajo del gráfico**, en la zona del pulgar: no gana alto, y quedaría a 0 px de la barra de pestañas, con dos filas de botones pegadas que se confunden con el dedo.
+- **El selector en el mismo renglón que el valor**: no entra en 343 px junto con el número, la hora, el ⓘ y el engranaje.
+- **Sacar el ⓘ**: es el que dice que la glucosa no cambia la dosis (regla 7); se queda, al lado del valor.
+- **Que "Listo, guardada." se vaya solo a los pocos segundos**: muestra la dosis aplicada; si se va solo, alguien que miró para otro lado no la lee.
+- **Achicar el número de 36 a 28** para ahorrar alto: con UX-76 el renglón ya mide 44 por el engranaje; achicar el número no gana nada y le quita jerarquía al dato principal.
+
+### A probar en el iPhone
+
+1. Con UX-75: que el renglón de arriba quede justo debajo de la isla sin verse apretado (el número arranca ~18 pt debajo del borde de la isla). Si se ve pegado, el relleno pasa a `zona segura + 4`.
+2. Que la zona segura de arriba en la app instalada siga siendo 62 (con `apple-mobile-web-app-status-bar-style` en `default`); en un iPhone con botón de inicio, 20, y el renglón no toque la hora.
+3. Con letra agrandada (Ajustes › Pantalla y brillo › Tamaño del texto): que "hace 3 min" baje debajo del número y el ⓘ y el engranaje no se corran.
+4. En un Pro Max, si hay a mano: que no quede hueco entre las horas del gráfico y la barra de pestañas.
+5. Que VoiceOver siga leyendo "Glucosa" como título de la pantalla.
+
+### Lo que eligió el usuario
+
+2026-11-29: el usuario eligió las cuatro (UX-75, UX-76, UX-77 y UX-78). UX-78 va sin el fundido de salida: el aviso se va al instante.
+
+### Verificación de UX-75 a UX-78
+
+Capturas de antes en `scripts/ux-screens/out/hoy-arriba-antes/`, de después en `scripts/ux-screens/out/hoy-arriba-despues/` (WebKit, 393 × 659, sin zona segura). `/glucose` abierto desde Comida no tiene captura: se revisó en el código.
+
+**Cuánto ganó el gráfico.** En las capturas, el bloque del gráfico empezaba a 193 px y ahora empieza a 129: **+64 px** (16 de UX-75, porque sin zona segura el relleno pasa de 24 a 8, y 48 de UX-76). En la app instalada en el iPhone del usuario son **+72 pt** (dibujo de 470 a 542, por la cuenta de arriba), debajo del tope nuevo de 640. Con el aviso de "Listo, guardada.", la escala de 80 a 300 pasa de 168 a 223 px (`56-hoy-guardada-glucosa.png`).
+
+| Propuesta | Resultado | Captura |
+|---|---|---|
+| UX-75 | **Cumplida.** El renglón de arriba arranca a 8 px del borde sin zona segura; con zona segura, el margen negativo lo deja justo debajo. El `min-h` usa el mismo tope. Aplica también a `/glucose`. | `43-glucosa.png` |
+| UX-76 | **Parcial.** Un solo renglón de 44 con el valor, "hace 3 min", el ⓘ y el engranaje; sin valor, "Glucosa" a la izquierda; `<h1>` `sr-only` con valor; errores y el aviso debajo del renglón; `/glucose` desde Comida conserva "‹ Comida". Falta el espaciado del ⓘ (abajo, arreglo 1). | `43-glucosa.png`, `44-glucosa-dia.png`, `45-glucosa-sin-lecturas.png` |
+| UX-77 | **Cumplida.** `max-h-[640px]`; el mínimo de 228 no cambió. | código (`GlucoseChart.tsx`) |
+| UX-78 | **Cumplida**, con un detalle de tamaño (arreglo 2). La ✕ de 44 queda en la esquina, centrada con el ✓ y "Listo, guardada." sin agregar alto; el texto deja lugar con `pr-8`; el aviso ámbar lleva la misma ✕; el foco va al renglón del valor. | `56-hoy-guardada-glucosa.png` |
+
+**Pasada de detalle.**
+
+- **El ⓘ pegado a "hace 3 min"** (`43-glucosa.png`): entre "min" y el ⓘ hay ~5 px, y entre el ⓘ y el engranaje, ~22. Además la hora está alineada por la línea base del número (más abajo) y el ⓘ, al centro del renglón (más arriba): pegados, el desnivel se nota y el ⓘ parece un superíndice de "min". Con aire entre los dos, se leen como grupos distintos y el desnivel deja de verse.
+- **La ✕ de 24 al lado del ✓ de 20**: el ícono de cerrar se ve más pesado que el del aviso; la propuesta decía 20.
+- Lo demás está bien: márgenes de 16 iguales a los dos lados, el número de 36 sigue siendo lo primero que se lee, los colores van por token (la ✕ hereda `success` o `warning` del contenedor), todo toque mide 44 (el ⓘ con su área ampliada de 44, la ✕ y el engranaje), y sin valor "Glucosa" en 16 seminegrita queda en el mismo renglón de 44, así que al llegar el valor nada salta. No se perdió nada: el ⓘ que dice que no cambia la dosis sigue a la vista.
+
+**Arreglos.**
+
+1. `src/features/meals/pages/GlucoseChartPage.tsx`, renglón de Hoy: envolver el `<InfoTip>` en una caja de 44 centrada (`<span className="flex size-11 shrink-0 items-center justify-center">`). Así quedan 12 px de aire entre la hora y el ⓘ, y el ⓘ y el engranaje quedan con los centros a 44 px, parejos.
+2. `src/features/meals/components/SavedMealNotice.tsx`: la ✕ con `className="size-5"`, del mismo tamaño que el ✓ del aviso.
+
+**A probar en el iPhone.**
+
+1. En la app instalada: que el número quede justo debajo de la isla sin verse apretado (si se ve pegado, el relleno pasa a `zona segura + 4`).
+2. `/glucose` desde Comida: que "‹ Comida" no quede pegado a la barra de estado (le aplica el mismo tope).
+3. Con letra agrandada: que "hace 3 min" baje debajo del número y el ⓘ y el engranaje queden a la derecha.
+4. Con VoiceOver: que lea "Glucosa" como título y que, al cerrar el aviso, el foco caiga en el valor.
