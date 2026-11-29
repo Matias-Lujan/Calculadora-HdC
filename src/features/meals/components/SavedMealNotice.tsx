@@ -1,3 +1,4 @@
+import { X } from 'lucide-react'
 import { Link } from 'react-router'
 import { Notice } from '../../../components/Notice.tsx'
 import { button } from '../../../components/styles.ts'
@@ -9,57 +10,85 @@ import {
   type SavedNotice,
 } from '../savedNotice.ts'
 
-type SavedMealNoticeProps = { notice: SavedNotice; now: Date }
+type SavedMealNoticeProps = {
+  notice: SavedNotice
+  now: Date
+  /** The ✕ (UX-78): the notice goes only when the person closes it. */
+  onClose: () => void
+}
 
 /**
- * The notice of a meal just saved (UX-59), under the date: in
+ * The notice of a meal just saved (UX-59), on top of the chart of Hoy: in
  * amber if it was a correction whose corrected meal could not be deleted;
  * otherwise "Listo, guardada." and what was saved, and if it is not of
- * today, where it is in the history.
+ * today, where it is in the history. Both with a ✕ in the corner, on the
+ * row of their first line, so it adds no height (UX-78).
  */
-export function SavedMealNotice({ notice, now }: SavedMealNoticeProps) {
+export function SavedMealNotice({
+  notice,
+  now,
+  onClose,
+}: SavedMealNoticeProps) {
+  const close = (
+    <button
+      type="button"
+      aria-label="Cerrar aviso"
+      className="absolute top-1.5 right-1.5 flex size-11 items-center justify-center rounded-full active:brightness-90"
+      onClick={onClose}
+    >
+      <X aria-hidden="true" className="size-5" />
+    </button>
+  )
   if (deleteOfReplacedFailed(notice) && notice.replaced !== null) {
     return (
-      <Notice tone="warning">
-        <p role="status">{CORRECTION_DELETE_ERROR_MESSAGE}</p>
-        <Link
-          to={`/history/${notice.replaced}`}
-          className={`${button.text} self-start`}
-        >
-          Ir a la comida anterior
-        </Link>
-      </Notice>
+      <div className="relative text-warning">
+        <Notice tone="warning">
+          <p role="status" className="pr-8">
+            {CORRECTION_DELETE_ERROR_MESSAGE}
+          </p>
+          <Link
+            to={`/history/${notice.replaced}`}
+            className={`${button.text} self-start`}
+          >
+            Ir a la comida anterior
+          </Link>
+        </Notice>
+        {close}
+      </div>
     )
   }
   const detail = savedMealDetail(notice.totalCarbsG, notice.appliedDoseUnits)
   const elsewhere = savedElsewhereText(notice, now)
   return (
-    <Notice tone="success">
-      <div role="status" className="flex flex-col gap-0.5">
-        <p className="font-semibold">
-          {savedMealTitle(notice.replaced !== null)}
-        </p>
-        {/* One line each (UX-59): the dose first, it is what was applied. */}
-        <p className="text-sm">
-          Te aplicaste{' '}
-          <strong className="font-display font-bold whitespace-nowrap tabular-nums">
-            {detail.applied}
-          </strong>
-        </p>
-        <p className="font-display text-sm whitespace-nowrap tabular-nums">
-          {detail.carbs}
-        </p>
-        {elsewhere !== null && <p>{elsewhere}</p>}
-      </div>
-      {elsewhere !== null && (
-        <Link
-          to={`/history/${notice.id}`}
-          aria-label="Ver la comida en el historial"
-          className={`${button.text} self-start`}
-        >
-          Ver
-        </Link>
-      )}
-    </Notice>
+    <div className="relative text-success">
+      <Notice tone="success">
+        <div role="status" className="flex flex-col gap-0.5">
+          <p className="pr-8 font-semibold">
+            {savedMealTitle(notice.replaced !== null)}
+          </p>
+          {/* One line each (UX-59): the dose first, it is what was applied. */}
+          <p className="text-sm">
+            Te aplicaste{' '}
+            <strong className="font-display font-bold whitespace-nowrap tabular-nums">
+              {detail.applied}
+            </strong>
+          </p>
+          <p className="font-display text-sm whitespace-nowrap tabular-nums">
+            {detail.carbs}
+          </p>
+          {elsewhere !== null && <p>{elsewhere}</p>}
+        </div>
+        {elsewhere !== null && (
+          <Link
+            to={`/history/${notice.id}`}
+            aria-label="Ver la comida en el historial"
+            className={`${button.text} self-start`}
+          >
+            Ver
+          </Link>
+        )}
+      </Notice>
+      {close}
+    </div>
   )
 }

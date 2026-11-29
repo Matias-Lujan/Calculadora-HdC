@@ -13,6 +13,11 @@ type Props = {
   reading: GlucoseReading | null | undefined
   error: Error | null
   now: number
+  /**
+   * Whether the value goes here. On Hoy it goes in the row on top (UX-76),
+   * so here only the messages.
+   */
+  withValue?: boolean
 }
 
 /**
@@ -22,7 +27,12 @@ type Props = {
  * and, while the function waits after a failed login, when it tries again.
  * Nothing while loading or when the glucose is not set up.
  */
-export function LatestGlucose({ reading, error, now }: Props) {
+export function LatestGlucose({
+  reading,
+  error,
+  now,
+  withValue = true,
+}: Props) {
   if (
     error instanceof GlucoseError &&
     error.code === 'GLUCOSE_NOT_CONFIGURED'
@@ -61,13 +71,14 @@ export function LatestGlucose({ reading, error, now }: Props) {
       </>
     ) : null
 
+  if (!withValue && reading !== null && updateFailed === null) return null
   return (
     <div>
       {reading === null ? (
         <p className="text-base text-ink-soft">{GLUCOSE_NO_READING_TEXT}</p>
-      ) : (
+      ) : withValue ? (
         <GlucoseNow reading={reading} now={now} />
-      )}
+      ) : null}
       {updateFailed}
     </div>
   )
