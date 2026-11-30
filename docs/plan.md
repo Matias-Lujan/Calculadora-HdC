@@ -106,7 +106,7 @@ No incluye: elegir o corregir la hora de un registro, estimar HC por tamaño de 
 
 Terminada cuando:
 - [x] El usuario eligió el diseño (revisión 4, 2026-11-30).
-- [ ] Un registro sin alimentos (solo insulina, o comida sin conteo) se guarda en `dev` y en `prod`, sin romper la versión publicada, con `rls-check` y tests al día.
+- [x] Un registro sin alimentos (solo insulina, o comida sin conteo) se guarda en `dev` y en `prod`, sin romper la versión publicada, con `rls-check` y tests al día.
 - [ ] Los tres casos se cargan desde Hoy como en el boceto, sin la pestaña Comida.
 - [ ] Historial y detalle muestran los tres tipos.
 - [ ] Verificado con capturas y probado en el iPhone.
