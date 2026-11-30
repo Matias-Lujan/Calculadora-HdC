@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carga · Segunda vuelta: más simple</title>
+<script src="hoy-base.js"></script>
+<script src="carga-base.js"></script>
+<style>
+  .nav{flex:none;position:relative;height:44px;margin-top:54px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:17px}
+  .nav .l,.nav .r{position:absolute;top:0;height:44px;display:flex;align-items:center;color:var(--accent);font-weight:400}
+  .nav .l{left:16px}.nav .r{right:16px;font-weight:600}
+  .nav .r.off{color:var(--line-strong)}
+  .body{flex:1;overflow:hidden;padding:8px 16px 16px;display:flex;flex-direction:column;gap:24px;position:relative}
+  .seg3{display:grid;grid-template-columns:repeat(3,1fr);background:var(--sunken);border-radius:10px;padding:2px;height:44px}
+  .seg3 span{display:flex;align-items:center;justify-content:center;border-radius:8px;font-size:15px}
+  .seg3 span.on{background:var(--surface);font-weight:600;box-shadow:0 1px 3px rgb(34 27 31 / .15)}
+  .grp{display:flex;flex-direction:column}
+  .gh{font-size:13px;color:var(--ink-soft);padding:0 16px 6px}
+  .gf{font-size:13px;line-height:18px;color:var(--ink-soft);padding:6px 16px 0}
+  .gb{background:var(--surface);border-radius:12px;overflow:hidden}
+  .gr{min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;position:relative}
+  .gr+.gr::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:1px solid var(--line)}
+  .gr .sub{font-size:15px;color:var(--ink-soft)}
+  .act{color:var(--accent)}
+  .inp{display:flex;align-items:baseline;gap:6px;justify-content:flex-end;min-width:120px;height:36px;padding:0 10px;border-radius:8px;background:var(--sunken);align-items:center}
+  .inp b{font-family:var(--font-display);font-size:20px;font-variant-numeric:tabular-nums}
+  .inp.focus{outline:2px solid var(--accent)}
+  .inp span{font-size:15px;color:var(--ink-soft)}
+  .dose{font-family:var(--font-display);font-weight:700;font-size:36px;font-variant-numeric:tabular-nums;line-height:1}
+  .placeholder{color:var(--line-strong)}
+  .srch{display:flex;gap:12px;align-items:center;margin-top:54px;padding:8px 16px}
+  .srch .f{flex:1;height:40px;border-radius:10px;background:var(--sunken);display:flex;align-items:center;gap:8px;padding:0 10px;color:var(--ink-soft)}
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>Segunda vuelta · Más simple (recomendado)</h1>
+  <p>Una sola pantalla, <b>Comida</b>, con el aspecto de un formulario común de iPhone (como "Agregar datos" de Salud): un título arriba, <b>Guardar</b> arriba a la derecha y listas blancas sobre el fondo. Arriba, un control de tres opciones: <b>Comida</b>, <b>Sin contar</b> e <b>Insulina</b>. Cada opción muestra solo lo que hace falta. Sin chips, sin paneles flotantes y sin atajos.</p>
+  <p>Toques desde cualquier pestaña: comida contada con dos alimentos, 6 y dos números, sin desplazar; insulina sola, 3 y el número; comí sin contar, 3. Historial y detalle: <a href="carga-simple-historial.html">carga-simple-historial.html</a>.</p>
+</div>
+<div class="frames" id="frames"></div>
+<script>
+  ;(function () {
+    const nav = (title, right = 'Guardar', off = false) =>
+      `<div class="nav">${title}<span class="r ${off ? 'off' : ''}">${right}</span></div>`
+    const seg = (on) =>
+      `<div class="seg3">${['Comida', 'Sin contar', 'Insulina'].map((s) => `<span class="${s === on ? 'on' : ''}">${s}</span>`).join('')}</div>`
+    const group = (rows, head = '', foot = '') =>
+      `<div class="grp">${head ? `<p class="gh">${head}</p>` : ''}<div class="gb">${rows.map((r) => `<div class="gr">${r}</div>`).join('')}</div>${foot ? `<p class="gf">${foot}</p>` : ''}</div>`
+    const inp = (v, unit, focus = false) =>
+      `<span class="inp ${focus ? 'focus' : ''}"><b class="${v ? '' : 'placeholder'}">${v || '0'}</b><span>${unit}</span></span>`
+    const when = `<span>Hora</span><span class="sub">Ahora</span>`
+
+    const empty =
+      nav('Comida', 'Guardar', true) +
+      `<div class="body">${seg('Comida')}` +
+      group([`<span class="act">Agregar alimento</span>`, `<span class="act">Agregar con una foto</span>`], 'Alimentos') +
+      `</div>`
+
+    const search =
+      `<div class="srch"><span class="f">${B.icon('search', 18)}Buscar alimento</span><span class="act">Cancelar</span></div>` +
+      `<div class="body" style="padding-top:0">` +
+      group(
+        ['Alfajor de chocolate', 'Arroz largo fino', 'Banana', 'Yogur bebible de frutilla', 'Pan lactal integral'].map((n) => `<span>${n}</span>`),
+        'Recientes',
+      ) +
+      `</div>`
+
+    const meal =
+      nav('Comida') +
+      `<div class="body" style="gap:20px">${seg('Comida')}` +
+      group([
+        `<span>Hidratos</span><span style="font-variant-numeric:tabular-nums;font-weight:600">104,0 g</span>`,
+        `<span>Dosis calculada</span><span style="display:flex;align-items:baseline;gap:6px"><span class="dose">6,93</span><span>unidades</span></span>`,
+      ]) +
+      group(
+        [
+          `<span><span style="display:block">Alfajor de chocolate</span><span class="sub">29,0 g de HC</span></span>${inp('1', 'unidades')}`,
+          `<span><span style="display:block">Arroz largo fino</span><span class="sub">75,0 g de HC</span></span>${inp('250', 'g cocidos')}`,
+          `<span class="act">Agregar alimento</span>`,
+        ],
+        'Alimentos',
+      ) +
+      group([`<span>Me apliqué</span>${inp('6,93', 'unidades')}`, when]) +
+      `</div>`
+
+    const insulin =
+      nav('Comida') +
+      `<div class="body">${seg('Insulina')}` +
+      group([`<span>Me apliqué</span>${inp('2', 'unidades', true)}`, when], '', 'Insulina sin comida, por ejemplo una corrección.') +
+      `</div>` +
+      C.keyboard()
+
+    const uncounted =
+      nav('Comida') +
+      `<div class="body">${seg('Sin contar')}` +
+      group([`<span>Me apliqué</span>${inp('', 'unidades')}`, when], '', 'Sin los HC, la app no calcula la dosis. Si no te aplicaste, dejalo vacío.') +
+      group([`<span class="placeholder">Qué comiste (si querés)</span>`, `<span class="act">Agregar una foto</span>`]) +
+      `</div>`
+
+    const warn =
+      meal +
+      `<div class="scrim"></div><div style="position:absolute;z-index:31;left:50%;top:330px;width:270px;margin-left:-135px;border-radius:14px;background:var(--surface);text-align:center;overflow:hidden">` +
+      `<div style="padding:18px 16px 14px"><p style="font-weight:600">Revisá antes de guardar</p><p style="font-size:13px;margin-top:4px">La dosis calculada da <b>16,20 unidades</b>. Tu alerta es de 15 unidades.</p></div>` +
+      `<div style="border-top:1px solid var(--line);height:44px;display:flex;align-items:center;justify-content:center;color:var(--accent);font-weight:600">Revisar</div>` +
+      `<div style="border-top:1px solid var(--line);height:44px;display:flex;align-items:center;justify-content:center;color:var(--accent)">Guardar igual</div></div>`
+
+    document.getElementById('frames').innerHTML = [
+      C.frame(empty, '<b>1 · Comida, vacía</b>Tres opciones arriba y, en Comida, solo dos renglones para empezar. "Guardar" está gris hasta que haya algo para guardar.'),
+      C.frame(search, '<b>2 · Agregar alimento</b>El buscador de siempre, con los recientes como una lista común: un toque y vuelve a Comida con el cursor en la cantidad.', 'Comida', { noTabs: true }),
+      C.frame(meal, '<b>3 · Comida contada</b>Arriba, los hidratos y la dosis calculada, grande (se quedan arriba al desplazar, como hoy). Cada alimento en un renglón: el nombre, sus HC en gris y la cantidad a la derecha. "Me apliqué" arranca con la calculada; para cambiarla, se tipea. "Guardar" siempre arriba a la derecha.'),
+      C.frame(insulin, '<b>4 · Insulina</b>Al elegir "Insulina" se abre el teclado en "Me apliqué". Un renglón para la hora. Nada más: ni dosis calculada, ni valores sugeridos, ni glucosa.', 'Comida', { noTabs: true }),
+      C.frame(uncounted, '<b>5 · Sin contar</b>Todo opcional. Una frase, una sola vez, aclara que no hay cálculo. Tocar "Guardar" sin completar nada anota la comida igual.'),
+      C.frame(warn, '<b>6 · Una alerta antes de guardar</b>La alerta de dosis de siempre, como un aviso común de iPhone. También aparece en Insulina y en Sin contar si lo aplicado pasa la alerta.'),
+    ].join('')
+  })()
+</script>
+</body>
+</html>

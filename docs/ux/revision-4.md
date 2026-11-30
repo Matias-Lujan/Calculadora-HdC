@@ -340,3 +340,69 @@ Contados desde cualquier pestaña, con los dos alimentos en "Recientes". "Listo"
 - Laws of UX (Fitts, región común): https://lawsofux.com/
 - Steven Hoober, "How Do Users Really Hold Mobile Devices?", UXmatters.
 - GOV.UK Design System (pedir solo lo necesario): https://design-system.service.gov.uk/
+
+## Segunda vuelta (más simple)
+
+**El pedido del usuario**, al ver los tres conceptos: "tiene que ser más simple. Basta de miles de botones, controles, más simple. Y dejá de hacerlo tan personalizado que parezca más una aplicación. Más serio. Más simple."
+
+**Lo que no eligió**: los conceptos A, B y C (UX-85) y las mejoras sueltas UX-91 a UX-95 (el panel fijo de guardar, la cantidad de la última vez, los recientes con la comida empezada, el cambio de unidades dentro del campo y los atajos de hora). Quedan arriba como antecedente. De UX-86 a UX-90 se conserva la idea (qué lleva y qué no lleva cada registro nuevo), pero con la forma de esta sección.
+
+**El criterio nuevo**: una app común y sobria de iPhone. Formularios y listas como los de las apps del sistema (la referencia es "Agregar datos" de Salud: un título, "Guardar" arriba a la derecha y renglones blancos sobre el fondo). Cada pantalla muestra lo mínimo para su caso, sin botones destacados, paneles flotantes, chips ni atajos.
+
+Bocetos: [carga-simple.html](bocetos/carga-simple.html) (Comida en sus tres opciones, el buscador y la alerta) y [carga-simple-historial.html](bocetos/carga-simple-historial.html) (Historial y los dos detalles nuevos).
+
+### UX-97 — Comida, un formulario con tres opciones (recomendado)
+
+La barra de abajo no cambia. La pestaña **Comida** es un formulario común con, arriba, un control de tres opciones como los de iPhone: **Comida**, **Sin contar** e **Insulina**. Arranca en Comida. "Guardar" va siempre arriba a la derecha, en gris mientras no haya nada para guardar.
+
+- **Comida** (la contada): vacía, solo dos renglones, "Agregar alimento" y "Agregar con una foto". El buscador es el de hoy, con los recientes como una lista común. Con alimentos, arriba quedan los hidratos y la **dosis calculada, en grande**, que siguen a la vista al desplazar, como hoy. Debajo, un renglón por alimento (el nombre, sus HC en gris y la cantidad a la derecha) y, al final, "Me apliqué" (arranca con la calculada; para cambiarla se tipea) y "Hora" ("Ahora"; un toque abre el selector de hora de iPhone).
+- **Insulina**: al elegirla se abre el teclado en "Me apliqué". Debajo, "Hora" y una frase: "Insulina sin comida, por ejemplo una corrección." No hay dosis calculada, valores sugeridos ni glucosa: cualquier número de más se leería como una sugerencia.
+- **Sin contar**: "Me apliqué" (vacío, opcional), "Hora", "Qué comiste (si querés)" y "Agregar una foto". Una frase, una sola vez: "Sin los HC, la app no calcula la dosis. Si no te aplicaste, dejalo vacío." Tocar "Guardar" sin completar nada anota la comida igual.
+- **La alerta de dosis** pasa a ser un aviso común de iPhone ("Revisá antes de guardar", con "Revisar" y "Guardar igual"). En Insulina y en Sin contar también avisa si lo aplicado pasa la alerta, porque ahí no hay otro número.
+
+**Qué sale de la pantalla de hoy, para simplificar**: los chips de recientes y "A esta hora comiste" de la Comida vacía (los recientes siguen en el buscador, y "Repetir esta comida" sigue en el detalle); los valores de la lapicera y "Volver a 8,55" (lo aplicado se tipea); el control "Unidades / Gramos" como renglón propio (pasa a la unidad de la cantidad, que se toca para cambiar); el visor oscuro (pasa a un bloque blanco, igual de fijo y con la dosis igual de grande), y "Guardar comida" abajo (pasa arriba a la derecha, siempre a la vista).
+
+**Qué gana el usuario**: una sola pantalla que ya conoce, sin nada nuevo que aprender. Las tres formas de anotar están a un toque y se ven juntas, así que nadie tiene que saber que existen. La comida contada se guarda sin bajar hasta el final, y la dosis sigue siendo lo más grande de la pantalla.
+
+**Qué pierde**: algunos toques rápidos de hoy (un reciente en un toque, un valor de la lapicera en un toque, repetir la comida de esta hora desde Comida). Son unos segundos, a cambio de una pantalla mucho más limpia.
+
+**Toques**, desde cualquier pestaña:
+
+| Caso | Hoy | Con UX-97 |
+|---|---|---|
+| Comida contada, con dos alimentos de los recientes | 7 toques, dos números y dos desplazamientos | 6 toques y dos números, sin desplazar: Comida, Agregar alimento, Alfajor, "1", Agregar alimento, Arroz, "250", Guardar. Si se aplicó otra cosa, uno más (tocar "Me apliqué" y tipear) |
+| Insulina sola | No se puede | 3 toques y el número: Comida, Insulina, "2", Guardar |
+| Comí sin contar | No se puede | 3 toques: Comida, Sin contar, Guardar (más lo que quiera anotar) |
+
+**La otra opción, que no recomiendo**: el mismo formulario sin el control de tres opciones, y la app deduce qué se guarda (con alimentos, una comida; sin alimentos y con un interruptor "Comí sin contar los HC", una comida sin contar; sin nada de eso, insulina sola). Tiene un control menos, pero quien tipea la insulina antes de cargar los alimentos podría guardar una "insulina sola" sin querer. El control de tres opciones cuesta un toque y deja claro qué se guarda.
+
+**Prioridad**: Uso diario y Seguridad. **Esfuerzo**: M. **Cambia**: las decisiones #66 (el aspecto del visor), #71 y #124 (los valores de la lapicera), #74 y #75 (recientes y "A esta hora comiste" en la Comida vacía), #58 (al menos un alimento), UX-63 ("¿Cuándo?") y el spec §6.6, §7.1, §7.2 y §8.5. El cambio de datos es el de la primera vuelta ("El cambio de datos").
+
+#### Para implementar
+
+- El control de tres opciones: `role="radiogroup"` (o tres botones con `aria-pressed`), 44 de alto, fondo `sunken`, la elegida en `surface` con la sombra de la escala 1, texto 15. Al pasar a Insulina, el foco va a "Me apliqué" dentro del mismo toque, para que iOS abra el teclado. Si hay alimentos cargados y se pasa a otra opción, los alimentos quedan en la comida en curso; se guarda solo lo que muestra la opción elegida.
+- Listas: renglones de 48 como mínimo, `bg-surface`, esquinas de 12, separadores `line` que arrancan a 16 del borde; títulos de grupo y notas al pie en 13, `ink-soft`. Botones de texto en `accent`, sin subrayar.
+- "Guardar" en la barra de arriba: botón de texto seminegrita de 17, 44 de alto; deshabilitado en `line-strong`. Con errores hace lo mismo que hoy "Guardar comida": se desplaza al primer dato a corregir y lo nombra.
+- El bloque de la dosis: fijo arriba como el visor de hoy (`sticky`, con la misma franja que esfuma lo de abajo), `bg-surface`; "Dosis calculada" con el número en `text-4xl` `font-display` tabular y "unidades" en 17, sobre la misma línea base.
+- "Hora": `input type="datetime-local"` con el aspecto de un renglón ("Ahora" hasta que se elige otra).
+
+### UX-98 — Historial y detalle, con palabras
+
+- **Historial**: la fila no cambia y no suma íconos. Donde una comida dice sus HC, la insulina sola dice "Insulina sola", y la sin contar dice lo que se anotó ("Empanadas") con "Sin contar los HC" en gris, o "Comida sin contar". A la derecha, siempre lo aplicado o "—". El día: "4 comidas, 2 sin contar · 149,5 g de HC". La insulina sola no cuenta como comida.
+- **Detalle de una insulina sola**: una lista con "Insulina sola" y el número grande, "Sin comida.", la glucosa de antes y después (igual que en una comida) y, al final, "Corregir" y "Borrar".
+- **Detalle de una comida sin contar**: "Me apliqué" con el número grande (o "—"), "Qué comiste", la foto si hay y la frase "Sin contar los HC: la app no calculó una dosis.". Acciones: "Contar los HC" (abre la comida para cargarle alimentos y, al guardar, la reemplaza, como "Corregir"), "Corregir" y "Borrar".
+
+**Prioridad**: Uso diario. **Esfuerzo**: S a M. **Cambia**: spec §6.7. Lo técnico es lo de UX-88 y UX-89, sin los íconos.
+
+### UX-99 — Dos arreglos que valen igual
+
+- El aviso de guardado tiene que ir en tres renglones, sin "·", como se decidió (`out/rev4/12-hoy-comida-guardada.png`).
+- Los totales tienen que llevar el punto de miles: "2.454,0 g de HC" y no "2454,0" (`out/rev4/24-historial.png`; el formato va en `src/domain/dose/`).
+
+**Prioridad**: Pulido. **Esfuerzo**: S. Los demás detalles de UX-96 quedan resueltos por UX-97 (salen "A esta hora comiste", el título y los botones de texto subrayados).
+
+### A probar en el iPhone (segunda vuelta)
+
+- Que al tocar "Insulina" se abra el teclado en "Me apliqué" y que "Guardar", arriba, quede a la vista con el teclado abierto.
+- Que el bloque de la dosis quede fijo arriba sin tapar el alimento que se está escribiendo.
+- El selector de hora de iPhone al tocar "Hora", en la app instalada.
