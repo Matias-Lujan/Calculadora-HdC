@@ -25,8 +25,7 @@
   .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
   .pad span{height:52px;border-radius:14px;background:var(--surface);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:26px;font-weight:600;color:var(--ink);box-shadow:var(--shadow-1)}
   .pad span.f{background:transparent;border-color:transparent;box-shadow:none;font-size:22px}
-  .saverow{display:grid;grid-template-columns:auto 1fr;gap:8px}
-  .when{height:52px;border-radius:14px;border:1.5px solid var(--line-strong);display:flex;align-items:center;gap:4px;padding:0 12px;font-size:15px;font-weight:600}
+  .saverow{display:grid;grid-template-columns:1fr}
   .save{height:52px;border-radius:14px;background:var(--accent);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
   .save b{font-size:17px}
   .save small{font-size:13px;opacity:.85}
@@ -50,7 +49,7 @@
     `<div class="pad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', ',', '0', '⌫'].map((k) => `<span class="${k === ',' || k === '⌫' ? 'f' : ''}">${k}</span>`).join('')}</div>`
 
   const save = (main, sub, off = false) =>
-    `<div class="saverow"><span class="when">Ahora${B.icon('down', 16)}</span><span class="save ${off ? 'off' : ''}"><b>${main}</b>${sub ? `<small>${sub}</small>` : ''}</span></div>`
+    `<div class="saverow"><span class="save ${off ? 'off' : ''}"><b>${main}</b>${sub ? `<small>${sub}</small>` : ''}</span></div>`
 
   // El visor de la app, con lo que se va a guardar.
   const visor = (label, big, unit, extra = '') =>

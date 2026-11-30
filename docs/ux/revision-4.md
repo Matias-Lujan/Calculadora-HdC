@@ -519,3 +519,5 @@ Antes de ver la tercera vuelta, el usuario marcó lo que le sobra en Comida, con
 - **"¿Cuándo? Ahora · Cambiar" sobra**: casi siempre es ahora.
 
 Conclusión: menos opciones a la vista. Cada cosa aparece solo cuando hace falta, y la carga de un alimento conocido es tocarlo y poner los gramos.
+
+**Decisión del usuario sobre el concepto A** (2026-11-29): se saca **todo control de hora**, ni "Ahora" ni "Cambiar": el registro se guarda con la hora en que se guarda. También sale "Foto" de la tira: la foto solo aparece dentro de la línea "Comí sin contar", y sigue siendo opcional. Criterio para todo M17: es una app en la que se confía y que funciona, no una app para configurar. Lo que no hace falta para anotar, no está en la pantalla.
