@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carga v4 · Una pantalla</title>
+<script src="hoy-base.js"></script>
+<script src="carga-base.js"></script>
+<style>
+  .dash{border-style:dashed}
+  .uncounted{display:flex;flex-direction:column;gap:8px}
+  .optional{height:44px;border:1.5px solid var(--line-strong);border-radius:12px;background:var(--surface);display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-size:17px;color:var(--ink-soft)}
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>Una pantalla</h1>
+  <p>Es la pantalla de Comida de siempre, con menos cosas. Lo que se guarda depende de lo que cargues; no se elige nada antes.</p>
+  <p><b>Con alimentos</b>: la comida, con sus HC, la dosis calculada y la insulina. <b>Sin alimentos, solo la insulina</b>: queda la insulina. <b>"Sin contar"</b>, con o sin decir qué fue: queda que comiste, y la insulina si la pusiste. La hora es la del momento de guardar. No hay "¿Cuándo?", ni "Con foto" en la pantalla, ni valores sugeridos.</p>
+</div>
+<div class="frames" id="frames"></div>
+<script>
+  ;(function () {
+    const search = `<div class="field">${B.icon('search', 20)}Buscar alimento</div>`
+    const chips = (list) =>
+      `<div class="chips">${list.map((c) => `<span class="chip">${c}</span>`).join('')}<span class="chip dash">Sin contar</span></div>`
+    const insulin = (val, note) =>
+      `<div style="display:flex;flex-direction:column;gap:8px"><p class="lbl">Insulina</p>` +
+      `<div class="field" style="width:176px;justify-content:space-between"><span class="v" style="${val ? '' : 'color:var(--ink-soft);font-weight:400'}">${val || ''}</span><span style="font-size:15px">unidades</span></div>` +
+      (note ? `<p class="note">${note}</p>` : '') +
+      `</div>`
+    const save = (off) => `<div class="btn1" style="margin-top:auto;${off ? 'background:var(--sunken);color:var(--ink-soft)' : ''}">Guardar</div>`
+    const scr = (inner) => `<div class="scr">${inner}</div>`
+
+    const empty = scr(search + chips(['Arroz yamani', 'Alfajor de chocolate', 'Banana']) + insulin('') + save(true))
+
+    const meal = scr(
+      C.visor('63,0 g', '4,2') +
+        C.item('Arroz yamani', 'Gallo', '180', 'g cocidos', '54,0 g de HC', { focus: true }) +
+        C.item('Banana', '', '1', 'unidad', '9,0 g de HC') +
+        search +
+        insulin('4,2') +
+        save(),
+    )
+
+    const onlyInsulin = scr(search + chips(['Arroz yamani', 'Alfajor de chocolate', 'Banana']) + insulin('2') + save())
+
+    const uncounted = scr(
+      `<div class="card uncounted"><div style="display:flex;justify-content:space-between;align-items:flex-start"><p class="iname">Sin contar</p><span class="ib" style="margin:-8px -12px 0 0;color:var(--ink-soft)">${B.icon('x', 20)}</span></div>` +
+        `<div class="optional">Qué fue (si querés)<span style="color:var(--accent)">${B.icon('camera', 20)}</span></div>` +
+        `<p class="note">Sin contar, la app no calcula la dosis.</p></div>` +
+        search +
+        insulin('5') +
+        save(),
+    )
+
+    const history = C.history(
+      [
+        C.hrow('22:40', 'insulin', '', '', '2'),
+        C.hrow('20:15', 'uncounted', 'Empanadas', '', '5'),
+        C.hrow('13:10', 'counted', 'Arroz yamani, Banana', '63,0 g de HC', '4,2'),
+      ],
+      '3 comidas, 1 sin contar',
+    )
+
+    document.getElementById('frames').innerHTML = [
+      C.frame(empty, '<b>1 · Al abrir</b>Buscador, tus alimentos de siempre y "Sin contar". Debajo, la insulina. Nada más.'),
+      C.frame(meal, '<b>2 · Con alimentos</b>Tocás un alimento que ya usaste y ponés los gramos: lo demás ya lo sabe. Arriba aparecen los HC y la dosis calculada, y la insulina la toma. Sin error rojo antes de tipear.'),
+      C.frame(onlyInsulin, '<b>3 · Solo insulina</b>No cargás ningún alimento, ponés las unidades y Guardar. Queda solo la insulina.'),
+      C.frame(uncounted, '<b>4 · Sin contar</b>Tocás "Sin contar". Qué fue y la foto son opcionales. Ponés la insulina si te la pusiste, y Guardar.'),
+      C.frame(history, '<b>5 · En el historial</b>Cada cosa como quedó: la insulina sola, la comida sin contar y la comida con sus HC.', 'Historial'),
+    ].join('')
+  })()
+</script>
+</body>
+</html>
