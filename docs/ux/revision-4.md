@@ -521,3 +521,35 @@ Antes de ver la tercera vuelta, el usuario marcó lo que le sobra en Comida, con
 Conclusión: menos opciones a la vista. Cada cosa aparece solo cuando hace falta, y la carga de un alimento conocido es tocarlo y poner los gramos.
 
 **Decisión del usuario sobre el concepto A** (2026-11-29): se saca **todo control de hora**, ni "Ahora" ni "Cambiar": el registro se guarda con la hora en que se guarda. También sale "Foto" de la tira: la foto solo aparece dentro de la línea "Comí sin contar", y sigue siendo opcional. Criterio para todo M17: es una app en la que se confía y que funciona, no una app para configurar. Lo que no hace falta para anotar, no está en la pantalla.
+
+## Cuarta vuelta: desde el gráfico (versión del diseñador)
+
+Boceto: [bocetos/carga-v5-disenador.html](bocetos/carga-v5-disenador.html). Es la otra versión de la idea del usuario (cargar desde el gráfico, siempre con la hora del momento); la primera es [bocetos/carga-v5-grafico.html](bocetos/carga-v5-grafico.html).
+
+**La idea.** En Hoy no hay un botón de "Anotar": abajo del gráfico, a mano del pulgar, está la pregunta **"¿Qué vas a comer?"**, como el buscador de Mapas de Apple. Empezar a escribir lo que comés ya es anotar. Al lado, un botón **"Insulina"** para cuando solo te aplicás. La pestaña Comida desaparece.
+
+**Qué cambia frente a la primera versión:**
+
+- **La entrada es la pregunta, no un botón.** Se toca el buscador y ya aparece lo que más comés, con la cantidad de la última vez. Solo insulina tiene su propio botón, así que no hay que abrir una pantalla de comida para no cargar comida.
+- **La dosis se lee una sola vez.** No hay un cuadro con la dosis y, debajo, un campo de insulina con el mismo número: el número grande es el campo de Insulina, ya completado con lo que calculó la app. Si lo cambiás, abajo queda a la vista "Calculada: 4,2 unidades", para que la diferencia no pase inadvertida. Un número repetido es un número más para comparar con la mano y el plato ocupados.
+- **"No sé los hidratos" vive en el buscador**, al final de la lista, con una aclaración ("para la comida comprada o de afuera"), en lugar de como una burbuja más entre los alimentos.
+- **La confirmación está donde queda el dato.** Al guardar, la hoja baja y se vuelve la marca nueva del gráfico, llena, a esta hora, con su resumen al lado unos segundos ("Recién · 63,0 g de HC · 4,2 unidades"). No hace falta un aviso aparte.
+- **Los nombres**: "¿Qué vas a comer?", "Insulina", "No sé los hidratos", "Agregar otro" y, en el alta, "¿Lo cocinás antes de comerlo?" y "Agregar a la comida". Suenan a una persona, no a un formulario.
+
+**Toques de cada caso** (desde Hoy, sin contar los números que se tipean):
+
+| Caso | Toques |
+|---|---|
+| Un alimento conocido, en gramos | 3: "¿Qué vas a comer?", el alimento, Guardar |
+| Dos alimentos (gramos y unidades) | 5: el buscador, el primero, "Agregar otro", el segundo, Guardar |
+| Solo insulina | 2: "Insulina", Guardar |
+| No sé los hidratos, sin foto | 3, más la insulina si te pusiste: el buscador, "No sé los hidratos", Guardar |
+| Un alimento nuevo con foto | 6: el buscador, "Foto de la etiqueta", la foto, "Sí" o "No" si se cocina, "Agregar a la comida", Guardar |
+
+**Lo que arriesga.** Quien busca un botón "+" puede no darse cuenta de que la pregunta es el lugar para anotar; lo compensa que está siempre en el mismo lugar y a la vista. El gráfico pierde un poco de alto por la barra de abajo.
+
+**Recomendación.** Si el usuario elige entre las dos versiones, me quedaría con la entrada por la pregunta y la dosis una sola vez de esta, aunque la hoja de la otra se mantenga igual: las dos ideas se pueden combinar.
+
+**A probar en el iPhone:** que la hoja suba con el teclado sin tapar Guardar (sobre todo en solo insulina), y que la marca nueva se vea bien en el extremo derecho del gráfico.
+
+**Para implementar.** La barra de abajo de Hoy: un campo de 48 de alto y un botón `btnsoft` con el ícono de jeringa, relleno de 12 y 16, encima de la barra de pestañas de tres. La dosis: el campo grande de 88 de alto, número de 48 en `--font-display`, borde `line-strong` (con foco, `accent`); la línea de abajo, 15 en `ink-soft`, con `tabular-nums`. El resumen de la marca, sobre `accent` con texto blanco. La hoja tapa la franja de glucosa con el velo, así que nada de `glucose-*` queda al lado de la dosis. Cambia el spec de la pantalla de Comida (la pestaña sale) y es parte de M17; la hora se toma al guardar, sin control (decisión del usuario del 2026-11-29).

@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carga v5 · Desde el gráfico (versión del diseñador)</title>
+<script src="hoy-base.js"></script>
+<script src="carga-base.js"></script>
+<style>
+  .band{flex:none;padding:86px 16px 12px;border-radius:0 0 20px 20px}
+  .hero{display:grid;grid-template-columns:auto auto 1fr;column-gap:10px;height:72px}
+  .hero .num{font-size:72px}
+  .unitcol{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:5px 0 7px}
+  .unit{font-size:13px;line-height:16px;font-weight:500}
+  .right{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;margin:0 -10px 0 0}
+  .icons{display:flex}
+  .time{font-size:15px;line-height:20px;padding:0 10px 6px 0}
+  .periods{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:16px}
+  .per{height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:500;border:2px solid transparent;color:var(--ink-soft)}
+  .per.on{font-weight:600;background:var(--surface);color:var(--ink);border-color:var(--accent);box-shadow:var(--shadow-1)}
+  .panel{flex:1;margin-top:12px;border-top:1px solid var(--line);background:var(--surface);padding-top:12px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+  .tabbar.three{grid-template-columns:repeat(3,1fr)}
+  /* La barra de anotar: vive abajo de Hoy, en la zona del pulgar, como el
+     buscador de Mapas. */
+  .ask{flex:none;display:flex;gap:8px;padding:12px 16px;background:var(--surface)}
+  .ask .field{flex:1;color:var(--ink-soft)}
+  .ask .btnsoft{padding:0 14px}
+  .sheet .scr{padding:0;gap:16px;overflow:visible}
+  .list{display:flex;flex-direction:column}
+  .li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;border-bottom:1px solid var(--line)}
+  .li .src{font-size:13px;color:var(--ink-soft)}
+  .it{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;border-bottom:1px solid var(--line)}
+  .it .field{width:156px;justify-content:space-between}
+  .dose{display:flex;flex-direction:column;gap:8px}
+  .big.calm{border:1.5px solid var(--line-strong);box-shadow:none;justify-content:flex-start;padding:14px 16px 0}
+  .optional{height:48px;border:1.5px solid var(--line-strong);border-radius:12px;background:var(--surface);display:flex;align-items:center;justify-content:space-between;padding:0 4px 0 12px;font-size:17px;color:var(--ink-soft)}
+  .callout{position:absolute;top:4px;right:42px;z-index:5;background:var(--accent);color:#fff;border-radius:12px;padding:6px 10px;font-size:15px;line-height:20px;box-shadow:var(--shadow-2)}
+  .callout b{font-family:var(--font-display);font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>Desde el gráfico (versión del diseñador)</h1>
+  <p>Hoy no tiene un botón de "Anotar": tiene, abajo y a mano del pulgar, la pregunta <b>"¿Qué vas a comer?"</b>, como el buscador de Mapas. Escribir lo que comés ya es anotar. Al lado, un botón "Insulina" para cuando solo te aplicás.</p>
+  <p>La dosis se muestra <b>una sola vez</b>: el número grande del campo Insulina, ya completado con lo que calculó la app. No hay un cuadro con la dosis y otro campo con el mismo número. Si lo cambiás, abajo queda a la vista cuánto había calculado.</p>
+  <p>Al guardar, la hoja baja y se vuelve la marca nueva del gráfico, a esta hora, con su resumen al lado. La pestaña Comida desaparece: Hoy, Historial y Alimentos.</p>
+</div>
+<div class="frames" id="frames"></div>
+<script>
+  ;(function () {
+    const S = B.states
+    const header = (st) =>
+      `<header class="band" style="background:var(--glucose-level-${B.level(st.v)});color:var(--ink)">` +
+      `<div class="hero"><span class="num">${st.v}</span>` +
+      `<span class="unitcol">${B.icon(st.trend, 32, 2.5)}<span class="unit" style="color:var(--ink-soft)">mg/dL</span></span>` +
+      `<span class="right"><span class="icons" style="color:var(--ink-soft)"><span class="ib">${B.icon('info')}</span><span class="ib">${B.icon('gear')}</span></span><span class="time" style="color:var(--ink-soft)">hace 1 min</span></span></div>` +
+      `<div class="periods">${['6 h', '12 h', '24 h', 'Día'].map((p) => `<span class="per ${p === '24 h' ? 'on' : ''}">${p}</span>`).join('')}</div></header>`
+    const tabs = () =>
+      `<nav class="tabbar three">` +
+      [['sun', 'Hoy', true], ['history', 'Historial'], ['apple', 'Alimentos']]
+        .map(([i, l, on]) => `<div class="tab ${on ? 'on' : ''}"><span class="pill">${B.icon(i)}</span>${l}</div>`)
+        .join('') +
+      `<span class="home"></span></nav>`
+    const ask = `<div class="ask"><div class="field">${B.icon('search', 20)}¿Qué vas a comer?</div><div class="btnsoft">${B.icon('syringe', 20)}Insulina</div></div>`
+    const chartH = 874 - 98 - 230 - 12 - 1 - 12 - 72 - 8
+
+    // La marca recién guardada: a esta hora, en el carril de comidas, llena.
+    const newMark = (svg) =>
+      svg.replace(
+        '</svg>',
+        `<line x1="386" x2="386" y1="32" y2="${chartH - 28}" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="2 3"/>` +
+          `<circle cx="386" cy="20" r="13" fill="var(--accent)"/><text x="386" y="24" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">4,2</text></svg>`,
+      )
+    const hoy = (st, o = {}) =>
+      header(st) +
+      `<main class="panel">${o.saved ? newMark(B.chart(st.vals, { h: chartH })) : B.chart(st.vals, { h: chartH })}${o.callout ?? ''}</main>` +
+      ask +
+      (o.extra ?? '')
+    const frame = (inner, caption) =>
+      `<figure><div class="phone">${B.statusBar()}${inner}${tabs()}</div><figcaption>${caption}</figcaption></figure>`
+    const sheet = (inner, top, kb = false) => C.sheet(`<div class="scr">${inner}</div>`, { top }) + (kb ? C.keyboard() : '')
+
+    const close = (title) =>
+      `<div class="shead"><h2>${title}</h2><span class="ib" style="margin-right:-12px;color:var(--ink-soft)">${B.icon('x', 22)}</span></div>`
+    const li = (name, src, right = '') =>
+      `<div class="li"><div><p class="iname" style="font-weight:500">${name}</p>${src ? `<p class="src">${src}</p>` : ''}</div>${right}</div>`
+    const it = (name, qty, suffix, hc, focus) =>
+      `<div class="it"><div><p class="iname">${name}</p><p class="note" style="font-variant-numeric:tabular-nums">${hc}</p></div>` +
+      `<div class="field ${focus ? 'focus' : ''}"><span class="v">${qty}</span><span style="font-size:15px">${suffix}</span></div></div>`
+    const dose = (val, line) =>
+      `<div class="dose"><p class="lbl">Insulina</p>` +
+      `<div class="big calm"><span class="v" style="${val ? '' : 'color:var(--ink-soft);font-weight:400'}">${val || '0'}</span><span class="u">unidades</span></div>` +
+      (line ? `<p class="note" style="font-variant-numeric:tabular-nums">${line}</p>` : '') +
+      `</div>`
+    const save = `<div class="btn1">Guardar</div>`
+
+    // 2 · El buscador, recién tocado: lo de siempre primero.
+    const searching = sheet(
+      `<div class="field focus">${B.icon('search', 20)}<span style="color:var(--ink-soft)">¿Qué vas a comer?</span></div>` +
+        `<div class="list">${li('Arroz yamani', 'Tuyo · la última vez, 180 g cocidos')}${li('Banana', 'Tuyo · la última vez, 1 unidad')}${li('Alfajor de chocolate', 'Tuyo · la última vez, 1 unidad')}${li('Pan lactal', 'Tuyo · la última vez, 2 unidades')}</div>` +
+        `<div class="li" style="border:0"><div><p class="iname" style="font-weight:500">No sé los hidratos</p><p class="src">Para la comida comprada o de afuera</p></div><span style="color:var(--ink-soft)">${B.icon('chevron', 20)}</span></div>`,
+      150,
+    )
+
+    // 3 · Con alimentos: una lista corta y una sola dosis.
+    const meal = sheet(
+      it('Arroz yamani', '180', 'g cocidos', '54,0 g de HC', true) +
+        it('Banana', '1', 'unidad', '9,0 g de HC') +
+        `<div class="field">${B.icon('plus', 20)}Agregar otro</div>` +
+        dose('4,2', 'Calculada con 63,0 g de HC · 1 unidad cada 15 g') +
+        save,
+      150,
+    )
+
+    // 4 · Solo insulina.
+    const insulinOnly = sheet(close('Insulina') + dose('', 'Sin comida. Se guarda con la hora de ahora.').replace('<p class="lbl">Insulina</p>', '') + save, 290, true)
+
+    // 5 · No sé los hidratos.
+    const uncounted = sheet(
+      close('No sé los hidratos') +
+        `<div class="optional">Qué comiste (opcional)<span class="ib" style="color:var(--accent)">${B.icon('camera', 22)}</span></div>` +
+        dose('', 'Sin los hidratos, la app no calcula la dosis. Si te aplicaste, poné cuánto.') +
+        save,
+      240,
+    )
+
+    // 6 · Buscar algo que no está.
+    const found = sheet(
+      `<div class="field focus">${B.icon('search', 20)}<span style="color:var(--ink)">fideos tira</span></div>` +
+        `<div class="list">${li('Fideos tirabuzón, secos', 'De la tabla · 75,0 g de HC cada 100 g crudos')}${li('Fideos al huevo, cocidos', 'De la tabla · 25,0 g de HC cada 100 g')}</div>` +
+        `<p class="lbl">¿No son los tuyos? Cargalos una vez:</p>` +
+        `<div class="row"><div class="btn2" style="flex:1">${B.icon('camera', 20)}Foto de la etiqueta</div><div class="btn2" style="flex:1">A mano</div></div>`,
+      150,
+    )
+
+    // 7 · El alta: dos preguntas, en palabras.
+    const newFood = sheet(
+      close('Fideos tirabuzón') +
+        `<div class="li" style="border:0;min-height:44px"><span>Hidratos cada 100 g</span><b class="num" style="font-size:20px">72,0 g</b></div>` +
+        `<p class="note" style="margin-top:-12px">Leído de la etiqueta. Si no coincide, tocalo.</p>` +
+        `<p class="lbl">¿Lo cocinás antes de comerlo?</p>` +
+        `<div class="seg" style="display:grid;grid-template-columns:1fr 1fr;text-align:center"><span class="on" style="justify-content:center">Sí</span><span style="justify-content:center">No</span></div>` +
+        `<div class="row" style="justify-content:space-between"><span>100 g crudos rinden</span><div class="field" style="width:132px;justify-content:space-between"><span class="v">240</span><span style="font-size:15px">g cocidos</span></div></div>` +
+        `<p class="note" style="margin-top:-8px">Desde ahora, lo pesás cocido.</p>` +
+        `<div class="btn1">Agregar a la comida</div>`,
+      150,
+    )
+
+    const callout = `<div class="callout">Recién · <b>63,0 g</b> de HC · <b>4,2</b> unidades</div>`
+
+    document.getElementById('frames').innerHTML = [
+      frame(hoy(S.in), '<b>1 · Hoy</b>El gráfico entero y, abajo, "¿Qué vas a comer?". No hay que buscar un botón de anotar: la pregunta es el botón. Al lado, "Insulina" para cuando solo te aplicás.'),
+      frame(hoy(S.in, { extra: searching }), '<b>2 · Tocás "¿Qué vas a comer?"</b>Sube la hoja con el teclado (acá no se dibuja) y, antes de escribir, lo que más comés, con la cantidad de la última vez. Al final, "No sé los hidratos".'),
+      frame(hoy(S.in, { extra: meal }), '<b>3 · Con alimentos</b>Tocás uno y entra con el campo de cantidad listo para tipear, sin error rojo. La dosis aparece una sola vez, grande, ya puesta en Insulina. Si la cambiás (por ejemplo a 4), abajo pasa a decir "Calculada: 4,2 unidades", para que la diferencia se vea.'),
+      frame(hoy(S.in, { extra: insulinOnly }), '<b>4 · Solo insulina</b>Tocás "Insulina" en Hoy: el número y el teclado, nada más. Un toque, las unidades, Guardar.'),
+      frame(hoy(S.in, { extra: uncounted }), '<b>5 · No sé los hidratos</b>Para la comida comprada. Qué comiste y la foto son opcionales; la insulina, si te pusiste. Se guarda que comiste, sin una dosis calculada.'),
+      frame(hoy(S.in, { extra: found }), '<b>6 · Buscar: tuyos y de la tabla, juntos</b>Lo tuyo arriba, lo de la tabla debajo, en una lista. Si no está, foto de la etiqueta o a mano, justo debajo de lo que buscaste.'),
+      frame(hoy(S.in, { extra: newFood }), '<b>7 · Un alimento nuevo</b>Con la foto, la app lee los hidratos. Dos preguntas: si lo cocinás, y cuánto rinde (100 g crudos rinden 240 g cocidos). Desde ahí se pesa cocido. "Agregar a la comida" vuelve a la pantalla 3 con el campo listo.'),
+      frame(hoy(S.in, { saved: true, callout }), '<b>8 · Guardado</b>La hoja baja y se vuelve la marca nueva, llena, a esta hora, con su resumen al lado unos segundos. La confirmación está donde va a quedar el dato, no en un aviso aparte.'),
+    ].join('')
+  })()
+</script>
+</body>
+</html>
