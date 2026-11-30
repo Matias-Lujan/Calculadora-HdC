@@ -406,3 +406,104 @@ La barra de abajo no cambia. La pestaña **Comida** es un formulario común con,
 - Que al tocar "Insulina" se abra el teclado en "Me apliqué" y que "Guardar", arriba, quede a la vista con el teclado abierto.
 - Que el bloque de la dosis quede fijo arriba sin tapar el alimento que se está escribiendo.
 - El selector de hora de iPhone al tocar "Hora", en la app instalada.
+
+## Tercera vuelta (una pantalla)
+
+**El pedido del usuario**: "No dije que el diseño sea feo, sino que sea más práctico, menos botones, una pantalla, todas las opciones ahí. Innovar, pensar algo. Quiero que sea minimalista y simple."
+
+**Lo que no eligió**: la segunda vuelta (UX-97 a UX-99) leyó mal el pedido: cambiaba el estilo de la app por un formulario genérico de iPhone y mantenía la elección de un modo. El estilo visual se queda como está (los colores, la letra redondeada de los números, el visor oscuro de la dosis). Lo que cambia es **cómo se carga**: una sola pantalla, con todo a la vista, sin elegir modos y con menos botones.
+
+**Qué se tomó de otras apps**:
+
+- **Toshl, Apple Wallet y una calculadora**: el número primero. Toshl abre "Agregar gasto" con el teclado listo y la categoría va después; su widget deja el monto esperando. De acá sale el teclado numérico de la app, siempre abierto.
+- **mySugr**: un solo registro que junta glucemia, HC, insulina y notas en la misma pantalla, sin elegir antes qué tipo es. De acá sale que el registro sea "lo que se ve" y no un modo.
+- **Loop**: separa la carga de HC del bolo en dos pasos, y eso es justo lo que se quiere evitar. De Loop se toman los "alimentos favoritos" y los atajos de un toque (acá, la tira de recientes).
+- **Fantastical, Drafts y Gluroo**: escribir en una línea, como se habla, y que la app lo entienda mientras se escribe. En Gluroo se escribe "Dose 2u" o "45g bagel" y un ícono avisa qué entendió. De acá sale el concepto B, con un límite: acá la app nunca inventa HC.
+- **Things (Hoy) y los chats**: ver lo que ya pasó antes de agregar algo. De acá sale el concepto C.
+- **Apple Salud**: la referencia de lo que no se busca. "Agregar datos" pide entrar a cada tipo por separado: varias pantallas para lo que acá tiene que ser una.
+
+Las tres ideas cumplen lo acordado:
+
+- La app **nunca adivina HC**.
+- **El tipo de registro se lee en palabras antes de guardar**, en el visor y en el botón ("Guardar insulina sola", "Guardar comida sin contar", "Guardar comida"), así que nadie guarda una insulina sola por accidente.
+- La glucosa no aparece en la pantalla de carga ni entra al cálculo.
+
+### UX-100 — Concepto A · El número primero (recomendado)
+
+Boceto: [carga-v3-a-teclado.html](bocetos/carga-v3-a-teclado.html).
+
+**La idea**: la pantalla de Comida es una calculadora. Abajo, un teclado numérico grande de la app, siempre abierto. En el medio, el registro se arma con líneas: "Me apliqué" está siempre, y cada alimento que se toca en una tira de recientes suma su línea. Lo que se tipea va a la línea marcada. Arriba, el visor de siempre dice qué se va a guardar.
+
+- **Insulina sola**: se abre la pantalla, se tipea "2" y se toca "Guardar insulina sola". Nada más.
+- **Comí sin contar**: un toque en "Sin contar" (en la tira, con borde punteado, porque no es un alimento) suma su línea. Tocarla permite escribir qué fue o sacar una foto, si se quiere. "Me apliqué" sigue lista para tipear o quedar vacía. El visor avisa: "la app no calcula la dosis".
+- **Comida contada**: se toca el alfajor en la tira y se tipea "1"; se toca el arroz y se tipea "250". El visor muestra los HC y la dosis calculada en grande, "Me apliqué" la sigue sola y el botón dice "Guardar comida · te aplicaste 6,93 unidades". Si el alimento no está en la tira, "Buscar" abre el buscador de hoy.
+- **La hora**: un botón "Ahora" al lado de Guardar, que abre el selector solo si se toca.
+
+**Qué gana el usuario**: el caso más frecuente de la vida real, anotar una insulina, son dos toques. No aparece el teclado de iPhone, así que no hay que cerrarlo, no tapa nada y no hay que desplazarse. Todo cabe en una pantalla y el botón de guardar está siempre a la altura del pulgar. Se parece a algo que todos ya saben usar: una calculadora.
+
+**Qué arriesga**: un teclado propio es trabajo nuevo y hay que cuidarlo con VoiceOver. Si alguien tipea primero la insulina y después agrega alimentos, el número que tipeó queda como aplicado (igual que hoy cuando se tipea "Me apliqué"). Y con más de cuatro alimentos, las líneas se desplazan dentro de su caja.
+
+**Toques**: insulina sola, **2** y el número; comí sin contar, **3**; comida contada con dos alimentos de la tira, **4** y dos números (hoy son 7, dos números y dos desplazamientos). Si se aplicó otra cosa, uno más: tocar "Me apliqué" y tipear.
+
+### UX-101 — Concepto B · Escribilo
+
+Boceto: [carga-v3-b-escribilo.html](bocetos/carga-v3-b-escribilo.html).
+
+**La idea**: una sola línea grande, "¿Qué pasó?", donde se escribe como se habla: "alfajor 1, arroz 250, 7 u". La app lo entiende mientras se escribe y pinta lo que reconoce: un alimento de "Mis alimentos" en el color de la app, las unidades de insulina en el oscuro del visor, mostradas siempre como "unidades". Debajo se arma el registro, con sus HC y la dosis.
+
+- **Insulina sola**: "2 u" y Guardar.
+- **Comí sin contar**: "empanadas" o "comí". Una palabra que no está en tus alimentos queda como texto y el registro pasa a "sin contar", dicho en el visor, con la salida "Buscar en la tabla de alimentos" por si sí estaba.
+- **Comida contada**: "alfajor 1, arroz 250", con las sugerencias de tus alimentos arriba del teclado.
+
+**Qué gana el usuario**: es lo más rápido para quien escribe rápido y la pantalla queda casi vacía. Además, la frase es el propio registro, que se lee de un vistazo.
+
+**Qué arriesga**: hay que aprender cómo escribir, y lo que se escribe mal se interpreta mal: "2" a secas, ¿son unidades o gramos? La regla (un número después de un alimento es su cantidad; insulina solo con "u" o "unidades") hay que enseñarla. Escribir con una mano y el plato adelante es más lento que tocar. Y es el concepto con más riesgo de que un número termine donde no va: por eso no lo recomiendo para una app que calcula dosis.
+
+**Toques**: insulina sola, **2** y escribir "2 u"; comí sin contar, **2** y escribir una palabra; comida contada, **4** (dos sugerencias) y escribir las cantidades.
+
+### UX-102 — Concepto C · El día en una pantalla
+
+Boceto: [carga-v3-c-el-dia.html](bocetos/carga-v3-c-el-dia.html).
+
+**La idea**: arriba, lo que ya se anotó hoy, en una línea de tiempo; abajo, pegado al pulgar, el mismo anotador de A (las líneas, la tira y el teclado). Al guardar, el registro sube a la línea de tiempo. Con alimentos cargados, la línea de tiempo deja el lugar al visor de la dosis.
+
+**Qué gana el usuario**: antes de anotar ve lo que ya anotó ("13:10 · te aplicaste 7"), así que es más difícil anotar dos veces la misma insulina. Y "lo mismo que antes" es tocar un registro de la línea y "Repetir ahora".
+
+**Qué arriesga**: la pantalla tiene más cosas, y la línea de tiempo repite lo que ya muestran Hoy y el Historial. Con el teclado abierto queda poco lugar para la línea de tiempo.
+
+**Toques**: insulina sola, **2** y el número; comí sin contar, **3**; comida contada, **4** y dos números; repetir una comida de hoy, **3**.
+
+### Recomendación: A, el número primero
+
+Es el que más se acerca a "una pantalla, todas las opciones ahí, menos botones":
+
+- No hay modos ni pantallas intermedias, y los tres casos salen de la misma pantalla.
+- El caso más corto son dos toques.
+- No depende del teclado de iPhone, que en la app instalada es donde más se traba la carga.
+- Mantiene el visor de la dosis arriba y en grande, que es lo que no se negocia.
+
+De C vale tomar una sola cosa, si el usuario quiere: un renglón chico arriba con lo último que anotó ("Lo último: 13:10, 7 unidades"). B queda como idea para más adelante (por ejemplo, para buscar alimentos), no para cargar dosis.
+
+**Prioridad**: Uso diario y Seguridad. **Esfuerzo**: L, por el teclado propio y la pantalla nueva. **Cambia** lo mismo que la primera vuelta (#58, §6.6, §6.7, §7.1, §7.2 y §8.5, con "El cambio de datos"), más:
+
+- #44, por el foco del buscador;
+- #70, porque "+ Agregar alimento" y "Con foto" pasan a la tira;
+- #71 y #124, porque los valores de la lapicera salen: "Me apliqué" sigue a la calculada y se tipea;
+- #74 y #75, porque la tira reemplaza a "Recientes" y "A esta hora comiste";
+- UX-63, porque "¿Cuándo?" pasa al botón "Ahora".
+
+Historial y detalle, como en UX-88 y UX-89 (con el estilo de la app).
+
+#### Para implementar (A)
+
+- **Teclado**: 3 × 4 teclas de 52 de alto con 8 de separación, `bg-surface`, `border-line`, número en `font-display` de 26, seminegrita; "," y "⌫" sin fondo. Los campos son `input` con `inputMode="none"` (para que iOS no abra su teclado), y el teclado escribe en el que tiene el foco. Tiene que poder borrarse y moverse con VoiceOver: cada tecla es un `button` con su nombre ("coma", "borrar"). La conversión de lo tipeado sigue en `src/domain/dose/` (§8.7).
+- **Líneas**: un bloque `bg-surface` con esquinas de 16 y renglones de 52 como mínimo. La marcada lleva un borde interior de 2 en `accent`. Valor en `font-display` de 22, tabular. La unidad de un alimento que se puede contar por unidad es un `button` en `accent` que alterna con "g", vaciando el campo como hoy.
+- **Tira**: chips de 40 dentro de 44, que se desplazan de costado. Primero "Buscar" (abre el buscador a pantalla completa de §6.6) y después hasta 6 recientes que no estén en la comida. Al final, "Sin contar" (borde punteado) y "Foto", que abre la cámara para la foto de la comida sin contar. Agregar una etiqueta nueva sigue desde el buscador ("Agregar con una foto").
+- **Botón de guardar**: 52 de alto, en dos renglones: el tipo en 17 seminegrita y lo aplicado en 13. Deshabilitado con el motivo ("Tipeá un número o elegí un alimento"). A su izquierda, "Ahora ⌄", que abre el `datetime-local`.
+- **Reglas**: con alimentos, el registro es una comida contada; sin alimentos y con "Sin contar", una sin contar; sin ninguna de las dos cosas, una insulina sola (con lo aplicado mayor que 0). Si la comida tiene "Sin contar" y alimentos a la vez, la línea "Sin contar" se quita sola al agregar el primer alimento, con el aviso "Quitamos “Sin contar”: ahora la app cuenta los HC." en el lugar de la línea, para que el cambio se vea. La alerta de dosis y la confirmación antes de guardar siguen como hoy (UX-86 para los dos tipos nuevos).
+
+### A probar en el iPhone (tercera vuelta)
+
+- Que el teclado propio no deje aparecer el de iPhone, que responda rápido y que se pueda tocar sin errores con el pulgar.
+- VoiceOver con el teclado propio: tipear, borrar y saber en qué línea se está escribiendo.
+- Que todo entre sin desplazar en un iPhone chico (SE), con la letra agrandada.

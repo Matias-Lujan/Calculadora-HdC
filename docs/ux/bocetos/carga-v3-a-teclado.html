@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carga v3 · Concepto A: el número primero (recomendado)</title>
+<script src="hoy-base.js"></script>
+<script src="carga-base.js"></script>
+<script src="carga-v3-base.js"></script>
+</head>
+<body>
+<div class="intro">
+  <h1>Concepto A · El número primero (recomendado)</h1>
+  <p>Como una calculadora o una app de gastos (Toshl, Apple Wallet al pagar): la pantalla es un teclado numérico grande de la app, siempre abierto, y lo que se tipea va a la línea marcada. Arriba, el visor de siempre dice qué se va a guardar. En el medio, el registro se arma con líneas: los alimentos que se tocan en la tira, "Me apliqué" (siempre está) y, si se toca, "Sin contar". El botón de guardar dice en palabras qué tipo de registro es. No hay modos: el registro es lo que se ve.</p>
+  <p>Toques desde cualquier pestaña: insulina sola, <b>2</b> y el número; comí sin contar, <b>3</b>; comida contada con dos alimentos de la tira, <b>4</b> y dos números. Sin el teclado de iPhone, sin "Listo" y sin desplazar.</p>
+</div>
+<div class="frames" id="frames"></div>
+<script>
+  ;(function () {
+    const V = C.v3
+    const recent = ['Alfajor de chocolate', 'Arroz largo fino', 'Banana', 'Yogur bebible']
+    const stripFull = [{ t: 'Buscar', icon: 'search' }, ...recent, { t: 'Sin contar', icon: 'bag', cls: 'dash' }, { t: 'Foto', icon: 'camera' }]
+
+    const empty =
+      `<div class="v3">` +
+      V.visor('Anotá lo que te aplicaste o agregá lo que comiste', '<span style="opacity:.35">0</span>', 'unidades') +
+      V.lines([V.line('Me apliqué', '', '', 'unidades', { on: true })]) +
+      V.strip(stripFull) +
+      `<div style="flex:1"></div>` +
+      V.save('Guardar', 'Tipeá un número o elegí un alimento', true) +
+      V.pad() +
+      `</div>`
+
+    const insulin =
+      `<div class="v3">` +
+      V.visor('Insulina sola', '2', 'unidades') +
+      V.lines([V.line('Me apliqué', '', '2', 'unidades', { on: true })]) +
+      V.strip(stripFull) +
+      `<div style="flex:1"></div>` +
+      V.save('Guardar insulina sola', '2 unidades, sin comida') +
+      V.pad() +
+      `</div>`
+
+    const uncounted =
+      `<div class="v3">` +
+      V.visor('Comida sin contar · la app no calcula la dosis', '6', 'unidades') +
+      V.lines([
+        V.line(`<span class="tag" style="color:var(--ink)">${B.icon('bag', 18)}Comí sin contar</span>`, 'Tocá para escribir qué fue o sacar una foto', null, '', {}),
+        V.line('Me apliqué', 'Si no te aplicaste, dejalo vacío', '6', 'unidades', { on: true }),
+      ]) +
+      V.strip([{ t: 'Buscar', icon: 'search' }, ...recent, { t: 'Foto', icon: 'camera' }]) +
+      `<div style="flex:1"></div>` +
+      V.save('Guardar comida sin contar', 'te aplicaste 6 unidades') +
+      V.pad() +
+      `</div>`
+
+    const meal =
+      `<div class="v3">` +
+      `<div class="visor"><div style="display:grid;grid-template-columns:auto 1fr;column-gap:24px;align-items:end"><div><p class="v3k">Hidratos</p><p class="n" style="font-size:24px;margin-top:10px">104,0 g</p></div><div><p class="v3k">Dosis calculada</p><p style="display:flex;align-items:baseline;gap:8px;margin-top:4px"><span class="n" style="font-size:48px">6,93</span><span style="font-size:17px">unidades</span></p></div></div></div>` +
+      V.lines([
+        V.line('Alfajor de chocolate', '29,0 g de HC', '1', 'unidades', { unitBtn: true }),
+        V.line('Arroz largo fino', '75,0 g de HC', '250', 'g cocidos', { on: true }),
+        V.line('Me apliqué', 'Sigue a la calculada', '6,93', 'unidades'),
+      ]) +
+      V.strip([{ t: 'Buscar', icon: 'search' }, 'Banana', 'Yogur bebible', 'Pan lactal', { t: 'Foto', icon: 'camera' }]) +
+      V.save('Guardar comida', 'te aplicaste 6,93 unidades') +
+      V.pad() +
+      `</div>`
+
+    document.getElementById('frames').innerHTML = [
+      C.frame(empty, '<b>1 · Al abrir</b>El teclado ya está, y la línea marcada es "Me apliqué". La tira tiene el buscador, los recientes, "Sin contar" (con borde punteado: no es un alimento) y "Foto". El botón dice qué falta, en vez de estar gris sin explicación.'),
+      C.frame(insulin, '<b>2 · Insulina sola: "2" y Guardar</b>Sin alimentos, el visor y el botón lo dicen con todas las letras: "Insulina sola". Nada de dosis calculada ni sugerencias.'),
+      C.frame(uncounted, '<b>3 · Comí sin contar</b>Un toque en "Sin contar" suma su línea; tocarla abre el texto y la foto (opcionales). "Me apliqué" sigue marcada para tipear, o se deja vacía. El visor avisa que no hay cálculo.'),
+      C.frame(meal, '<b>4 · Comida contada</b>Tocar un alimento de la tira suma su línea y la marca: el teclado escribe su cantidad. "unidades" (en el color de la app) se toca para pasar a gramos. "Me apliqué" sigue a la calculada; tocarla y tipear la cambia. El botón repite lo que se guarda como aplicado.'),
+    ].join('')
+  })()
+</script>
+</body>
+</html>

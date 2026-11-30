@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carga v3 · Concepto C: el día en una pantalla</title>
+<script src="hoy-base.js"></script>
+<script src="carga-base.js"></script>
+<script src="carga-v3-base.js"></script>
+<style>
+  .day{flex:1;overflow:hidden;display:flex;flex-direction:column;gap:0;position:relative;padding-left:20px}
+  .day::before{content:"";position:absolute;left:5px;top:8px;bottom:0;border-left:2px solid var(--line)}
+  .ev{position:relative;display:grid;grid-template-columns:48px 1fr auto;gap:8px;align-items:baseline;padding:8px 0;font-size:15px}
+  .ev::before{content:"";position:absolute;left:-19px;top:14px;width:10px;height:10px;border-radius:5px;background:var(--paper);border:2px solid var(--line-strong)}
+  .ev .t{font-weight:600;font-variant-numeric:tabular-nums}
+  .ev .s{color:var(--ink-soft)}
+  .ev b{font-family:var(--font-display);font-size:17px;font-variant-numeric:tabular-nums}
+  .ev.now::before{background:var(--accent);border-color:var(--accent)}
+  .composer{flex:none;background:var(--surface);border:1px solid var(--line);border-radius:20px 20px 0 0;margin:0 -16px -12px;padding:12px 16px 16px;box-shadow:0 -8px 24px rgb(34 27 31 / .08);display:flex;flex-direction:column;gap:10px}
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>Concepto C · El día en una pantalla</h1>
+  <p>Como un chat o el "Hoy" de Things: arriba, lo que ya anotaste hoy, en una línea de tiempo; abajo, pegado al pulgar, el anotador (las mismas líneas y el mismo teclado numérico del concepto A). Al guardar, el registro sube a la línea de tiempo. Lo nuevo: <b>antes de anotar se ve lo que ya se anotó</b> ("13:10 · te aplicaste 7"), lo que evita anotar dos veces la misma insulina, y "lo mismo que…" se resuelve tocando un registro de la línea.</p>
+  <p>Toques: insulina sola, <b>2</b> y el número; comí sin contar, <b>3</b>; comida contada, <b>4</b> y dos números; repetir una comida de hoy o de ayer, <b>3</b>.</p>
+</div>
+<div class="frames" id="frames"></div>
+<script>
+  ;(function () {
+    const V = C.v3
+    const ev = (t, what, sub, dose, now) =>
+      `<div class="ev ${now ? 'now' : ''}"><span class="t">${t}</span><span>${what}${sub ? ` <span class="s">· ${sub}</span>` : ''}</span><span>${dose ? `<b>${dose}</b> <span class="s">unidades</span>` : ''}</span></div>`
+    const timeline = (extra = '') =>
+      `<div class="day">` +
+      ev('08:30', 'Yogur bebible, Pan lactal', '45,5 g de HC', '3') +
+      ev('13:10', 'Alfajor, Arroz', '104,0 g de HC', '7') +
+      ev('16:30', 'Comida sin contar', '', '') +
+      extra +
+      `</div>`
+
+    const head = `<div class="row" style="justify-content:space-between"><h1 class="ptitle">Hoy</h1><span class="lbl">Sábado 29/11</span></div>`
+
+    const composer = (inner) => `<div class="composer">${inner}</div>`
+    const strip = V.strip([{ t: 'Buscar', icon: 'search' }, 'Banana', 'Arroz largo fino', { t: 'Sin contar', icon: 'bag', cls: 'dash' }, { t: 'Foto', icon: 'camera' }])
+
+    const insulin =
+      `<div class="v3">${head}${timeline(ev('Ahora', 'Insulina sola', '', '2', true))}` +
+      composer(V.lines([V.line('Me apliqué', '', '2', 'unidades', { on: true })]) + strip + V.save('Guardar insulina sola', '2 unidades, sin comida') + V.pad()) +
+      `</div>`
+
+    const uncounted =
+      `<div class="v3">${head}${timeline(ev('Ahora', 'Comida sin contar', '', '', true))}` +
+      composer(
+        V.lines([
+          V.line(`<span class="tag" style="color:var(--ink)">${B.icon('bag', 18)}Comí sin contar</span>`, 'La app no calcula la dosis', null, ''),
+          V.line('Me apliqué', 'Opcional', '', 'unidades', { on: true }),
+        ]) + V.save('Guardar comida sin contar', 'sin insulina') + V.pad(),
+      ) +
+      `</div>`
+
+    const meal =
+      `<div class="v3">${head}` +
+      `<div class="visor" style="padding:10px 16px"><div style="display:flex;justify-content:space-between;align-items:baseline"><span><span class="v3k">Hidratos</span> <span class="n" style="font-size:20px">104,0 g</span></span><span style="display:flex;align-items:baseline;gap:6px"><span class="v3k">Dosis calculada</span><span class="n" style="font-size:36px">6,93</span><span style="font-size:15px">unidades</span></span></div></div>` +
+      `<div style="flex:1"></div>` +
+      composer(
+        V.lines([
+          V.line('Alfajor de chocolate', '29,0 g de HC', '1', 'unidades', { unitBtn: true }),
+          V.line('Arroz largo fino', '75,0 g de HC', '250', 'g cocidos', { on: true }),
+          V.line('Me apliqué', 'Sigue a la calculada', '6,93', 'unidades'),
+        ]) + V.save('Guardar comida', 'te aplicaste 6,93 unidades') + V.pad(),
+      ) +
+      `</div>`
+
+    const repeat =
+      `<div class="v3">${head}${timeline()}` +
+      `<div style="position:absolute;left:16px;right:16px;top:250px;z-index:20" class="card"><p style="font-weight:600">13:10 · Alfajor, Arroz</p><p class="note">104,0 g de HC · te aplicaste 7 unidades</p><div class="row" style="margin-top:12px"><span class="btn2" style="flex:1">Ver</span><span class="btnsoft" style="flex:1">Repetir ahora</span></div></div>` +
+      composer(V.lines([V.line('Me apliqué', '', '', 'unidades', { on: true })]) + strip + V.save('Guardar', 'Tipeá un número o elegí un alimento', true)) +
+      `</div>`
+
+    document.getElementById('frames').innerHTML = [
+      C.frame(insulin, '<b>1 · Insulina sola</b>La línea de tiempo muestra lo de hoy y, en "Ahora", cómo va a quedar lo que se está anotando. Debajo, el anotador con el teclado.'),
+      C.frame(uncounted, '<b>2 · Comí sin contar</b>Igual que en A, con su línea y "Me apliqué" opcional.'),
+      C.frame(meal, '<b>3 · Comida contada</b>Con alimentos, la línea de tiempo cede el lugar al visor de la dosis, que queda arriba, lejos del teclado y bien grande.'),
+      C.frame(repeat, '<b>4 · Lo mismo que antes</b>Tocar un registro de la línea abre su resumen con "Repetir ahora": carga los mismos alimentos en el anotador (con los valores de hoy), como "Repetir" del detalle.'),
+    ].join('')
+  })()
+</script>
+</body>
+</html>
