@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carga · Historial y detalle de los registros nuevos</title>
+<script src="hoy-base.js"></script>
+<script src="carga-base.js"></script>
+</head>
+<body>
+<div class="intro">
+  <h1>Historial y detalle de los registros nuevos (iguales en los tres conceptos)</h1>
+  <p>La fila del historial no cambia de forma: hora, qué fue y, a la derecha y grande, lo que te aplicaste. Lo nuevo se nota por un ícono y una frase en el renglón gris, nunca por un color. El total del día dice cuántas comidas no se contaron, para que nunca parezca completo cuando no lo es.</p>
+</div>
+<div class="frames" id="frames"></div>
+<script>
+  const hist = C.history(
+    [
+      C.hrow('22:40', 'insulin', '', '', '2'),
+      C.hrow('20:15', 'uncounted', 'Empanadas de la esquina', '', '6'),
+      C.hrow('16:30', 'uncounted', 'Comida sin contar', '', ''),
+      C.hrow('13:10', 'counted', 'Alfajor de chocolate, Arroz largo fino', '104,0 g de HC · calculada 6,93', '7'),
+      C.hrow('08:30', 'counted', 'Yogur bebible, Pan lactal', '45,5 g de HC', '3'),
+    ],
+    '4 comidas, 2 sin contar · 149,5 g de HC<br>1 insulina sola',
+  )
+
+  const glucose = `<div><p style="font-family:var(--font-display);font-size:20px;font-weight:600;margin-bottom:8px">Glucosa antes y después</p><div class="card" style="padding:0;overflow:hidden">${B.chart(B.states.in.vals.slice(0, 40), { w: 368, h: 170, meals: false })}</div></div>`
+
+  const dInsulin = C.detail('insulin', glucose + `<div class="btn2">Corregir</div>`)
+
+  const photo = `<div class="card" style="display:flex;gap:12px;align-items:center"><div style="width:64px;height:64px;border-radius:12px;background:var(--sunken);display:flex;align-items:center;justify-content:center;color:var(--ink-soft)">${B.icon('image', 24)}</div><div><p class="iname">Empanadas de la esquina</p><p class="note">Con foto · tocala para verla grande</p></div></div>`
+  const dUncounted = C.detail('uncounted', photo + `<div class="btn2">${B.icon('plus', 20)}Contar los HC ahora</div>` + glucose)
+
+  document.getElementById('frames').innerHTML = [
+    C.frame(hist, '<b>1 · Historial con los tres tipos</b>Insulina sola: el ícono de la jeringa en lugar de los alimentos, sin renglón gris. Sin contar: lo que se anotó (o "Comida sin contar") y, en gris, el ícono de la bolsa y "Sin contar los HC". A la derecha, siempre lo aplicado, o "—". El día cuenta las comidas sin contar y separa la insulina sola, que no es una comida.', 'Historial'),
+    C.frame(dInsulin, '<b>2 · Detalle de una insulina sola</b>El mismo resumen oscuro, con "Insulina sola, sin comida" y el número grande. Sin calculada ni ratio (no hubo cuenta). La glucosa de antes y después, igual que en una comida: sirve para ver cómo le fue a la corrección. Acciones: Corregir y Borrar (no Repetir).', 'Historial'),
+    C.frame(dUncounted, '<b>3 · Detalle de una comida sin contar</b>"La app no calculó una dosis para esta comida." dicho una vez, en el resumen. La foto y el texto, si hay. "Contar los HC ahora" abre la comida (como Corregir) para sumar alimentos si después se supo qué tenía: al guardar, la reemplaza.', 'Historial'),
+  ].join('')
+</script>
+</body>
+</html>

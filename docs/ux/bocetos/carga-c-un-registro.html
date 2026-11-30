@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carga · Concepto C: un solo registro, sin elegir</title>
+<script src="hoy-base.js"></script>
+<script src="carga-base.js"></script>
+</head>
+<body>
+<div class="intro">
+  <h1>Concepto C · Un solo registro, sin elegir (el que rompe)</h1>
+  <p>No hay tipos. La pestaña se llama <b>Anotar</b> y es una sola pantalla con dos partes: arriba, <b>qué comiste</b> (alimentos contados, o "No sé los HC"); abajo, fijo sobre la barra y al alcance del pulgar, <b>el panel de la dosis</b>: los HC y la dosis calculada si hay alimentos, "Me apliqué" y un botón Guardar que dice qué se va a guardar ("Guardar insulina sola", "Guardar comida", "Guardar comida sin contar").</p>
+  <p>Toques: comida contada, 5 y sin desplazar nunca; insulina sola, 3 y el número; comí sin contar, 3. Historial y detalle: <a href="carga-historial.html">carga-historial.html</a>.</p>
+</div>
+<div class="frames" id="frames"></div>
+<script>
+  const topBar = (extra = '') =>
+    `<div class="scr" style="gap:12px"><h1 class="ptitle">¿Qué comiste?</h1>${C.search()}` +
+    `<div class="chips"><span class="chip" style="border-style:dashed">${B.icon('bag', 18)}&nbsp;No sé los HC</span>${C.RECENT.slice(0, 4).map((c) => `<span class="chip">${c}</span>`).join('')}</div>${extra}</div>`
+
+  const dockEmpty = (val, label, disabled) =>
+    `<div class="dock"><div class="row" style="justify-content:space-between"><span class="lbl">Me apliqué</span>` +
+    `<div class="field ${val ? 'focus' : ''}" style="width:176px;justify-content:space-between"><span class="v">${val}</span><span style="font-size:15px">unidades</span></div></div>` +
+    `<div class="btn1" style="${disabled ? 'background:var(--sunken);color:var(--ink-soft)' : ''}">${label}</div></div>`
+
+  const s1 = topBar() + dockEmpty('', 'Anotá qué comiste o cuánto te aplicaste', true)
+  const s2 = topBar() + dockEmpty('2', 'Guardar insulina sola', false)
+  const s3 =
+    `<div class="scr" style="gap:12px"><h1 class="ptitle">¿Qué comiste?</h1>` +
+    `<div class="card" style="display:flex;flex-direction:column;gap:12px"><div class="row" style="justify-content:space-between"><b class="tag" style="color:var(--ink)">${B.icon('bag', 18)}Sin contar los HC</b><span class="ib" style="margin:-10px -12px -10px 0;color:var(--ink-soft)">${B.icon('x', 20)}</span></div>` +
+    `<div class="field">Qué comiste (si querés)</div><div class="btn2" style="justify-content:flex-start">${B.icon('camera', 20)}Foto (si querés)</div>` +
+    `<p class="note">Sin los HC, la app no calcula la dosis.</p></div>${C.when(true)}</div>` +
+    dockEmpty('6', 'Guardar comida sin contar', false)
+  const s4 =
+    `<div class="scr" style="gap:12px"><h1 class="ptitle">¿Qué comiste?</h1>` +
+    C.item('Alfajor de chocolate', 'Dulcería Ejemplo', '1', 'unidades', '29,0 g de HC', { seg: 'inline' }) +
+    C.item('Arroz largo fino', 'Molinos Ejemplo', '250', 'g cocidos', '75,0 g de HC') +
+    `<div class="row"><div class="btnsoft" style="flex:1">${B.icon('plus', 20)}Agregar alimento</div><div class="btn2">${B.icon('camera', 20)}Con foto</div></div></div>` +
+    `<div class="dock" style="background:#2b1b33;color:#fff6e0;border:0;border-radius:20px 20px 0 0">` +
+    `<div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:15px;color:#cdbfd3">104,0 g de HC · 1 cada 15</span><span style="display:flex;align-items:baseline;gap:6px"><span style="font-size:13px;color:#cdbfd3">Dosis calculada</span><span class="num" style="font-size:36px">6,93</span><span style="font-size:15px">unidades</span></span></div>` +
+    `<div class="row" style="justify-content:space-between"><span style="font-size:15px;color:#cdbfd3">Me apliqué</span><span class="row">${['6,5', '7', '7,5'].map((p, i) => `<span class="pen" style="border-color:#cdbfd3;${i === 1 ? 'background:#fff6e0;color:#2b1b33' : ''}">${p}</span>`).join('')}</span></div>` +
+    `<div class="btn1" style="background:#fff6e0;color:#2b1b33">Guardar comida · 7 unidades</div></div>`
+
+  document.getElementById('frames').innerHTML = [
+    C.frame(s1, '<b>1 · Anotar, vacío</b>No se elige nada: el panel de abajo ya espera "Me apliqué". El botón dice qué falta, en lugar de estar gris sin explicación.', 'Anotar', { second: 'Anotar' }),
+    C.frame(s2, '<b>2 · Insulina sola</b>Solo se tipea el número abajo. El botón cambia a "Guardar insulina sola": el usuario lee exactamente qué va a quedar anotado.', 'Anotar', { second: 'Anotar' }),
+    C.frame(s3, '<b>3 · "No sé los HC"</b>El botón con borde punteado cambia la parte de arriba a una tarjeta "Sin contar los HC" con texto y foto opcionales. Abajo, "Guardar comida sin contar".', 'Anotar', { second: 'Anotar' }),
+    C.frame(s4, '<b>4 · Comida contada</b>El visor de la dosis baja al panel: HC, dosis calculada, atajos de la lapicera y Guardar, juntos y siempre a la vista. El botón repite lo que se va a guardar como aplicado.', 'Anotar', { second: 'Anotar' }),
+  ].join('')
+</script>
+</body>
+</html>
