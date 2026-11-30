@@ -507,3 +507,15 @@ Historial y detalle, como en UX-88 y UX-89 (con el estilo de la app).
 - Que el teclado propio no deje aparecer el de iPhone, que responda rápido y que se pueda tocar sin errores con el pulgar.
 - VoiceOver con el teclado propio: tipear, borrar y saber en qué línea se está escribiendo.
 - Que todo entre sin desplazar en un iPhone chico (SE), con la letra agrandada.
+
+### Lo que dijo el usuario sobre la pantalla de hoy (2026-11-29, con una captura del iPhone)
+
+Antes de ver la tercera vuelta, el usuario marcó lo que le sobra en Comida, con un alimento recién agregado:
+
+- **Un alimento que ya usó tiene todo cargado**: solo falta tipear los gramos, y nada más tendría que pedir.
+- **El error rojo aparece antes de tipear**: "Poné cuántos gramos comiste." sale apenas se agrega el alimento.
+- **"Con foto" no tiene por qué estar ahí**: está al lado de "Agregar alimento" y encima de lo que se aplicó, aunque todavía no agregó nada con foto.
+- **"Me apliqué" queda debajo de los botones de agregar**: lo que importa queda abajo de lo que sobra.
+- **"¿Cuándo? Ahora · Cambiar" sobra**: casi siempre es ahora.
+
+Conclusión: menos opciones a la vista. Cada cosa aparece solo cuando hace falta, y la carga de un alimento conocido es tocarlo y poner los gramos.
