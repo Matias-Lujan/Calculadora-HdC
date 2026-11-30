@@ -552,4 +552,13 @@ Boceto: [bocetos/carga-v5-disenador.html](bocetos/carga-v5-disenador.html). Es l
 
 **A probar en el iPhone:** que la hoja suba con el teclado sin tapar Guardar (sobre todo en solo insulina), y que la marca nueva se vea bien en el extremo derecho del gráfico.
 
+**Lo que eligió el usuario (2026-11-30).** El usuario eligió esta versión, con dos ajustes que ya están en el boceto:
+
+- **Textos serios e impersonales**, sin primera persona ni tono coloquial. El buscador dice **"Buscar alimento"** (antes "¿Qué vas a comer?"); "No sé los hidratos" pasa a **"Hidratos desconocidos"**; "Qué comiste (opcional)", a **"Descripción (opcional)"**; la aclaración, a **"Comida sin conteo. No se calcula la dosis."**; "Agregar otro", a "Agregar alimento"; "Tuyo · la última vez, …", a "Propio · última vez: …"; "¿No son los tuyos? Cargalos una vez:", a "Alimento nuevo", con "Foto de la etiqueta" y "Cargar a mano"; en el alta, "¿Se consume cocido?", "Valor leído de la etiqueta. Se puede corregir." y "Se pesa cocido."; solo insulina, "Se guarda con la hora actual."; el resumen de la marca, "Guardado · 63,0 g de HC · 4,2 unidades". "Insulina" queda igual.
+- **"Hidratos desconocidos" ya no es un renglón de la lista de alimentos**: es un interruptor aparte, debajo de la lista, apagado y con la aclaración "No se calcula la dosis". Al activarlo, la hoja muestra solo el interruptor (para volver), la descripción y la foto (opcionales), la insulina y Guardar. Así no se confunde con un alimento ni se toca por error al bajar por la lista. Los toques no cambian (3: el buscador, el interruptor, Guardar).
+
+Esto reemplaza lo dicho arriba sobre los nombres ("suenan a una persona") y sobre "No sé los hidratos" al final de la lista.
+
+**Para implementar (ajustes).** El interruptor es un `role="switch"` con `aria-checked`, de 51 por 31 (el de iOS), `line-strong` apagado y `accent` encendido, en una fila de 56 de alto con 8 de separación sobre la lista; la aclaración, 13 en `ink-soft`.
+
 **Para implementar.** La barra de abajo de Hoy: un campo de 48 de alto y un botón `btnsoft` con el ícono de jeringa, relleno de 12 y 16, encima de la barra de pestañas de tres. La dosis: el campo grande de 88 de alto, número de 48 en `--font-display`, borde `line-strong` (con foco, `accent`); la línea de abajo, 15 en `ink-soft`, con `tabular-nums`. El resumen de la marca, sobre `accent` con texto blanco. La hoja tapa la franja de glucosa con el velo, así que nada de `glucose-*` queda al lado de la dosis. Cambia el spec de la pantalla de Comida (la pestaña sale) y es parte de M17; la hora se toma al guardar, sin control (decisión del usuario del 2026-11-29).

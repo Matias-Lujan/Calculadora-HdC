@@ -34,6 +34,16 @@
   .dose{display:flex;flex-direction:column;gap:8px}
   .big.calm{border:1.5px solid var(--line-strong);box-shadow:none;justify-content:flex-start;padding:14px 16px 0}
   .optional{height:48px;border:1.5px solid var(--line-strong);border-radius:12px;background:var(--surface);display:flex;align-items:center;justify-content:space-between;padding:0 4px 0 12px;font-size:17px;color:var(--ink-soft)}
+  /* Hidratos desconocidos: un interruptor aparte, debajo de la lista, no un
+     alimento más. */
+  .tgl{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px}
+  .tgl.sep{margin-top:8px}
+  .tgl p{font-size:17px;line-height:22px}
+  .tgl .sub{font-size:13px;line-height:16px;color:var(--ink-soft)}
+  .sw{flex:none;width:51px;height:31px;border-radius:16px;background:var(--line-strong);position:relative}
+  .sw::after{content:'';position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:var(--shadow-1)}
+  .sw.on{background:var(--accent)}
+  .sw.on::after{left:22px}
   .callout{position:absolute;top:4px;right:42px;z-index:5;background:var(--accent);color:#fff;border-radius:12px;padding:6px 10px;font-size:15px;line-height:20px;box-shadow:var(--shadow-2)}
   .callout b{font-family:var(--font-display);font-variant-numeric:tabular-nums}
 </style>
@@ -41,8 +51,10 @@
 <body>
 <div class="intro">
   <h1>Desde el gráfico (versión del diseñador)</h1>
-  <p>Hoy no tiene un botón de "Anotar": tiene, abajo y a mano del pulgar, la pregunta <b>"¿Qué vas a comer?"</b>, como el buscador de Mapas. Escribir lo que comés ya es anotar. Al lado, un botón "Insulina" para cuando solo te aplicás.</p>
-  <p>La dosis se muestra <b>una sola vez</b>: el número grande del campo Insulina, ya completado con lo que calculó la app. No hay un cuadro con la dosis y otro campo con el mismo número. Si lo cambiás, abajo queda a la vista cuánto había calculado.</p>
+  <p>Elegida por el usuario el 2026-11-30.</p>
+  <p>Hoy no tiene un botón de "Anotar": tiene, abajo y a mano del pulgar, el campo <b>"Buscar alimento"</b>, como el buscador de Mapas. Buscar un alimento ya es empezar a anotar. Al lado, un botón "Insulina" para registrar solo insulina.</p>
+  <p>La dosis se muestra <b>una sola vez</b>: el número grande del campo Insulina, ya completado con lo que calculó la app. No hay un cuadro con la dosis y otro campo con el mismo número. Si se cambia, abajo queda a la vista la dosis calculada.</p>
+  <p><b>"Hidratos desconocidos"</b> no es un alimento más: es un interruptor aparte, debajo de la lista. Activado, la hoja deja solo la descripción y la foto (opcionales), la insulina y Guardar.</p>
   <p>Al guardar, la hoja baja y se vuelve la marca nueva del gráfico, a esta hora, con su resumen al lado. La pestaña Comida desaparece: Hoy, Historial y Alimentos.</p>
 </div>
 <div class="frames" id="frames"></div>
@@ -61,7 +73,7 @@
         .map(([i, l, on]) => `<div class="tab ${on ? 'on' : ''}"><span class="pill">${B.icon(i)}</span>${l}</div>`)
         .join('') +
       `<span class="home"></span></nav>`
-    const ask = `<div class="ask"><div class="field">${B.icon('search', 20)}¿Qué vas a comer?</div><div class="btnsoft">${B.icon('syringe', 20)}Insulina</div></div>`
+    const ask = `<div class="ask"><div class="field">${B.icon('search', 20)}Buscar alimento</div><div class="btnsoft">${B.icon('syringe', 20)}Insulina</div></div>`
     const chartH = 874 - 98 - 230 - 12 - 1 - 12 - 72 - 8
 
     // La marca recién guardada: a esta hora, en el carril de comidas, llena.
@@ -94,11 +106,17 @@
       `</div>`
     const save = `<div class="btn1">Guardar</div>`
 
+    // Fuera de la lista: un interruptor, para que no se confunda con un
+    // alimento. Apagado, debajo de la lista; activado, arriba de la hoja.
+    const unknownToggle = (on) =>
+      `<div class="tgl ${on ? '' : 'sep'}"><div><p>Hidratos desconocidos</p>${on ? '' : '<p class="sub">No se calcula la dosis</p>'}</div>` +
+      `<span class="sw ${on ? 'on' : ''}" role="switch" aria-checked="${on}" aria-label="Hidratos desconocidos"></span></div>`
+
     // 2 · El buscador, recién tocado: lo de siempre primero.
     const searching = sheet(
-      `<div class="field focus">${B.icon('search', 20)}<span style="color:var(--ink-soft)">¿Qué vas a comer?</span></div>` +
-        `<div class="list">${li('Arroz yamani', 'Tuyo · la última vez, 180 g cocidos')}${li('Banana', 'Tuyo · la última vez, 1 unidad')}${li('Alfajor de chocolate', 'Tuyo · la última vez, 1 unidad')}${li('Pan lactal', 'Tuyo · la última vez, 2 unidades')}</div>` +
-        `<div class="li" style="border:0"><div><p class="iname" style="font-weight:500">No sé los hidratos</p><p class="src">Para la comida comprada o de afuera</p></div><span style="color:var(--ink-soft)">${B.icon('chevron', 20)}</span></div>`,
+      `<div class="field focus">${B.icon('search', 20)}<span style="color:var(--ink-soft)">Buscar alimento</span></div>` +
+        `<div class="list">${li('Arroz yamani', 'Propio · última vez: 180 g cocidos')}${li('Banana', 'Propio · última vez: 1 unidad')}${li('Alfajor de chocolate', 'Propio · última vez: 1 unidad')}${li('Pan lactal', 'Propio · última vez: 2 unidades')}</div>` +
+        unknownToggle(false),
       150,
     )
 
@@ -106,20 +124,20 @@
     const meal = sheet(
       it('Arroz yamani', '180', 'g cocidos', '54,0 g de HC', true) +
         it('Banana', '1', 'unidad', '9,0 g de HC') +
-        `<div class="field">${B.icon('plus', 20)}Agregar otro</div>` +
+        `<div class="field">${B.icon('plus', 20)}Agregar alimento</div>` +
         dose('4,2', 'Calculada con 63,0 g de HC · 1 unidad cada 15 g') +
         save,
       150,
     )
 
     // 4 · Solo insulina.
-    const insulinOnly = sheet(close('Insulina') + dose('', 'Sin comida. Se guarda con la hora de ahora.').replace('<p class="lbl">Insulina</p>', '') + save, 290, true)
+    const insulinOnly = sheet(close('Insulina') + dose('', 'Sin comida. Se guarda con la hora actual.').replace('<p class="lbl">Insulina</p>', '') + save, 290, true)
 
-    // 5 · No sé los hidratos.
+    // 5 · Hidratos desconocidos, activado: solo descripción, foto, insulina y Guardar.
     const uncounted = sheet(
-      close('No sé los hidratos') +
-        `<div class="optional">Qué comiste (opcional)<span class="ib" style="color:var(--accent)">${B.icon('camera', 22)}</span></div>` +
-        dose('', 'Sin los hidratos, la app no calcula la dosis. Si te aplicaste, poné cuánto.') +
+      unknownToggle(true) +
+        `<div class="optional">Descripción (opcional)<span class="ib" style="color:var(--accent)">${B.icon('camera', 22)}</span></div>` +
+        dose('', 'Comida sin conteo. No se calcula la dosis.') +
         save,
       240,
     )
@@ -128,8 +146,8 @@
     const found = sheet(
       `<div class="field focus">${B.icon('search', 20)}<span style="color:var(--ink)">fideos tira</span></div>` +
         `<div class="list">${li('Fideos tirabuzón, secos', 'De la tabla · 75,0 g de HC cada 100 g crudos')}${li('Fideos al huevo, cocidos', 'De la tabla · 25,0 g de HC cada 100 g')}</div>` +
-        `<p class="lbl">¿No son los tuyos? Cargalos una vez:</p>` +
-        `<div class="row"><div class="btn2" style="flex:1">${B.icon('camera', 20)}Foto de la etiqueta</div><div class="btn2" style="flex:1">A mano</div></div>`,
+        `<p class="lbl">Alimento nuevo</p>` +
+        `<div class="row"><div class="btn2" style="flex:1">${B.icon('camera', 20)}Foto de la etiqueta</div><div class="btn2" style="flex:1">Cargar a mano</div></div>`,
       150,
     )
 
@@ -137,26 +155,26 @@
     const newFood = sheet(
       close('Fideos tirabuzón') +
         `<div class="li" style="border:0;min-height:44px"><span>Hidratos cada 100 g</span><b class="num" style="font-size:20px">72,0 g</b></div>` +
-        `<p class="note" style="margin-top:-12px">Leído de la etiqueta. Si no coincide, tocalo.</p>` +
-        `<p class="lbl">¿Lo cocinás antes de comerlo?</p>` +
+        `<p class="note" style="margin-top:-12px">Valor leído de la etiqueta. Se puede corregir.</p>` +
+        `<p class="lbl">¿Se consume cocido?</p>` +
         `<div class="seg" style="display:grid;grid-template-columns:1fr 1fr;text-align:center"><span class="on" style="justify-content:center">Sí</span><span style="justify-content:center">No</span></div>` +
         `<div class="row" style="justify-content:space-between"><span>100 g crudos rinden</span><div class="field" style="width:132px;justify-content:space-between"><span class="v">240</span><span style="font-size:15px">g cocidos</span></div></div>` +
-        `<p class="note" style="margin-top:-8px">Desde ahora, lo pesás cocido.</p>` +
+        `<p class="note" style="margin-top:-8px">Se pesa cocido.</p>` +
         `<div class="btn1">Agregar a la comida</div>`,
       150,
     )
 
-    const callout = `<div class="callout">Recién · <b>63,0 g</b> de HC · <b>4,2</b> unidades</div>`
+    const callout = `<div class="callout">Guardado · <b>63,0 g</b> de HC · <b>4,2</b> unidades</div>`
 
     document.getElementById('frames').innerHTML = [
-      frame(hoy(S.in), '<b>1 · Hoy</b>El gráfico entero y, abajo, "¿Qué vas a comer?". No hay que buscar un botón de anotar: la pregunta es el botón. Al lado, "Insulina" para cuando solo te aplicás.'),
-      frame(hoy(S.in, { extra: searching }), '<b>2 · Tocás "¿Qué vas a comer?"</b>Sube la hoja con el teclado (acá no se dibuja) y, antes de escribir, lo que más comés, con la cantidad de la última vez. Al final, "No sé los hidratos".'),
-      frame(hoy(S.in, { extra: meal }), '<b>3 · Con alimentos</b>Tocás uno y entra con el campo de cantidad listo para tipear, sin error rojo. La dosis aparece una sola vez, grande, ya puesta en Insulina. Si la cambiás (por ejemplo a 4), abajo pasa a decir "Calculada: 4,2 unidades", para que la diferencia se vea.'),
-      frame(hoy(S.in, { extra: insulinOnly }), '<b>4 · Solo insulina</b>Tocás "Insulina" en Hoy: el número y el teclado, nada más. Un toque, las unidades, Guardar.'),
-      frame(hoy(S.in, { extra: uncounted }), '<b>5 · No sé los hidratos</b>Para la comida comprada. Qué comiste y la foto son opcionales; la insulina, si te pusiste. Se guarda que comiste, sin una dosis calculada.'),
-      frame(hoy(S.in, { extra: found }), '<b>6 · Buscar: tuyos y de la tabla, juntos</b>Lo tuyo arriba, lo de la tabla debajo, en una lista. Si no está, foto de la etiqueta o a mano, justo debajo de lo que buscaste.'),
-      frame(hoy(S.in, { extra: newFood }), '<b>7 · Un alimento nuevo</b>Con la foto, la app lee los hidratos. Dos preguntas: si lo cocinás, y cuánto rinde (100 g crudos rinden 240 g cocidos). Desde ahí se pesa cocido. "Agregar a la comida" vuelve a la pantalla 3 con el campo listo.'),
-      frame(hoy(S.in, { saved: true, callout }), '<b>8 · Guardado</b>La hoja baja y se vuelve la marca nueva, llena, a esta hora, con su resumen al lado unos segundos. La confirmación está donde va a quedar el dato, no en un aviso aparte.'),
+      frame(hoy(S.in), '<b>1 · Hoy</b>El gráfico entero y, abajo, "Buscar alimento". No hay que buscar un botón de anotar: el buscador es el botón. Al lado, "Insulina" para registrar solo insulina.'),
+      frame(hoy(S.in, { extra: searching }), '<b>2 · Al tocar "Buscar alimento"</b>Sube la hoja con el teclado (acá no se dibuja) y, antes de escribir, los alimentos más usados, con la cantidad de la última vez. Debajo de la lista, aparte y apagado, el interruptor "Hidratos desconocidos": no es un alimento más.'),
+      frame(hoy(S.in, { extra: meal }), '<b>3 · Con alimentos</b>Al tocar uno, entra con el campo de cantidad listo para tipear, sin error rojo. La dosis aparece una sola vez, grande, ya puesta en Insulina. Si se cambia (por ejemplo a 4), abajo pasa a decir "Calculada: 4,2 unidades", para que la diferencia se vea.'),
+      frame(hoy(S.in, { extra: insulinOnly }), '<b>4 · Solo insulina</b>"Insulina" en Hoy: el número y el teclado, nada más. Un toque, las unidades, Guardar.'),
+      frame(hoy(S.in, { extra: uncounted }), '<b>5 · Hidratos desconocidos, activado</b>La lista de alimentos se va: quedan la descripción y la foto (opcionales), la insulina y Guardar. Se guarda la comida sin una dosis calculada. Al apagar el interruptor vuelve el buscador.'),
+      frame(hoy(S.in, { extra: found }), '<b>6 · Buscar: propios y de la tabla, juntos</b>Los alimentos propios arriba, los de la tabla debajo, en una lista. Si no está, foto de la etiqueta o carga a mano, justo debajo de la búsqueda.'),
+      frame(hoy(S.in, { extra: newFood }), '<b>7 · Un alimento nuevo</b>Con la foto, la app lee los hidratos. Dos preguntas: si se consume cocido y cuánto rinde (100 g crudos rinden 240 g cocidos). Desde ahí se pesa cocido. "Agregar a la comida" vuelve a la pantalla 3 con el campo listo.'),
+      frame(hoy(S.in, { saved: true, callout }), '<b>8 · Guardado</b>La hoja baja y se vuelve la marca nueva, llena, a esta hora, con su resumen al lado unos segundos ("Guardado · 63,0 g de HC · 4,2 unidades"). La confirmación está donde va a quedar el dato, no en un aviso aparte.'),
     ].join('')
   })()
 </script>
