@@ -874,11 +874,13 @@ describe('savedItemLines: the same lines the meal screen showed', () => {
         JSON.parse(
           JSON.stringify({
             id: '00000000-0000-4000-8000-0000000000aa',
+            kind: 'counted',
             ...record.meal,
             meal_items: record.items.map(asStoredItem),
           }),
         ) as unknown,
       )
+      if (saved.kind !== 'counted') throw new Error('not counted')
 
       saved.meal_items.forEach((item, index) => {
         const draft = drafts[index]

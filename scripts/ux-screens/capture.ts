@@ -600,6 +600,50 @@ function instantAt(day: string, time: string): string {
 }
 
 /**
+ * Makes sure yesterday has a record of insulin alone and one eaten without
+ * counting (M17, spec §6.6), for the history and their details. Yesterday,
+ * not today: the most recent record of today stays a counted meal, which
+ * the states of the meal detail open. Returns how many it added.
+ */
+async function ensureOtherKinds(supabase: Supabase): Promise<number> {
+  const yesterday = daysBefore(eatenDay(new Date().toISOString()), 1)
+  const { data, error } = await supabase
+    .from('meals')
+    .select('kind')
+    .is('deleted_at', null)
+    .in('kind', ['insulin_only', 'unknown_carbs'])
+    .gte('eaten_at', instantAt(yesterday, '00:00'))
+    .lte('eaten_at', instantAt(yesterday, '23:59'))
+  if (error)
+    throw new Error(`No se pudieron leer los registros: ${error.message}`)
+  const kinds = new Set(data.map((row) => row.kind))
+  const records = [
+    {
+      kind: 'insulin_only',
+      eaten_at: instantAt(yesterday, '10:30'),
+      applied_dose_units: 2,
+    },
+    {
+      kind: 'unknown_carbs',
+      eaten_at: instantAt(yesterday, '17:00'),
+      applied_dose_units: 3,
+      notes: 'Dos empanadas de carne\ny un café con leche',
+    },
+  ].filter((record) => !kinds.has(record.kind))
+  for (const meal of records) {
+    const { error: saveError } = await supabase.rpc('create_meal', {
+      payload: { meal, items: [] },
+    })
+    if (saveError) {
+      throw new Error(
+        `No se pudo guardar un registro de demo: ${saveError.message}`,
+      )
+    }
+  }
+  return records.length
+}
+
+/**
  * Makes sure the history has meals today, yesterday and on at least 3 other
  * days (Buenos Aires days, as the history groups them). Adds 1 to 3 meals to
  * each missing day; if none is missing, adds nothing.
@@ -1214,7 +1258,7 @@ function buildStates(
     {
       name: 'historial-hoy-ayer',
       description:
-        'Historial con «Hoy» y «Ayer» abiertos, como al entrar desde la barra (UX-11).',
+        'Historial con «Hoy» y «Ayer» abiertos, como al entrar desde la barra (UX-11); «Ayer» tiene los tres tipos de registro (M17).',
       run: async (page) => {
         await go(page, '/history')
         await openDay(page, /^Hoy\b/)
@@ -1225,6 +1269,41 @@ function buildStates(
       name: 'comida-detalle',
       description: 'Detalle de una comida guardada (la más reciente de hoy).',
       run: todayMeal,
+    },
+    {
+      name: 'insulina-detalle',
+      description:
+        'Detalle de un registro de solo insulina (de ayer, M17): la dosis, «Solo insulina, sin comida.», la glucosa y «Borrar insulina».',
+      run: async (page) => {
+        await go(page, '/history')
+        await openDay(page, /^Ayer\b/)
+        await page
+          .locator('a[href^="/history/"][aria-label*=". Insulina. "]')
+          .first()
+          .click()
+        await page
+          .getByRole('heading', { level: 1, name: /^Insulina de ayer, / })
+          .waitFor()
+      },
+    },
+    {
+      name: 'sin-conteo-detalle',
+      description:
+        'Detalle de una comida sin conteo (de ayer, M17): «Sin conteo», la dosis, «No se calculó la dosis.», la descripción en dos renglones y la glucosa.',
+      run: async (page) => {
+        await go(page, '/history')
+        await openDay(page, /^Ayer\b/)
+        await page
+          .locator('a[href^="/history/"][aria-label*=". Sin conteo. "]')
+          .first()
+          .click()
+        await page
+          .getByRole('heading', {
+            level: 1,
+            name: /^Comida sin conteo de ayer, /,
+          })
+          .waitFor()
+      },
     },
     {
       name: 'comida-ver-la-cuenta',
@@ -1921,6 +2000,10 @@ try {
   const foods = demoFoods(await activeFoods(supabase))
   const settings = await ensureDoseAlert(supabase, userId)
   const added = await ensureMeals(supabase, settings, foods)
+  const otherKinds = await ensureOtherKinds(supabase)
+  if (otherKinds > 0) {
+    console.log(`Datos de demo: ${otherKinds} registros sin conteo agregados.`)
+  }
   console.log(
     `Datos de demo: ${loadedFoods > 0 ? `${loadedFoods} alimentos cargados` : 'los alimentos ya estaban'}; ${added.meals > 0 ? `${added.meals} comidas agregadas en ${added.days} días` : 'las comidas ya estaban'}.`,
   )

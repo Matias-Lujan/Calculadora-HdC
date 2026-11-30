@@ -2,9 +2,9 @@ import { Link } from 'react-router'
 import { formatEatenTime } from '../eatenAt.ts'
 import {
   appliedDoseParts,
-  mealFoodsText,
-  mealRowDetailText,
   mealRowLabel,
+  mealRowSubtitle,
+  mealRowTitle,
 } from '../history.ts'
 import type { ListedMeal } from '../types.ts'
 
@@ -15,14 +15,16 @@ type Props = {
 }
 
 /**
- * A meal in a day of the history list (UX-11), in three columns: the time;
- * the names of its foods and, under them, its carbs and the calculated dose;
- * and the applied dose, big, at the right ("—" without one). VoiceOver reads
+ * A record in a day of the history list (UX-11), in three columns: the time;
+ * the names of its foods and, under them, its carbs and the calculated dose
+ * (for the other kinds, #150: "Insulina" alone, or the description and
+ * "Sin conteo"); and the applied dose, big, at the right ("—" without one). VoiceOver reads
  * the whole row at once (mealRowLabel). The state tells the detail it was
  * opened from the list (isFromHistoryList).
  */
 export function MealListItem({ meal, className = '' }: Props) {
   const applied = appliedDoseParts(meal.applied_dose_units)
+  const subtitle = mealRowSubtitle(meal)
   return (
     <Link
       to={`/history/${meal.id}`}
@@ -34,11 +36,11 @@ export function MealListItem({ meal, className = '' }: Props) {
         {formatEatenTime(meal.eaten_at)}
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        {/* Many foods: at most two lines, cut with "…". */}
-        <span className="line-clamp-2 break-words">{mealFoodsText(meal)}</span>
-        <span className="text-sm text-ink-soft tabular-nums">
-          {mealRowDetailText(meal)}
-        </span>
+        {/* Many foods, or a long description: at most two lines, cut with "…". */}
+        <span className="line-clamp-2 break-words">{mealRowTitle(meal)}</span>
+        {subtitle !== null && (
+          <span className="text-sm text-ink-soft tabular-nums">{subtitle}</span>
+        )}
       </span>
       <span className="flex shrink-0 flex-col items-end">
         <span className="font-display text-xl leading-6 font-bold tabular-nums">

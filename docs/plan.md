@@ -100,6 +100,8 @@ Incluye:
 
    Avance: hecho (#146 a #149), revisado por el reviewer (su hallazgo, la comparación con la alerta de dosis fuera de `src/domain/`, arreglado). Las marcas de solo insulina y sin conteo abren un detalle que todavía no los lee (punto 3). Falta la verificación con capturas (punto 4) y probarlo en el iPhone, sobre todo el "atrás" y el teclado al abrir la hoja.
 3. **Historial y detalle**: muestran la insulina sola y la comida sin conteo con palabras claras (implementer).
+
+   Avance: hecho (#150): la lista y el detalle leen los tres tipos (los recientes de la hoja siguen solo con comidas contadas), con sus textos por tipo y sin "Repetir" ni "Corregir" fuera de las contadas. Estados nuevos en `scripts/ux-screens/`: `insulina-detalle` y `sin-conteo-detalle` (y "Ayer" con los tres tipos en `historial-hoy-ayer`), con un registro de cada tipo que el script agrega ayer. Falta el reviewer, confirmar en `dev` que el filtro de la lista anda contra la API real y la verificación (punto 4).
 4. **Verificación**: el `ux-designer`, con capturas de antes y después, y el usuario, en el iPhone.
 
 Las decisiones que cambian (además de #58, las de Comida que la hoja reemplaza: #66, #71, #74, #75, #124, #129 y UX-63) se registran al implementar.
@@ -110,6 +112,6 @@ Terminada cuando:
 - [x] El usuario eligió el diseño (revisión 4, 2026-11-30).
 - [x] Un registro sin alimentos (solo insulina, o comida sin conteo) se guarda en `dev` y en `prod`, sin romper la versión publicada, con `rls-check` y tests al día.
 - [x] Los tres casos se cargan desde Hoy como en el boceto, sin la pestaña Comida (falta verlo en el iPhone).
-- [ ] Historial y detalle muestran los tres tipos.
+- [x] Historial y detalle muestran los tres tipos (falta verlo en `dev` y en el iPhone).
 - [ ] Verificado con capturas y probado en el iPhone.
 - [ ] Spec y `docs/decisiones.md` al día.

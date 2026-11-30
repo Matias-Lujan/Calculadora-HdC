@@ -11,6 +11,7 @@ import {
   detailBackFromState,
   isFromHistoryList,
   isPlainLeftClick,
+  recordName,
   type DetailBack,
 } from '../history.ts'
 import { useMeal } from '../queries.ts'
@@ -35,7 +36,7 @@ function backTarget(
   if (back?.back === 'meal') {
     return {
       to: `/history/${back.mealId}`,
-      label: `Comida ${ofMealDateTime(back.eatenAt, now)}`,
+      label: `${recordName(back.kind ?? 'counted')} ${ofMealDateTime(back.eatenAt, now)}`,
     }
   }
   return { to: '/history', label: 'Historial' }

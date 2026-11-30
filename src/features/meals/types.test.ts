@@ -8,6 +8,7 @@ import {
   toNewMealRecord,
 } from './mealDraft.ts'
 import {
+  listedMealSchema,
   mealSummarySchema,
   referenceFoodSchema,
   savedMealItemSchema,
@@ -59,6 +60,7 @@ const unitsRow = {
 
 const mealRow = {
   ...summaryRow,
+  kind: 'counted',
   carb_ratio_g_per_unit: 15,
   meal_items: [itemRow, unitsRow],
 }
@@ -212,7 +214,9 @@ describe('the schemas at the edges of the CHECKs (migration of meals)', () => {
 
   it('a meal with one item is enough', () => {
     const row = { ...mealRow, meal_items: [itemRow] }
-    expect(savedMealSchema.parse(row).meal_items).toHaveLength(1)
+    const parsed = savedMealSchema.parse(row)
+    if (parsed.kind !== 'counted') throw new Error('not counted')
+    expect(parsed.meal_items).toHaveLength(1)
   })
 })
 
@@ -221,6 +225,7 @@ describe('the schemas read the JSON that PostgREST sends', () => {
   // with every digit it has) and timestamptz as ISO with "+00:00".
   const body = `{
     "id": "00000000-0000-4000-8000-0000000000aa",
+    "kind": "counted",
     "eaten_at": "2026-11-14T16:05:00.123+00:00",
     "carb_ratio_g_per_unit": 15,
     "total_carbs_g": 128.24,
@@ -245,6 +250,7 @@ describe('the schemas read the JSON that PostgREST sends', () => {
 
   it('the detail', () => {
     const parsed = savedMealSchema.parse(JSON.parse(body) as unknown)
+    if (parsed.kind !== 'counted') throw new Error('not counted')
     expect(parsed.calculated_dose_units).toBe(128.24 / 15)
     expect(parsed.applied_dose_units).toBe(8.5)
     expect(parsed.meal_items[0]?.effective_carbs_per_100g).toBe(30)
@@ -260,6 +266,115 @@ describe('the schemas read the JSON that PostgREST sends', () => {
       calculated_dose_units: 128.24 / 15,
       applied_dose_units: 8.5,
     })
+  })
+})
+
+describe('the schemas by kind (M17)', () => {
+  const insulinRow = {
+    id: '00000000-0000-4000-8000-0000000000b1',
+    kind: 'insulin_only',
+    eaten_at: '2026-11-14T15:00:00+00:00',
+    notes: null,
+    carb_ratio_g_per_unit: null,
+    total_carbs_g: null,
+    calculated_dose_units: null,
+    applied_dose_units: 4,
+    meal_items: [],
+  }
+  const uncountedRow = {
+    ...insulinRow,
+    kind: 'unknown_carbs',
+    notes: 'Empanadas\nde carne',
+    applied_dose_units: null,
+  }
+
+  it.each([listedMealSchema, savedMealSchema])(
+    'insulin only: its dose, without the calculation nor items',
+    (schema) => {
+      expect(schema.parse(insulinRow)).toEqual({
+        id: insulinRow.id,
+        kind: 'insulin_only',
+        eaten_at: insulinRow.eaten_at,
+        applied_dose_units: 4,
+      })
+    },
+  )
+
+  it.each([listedMealSchema, savedMealSchema])(
+    'without counting: the dose and the description, both optional',
+    (schema) => {
+      expect(schema.parse(uncountedRow)).toEqual({
+        id: uncountedRow.id,
+        kind: 'unknown_carbs',
+        eaten_at: uncountedRow.eaten_at,
+        applied_dose_units: null,
+        notes: 'Empanadas\nde carne',
+      })
+      expect(
+        schema.parse({ ...uncountedRow, notes: null, applied_dose_units: 2 }),
+      ).toMatchObject({ notes: null, applied_dose_units: 2 })
+    },
+  )
+
+  it.each([listedMealSchema, savedMealSchema])(
+    'rejects insulin only without a dose, or with 0',
+    (schema) => {
+      expect(
+        schema.safeParse({ ...insulinRow, applied_dose_units: null }).success,
+      ).toBe(false)
+      expect(
+        schema.safeParse({ ...insulinRow, applied_dose_units: 0 }).success,
+      ).toBe(false)
+    },
+  )
+
+  it.each([listedMealSchema, savedMealSchema])(
+    'rejects a row without a kind, or of another kind',
+    (schema) => {
+      const row: Record<string, unknown> = { ...insulinRow }
+      delete row.kind
+      expect(schema.safeParse(row).success).toBe(false)
+      expect(schema.safeParse({ ...insulinRow, kind: 'snack' }).success).toBe(
+        false,
+      )
+    },
+  )
+
+  it('a counted meal of the list keeps the names of its foods', () => {
+    const row = {
+      ...summaryRow,
+      kind: 'counted',
+      notes: null,
+      meal_items: [{ position: 0, food_name: 'Arroz de prueba' }],
+    }
+    expect(listedMealSchema.parse(row)).toEqual({
+      ...summaryRow,
+      kind: 'counted',
+      meal_items: [{ position: 0, food_name: 'Arroz de prueba' }],
+    })
+  })
+
+  it('rejects a counted meal without items, in the list and in the detail', () => {
+    expect(
+      listedMealSchema.safeParse({
+        ...summaryRow,
+        kind: 'counted',
+        meal_items: [],
+      }).success,
+    ).toBe(false)
+    expect(
+      savedMealSchema.safeParse({ ...mealRow, meal_items: [] }).success,
+    ).toBe(false)
+  })
+
+  it('rejects a counted meal without its calculation values', () => {
+    expect(
+      savedMealSchema.safeParse({ ...mealRow, total_carbs_g: null }).success,
+    ).toBe(false)
+    expect(
+      savedMealSchema.safeParse({ ...mealRow, carb_ratio_g_per_unit: null })
+        .success,
+    ).toBe(false)
   })
 })
 
@@ -361,6 +476,7 @@ describe('savedMealSchema', () => {
     const row = JSON.parse(
       JSON.stringify({
         id: '00000000-0000-4000-8000-0000000000aa',
+        kind: 'counted',
         ...record.meal,
         meal_items: record.items.map(({ food, ...item }) => ({
           ...item,
@@ -370,6 +486,7 @@ describe('savedMealSchema', () => {
       }),
     ) as unknown
     const parsed = savedMealSchema.parse(row)
+    if (parsed.kind !== 'counted') throw new Error('not counted')
     expect(parsed.meal_items).toHaveLength(3)
     expect(parsed.total_carbs_g).toBe(result.totalCarbsG)
     expect(parsed.calculated_dose_units).toBe(result.doseUnits)

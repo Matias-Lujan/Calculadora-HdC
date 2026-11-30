@@ -7,10 +7,10 @@ import { button } from '../../../components/styles.ts'
 import { readMealDraft } from '../../../lib/mealDraftStorage.ts'
 import { mealCopyState, type MealCopyMode } from '../mealCopy.ts'
 import { parseStoredMealDraft } from '../storedDraft.ts'
-import type { SavedMeal } from '../types.ts'
+import type { SavedCountedMeal } from '../types.ts'
 
 type Props = {
-  meal: SavedMeal
+  meal: SavedCountedMeal
 }
 
 /**

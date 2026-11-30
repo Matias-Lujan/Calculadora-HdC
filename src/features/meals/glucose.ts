@@ -231,6 +231,13 @@ export const MEAL_GLUCOSE_TITLE = 'Glucosa antes y después'
 export const MEAL_GLUCOSE_INFO =
   'Las lecturas de tu sensor desde 1 hora antes hasta 4 horas después de esta comida. Se guardan con la comida.'
 
+/** The ⓘ of the section for insulin alone (M17, #150). */
+export const INSULIN_GLUCOSE_INFO =
+  'Las lecturas de tu sensor desde 1 hora antes hasta 4 horas después de esta dosis.'
+
+export const INSULIN_GLUCOSE_EMPTY_TEXT =
+  'No hay lecturas guardadas de esta dosis.'
+
 export const MEAL_GLUCOSE_EMPTY_TEXT =
   'No hay lecturas guardadas de esta comida.'
 

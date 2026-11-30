@@ -12,7 +12,8 @@ type Props = {
   meal: SavedMeal
 }
 
-// "Borrar comida" in the meal detail (spec §6.7, §14 #47): a soft delete,
+// "Borrar comida" in the meal detail (spec §6.7, §14 #47; "Borrar insulina"
+// for insulin alone, #150): a soft delete,
 // asked for in an inline box (like ArchiveFoodSection). There is no way to
 // recover a deleted meal. No lock against a double tap: deleting again only
 // overwrites the date.
@@ -22,6 +23,7 @@ export function DeleteMealSection({ meal }: Props) {
   const [confirming, setConfirming] = useState(false)
   // "Hoy" and "Ayer" are relative to when the detail was opened.
   const [now] = useState(() => new Date())
+  const noun = meal.kind === 'insulin_only' ? 'insulina' : 'comida'
 
   if (!confirming) {
     return (
@@ -31,7 +33,7 @@ export function DeleteMealSection({ meal }: Props) {
         className={`${button.dangerText} self-start`}
       >
         <Trash2 aria-hidden="true" />
-        Borrar comida
+        Borrar {noun}
       </button>
     )
   }
@@ -56,7 +58,7 @@ export function DeleteMealSection({ meal }: Props) {
   return (
     <div className="flex flex-col gap-3 rounded-card border border-danger bg-danger-soft p-4">
       <p>
-        ¿Borrar la comida {ofMealMoment(meal.eaten_at, now)}? Deja de aparecer
+        ¿Borrar la {noun} {ofMealMoment(meal.eaten_at, now)}? Deja de aparecer
         en el historial y no se puede deshacer.
       </p>
       {del.isError && (
@@ -73,7 +75,7 @@ export function DeleteMealSection({ meal }: Props) {
           className={`${button.danger} w-full`}
         >
           <Trash2 aria-hidden="true" />
-          {del.isPending ? 'Borrando…' : 'Borrar comida'}
+          {del.isPending ? 'Borrando…' : `Borrar ${noun}`}
         </button>
         {/* Disabled while deleting: the request is already sent and can't be
             undone, so "No borrar" would only hide it before the navigation. */}

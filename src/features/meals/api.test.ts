@@ -51,6 +51,7 @@ const fake = vi.hoisted(() => {
       'update',
       'eq',
       'is',
+      'or',
       'gte',
       'lte',
       'order',
@@ -339,6 +340,7 @@ function callsOf(index: number, method: string): unknown[][] {
 function listRow(n: number): Record<string, unknown> {
   return {
     id: `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`,
+    kind: 'counted',
     eaten_at: '2026-11-14T16:05:00+00:00',
     total_carbs_g: 30,
     calculated_dose_units: 2,
@@ -361,12 +363,21 @@ describe('fetchMealsPage', () => {
 
     expect(fake.state.chains).toHaveLength(1)
     expect(fake.state.chains[0]?.table).toBe('meals')
-    expect(methods(0)).toEqual(['select', 'is', 'order', 'order', 'range'])
+    expect(methods(0)).toEqual([
+      'select',
+      'is',
+      'or',
+      'order',
+      'order',
+      'range',
+    ])
     const columns = argsOf(0, 'select')?.[0] as string
     expect(columns).toBe(
-      'id, eaten_at, total_carbs_g, calculated_dose_units, applied_dose_units, meal_items!inner(position, food_name)',
+      'id, eaten_at, kind, notes, total_carbs_g, calculated_dose_units, applied_dose_units, meal_items(position, food_name)',
     )
     expect(argsOf(0, 'is')).toEqual(['deleted_at', null])
+    // Every kind, but a counted meal only with items.
+    expect(argsOf(0, 'or')).toEqual(['kind.neq.counted,meal_items.not.is.null'])
     expect(callsOf(0, 'order')).toEqual([
       ['eaten_at', { ascending: false }],
       ['created_at', { ascending: false }],
@@ -411,10 +422,12 @@ describe('fetchMealsPage', () => {
   it('keeps the names of the foods, as the base returns them', async () => {
     fake.state.results = [{ data: [listRow(0)], error: null }]
     const page = await fetchMealsPage(0)
-    expect(page.meals[0]?.meal_items).toEqual([
-      { position: 1, food_name: 'Pollo de prueba' },
-      { position: 0, food_name: 'Arroz de prueba' },
-    ])
+    expect(page.meals[0]).toMatchObject({
+      meal_items: [
+        { position: 1, food_name: 'Pollo de prueba' },
+        { position: 0, food_name: 'Arroz de prueba' },
+      ],
+    })
   })
 
   it('drops unknown columns of the items', async () => {
@@ -430,9 +443,9 @@ describe('fetchMealsPage', () => {
       },
     ]
     const page = await fetchMealsPage(0)
-    expect(page.meals[0]?.meal_items).toEqual([
-      { position: 0, food_name: 'Arroz' },
-    ])
+    const first = page.meals[0]
+    if (first?.kind !== 'counted') throw new Error('not counted')
+    expect(first.meal_items).toEqual([{ position: 0, food_name: 'Arroz' }])
   })
 
   it.each([
@@ -446,6 +459,48 @@ describe('fetchMealsPage', () => {
       { data: [{ ...listRow(0), meal_items: items }], error: null },
     ]
     await expect(fetchMealsPage(0)).rejects.toThrow()
+  })
+
+  it('reads the three kinds, each with its columns', async () => {
+    const insulin = {
+      id: '00000000-0000-4000-8000-0000000000b1',
+      kind: 'insulin_only',
+      eaten_at: '2026-11-14T15:00:00+00:00',
+      notes: null,
+      total_carbs_g: null,
+      calculated_dose_units: null,
+      applied_dose_units: 4,
+      meal_items: [],
+    }
+    const uncounted = {
+      ...insulin,
+      id: '00000000-0000-4000-8000-0000000000b2',
+      kind: 'unknown_carbs',
+      notes: 'Empanadas',
+      applied_dose_units: null,
+    }
+    fake.state.results = [
+      { data: [listRow(0), insulin, uncounted], error: null },
+    ]
+    const page = await fetchMealsPage(0)
+    expect(page.meals.map((m) => m.kind)).toEqual([
+      'counted',
+      'insulin_only',
+      'unknown_carbs',
+    ])
+    expect(page.meals[1]).toEqual({
+      id: insulin.id,
+      kind: 'insulin_only',
+      eaten_at: insulin.eaten_at,
+      applied_dose_units: 4,
+    })
+    expect(page.meals[2]).toEqual({
+      id: uncounted.id,
+      kind: 'unknown_carbs',
+      eaten_at: uncounted.eaten_at,
+      applied_dose_units: null,
+      notes: 'Empanadas',
+    })
   })
 
   it('data null throws', async () => {
@@ -469,6 +524,7 @@ describe('fetchMealsPage', () => {
 
 const savedRow = {
   id: MEAL_ID,
+  kind: 'counted',
   eaten_at: '2026-11-14T16:05:00.123+00:00',
   carb_ratio_g_per_unit: 15,
   total_carbs_g: 99.24,
@@ -505,14 +561,23 @@ describe('fetchMeal', () => {
     await fetchMeal(MEAL_ID)
 
     expect(fake.state.chains[0]?.table).toBe('meals')
-    expect(methods(0)).toEqual(['select', 'eq', 'is', 'order', 'maybeSingle'])
+    expect(methods(0)).toEqual([
+      'select',
+      'eq',
+      'is',
+      'or',
+      'order',
+      'maybeSingle',
+    ])
     const columns = argsOf(0, 'select')?.[0] as string
     expect(columns).toContain('carb_ratio_g_per_unit')
     expect(columns).toContain(
-      'meal_items!inner(position, food_id, food_name, food_brand, food_state, quantity_mode, units, unit_weight_g, grams, carbs_per_100g, cooking_factor, effective_carbs_per_100g, carbs_g)',
+      'meal_items(position, food_id, food_name, food_brand, food_state, quantity_mode, units, unit_weight_g, grams, carbs_per_100g, cooking_factor, effective_carbs_per_100g, carbs_g)',
     )
+    expect(columns).toContain('kind, notes')
     expect(columns).not.toContain('calc_version')
     expect(argsOf(0, 'eq')).toEqual(['id', MEAL_ID])
+    expect(argsOf(0, 'or')).toEqual(['kind.neq.counted,meal_items.not.is.null'])
     expect(argsOf(0, 'is')).toEqual(['deleted_at', null])
     expect(argsOf(0, 'order')).toEqual([
       'position',

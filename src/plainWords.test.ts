@@ -414,6 +414,7 @@ describe('plain words on the screen', () => {
 
   it('the history', () => {
     const meal = {
+      kind: 'counted' as const,
       id: '00000000-0000-4000-8000-000000000001',
       eaten_at: '2026-11-14T16:05:00.000Z',
       total_carbs_g: 128.2,
