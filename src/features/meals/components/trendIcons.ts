@@ -8,7 +8,7 @@ import {
 } from 'lucide-react'
 import type { GlucoseReading } from '../types.ts'
 
-/** The arrow of each trend of the sensor (GlucoseNow and GlucoseRow). */
+/** The arrow of each trend of the sensor (GlucoseNow). */
 export const TREND_ICONS: Record<
   NonNullable<GlucoseReading['trend']>,
   LucideIcon

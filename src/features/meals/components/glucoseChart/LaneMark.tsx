@@ -1,4 +1,4 @@
-import { ChevronRight, Utensils } from 'lucide-react'
+import { ChevronRight, Syringe, Utensils } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { Bubble } from '../../../../components/Bubble.tsx'
@@ -47,9 +47,11 @@ export function LaneMark({
   if (only === undefined) return null
 
   if (meals.length === 1) {
+    // Insulin alone (M17): the syringe, as on its button on Hoy.
+    const Icon = only.kind === 'insulin_only' ? Syringe : Utensils
     const icon = (
       <span className={markCircle}>
-        <Utensils aria-hidden="true" className="size-4" strokeWidth={2} />
+        <Icon aria-hidden="true" className="size-4" strokeWidth={2} />
       </span>
     )
     // The meal already open: only the mark, nothing to open.
@@ -65,7 +67,7 @@ export function LaneMark({
       <Link
         to={`/history/${only.id}`}
         state={markState}
-        aria-label={mealMarkLabel(only.time, only.foods)}
+        aria-label={mealMarkLabel(only.time, only.name, only.kind)}
         className={`${markArea} ${press} ${seen}`}
         style={{ left: x }}
       >
@@ -101,7 +103,7 @@ export function LaneMark({
       >
         <ul className="flex flex-col">
           {meals.map((meal) => {
-            const text = mealMarkText(meal.time, meal.foods)
+            const text = mealMarkText(meal.time, meal.name)
             return (
               <li key={meal.id}>
                 {meal.id === currentMealId ? (

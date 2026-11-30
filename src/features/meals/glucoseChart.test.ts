@@ -16,6 +16,7 @@ import {
   chartX,
   chartY,
   chartMeals,
+  mealMarkName,
   groupMarks,
   MEAL_WINDOW_MS,
   mealChartDescription,
@@ -211,6 +212,56 @@ describe('chartMeals', () => {
         NOW,
       ).map(({ id }) => id),
     ).toEqual(['a'])
+  })
+})
+
+describe('mealMarkName (M17)', () => {
+  const at = '2026-11-27T15:20:00+00:00'
+
+  it('a counted meal: its foods in the order they were entered', () => {
+    expect(
+      mealMarkName({
+        kind: 'counted',
+        id: 'a',
+        eaten_at: at,
+        meal_items: [
+          { position: 1, food_name: 'Puré de prueba' },
+          { position: 0, food_name: 'Milanesa de prueba' },
+        ],
+      }),
+    ).toBe('Milanesa de prueba, Puré de prueba')
+  })
+
+  it('insulin alone: the units, without trailing zeros', () => {
+    const insulin = (units: number) =>
+      mealMarkName({
+        kind: 'insulin_only',
+        id: 'b',
+        eaten_at: at,
+        applied_dose_units: units,
+      })
+    expect(insulin(4)).toBe('Insulina, 4\u00a0unidades')
+    expect(insulin(1)).toBe('Insulina, 1\u00a0unidad')
+    expect(insulin(2.5)).toBe('Insulina, 2,5\u00a0unidades')
+  })
+
+  it('a meal not counted: its description, or "Comida sin conteo"', () => {
+    expect(
+      mealMarkName({
+        kind: 'unknown_carbs',
+        id: 'c',
+        eaten_at: at,
+        notes: 'Empanadas de prueba',
+      }),
+    ).toBe('Empanadas de prueba')
+    expect(
+      mealMarkName({
+        kind: 'unknown_carbs',
+        id: 'c',
+        eaten_at: at,
+        notes: null,
+      }),
+    ).toBe('Comida sin conteo')
   })
 })
 

@@ -14,7 +14,6 @@ import type {
 import {
   ARCHIVE_ERROR_MESSAGE,
   DELETE_ERROR_MESSAGE,
-  EATEN_AT_ERROR_MESSAGE,
   INVALID_RATIO_MESSAGE,
   MEAL_BLOCKED_MESSAGE,
   MEAL_OUT_OF_RANGE_MESSAGE,
@@ -634,10 +633,6 @@ describe('mealLiveWarningMessage (in sight, without waiting for "Guardar")', () 
 })
 
 describe('meal save messages', () => {
-  it('EATEN_AT_ERROR_MESSAGE', () => {
-    expect(EATEN_AT_ERROR_MESSAGE).toBe('Elegí la fecha y la hora.')
-  })
-
   it('MEAL_BLOCKED_MESSAGE', () => {
     expect(MEAL_BLOCKED_MESSAGE).toBe(
       'Corregí los datos marcados para poder guardar.',

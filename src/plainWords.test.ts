@@ -526,6 +526,7 @@ describe('plain words: every code, exhaustively', () => {
     ITEM_GRAMS_ABOVE_THRESHOLD: true,
     COOKING_FACTOR_UNUSUAL: true,
     DOSE_ABOVE_THRESHOLD: true,
+    APPLIED_DOSE_ABOVE_THRESHOLD: true,
   }
 
   it('food field errors', () => {
@@ -619,8 +620,10 @@ describe('plain words: every code, exhaustively', () => {
     expectPlain(codes.map(errors.typedNumberNoticeMessage))
   })
 
+  // The three of spec §8.5; the dose one twice: calculated, or typed without
+  // a calculation (M17).
   it('the warning codes are the three of spec §8.5', () => {
-    expect(Object.keys(warningCodes)).toHaveLength(3)
+    expect(Object.keys(warningCodes)).toHaveLength(4)
   })
 
   it('every exported string of errors.ts, not only *_MESSAGE', () => {

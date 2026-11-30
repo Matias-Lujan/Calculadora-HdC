@@ -344,20 +344,33 @@ export const savedGlucoseReadingSchema = z.object({
 export type SavedGlucoseReading = z.infer<typeof savedGlucoseReadingSchema>
 
 /**
- * A saved meal as its mark on a glucose chart reads it (spec §6.10, UX-57):
- * when it was eaten, its id (the mark opens it) and the names of its foods
- * (for the bubble of grouped marks and VoiceOver). Never carbs nor doses
- * (#102). The `meal_items!inner` embed keeps only meals with items.
+ * A saved record as its mark on a glucose chart reads it (spec §6.10,
+ * UX-57), by its kind (M17, #145): when it was eaten, its id (the mark opens
+ * it) and what names it (for the bubble of grouped marks and VoiceOver): the
+ * names of the foods of a counted meal, the dose of insulin alone, the
+ * description of a meal not counted. Never carbs (#102). A counted meal
+ * without items is read here and dropped by the reading (fetchMealMarks).
  */
-export const mealMarkSchema = z.object({
-  id: z.string(),
-  eaten_at: z.iso.datetime({ offset: true }),
-  meal_items: listedMealSchema.shape.meal_items,
-}) satisfies z.ZodType<
-  Pick<Tables<'meals'>, 'id' | 'eaten_at'> & {
-    meal_items: Pick<Tables<'meal_items'>, 'position' | 'food_name'>[]
-  }
->
+export const mealMarkSchema = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('counted'),
+    id: z.string(),
+    eaten_at: z.iso.datetime({ offset: true }),
+    meal_items: z.array(listedMealSchema.shape.meal_items.element),
+  }),
+  z.object({
+    kind: z.literal('insulin_only'),
+    id: z.string(),
+    eaten_at: z.iso.datetime({ offset: true }),
+    applied_dose_units: z.number().positive(),
+  }),
+  z.object({
+    kind: z.literal('unknown_carbs'),
+    id: z.string(),
+    eaten_at: z.iso.datetime({ offset: true }),
+    notes: z.string().nullable(),
+  }),
+])
 
 export type MealMark = z.infer<typeof mealMarkSchema>
 

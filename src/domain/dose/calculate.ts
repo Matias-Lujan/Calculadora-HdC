@@ -1,6 +1,7 @@
 import { MAX_CARBS_PER_100G, isValidCarbsPer100g } from './carbsPer100g.ts'
 import { isCookingFactorUnusual } from './cookingFactor.ts'
 import { doseForCarbs } from './doseForCarbs.ts'
+import { isDoseAboveThreshold } from './isDoseAboveThreshold.ts'
 import type {
   DoseSettings,
   ItemErrorCode,
@@ -158,10 +159,7 @@ export function calculateMeal(
   }
 
   const warnings: MealWarningCode[] = []
-  if (
-    settings.maxDoseWarningUnits !== null &&
-    doseUnits > settings.maxDoseWarningUnits
-  ) {
+  if (isDoseAboveThreshold(doseUnits, settings.maxDoseWarningUnits)) {
     warnings.push('DOSE_ABOVE_THRESHOLD')
   }
 

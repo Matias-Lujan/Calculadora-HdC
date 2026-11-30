@@ -97,6 +97,8 @@ Incluye:
    - "Hidratos desconocidos" es una opción aparte, no un alimento de la lista.
    - La hora es siempre la del momento de guardar: no hay "¿Cuándo?". Al guardar, la hoja se cierra y queda la marca en el gráfico.
    - Si se cierra a medio cargar, se retoma donde quedó.
+
+   Avance: hecho (#146 a #149), revisado por el reviewer (su hallazgo, la comparación con la alerta de dosis fuera de `src/domain/`, arreglado). Las marcas de solo insulina y sin conteo abren un detalle que todavía no los lee (punto 3). Falta la verificación con capturas (punto 4) y probarlo en el iPhone, sobre todo el "atrás" y el teclado al abrir la hoja.
 3. **Historial y detalle**: muestran la insulina sola y la comida sin conteo con palabras claras (implementer).
 4. **Verificación**: el `ux-designer`, con capturas de antes y después, y el usuario, en el iPhone.
 
@@ -107,7 +109,7 @@ No incluye: elegir o corregir la hora de un registro, estimar HC por tamaño de 
 Terminada cuando:
 - [x] El usuario eligió el diseño (revisión 4, 2026-11-30).
 - [x] Un registro sin alimentos (solo insulina, o comida sin conteo) se guarda en `dev` y en `prod`, sin romper la versión publicada, con `rls-check` y tests al día.
-- [ ] Los tres casos se cargan desde Hoy como en el boceto, sin la pestaña Comida.
+- [x] Los tres casos se cargan desde Hoy como en el boceto, sin la pestaña Comida (falta verlo en el iPhone).
 - [ ] Historial y detalle muestran los tres tipos.
 - [ ] Verificado con capturas y probado en el iPhone.
 - [ ] Spec y `docs/decisiones.md` al día.

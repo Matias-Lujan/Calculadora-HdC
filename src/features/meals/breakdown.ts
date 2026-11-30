@@ -76,6 +76,25 @@ export function ratioText(carbRatioGPerUnit: number): string {
 }
 
 /**
+ * Under "Insulina" while it follows the calculated dose (M17): "Calculada
+ * con 63,0 g de HC · 1 unidad cada 15 g", with the ratio exact.
+ */
+export function calculatedFromText(
+  totalCarbsG: number,
+  carbRatioGPerUnit: number,
+): string {
+  return `Calculada con ${itemCarbsText(totalCarbsG)} · 1 unidad cada ${formatUserNumber(carbRatioGPerUnit)} g`
+}
+
+/**
+ * Under "Insulina" once the user changed it (M17): "Calculada: 4,2
+ * unidades", the calculated dose as the field shows it.
+ */
+export function calculatedDoseText(doseUnits: number): string {
+  return `Calculada: ${withUnitsWord(formatDoseCompact(doseUnits))}`
+}
+
+/**
  * The carbs of the food: "20,2 g de HC cada 100 g", or "78,0 g de HC cada
  * 100 g crudos" for a food eaten cooked.
  */

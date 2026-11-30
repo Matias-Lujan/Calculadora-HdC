@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
-  appliedDoseShortcuts,
   CALC_VERSION,
   calculateMeal,
-  formatUserNumber,
   type DoseSettings,
   type ItemResult,
   type MealSuccess,
@@ -18,7 +16,7 @@ import {
   doseWarning,
   firstMealProblem,
   foodErrors,
-  isAppliedDoseShortcut,
+  errorOnBlur,
   itemWarnings,
   newItemDraft,
   quantityError,
@@ -28,6 +26,11 @@ import {
   toDoseSettings,
   toMealItemInput,
   toNewMealRecord,
+  appliedDoseWarning,
+  toInsulinRecord,
+  toUncountedRecord,
+  uncountedDoseError,
+  uncountedNotes,
 } from './mealDraft.ts'
 import { tableFoodAsMealFood } from './tableFoods.ts'
 import type { MealItemDraft, NewMealItem, NewMealRecord } from './types.ts'
@@ -766,41 +769,32 @@ describe('appliedDoseFieldText', () => {
   })
 })
 
-describe('isAppliedDoseShortcut', () => {
-  it('never while the field follows the calculated dose', () => {
-    expect(isAppliedDoseShortcut(null, 8)).toBe(false)
-    expect(isAppliedDoseShortcut(null, 0)).toBe(false)
+describe('errorOnBlur (M17: no error before typing)', () => {
+  it('an empty field left without an error shown stays without error', () => {
+    expect(errorOnBlur('', null, 'REQUIRED')).toBeNull()
+    expect(errorOnBlur('   ', null, 'REQUIRED')).toBeNull()
   })
 
-  it.each([
-    ['8', 8, true],
-    ['8,0', 8, true],
-    ['8,5', 8.5, true],
-    ['0', 0, true],
-    ['1.000', 1000, true],
-    ['8,5', 8, false],
-    ['8,', 8, false],
-    ['', 0, false],
-  ])('%j with the shortcut %s → %s', (text, units, chosen) => {
-    expect(isAppliedDoseShortcut(text, units)).toBe(chosen)
+  it('an empty field that already shows an error (after "Guardar") keeps it', () => {
+    expect(errorOnBlur('', 'REQUIRED', 'REQUIRED')).toBe('REQUIRED')
   })
 
-  // MealForm: a tap on a shortcut sets the field to formatUserNumber(units).
-  it.each([0, 0.004, 0.5, 8, 8.5, 8.994, 8.995, 8.999, 999.6, 1234.5])(
-    'a tapped shortcut of the dose %s saves exactly its value, and only it is chosen',
-    (dose) => {
-      const { penUnits } = appliedDoseShortcuts(dose)
-      expect(penUnits.length).toBeGreaterThan(0)
-      for (const units of penUnits) {
-        const text = formatUserNumber(units)
-        expect(appliedDose(text, dose)).toEqual({ value: units })
-        const chosen = penUnits.filter((other) =>
-          isAppliedDoseShortcut(text, other),
-        )
-        expect(chosen).toEqual([units])
-      }
-    },
-  )
+  it('an empty field that showed another error shows the one of now', () => {
+    expect(errorOnBlur('', 'NOT_POSITIVE', 'REQUIRED')).toBe('REQUIRED')
+  })
+
+  it('a typed text shows its error on blur, as before', () => {
+    expect(errorOnBlur('0', null, 'NOT_POSITIVE')).toBe('NOT_POSITIVE')
+    expect(errorOnBlur('8,5', 'NOT_POSITIVE', null)).toBeNull()
+    expect(errorOnBlur('8,5', null, null)).toBeNull()
+  })
+
+  it('with the error of the quantity of a food just picked', () => {
+    const item = draft(base, '')
+    const error = quantityError(item.quantityText, undefined)
+    expect(error).toBe('REQUIRED')
+    expect(errorOnBlur(item.quantityText, null, error)).toBeNull()
+  })
 })
 
 describe('firstMealProblem', () => {
@@ -2272,5 +2266,101 @@ describe('eatenAtToSave', () => {
   it('not a real date: null', () => {
     expect(eatenAtToSave('', now, loaded)).toBeNull()
     expect(eatenAtToSave('2026-02-30T08:30', now)).toBeNull()
+  })
+})
+
+// --- Insulin alone and a meal not counted (M17, #145) ---
+
+describe('appliedDoseWarning', () => {
+  it('only above the alert, with the dose as typed', () => {
+    expect(appliedDoseWarning(10.5, row)).toEqual({
+      code: 'APPLIED_DOSE_ABOVE_THRESHOLD',
+      dose: '10,5',
+      threshold: '10',
+    })
+    expect(appliedDoseWarning(10, row)).toBeNull()
+    expect(appliedDoseWarning(0, row)).toBeNull()
+  })
+
+  it('none without a dose or without an alert', () => {
+    expect(appliedDoseWarning(null, row)).toBeNull()
+    expect(appliedDoseWarning(50, noDoseThreshold)).toBeNull()
+  })
+})
+
+describe('toInsulinRecord', () => {
+  const now = new Date('2026-11-30T16:05:00.000Z')
+
+  it('the units, with the time of the moment it is saved', () => {
+    expect(toInsulinRecord('4,5', now)).toEqual({
+      record: {
+        kind: 'insulin_only',
+        eaten_at: '2026-11-30T16:05:00.000Z',
+        applied_dose_units: 4.5,
+      },
+    })
+  })
+
+  it('needs a number greater than 0', () => {
+    expect(toInsulinRecord('', now)).toEqual({ error: 'REQUIRED' })
+    expect(toInsulinRecord('  ', now)).toEqual({ error: 'REQUIRED' })
+    expect(toInsulinRecord('0', now)).toEqual({ error: 'NOT_POSITIVE' })
+    expect(toInsulinRecord('0,0', now)).toEqual({ error: 'NOT_POSITIVE' })
+    expect(toInsulinRecord('4.5', now)).toEqual({ error: 'INVALID_NUMBER' })
+    expect(toInsulinRecord('4,', now)).toEqual({ error: 'INVALID_NUMBER' })
+  })
+})
+
+describe('a meal not counted', () => {
+  const now = new Date('2026-11-30T16:05:00.000Z')
+
+  it('the description: trimmed, cut at 500 characters, empty is null', () => {
+    expect(uncountedNotes('  Empanadas de prueba ')).toBe('Empanadas de prueba')
+    expect(uncountedNotes('')).toBeNull()
+    expect(uncountedNotes('   ')).toBeNull()
+    expect(uncountedNotes('x'.repeat(600))).toBe('x'.repeat(500))
+    // What is cut does not leave a space at the end.
+    expect(uncountedNotes(`${'x'.repeat(499)} y`)).toBe('x'.repeat(499))
+  })
+
+  it('the dose is optional: empty has no error, 0 is valid', () => {
+    expect(uncountedDoseError('')).toBeNull()
+    expect(uncountedDoseError('  ')).toBeNull()
+    expect(uncountedDoseError('0')).toBeNull()
+    expect(uncountedDoseError('4,5')).toBeNull()
+    expect(uncountedDoseError('4.5')).toBe('INVALID_NUMBER')
+    expect(uncountedDoseError('abc')).toBe('INVALID_NUMBER')
+  })
+
+  it('the record, with the time of the moment it is saved', () => {
+    expect(
+      toUncountedRecord(
+        { notesText: ' Pizza de prueba ', appliedDoseText: '4' },
+        now,
+      ),
+    ).toEqual({
+      record: {
+        kind: 'unknown_carbs',
+        eaten_at: '2026-11-30T16:05:00.000Z',
+        applied_dose_units: 4,
+        notes: 'Pizza de prueba',
+      },
+    })
+    expect(
+      toUncountedRecord({ notesText: '', appliedDoseText: '' }, now),
+    ).toEqual({
+      record: {
+        kind: 'unknown_carbs',
+        eaten_at: '2026-11-30T16:05:00.000Z',
+        applied_dose_units: null,
+        notes: null,
+      },
+    })
+    expect(
+      toUncountedRecord({ notesText: '', appliedDoseText: '0' }, now),
+    ).toMatchObject({ record: { applied_dose_units: 0 } })
+    expect(
+      toUncountedRecord({ notesText: 'x', appliedDoseText: '4.' }, now),
+    ).toEqual({ error: 'INVALID_NUMBER' })
   })
 })

@@ -31,6 +31,7 @@ export {
   withUnitsWord,
 } from './format.ts'
 export { formatUserNumber } from './formatUserNumber.ts'
+export { isDoseAboveThreshold } from './isDoseAboveThreshold.ts'
 export { normalizeForDisplay } from './normalizeForDisplay.ts'
 export { parseNonNegativeUserNumber } from './parseNonNegativeUserNumber.ts'
 export type {

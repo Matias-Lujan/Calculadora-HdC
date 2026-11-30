@@ -5,8 +5,11 @@
 // Only drawing, not a calculation: the glucose never goes into the dose
 // (CLAUDE.md, rule 7), so none of this is in src/domain/.
 
+import { formatDoseCompact, withUnitsWord } from '../../domain/dose/index.ts'
 import { startOfDayAt } from './eatenAt.ts'
 import { clockText } from './glucose.ts'
+import { mealFoodsText } from './history.ts'
+import type { MealMark } from './types.ts'
 
 const MINUTE_MS = 60 * 1000
 export const HOUR_MS = 60 * MINUTE_MS
@@ -356,6 +359,23 @@ export function chartMeals<T extends { eaten_at: string }>(
       (meal) => inChartWindow(meal.time, end, windowMs) && meal.time <= now,
     )
     .sort((a, b) => a.time - b.time)
+}
+
+/**
+ * What names the mark of a record (UX-57), by its kind (M17): the foods of
+ * a counted meal ("Milanesa, Puré"), "Insulina, 4 unidades" for insulin
+ * alone, and the description of a meal not counted or, without one,
+ * "Comida sin conteo". Never carbs (#102).
+ */
+export function mealMarkName(mark: MealMark): string {
+  switch (mark.kind) {
+    case 'counted':
+      return mealFoodsText(mark)
+    case 'insulin_only':
+      return `Insulina, ${withUnitsWord(formatDoseCompact(mark.applied_dose_units))}`
+    case 'unknown_carbs':
+      return mark.notes ?? 'Comida sin conteo'
+  }
 }
 
 /** Meal marks closer than this, in px, go together in one (UX-57). */

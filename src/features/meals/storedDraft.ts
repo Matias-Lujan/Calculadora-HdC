@@ -7,7 +7,12 @@ import {
   type MealCopyRequest,
   type SkippedItem,
 } from './mealCopy.ts'
-import { canUseUnits, newItemDraft } from './mealDraft.ts'
+import {
+  UNCOUNTED_NOTES_MAX,
+  canUseUnits,
+  newItemDraft,
+  type UncountedDraft,
+} from './mealDraft.ts'
 import type { MealFood, MealItemDraft } from './types.ts'
 
 // The meal being entered, kept while the app is open (spec §6.6, §14 #61):
@@ -30,6 +35,11 @@ export type StoredMealDraft = {
    * key does not create a second meal. Each new meal gets a new one.
    */
   clientKey: string
+  /**
+   * "Hidratos desconocidos" turned on (M17), with what was typed; null for
+   * a meal with foods (then the items are empty while it is on).
+   */
+  uncounted: UncountedDraft | null
 }
 
 /** The key of a new meal in progress. */
@@ -40,7 +50,7 @@ export function newClientKey(): string {
 /** What the key of the meal follows: what the user entered. */
 export type KeyedMeal = Pick<
   StoredMealDraft,
-  'items' | 'appliedDoseText' | 'eatenAtText'
+  'items' | 'appliedDoseText' | 'eatenAtText' | 'uncounted'
 >
 
 /**
@@ -52,7 +62,8 @@ export function mealChanged(before: KeyedMeal, now: KeyedMeal): boolean {
   return (
     before.items !== now.items ||
     before.appliedDoseText !== now.appliedDoseText ||
-    before.eatenAtText !== now.eatenAtText
+    before.eatenAtText !== now.eatenAtText ||
+    before.uncounted !== now.uncounted
   )
 }
 
@@ -104,9 +115,14 @@ const correctedMealSchema = z.object({
   ),
 }) satisfies z.ZodType<CorrectedMeal>
 
+const uncountedDraftSchema = z.object({
+  notesText: z.string().max(UNCOUNTED_NOTES_MAX),
+  appliedDoseText: z.string(),
+}) satisfies z.ZodType<UncountedDraft>
+
 const storedMealDraftSchema = z
   .object({
-    items: z.array(storedItemSchema).min(1),
+    items: z.array(storedItemSchema),
     appliedDoseText: z.string().nullable(),
     eatenAtText: z.string().nullable(),
     // Missing in a meal kept before corrections existed: not one.
@@ -118,7 +134,18 @@ const storedMealDraftSchema = z
       .guid()
       .optional()
       .transform((value) => value ?? newClientKey()),
+    // Missing in a meal kept before "Hidratos desconocidos": a meal with foods.
+    uncounted: uncountedDraftSchema
+      .nullish()
+      .transform((value) => value ?? null),
   })
+  // A meal with foods, or "Hidratos desconocidos" on without foods (and not
+  // a correction).
+  .refine(({ items, uncounted, correcting }) =>
+    uncounted === null
+      ? items.length > 0
+      : items.length === 0 && correcting === null,
+  )
   .refine(
     ({ items }) => new Set(items.map((item) => item.key)).size === items.length,
   ) satisfies z.ZodType<StoredMealDraft>
@@ -126,7 +153,8 @@ const storedMealDraftSchema = z
 /**
  * The stored draft (it enters as `unknown`), or null if there is none or it
  * is not valid: then Inicio starts empty, without an error. A draft without
- * items is not stored, so it is not valid either.
+ * items (and without "Hidratos desconocidos") is not stored, so it is not
+ * valid either.
  */
 export function parseStoredMealDraft(value: unknown): StoredMealDraft | null {
   const parsed = storedMealDraftSchema.safeParse(value)
@@ -169,6 +197,7 @@ function emptyDraft(): StoredMealDraft {
     eatenAtText: null,
     correcting: null,
     clientKey: newClientKey(),
+    uncounted: null,
   }
 }
 
@@ -201,6 +230,8 @@ export function initialMealForm(
   return {
     ...base,
     items: [...draft.items, newItemDraft(nextKey, addedFood)],
+    // A food added is a meal with foods: "Hidratos desconocidos" goes off.
+    uncounted: null,
     // A food added is a change: another meal, with a new key.
     clientKey: newClientKey(),
     nextKey: nextKey + 1,
@@ -235,6 +266,7 @@ export function copiedMealForm(
     // A loaded meal replaces the one in progress: it is a new meal, with a
     // key of its own (the old one may belong to a meal already saved).
     clientKey: newClientKey(),
+    uncounted: null,
     nextKey: nextItemKey(copy.items),
     focusKey: null,
     notUsableFood: null,

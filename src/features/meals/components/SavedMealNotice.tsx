@@ -6,6 +6,7 @@ import { CORRECTION_DELETE_ERROR_MESSAGE } from '../../../lib/errors.ts'
 import { savedMealDetail, savedMealTitle } from '../breakdown.ts'
 import {
   deleteOfReplacedFailed,
+  otherSavedText,
   savedElsewhereText,
   type SavedNotice,
 } from '../savedNotice.ts'
@@ -40,7 +41,11 @@ export function SavedMealNotice({
       <X aria-hidden="true" className="size-5" />
     </button>
   )
-  if (deleteOfReplacedFailed(notice) && notice.replaced !== null) {
+  if (
+    notice.kind === 'counted' &&
+    deleteOfReplacedFailed(notice) &&
+    notice.replaced !== null
+  ) {
     return (
       <div className="relative rounded-card text-warning shadow-level-2 ring-1 ring-warning-line/25">
         <Notice tone="warning">
@@ -58,8 +63,34 @@ export function SavedMealNotice({
       </div>
     )
   }
-  const detail = savedMealDetail(notice.totalCarbsG, notice.appliedDoseUnits)
   const elsewhere = savedElsewhereText(notice, now)
+  const seeLink = elsewhere !== null && (
+    <Link
+      to={`/history/${notice.id}`}
+      aria-label="Ver en el historial"
+      className={`${button.text} self-start`}
+    >
+      Ver
+    </Link>
+  )
+  // Insulin alone or a meal not counted (M17): one short line.
+  if (notice.kind !== 'counted') {
+    return (
+      <div className="relative rounded-card text-success shadow-level-2 ring-1 ring-success/25">
+        <Notice tone="success">
+          <div role="status" className="flex flex-col gap-0.5">
+            <p className="pr-8 font-semibold tabular-nums">
+              {otherSavedText(notice)}
+            </p>
+            {elsewhere !== null && <p>{elsewhere}</p>}
+          </div>
+          {seeLink}
+        </Notice>
+        {close}
+      </div>
+    )
+  }
+  const detail = savedMealDetail(notice.totalCarbsG, notice.appliedDoseUnits)
   return (
     <div className="relative rounded-card text-success shadow-level-2 ring-1 ring-success/25">
       <Notice tone="success">

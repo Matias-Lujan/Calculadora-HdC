@@ -1,10 +1,11 @@
 // Which tab of the bar is marked on each screen (UX-53): the bar has Hoy,
-// Comida, Historial and Alimentos, and a screen that is not one of them
-// marks the one it was opened from. Lives in lib because the bar
-// (components/AppLayout.tsx) and the screens that open others share it.
+// Historial and Alimentos (M17: the meal is a sheet over Hoy), and a screen
+// that is not one of them marks the one it was opened from. Lives in lib
+// because the bar (components/AppLayout.tsx) and the screens that open
+// others share it.
 
 /** The path of each tab of the bar. */
-export type TabPath = '/' | '/meal' | '/history' | '/foods'
+export type TabPath = '/' | '/history' | '/foods'
 
 function backOf(state: unknown): unknown {
   return typeof state === 'object' && state !== null && 'back' in state
@@ -14,13 +15,18 @@ function backOf(state: unknown): unknown {
 
 /**
  * The tab marked at `pathname` with the location state `state`, or null if
- * none is. Configuración and the 24-hour chart mark Hoy; a meal opened from the marks of the 24-hour chart marks
- * Hoy, and any other one, Historial.
+ * none is. Configuración, the 24-hour chart and the sheet of the meal
+ * (`/meal`, over Hoy) mark Hoy; a meal opened from the marks of the 24-hour
+ * chart marks Hoy, and any other one, Historial.
  */
 export function markedTab(pathname: string, state: unknown): TabPath | null {
-  if (pathname === '/' || pathname === '/settings' || pathname === '/glucose')
+  if (
+    pathname === '/' ||
+    pathname === '/settings' ||
+    pathname === '/glucose' ||
+    pathname === '/meal'
+  )
     return '/'
-  if (pathname === '/meal') return '/meal'
   if (pathname === '/history') return '/history'
   if (pathname.startsWith('/history/')) {
     const back = backOf(state)

@@ -1,153 +1,122 @@
 import { useRef } from 'react'
 import { FieldMessage } from '../../../../components/FieldMessage.tsx'
-import { NumberInput } from '../../../../components/NumberInput.tsx'
-import { button, chip, fieldLabel } from '../../../../components/styles.ts'
+import { button } from '../../../../components/styles.ts'
 import {
-  appliedDoseShortcuts,
-  formatDose,
   formatDoseCompact,
-  formatUserNumber,
   parseNonNegativeUserNumber,
-  unitsWord,
   withUnitsWord,
   type MealResult,
   type NonNegativeNumberError,
 } from '../../../../domain/dose/index.ts'
-import { appliedDoseErrorMessage } from '../../../../lib/errors.ts'
-import { appliedDoseFieldText, isAppliedDoseShortcut } from '../../mealDraft.ts'
-import { APPLIED_DOSE_ID, errorOf } from './formIds.ts'
+import {
+  INVALID_RATIO_MESSAGE,
+  MEAL_OUT_OF_RANGE_MESSAGE,
+  appliedDoseErrorMessage,
+} from '../../../../lib/errors.ts'
+import { calculatedDoseText, calculatedFromText } from '../../breakdown.ts'
+import { appliedDoseFieldText, errorOnBlur } from '../../mealDraft.ts'
+import { APPLIED_DOSE_GROUP_ID, APPLIED_DOSE_ID, errorOf } from './formIds.ts'
+import { InsulinUnitsField } from './InsulinUnitsField.tsx'
 
 type Props = {
   /** null: the field follows the calculated dose (spec §14 #46). */
   text: string | null
   shownError: NonNegativeNumberError | null
   result: MealResult
+  carbRatioGPerUnit: number
+  /** The dose warning, already worded (mealLiveWarningMessage), or null. */
+  warning: string | null
   /** A change of the user: what the field says now. */
   onTextChange: (text: string | null) => void
   onShownErrorChange: (error: NonNegativeNumberError | null) => void
 }
 
-/** "Me apliqué": the applied dose, with the pen values around the calculated one. */
+/**
+ * Why there is no calculated dose (spec §8.4, #45): an error of the meal,
+ * or items to complete. null with a valid meal.
+ */
+function problemOf(
+  result: MealResult,
+): { error: boolean; text: string } | null {
+  if (result.ok) return null
+  if (result.errors.includes('INVALID_RATIO')) {
+    return { error: true, text: INVALID_RATIO_MESSAGE }
+  }
+  if (result.errors.includes('INVALID_QUANTITY')) {
+    return { error: true, text: MEAL_OUT_OF_RANGE_MESSAGE }
+  }
+  return { error: false, text: 'Se calcula al completar los alimentos.' }
+}
+
+/**
+ * "Insulina" (M17, spec §6.6): the only place of the dose. It starts with
+ * the calculated dose and follows it until the user changes it; under it,
+ * how it was calculated or, once changed, the calculated dose with a button
+ * to go back to it. Without a valid calculation the field is empty and the
+ * line says why. The dose warning goes under it as soon as it appears.
+ */
 export function AppliedDoseField({
   text,
   shownError,
   result,
+  carbRatioGPerUnit,
+  warning,
   onTextChange,
   onShownErrorChange,
 }: Props) {
-  const penShortcutsRef = useRef<HTMLDivElement>(null)
-  const appliedDoseGroupRef = useRef<HTMLDivElement>(null)
-  const invalid = shownError !== null
-  const shortcuts = appliedDoseShortcuts(
-    result.ok ? result.doseUnits : Number.NaN,
-  )
-  // "Volver a 8,55" (#124): only while the field does not follow the
-  // calculated dose, and only when no pen value already says it.
-  const backToCalculated =
-    text !== null && shortcuts.showCalculated && result.ok
-      ? formatDose(result.doseUnits)
-      : null
+  const groupRef = useRef<HTMLDivElement>(null)
+  const problem = problemOf(result)
 
   return (
-    // A group named by its label, focusable only from code: where
-    // "Volver a…" leaves the focus when there are no pen values.
-    <div
-      ref={appliedDoseGroupRef}
-      role="group"
-      aria-labelledby={`${APPLIED_DOSE_ID}-label`}
-      tabIndex={-1}
-      className="flex flex-col gap-1 outline-none"
+    // Focusable from code: where "Volver a…" leaves the focus, and where a
+    // problem of the meal itself takes the user (never the field, which
+    // would open the keyboard).
+    <InsulinUnitsField
+      id={APPLIED_DOSE_ID}
+      groupId={APPLIED_DOSE_GROUP_ID}
+      groupRef={groupRef}
+      value={appliedDoseFieldText(text, result)}
+      onValueChange={onTextChange}
+      onBlur={() =>
+        onShownErrorChange(
+          text === null
+            ? null
+            : errorOnBlur(
+                text,
+                shownError,
+                errorOf(parseNonNegativeUserNumber(text)),
+              ),
+        )
+      }
+      error={shownError === null ? null : appliedDoseErrorMessage(shownError)}
+      warning={warning}
     >
-      <label
-        id={`${APPLIED_DOSE_ID}-label`}
-        htmlFor={APPLIED_DOSE_ID}
-        className={fieldLabel}
-      >
-        Me apliqué
-        {/* "unidades" is written inside the field, only seen. */}
-        <span className="sr-only"> (unidades)</span>
-      </label>
-      {/* NumberInput writes a value that changes from outside to the
-          field, so while it follows the calculated dose it updates
-          with each change of the meal. */}
-      <NumberInput
-        id={APPLIED_DOSE_ID}
-        name={APPLIED_DOSE_ID}
-        value={appliedDoseFieldText(text, result)}
-        onValueChange={onTextChange}
-        onBlur={() =>
-          onShownErrorChange(
-            text === null ? null : errorOf(parseNonNegativeUserNumber(text)),
-          )
-        }
-        invalid={invalid}
-        describedBy={invalid ? `${APPLIED_DOSE_ID}-error` : undefined}
-        suffix="unidades"
-        boxClassName="w-[11rem]"
-        className="font-display text-xl font-semibold"
-      />
-      {shownError !== null && (
-        <FieldMessage id={`${APPLIED_DOSE_ID}-error`}>
-          {appliedDoseErrorMessage(shownError)}
-        </FieldMessage>
-      )}
-      {/* Only the pen values around the calculated dose (spec §6.6,
-          #71, #124). None starts chosen: until one is tapped (or
-          something is typed), the field follows the calculated dose,
-          exact. When it does not, a text button goes back to it. */}
-      {(shortcuts.penUnits.length > 0 || backToCalculated !== null) && (
-        <div className="flex flex-wrap items-center gap-2 pt-1">
-          {shortcuts.penUnits.length > 0 && (
-            <div
-              ref={penShortcutsRef}
-              id={`${APPLIED_DOSE_ID}-shortcuts`}
-              tabIndex={-1}
-              role="group"
-              aria-label="Valores de la lapicera"
-              className="flex flex-wrap gap-2"
-            >
-              {shortcuts.penUnits.map((units) => {
-                const unitsText = formatDoseCompact(units)
-                return (
-                  <button
-                    key={units}
-                    type="button"
-                    aria-pressed={isAppliedDoseShortcut(text, units)}
-                    className={chip}
-                    onClick={() => {
-                      onTextChange(formatUserNumber(units))
-                      onShownErrorChange(null)
-                    }}
-                  >
-                    {unitsText}
-                    <span className="sr-only">{` ${unitsWord(unitsText)}`}</span>
-                  </button>
-                )
-              })}
-            </div>
-          )}
-          {backToCalculated !== null && (
-            <button
-              type="button"
-              aria-label={`Volver a ${withUnitsWord(backToCalculated)}, la dosis calculada`}
-              className={`${button.text} px-1 text-sm`}
-              onClick={() => {
-                onTextChange(null)
-                onShownErrorChange(null)
-                // This button goes away: keep the focus nearby, on
-                // the pen values group or, without pen values, on
-                // the group of "Me apliqué" (never the field, which
-                // would open the keyboard). Both stay on screen.
-                const target =
-                  penShortcutsRef.current ?? appliedDoseGroupRef.current
-                target?.focus()
-              }}
-            >
-              Volver a {backToCalculated}
-            </button>
-          )}
+      {!result.ok ? (
+        problem?.error === true ? (
+          <FieldMessage>{problem.text}</FieldMessage>
+        ) : (
+          <p>{problem?.text}</p>
+        )
+      ) : text === null ? (
+        <p>{calculatedFromText(result.totalCarbsG, carbRatioGPerUnit)}</p>
+      ) : (
+        <div className="flex flex-wrap items-center gap-x-3">
+          <p>{calculatedDoseText(result.doseUnits)}</p>
+          <button
+            type="button"
+            aria-label={`Volver a ${withUnitsWord(formatDoseCompact(result.doseUnits))}, la dosis calculada`}
+            className={`${button.text} px-1`}
+            onClick={() => {
+              onTextChange(null)
+              onShownErrorChange(null)
+              // This button goes away: the focus stays on the group.
+              groupRef.current?.focus()
+            }}
+          >
+            Volver a {formatDoseCompact(result.doseUnits)}
+          </button>
         </div>
       )}
-    </div>
+    </InsulinUnitsField>
   )
 }

@@ -346,21 +346,29 @@ export async function fetchMealGlucose(
 }
 
 /**
- * The meals (not deleted, with items) eaten from `from` on and, if `to` is
- * given, up to it (both included), oldest first, for the marks of a glucose
- * chart (spec §6.10, UX-57): the time, the id and the names of the foods,
- * never carbs nor doses (#102). The items come in any order.
+ * The records (not deleted) eaten from `from` on and, if `to` is given, up
+ * to it (both included), oldest first, for the marks of a glucose chart
+ * (spec §6.10, UX-57), of every kind (M17, #145): the time, the id and what
+ * names each one (the names of the foods, the dose of insulin alone, the
+ * description of a meal not counted), never carbs (#102). A counted meal
+ * without items (it should not exist, #46) is dropped. The items come in
+ * any order.
  */
 async function fetchMealMarks(from: string, to?: string): Promise<MealMark[]> {
   let query = supabase
     .from('meals')
-    .select('id, eaten_at, meal_items!inner(position, food_name)')
+    .select(
+      'id, eaten_at, kind, notes, applied_dose_units, meal_items(position, food_name)',
+    )
     .is('deleted_at', null)
     .gte('eaten_at', from)
   if (to !== undefined) query = query.lte('eaten_at', to)
   const { data, error } = await query.order('eaten_at', { ascending: true })
   if (error) throw error
-  return z.array(mealMarkSchema).parse(data as unknown)
+  return z
+    .array(mealMarkSchema)
+    .parse(data as unknown)
+    .filter((mark) => mark.kind !== 'counted' || mark.meal_items.length > 0)
 }
 
 /** The meals of the last 24 hours, for the marks of the chart (spec §6.10). */

@@ -140,6 +140,13 @@ export function appliedDoseErrorMessage(code: NonNegativeNumberError): string {
     : positiveNumberErrorMessage(code)
 }
 
+/** The error of the units of a dose of insulin alone (M17, spec §6.6), greater than 0. */
+export function insulinUnitsErrorMessage(code: PositiveNumberError): string {
+  return code === 'REQUIRED'
+    ? 'Falta la cantidad de unidades.'
+    : positiveNumberErrorMessage(code)
+}
+
 /** The error of the ratio in Configuración (spec §6.8). */
 export function ratioErrorMessage(code: PositiveNumberError): string {
   return code === 'REQUIRED'
@@ -263,6 +270,9 @@ export type MealSaveWarning =
       cookedGrams: string | null
     }
   | { code: 'DOSE_ABOVE_THRESHOLD'; dose: string; threshold: string }
+  // The dose typed without a calculation (insulin alone, or a meal not
+  // counted; M17).
+  | { code: 'APPLIED_DOSE_ABOVE_THRESHOLD'; dose: string; threshold: string }
 
 /**
  * A message with the number to check in bold: `before`, then `strong` (in
@@ -307,6 +317,12 @@ export function mealSaveWarningMessage(
         strong: withUnitsWord(warning.dose),
         after: `. Tu alerta es de ${withUnitsWord(warning.threshold)}.`,
       }
+    case 'APPLIED_DOSE_ABOVE_THRESHOLD':
+      return {
+        before: 'La dosis es de ',
+        strong: withUnitsWord(warning.dose),
+        after: `. Tu alerta es de ${withUnitsWord(warning.threshold)}.`,
+      }
   }
 }
 
@@ -324,6 +340,7 @@ export function mealLiveWarningMessage(warning: MealSaveWarning): string {
         ? 'Lo que rinde al cocinarlo está muy lejos de lo habitual.'
         : `100 g crudos rinden ${warning.cookedGrams} g cocidos, y lo habitual es entre 100 y 400 g.`
     case 'DOSE_ABOVE_THRESHOLD':
+    case 'APPLIED_DOSE_ABOVE_THRESHOLD':
       return `Más que tu alerta de ${withUnitsWord(warning.threshold)}.`
   }
 }
@@ -384,16 +401,13 @@ export const PHOTO_OPEN_ERROR_MESSAGE =
   'No se pudo abrir la foto. Probá con otra.'
 export const PHOTO_LOAD_ERROR_MESSAGE = 'No se pudo cargar la foto.'
 
-// The date and time field of a meal, when it is empty or not a real date.
-export const EATEN_AT_ERROR_MESSAGE = 'Elegí la fecha y la hora.'
-
-// "Guardar comida" on a meal whose only problem is the total or the dose
-// (shown in the dose display), with no field to go to.
+// "Guardar" on a meal whose only problem is the total or the dose
+// (shown under "Insulina"), with no field to go to.
 export const MEAL_BLOCKED_MESSAGE =
   'Corregí los datos marcados para poder guardar.'
 
 /**
- * The first thing to fix when "Guardar comida" finds errors (spec §6.6), in
+ * The first thing to fix when "Guardar" finds errors (spec §6.6), in
  * the order of the screen (src/features/meals/mealDraft.ts,
  * firstMealProblem). Declared here, and not in the feature, because lib
  * does not import features.
@@ -406,7 +420,7 @@ export type MealProblem =
   | { code: 'MEAL' }
 
 /**
- * The message next to "Guardar comida" that names the first problem: what
+ * The message next to "Guardar" that names the first problem: what
  * is missing ("Falta la cantidad de Banana.") or, if something was written
  * but is not valid, what to check ("Revisá la cantidad de Banana.").
  */

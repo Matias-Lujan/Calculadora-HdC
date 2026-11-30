@@ -5,6 +5,7 @@ import {
   formatDoseCompact,
   formatGrams,
   formatUserNumber,
+  isDoseAboveThreshold,
   parseNonNegativeUserNumber,
   parsePositiveUserNumber,
   parseUserNumber,
@@ -14,6 +15,7 @@ import {
   type MealItemInput,
   type MealResult,
   type MealSuccess,
+  type NonNegativeNumberError,
   type NonNegativeNumberResult,
   type PositiveNumberError,
 } from '../../domain/dose/index.ts'
@@ -28,9 +30,11 @@ import { eatenAtFromInput } from './eatenAt.ts'
 import { tableFoodCopy } from './tableFoods.ts'
 import type {
   MealFood,
+  InsulinRecord,
   MealItemDraft,
   NewMealItem,
   NewMealRecord,
+  UncountedMealRecord,
 } from './types.ts'
 
 // Pure logic of the meal form (spec §6.6). It does no math of its own: the
@@ -108,6 +112,21 @@ export function quantityError(
 }
 
 /**
+ * The error a field shows when the user leaves it (M17): `error`, the one
+ * its text has now; but an empty field that shows no error keeps showing
+ * none, so picking a food (or clearing the dose) and leaving its field
+ * without typing is not an error yet. An empty field shows its error only
+ * after "Guardar"; once shown, the error keeps following the text.
+ */
+export function errorOnBlur<E>(
+  text: string,
+  shown: E | null,
+  error: E | null,
+): E | null {
+  return text.trim() === '' && shown === null ? null : error
+}
+
+/**
  * The errors of an item that come from its food (shown right away), without
  * INVALID_QUANTITY, which the quantity field shows on blur.
  */
@@ -172,22 +191,10 @@ export function appliedDoseFieldText(
 }
 
 /**
- * Whether the applied dose field holds exactly `units` (a shortcut of
- * appliedDoseShortcuts): only a typed text, never while it follows the
- * calculated dose, so no shortcut starts chosen (spec §6.6, §14 #71).
- */
-export function isAppliedDoseShortcut(
-  text: string | null,
-  units: number,
-): boolean {
-  return text !== null && parseUserNumber(text) === units
-}
-
-/**
- * The first thing to fix when "Guardar comida" finds errors (spec §6.6), in
+ * The first thing to fix when "Guardar" finds errors (spec §6.6), in
  * the order of the screen: each item (an error of its food, then its
  * quantity), the applied dose and the date; the meal itself (the total or
- * the dose, shown in the dose display) last. With the problem, the key of
+ * the dose, shown under the dose field) last. With the problem, the key of
  * its item, if it is one. null if nothing blocks saving.
  */
 export function firstMealProblem(
@@ -326,7 +333,7 @@ export function itemWarnings(
 /**
  * The dose warning (spec §8.5), or null: only with a valid meal whose
  * calculated dose is above the alert, as calculateMeal evaluates it (the
- * applied dose does not warn). Shown in the dose display as soon as it
+ * applied dose does not warn). Shown under the dose field as soon as it
  * appears, and asked for again before saving.
  */
 export function doseWarning(
@@ -421,5 +428,106 @@ export function toNewMealRecord(
     items: withResults(items, result).map(({ item, calc }, index) =>
       toNewMealItem(item, calc, index),
     ),
+  }
+}
+
+// The other two kinds of record (M17, spec §6.6, #145): insulin alone and a
+// meal not counted ("Hidratos desconocidos"). Neither has a calculation:
+// only the dose the user typed.
+
+/**
+ * The warning of a typed dose above the alert (spec §8.5), for the kinds
+ * without a calculation; null without a dose, without an alert or under it.
+ */
+export function appliedDoseWarning(
+  units: number | null,
+  settings: Settings,
+): MealSaveWarning | null {
+  const threshold = settings.max_dose_warning_units
+  if (units === null || threshold === null) return null
+  if (!isDoseAboveThreshold(units, threshold)) return null
+  return {
+    code: 'APPLIED_DOSE_ABOVE_THRESHOLD',
+    dose: formatDoseCompact(units),
+    threshold: formatUserNumber(threshold),
+  }
+}
+
+/**
+ * The record of insulin alone, with the time of the moment it is saved
+ * (`now`, this moment if not given), or the error of its units, a number
+ * greater than 0 (#145).
+ */
+export function toInsulinRecord(
+  text: string,
+  now: Date = new Date(),
+): { record: InsulinRecord } | { error: PositiveNumberError } {
+  const units = parsePositiveUserNumber(text)
+  if ('error' in units) return units
+  return {
+    record: {
+      kind: 'insulin_only',
+      eaten_at: now.toISOString(),
+      applied_dose_units: units.value,
+    },
+  }
+}
+
+/** What the user entered of a meal not counted, as typed. */
+export type UncountedDraft = {
+  /** "Descripción (opcional)". */
+  notesText: string
+  /** "Insulina" (optional): empty is no dose. */
+  appliedDoseText: string
+}
+
+/** The longest description of a meal not counted (#145). */
+export const UNCOUNTED_NOTES_MAX = 500
+
+/**
+ * The description that is saved: trimmed and cut at UNCOUNTED_NOTES_MAX
+ * characters; null if nothing is left.
+ */
+export function uncountedNotes(text: string): string | null {
+  const notes = text.trim().slice(0, UNCOUNTED_NOTES_MAX).trim()
+  return notes === '' ? null : notes
+}
+
+/**
+ * The optional dose of a meal not counted: null if the field is empty;
+ * otherwise a number >= 0 (0 is saved as 0).
+ */
+export function uncountedDose(
+  text: string,
+): { value: number | null } | { error: NonNegativeNumberError } {
+  if (text.trim() === '') return { value: null }
+  return parseNonNegativeUserNumber(text)
+}
+
+/** The error the optional dose shows: none while it is empty. */
+export function uncountedDoseError(
+  text: string,
+): NonNegativeNumberError | null {
+  const dose = uncountedDose(text)
+  return 'error' in dose ? dose.error : null
+}
+
+/**
+ * The record of a meal not counted, with the time of the moment it is saved
+ * (`now`), or the error of its dose.
+ */
+export function toUncountedRecord(
+  draft: UncountedDraft,
+  now: Date,
+): { record: UncountedMealRecord } | { error: NonNegativeNumberError } {
+  const dose = uncountedDose(draft.appliedDoseText)
+  if ('error' in dose) return dose
+  return {
+    record: {
+      kind: 'unknown_carbs',
+      eaten_at: now.toISOString(),
+      applied_dose_units: dose.value,
+      notes: uncountedNotes(draft.notesText),
+    },
   }
 }

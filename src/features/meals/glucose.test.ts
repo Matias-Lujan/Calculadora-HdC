@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import {
-  GLUCOSE_ROW_ERROR_TEXT,
-  GLUCOSE_ROW_NO_READING_TEXT,
   GLUCOSE_STALE_MINUTES,
   glucoseAgoSpoken,
   glucoseAgoText,
@@ -9,8 +7,6 @@ import {
   glucoseLevelText,
   glucoseHeaderLabel,
   headerLevel,
-  glucoseRowLabel,
-  glucoseRowMessageLabel,
   glucoseRetryText,
   glucoseStaleLine,
   isStaleReading,
@@ -165,6 +161,15 @@ describe('the texts of the glucose of a meal', () => {
     )
   })
 
+  it('a mark of insulin alone and of a meal not counted (M17)', () => {
+    expect(mealMarkLabel(MEAL, 'Insulina, 4 unidades', 'insulin_only')).toBe(
+      'A las 13:05: Insulina, 4 unidades. Abrir.',
+    )
+    expect(mealMarkLabel(MEAL, 'Comida sin conteo', 'unknown_carbs')).toBe(
+      'Comida de las 13:05: Comida sin conteo. Abrir.',
+    )
+  })
+
   it('a mark of several meals', () => {
     expect(mealGroupLabel([MEAL, MEAL + 20 * MINUTE])).toBe(
       '2 comidas: 13:05 y 13:25. Elegir una.',
@@ -175,7 +180,7 @@ describe('the texts of the glucose of a meal', () => {
   })
 })
 
-describe('the row of the glucose in Comida (UX-55)', () => {
+describe('the header of the glucose on Hoy', () => {
   const reading = {
     mgdl: 135,
     trend: 'steady' as const,
@@ -188,15 +193,6 @@ describe('the row of the glucose in Comida (UX-55)', () => {
     expect(glucoseAgoSpoken(3)).toBe('hace 3 minutos')
     expect(glucoseAgoSpoken(59)).toBe('hace 59 minutos')
     expect(glucoseAgoSpoken(60)).toBe('hace más de una hora')
-  })
-
-  it('a current reading: value, trend and when, and that it does not change the dose', () => {
-    expect(glucoseRowLabel(reading, AT + 3 * 60_000)).toBe(
-      'Glucosa del sensor: 135 mg/dL, estable, hace 3 minutos. No cambia la dosis.',
-    )
-    expect(glucoseRowLabel({ ...reading, trend: null }, AT)).toBe(
-      'Glucosa del sensor: 135 mg/dL, ahora. No cambia la dosis.',
-    )
   })
 
   it('the header of Hoy: with the level, and an old one without it', () => {
@@ -222,22 +218,5 @@ describe('the row of the glucose in Comida (UX-55)', () => {
     expect(headerLevel(low, at(GLUCOSE_STALE_MINUTES))).toBe('low')
     expect(headerLevel(low, at(GLUCOSE_STALE_MINUTES + 1))).toBeNull()
     expect(headerLevel(reading, at(0))).toBe('in')
-  })
-
-  it('an old reading: without the trend and with "puede no ser la actual"', () => {
-    expect(
-      glucoseRowLabel(reading, AT + (GLUCOSE_STALE_MINUTES + 5) * 60_000),
-    ).toBe(
-      'Glucosa del sensor: 135 mg/dL, hace 20 minutos, puede no ser la actual. No cambia la dosis.',
-    )
-  })
-
-  it('the messages', () => {
-    expect(glucoseRowMessageLabel(GLUCOSE_ROW_ERROR_TEXT)).toBe(
-      'Glucosa del sensor: no se pudo leer.',
-    )
-    expect(glucoseRowMessageLabel(GLUCOSE_ROW_NO_READING_TEXT)).toBe(
-      'Glucosa del sensor: el sensor no tiene lecturas por ahora.',
-    )
   })
 })

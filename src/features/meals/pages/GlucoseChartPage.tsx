@@ -1,10 +1,17 @@
+import { Search, Syringe } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { LoadingShapes } from '../../../components/LoadingShapes.tsx'
 import { Notice } from '../../../components/Notice.tsx'
-import { button } from '../../../components/styles.ts'
+import { button, field, press } from '../../../components/styles.ts'
 import { GlucoseError, LOAD_ERROR_MESSAGE } from '../../../lib/errors.ts'
+import { useFoods } from '../../../lib/foods.ts'
+import { hasMealDraft } from '../../../lib/mealDraftStorage.ts'
+import { rememberSheetOpener } from '../../../lib/mealSheetHistory.ts'
+import { useSettings } from '../../../lib/settings.ts'
+import { FOOD_SEARCH_INPUT_ID } from '../components/FoodSearchSheet.tsx'
 import { GlucoseChart } from '../components/GlucoseChart.tsx'
+import { INSULIN_UNITS_ID } from '../components/InsulinForm.tsx'
 import { LatestGlucose } from '../components/LatestGlucose.tsx'
 import { SavedMealNotice } from '../components/SavedMealNotice.tsx'
 import {
@@ -21,15 +28,23 @@ import {
   withLatest,
   type ChartPeriod,
 } from '../glucoseChart.ts'
-import { useGlucoseDay, useLatestGlucose, useMealMarks } from '../queries.ts'
+import { FOOD_SEARCH_STATE } from '../foodSearchState.ts'
+import { INSULIN_SHEET_STATE } from '../mealSheetState.ts'
+import {
+  useGlucoseDay,
+  useLatestGlucose,
+  useMealMarks,
+  useRecentMeals,
+  useReferenceFoods,
+} from '../queries.ts'
 import { savedNoticeFromState, type SavedNotice } from '../savedNotice.ts'
 import { useNow } from '../useNow.ts'
 
 /**
  * The glucose of the last hours (spec §6.10): Hoy (`/`), the first tab and
  * the screen the app opens on (#139), with Configuración on top and the
- * notice of a meal just saved; and `/glucose`, opened from the row of the
- * glucose of Comida (UX-55), with "‹ Comida" to go back.
+ * notice of a meal just saved; and `/glucose`. At the bottom of both, the
+ * bar to note a meal or insulin, which opens the sheet over Hoy (M17).
  * Only a reference: it never goes into the calculation (CLAUDE.md, rule
  * 7). On top, the current value (as on Hoy); then the period (6, 12 or 24
  * hours, or the day since 00:00, always starting at 24) and the chart: the
@@ -46,6 +61,36 @@ export function GlucoseChartPage() {
   const now = useNow()
   const location = useLocation()
   const navigate = useNavigate()
+  // What the sheet of the meal needs, loaded before it opens: "Buscar
+  // alimento" opens the search with the keyboard in the same tap, and the
+  // search is there only once they are (#44).
+  useFoods()
+  useReferenceFoods()
+  useSettings()
+  useRecentMeals()
+  // Read on every render: the sheet stores the meal while it is entered.
+  const mealInProgress = hasMealDraft()
+
+  // "Buscar alimento": the sheet opens over Hoy with the search open and
+  // the focus in its field inside the tap (iOS opens the keyboard only that
+  // way, #44), so the route renders right away (flushSync). With a meal
+  // half entered, the sheet opens with it, without the search.
+  function openMeal() {
+    rememberSheetOpener()
+    void navigate('/meal', {
+      flushSync: true,
+      state: mealInProgress ? null : FOOD_SEARCH_STATE,
+    })
+    if (!mealInProgress) document.getElementById(FOOD_SEARCH_INPUT_ID)?.focus()
+  }
+
+  // "Insulina": the sheet of insulin alone, with the focus in its field
+  // inside the tap (the keyboard opens, #44).
+  function openInsulin() {
+    rememberSheetOpener()
+    void navigate('/meal', { flushSync: true, state: INSULIN_SHEET_STATE })
+    document.getElementById(INSULIN_UNITS_ID)?.focus()
+  }
 
   // The notice of a meal just saved (UX-59), read once: the state that
   // carried it is taken out right away, so leaving and coming back, or a
@@ -172,11 +217,11 @@ export function GlucoseChartPage() {
         onPeriodChange={setPeriod}
         periodsShown={periodsShown}
       />
-      {/* Floating 12 px over the tab bar, in reach of the thumb (UX-82):
-          it covers the hours of the chart while it is there, and nothing
-          moves. It goes only with its ✕ (UX-78). */}
+      {/* Floating 12 px over the bar to note (72 px) and the tab bar, in
+          reach of the thumb (UX-82): it covers the hours of the chart while
+          it is there, and nothing moves. It goes only with its ✕ (UX-78). */}
       {saved !== null && (
-        <div className="fixed inset-x-0 bottom-[calc(76px+env(safe-area-inset-bottom))] z-20 mx-auto max-w-md px-4 motion-safe:animate-enter">
+        <div className="fixed inset-x-0 bottom-[calc(148px+env(safe-area-inset-bottom))] z-20 mx-auto max-w-md px-4 motion-safe:animate-enter">
           <SavedMealNotice
             notice={saved}
             now={new Date(now)}
@@ -185,6 +230,40 @@ export function GlucoseChartPage() {
         </div>
       )}
       {body}
+      {/* The bar to note (M17): from edge to edge, on surface like the
+          panel of the chart, right over the tab bar. */}
+      <div className="-mx-4 flex items-center gap-2 bg-surface px-4 py-3">
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          className={`${field} flex min-w-0 flex-1 items-center gap-2 text-left ${press}`}
+          onClick={openMeal}
+        >
+          {mealInProgress ? (
+            <>
+              <span
+                aria-hidden="true"
+                className="mx-1.75 size-2.5 shrink-0 rounded-full bg-accent"
+              />
+              <span className="truncate text-ink">Comida sin guardar</span>
+            </>
+          ) : (
+            <>
+              <Search aria-hidden="true" className="shrink-0 text-ink-soft" />
+              <span className="truncate text-ink-soft">Buscar alimento</span>
+            </>
+          )}
+        </button>
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          className={`${button.soft} shrink-0`}
+          onClick={openInsulin}
+        >
+          <Syringe aria-hidden="true" className="shrink-0" />
+          Insulina
+        </button>
+      </div>
     </section>
   )
 }

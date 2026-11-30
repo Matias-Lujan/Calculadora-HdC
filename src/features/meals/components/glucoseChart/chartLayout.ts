@@ -1,4 +1,5 @@
 import { LOW_MGDL } from '../../glucoseChart.ts'
+import type { MealMark } from '../../types.ts'
 
 // The drawing, in real px (UX-37): its box grows with the free height of
 // the screen (or has the height given), and the viewBox is what it
@@ -44,8 +45,13 @@ export const DEFAULT_HEIGHT = 260
 
 export type BubbleSpan = { left: number; width: number }
 
-/** A meal of the window, ready for its mark. */
-export type LaneMeal = { id: string; time: number; foods: string }
+/** A record of the window, ready for its mark: `name` is mealMarkName. */
+export type LaneMeal = {
+  id: string
+  time: number
+  name: string
+  kind: MealMark['kind']
+}
 
 /** The keys that move the picked reading, and by how many readings. */
 export const KEY_STEPS: Record<string, number> = {
