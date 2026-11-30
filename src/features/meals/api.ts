@@ -18,7 +18,7 @@ import {
   type CreateMealPayload,
   type MealToSave,
   type MealsPage,
-  type NewMealRecord,
+  type RecordToSave,
   type NewTableFood,
   type RecentMeal,
   type ReferenceFood,
@@ -81,11 +81,13 @@ export async function findOrCreateTableFood(
 }
 
 /**
- * Saves a meal and its items, and returns the id of the meal.
+ * Saves a record and returns its id. A record of another kind than a
+ * counted meal (insulin only, or eaten without counting, spec §6.6) has no
+ * items: it goes straight to create_meal, with an empty list.
  *
- * First, each reference table food of the meal (one per code, in order) is
- * resolved to its copy in the catalog, with findOrCreateTableFood. If one
- * fails, its error is thrown and the meal is not saved; the copies already
+ * For a counted meal, first, each reference table food of the meal (one per
+ * code, in order) is resolved to its copy in the catalog, with
+ * findOrCreateTableFood. If one fails, its error is thrown and the meal is not saved; the copies already
  * created stay, and a retry finds them (spec §14 #51).
  *
  * Then the meal and all its items are saved in a single call to the
@@ -96,9 +98,16 @@ export async function findOrCreateTableFood(
  * function inserts nothing and returns the id of that meal.
  */
 export async function createMeal(
-  record: NewMealRecord,
+  record: RecordToSave,
   clientKey: string,
 ): Promise<string> {
+  if ('kind' in record) {
+    // Without food: no items and nothing to resolve.
+    return callCreateMeal({
+      meal: { ...record, client_key: clientKey },
+      items: [],
+    })
+  }
   const copies = new Map<string, string>()
   for (const { food } of record.items) {
     if ('copy' in food && !copies.has(food.copy.reference_code)) {
@@ -109,7 +118,7 @@ export async function createMeal(
     }
   }
   const payload: CreateMealPayload = {
-    meal: { ...record.meal, client_key: clientKey },
+    meal: { ...record.meal, kind: 'counted', client_key: clientKey },
     items: record.items.map(({ food, ...row }) => {
       const foodId =
         'id' in food ? food.id : copies.get(food.copy.reference_code)
@@ -117,7 +126,11 @@ export async function createMeal(
       return { ...row, food_id: foodId }
     }),
   }
+  return callCreateMeal(payload)
+}
 
+/** One call to create_meal; returns the id of the meal. */
+async function callCreateMeal(payload: CreateMealPayload): Promise<string> {
   const { data, error } = await supabase.rpc('create_meal', { payload })
   if (error) throw error
   return z.guid().parse(data as unknown)

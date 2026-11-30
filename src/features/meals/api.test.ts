@@ -19,9 +19,11 @@ import {
 } from './api.ts'
 import type {
   CreateMealPayload,
+  InsulinRecord,
   NewMealItem,
   NewMealRecord,
   NewTableFood,
+  UncountedMealRecord,
 } from './types.ts'
 
 // A fake Supabase client. Each from() starts a chain that records its table
@@ -180,7 +182,7 @@ describe('createMeal', () => {
       'create_meal',
       {
         payload: {
-          meal: { ...record.meal, client_key: CLIENT_KEY },
+          meal: { ...record.meal, kind: 'counted', client_key: CLIENT_KEY },
           items: catalogRows(record.items),
         },
       },
@@ -199,6 +201,7 @@ describe('createMeal', () => {
       'carb_ratio_g_per_unit',
       'client_key',
       'eaten_at',
+      'kind',
       'total_carbs_g',
     ])
     for (const item of payload.items) {
@@ -235,6 +238,7 @@ describe('createMeal', () => {
     await createMeal(exact, CLIENT_KEY)
     const payload = payloadOf(0)
     expect(JSON.parse(JSON.stringify(payload))).toEqual(payload)
+    if (payload.meal.kind !== 'counted') throw new Error('not counted')
     expect(payload.meal.calculated_dose_units).toBe(128.2 / 15)
     expect(payload.meal.applied_dose_units).toBe(0)
   })
@@ -1230,9 +1234,98 @@ describe('createMeal: the key of the meal', () => {
     await createMeal(record, CLIENT_KEY)
     expect(payloadOf(0).meal).toEqual({
       ...record.meal,
+      kind: 'counted',
       client_key: CLIENT_KEY,
     })
     expect(record).toEqual(before)
+  })
+})
+
+describe('createMeal: records of another kind', () => {
+  const insulin: InsulinRecord = {
+    kind: 'insulin_only',
+    eaten_at: '2026-11-14T16:05:00.000Z',
+    applied_dose_units: 2,
+  }
+
+  it('a counted meal is sent with kind counted', async () => {
+    fake.state.results = [{ data: MEAL_ID, error: null }]
+    await createMeal(record, CLIENT_KEY)
+    expect(payloadOf(0).meal.kind).toBe('counted')
+  })
+
+  it('insulin only: the exact payload, without calculation values nor items', async () => {
+    fake.state.results = [{ data: MEAL_ID, error: null }]
+    await expect(createMeal(insulin, CLIENT_KEY)).resolves.toBe(MEAL_ID)
+    // Only the call to create_meal: no copy of the table is looked for.
+    expect(fake.state.chains.map((chain) => chain.table)).toEqual([
+      'rpc:create_meal',
+    ])
+    expect(payloadOf(0)).toEqual({
+      meal: {
+        kind: 'insulin_only',
+        eaten_at: '2026-11-14T16:05:00.000Z',
+        applied_dose_units: 2,
+        client_key: CLIENT_KEY,
+      },
+      items: [],
+    })
+  })
+
+  it('eaten without counting: notes and a missing dose travel as null', async () => {
+    fake.state.results = [{ data: MEAL_ID, error: null }]
+    const uncounted: UncountedMealRecord = {
+      kind: 'unknown_carbs',
+      eaten_at: '2026-11-14T16:05:00.000Z',
+      applied_dose_units: null,
+      notes: null,
+    }
+    await createMeal(uncounted, CLIENT_KEY)
+    const payload = payloadOf(0)
+    expect(JSON.parse(JSON.stringify(payload))).toEqual({
+      meal: {
+        kind: 'unknown_carbs',
+        eaten_at: '2026-11-14T16:05:00.000Z',
+        applied_dose_units: null,
+        notes: null,
+        client_key: CLIENT_KEY,
+      },
+      items: [],
+    })
+  })
+
+  it('eaten without counting: the description and the dose, as given', async () => {
+    fake.state.results = [{ data: MEAL_ID, error: null }]
+    await createMeal(
+      {
+        kind: 'unknown_carbs',
+        eaten_at: '2026-11-14T16:05:00.000Z',
+        applied_dose_units: 3.5,
+        notes: 'Empanadas de prueba',
+      },
+      CLIENT_KEY,
+    )
+    expect(payloadOf(0).meal).toMatchObject({
+      applied_dose_units: 3.5,
+      notes: 'Empanadas de prueba',
+    })
+  })
+
+  it('saveMeal with an insulin record that corrects another: creates, then deletes', async () => {
+    const NEW_ID = '00000000-0000-4000-8000-0000000000bb'
+    fake.state.results = [
+      { data: NEW_ID, error: null },
+      { data: { id: MEAL_ID }, error: null },
+    ]
+    await expect(
+      saveMeal({ record: insulin, replaces: MEAL_ID, clientKey: CLIENT_KEY }),
+    ).resolves.toEqual({ id: NEW_ID, replacedDeleted: true })
+    expect(fake.state.chains.map((chain) => chain.table)).toEqual([
+      'rpc:create_meal',
+      'meals',
+    ])
+    expect(payloadOf(0).meal.kind).toBe('insulin_only')
+    expect(argsOf(1, 'eq')).toEqual(['id', MEAL_ID])
   })
 })
 

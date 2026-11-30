@@ -37,7 +37,7 @@ Desde el cierre de la etapa 7 la app está publicada sobre `prod`. Lo que sigue 
 | M14 | Replantear la UI entera de la app, con el criterio de diseño senior e innovador del `ux-designer` (varios conceptos por pantalla, con bocetos) | Pedido del usuario al rediseñar el encabezado de Hoy (2026-11-29) | Pendiente (para después de M11) |
 | M15 | Ordenar el código sin cambiar lo que hace la app: sacar los caminos sin uso de "volver a Hoy" y partir `GlucoseChart.tsx` y `MealForm.tsx` (más de 1100 líneas cada uno) | Pedido del usuario de achicar el código (2026-11-29) | ✅ PR #60 |
 | M16 | App más minimalista: la glucosa de Comida solo se lee (no abre el gráfico) y Hoy sin el ⓘ (#144) | Pedido del usuario con capturas del iPhone (2026-11-29) | Terminada (`mejora-minimalista`, PR abierto) |
-| M17 | Cargar todo fácil y rápido, desde el lugar del usuario: una comida, las unidades que se aplicó, solo la insulina sin comer, y una comida sin saber sus HC (comida comprada, sin pesar ni etiqueta) | Pedido del usuario (2026-11-29). Acordado: (1) un registro de solo insulina, con unidades y hora, sin alimentos; (2) "Comí" sin saber los HC: alcanza con anotar que comió y, si quiere, cuánto se aplicó; qué comió y la foto son opcionales; la app no calcula dosis ni estima HC. Empieza con una revisión del `ux-designer` con bocetos | En curso (`mejora-carga-facil`) |
+| M17 | Cargar todo fácil y rápido, desde el lugar del usuario: una comida, las unidades que se aplicó, solo la insulina sin comer, y una comida sin saber sus HC (comida comprada, sin pesar ni etiqueta) | Pedido del usuario (2026-11-29). Acordado: (1) un registro de solo insulina, con unidades y hora, sin alimentos; (2) "Comí" sin saber los HC: alcanza con anotar que comió y, si quiere, cuánto se aplicó; qué comió es opcional (sin foto, #145); la app no calcula dosis ni estima HC. Empieza con una revisión del `ux-designer` con bocetos | En curso (`mejora-carga-facil`) |
 
 ### M11 — Repensar la app
 
@@ -83,9 +83,11 @@ Incluye:
 1. **Los datos** (ciclo completo, con planner): un registro puede no tener alimentos. Lo que se guarda depende de lo que se carga:
    - con alimentos, una comida con sus HC y su dosis, como hoy;
    - sin alimentos, solo la insulina;
-   - con "Hidratos desconocidos", una comida sin conteo, con descripción y foto opcionales y la insulina si se cargó.
+   - con "Hidratos desconocidos", una comida sin conteo, con descripción opcional y la insulina si se cargó. Sin foto: la foto es solo para la etiqueta de un alimento nuevo (usuario, 2026-11-30).
 
    La app nunca estima HC ni calcula dosis sin alimentos. La migración tiene que ser compatible con la versión publicada (`CLAUDE.md`), con RLS, `rls-check` y tests. Va a `prod` antes de mergear. Cambia spec §6.6, §7.1, §7.2 y §8.5, y la decisión #58.
+
+   Avance: hechos el código, la migración `20261130034031_meal_kinds`, los tests y los casos de `rls-check` (#145). Aplicada en `dev` y en `prod` (2026-11-30), con `database.types.ts` regenerado y `rls-check` en `dev`. Las lecturas no cambian hasta los puntos 2 y 3.
 2. **La carga desde Hoy** (implementer y reviewer):
    - Abajo del gráfico, "Buscar alimento" y un botón "Insulina". Los dos abren una hoja sobre el gráfico, y sale la pestaña Comida.
    - Al tocar el buscador aparecen los alimentos de siempre, con la cantidad de la última vez. La búsqueda trae los alimentos propios y la tabla juntos.

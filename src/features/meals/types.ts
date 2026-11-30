@@ -83,20 +83,21 @@ export type NewTableFood = Required<
 export type MealItemFood = { id: string } | { copy: NewTableFood }
 
 /**
- * A meal to insert (spec §7.1): the calculation result and the values that
- * produced it. Without id, user_id (column default, auth.uid()), notes
+ * A counted meal to insert (spec §7.1): the calculation result and the
+ * values that produced it (required for this kind, though the columns allow
+ * null). Without id, user_id (column default, auth.uid()), notes
  * (not entered yet), deleted_at and created_at.
  */
-export type NewMeal = Required<
-  Pick<
-    TablesInsert<'meals'>,
-    | 'eaten_at'
-    | 'carb_ratio_g_per_unit'
-    | 'total_carbs_g'
-    | 'calculated_dose_units'
-    | 'calc_version'
-  >
-> & {
+export type NewMeal = {
+  [
+    K in
+      | 'eaten_at'
+      | 'carb_ratio_g_per_unit'
+      | 'total_carbs_g'
+      | 'calculated_dose_units'
+      | 'calc_version'
+  ]-?: NonNullable<TablesInsert<'meals'>[K]>
+} & {
   /** Always given: saving asks for it (spec §6.6), though the column allows null. */
   applied_dose_units: number
 }
@@ -119,12 +120,38 @@ export type NewMealRecord = {
 }
 
 /**
+ * A record of only an insulin dose, without food (spec §6.6): kind
+ * insulin_only, with the applied dose (greater than 0) and nothing of the
+ * calculation.
+ */
+export type InsulinRecord = {
+  kind: 'insulin_only'
+  eaten_at: string
+  applied_dose_units: number
+}
+
+/**
+ * Something eaten without counting it (spec §6.6): kind unknown_carbs, with
+ * an optional dose and an optional description (notes, 1 to 500
+ * characters), and nothing of the calculation.
+ */
+export type UncountedMealRecord = {
+  kind: 'unknown_carbs'
+  eaten_at: string
+  applied_dose_units: number | null
+  notes: string | null
+}
+
+/** Any record createMeal saves: a counted meal (without kind) or another kind. */
+export type RecordToSave = NewMealRecord | InsulinRecord | UncountedMealRecord
+
+/**
  * What saving a meal from Inicio sends: the meal, the id of the saved meal
  * it corrects ("Corregir", spec §6.7) or null for a new one, and the key of
  * the meal in progress (spec §7.2).
  */
 export type MealToSave = {
-  record: NewMealRecord
+  record: RecordToSave
   replaces: string | null
   clientKey: string
 }
@@ -139,13 +166,19 @@ export type SavedMealResult = { id: string; replacedDeleted: boolean | null }
  * The payload of the create_meal function (spec §7.2): the record, with
  * each item's food already resolved to its food_id, and the key of the meal
  * (client_key: if that user already saved a meal with it, the function
- * returns that one's id and inserts nothing). The function reads only these
+ * returns that one's id and inserts nothing). Only a counted meal has
+ * items; the other kinds send an empty list. The function reads only these
  * keys; user_id, meal_id and id come from the column defaults.
  */
-export type CreateMealPayload = {
-  meal: NewMeal & { client_key: string }
-  items: (Omit<NewMealItem, 'food'> & { food_id: string })[]
-}
+export type CreateMealPayload =
+  | {
+      meal: NewMeal & { kind: 'counted'; client_key: string }
+      items: (Omit<NewMealItem, 'food'> & { food_id: string })[]
+    }
+  | {
+      meal: (InsulinRecord | UncountedMealRecord) & { client_key: string }
+      items: []
+    }
 
 // Saved meals, as the history reads them (spec §6.7). The rows enter as
 // `unknown` and are validated here. `eaten_at` comes from PostgREST with an

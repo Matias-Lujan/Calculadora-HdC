@@ -341,16 +341,20 @@ export function MealForm({
   }, [items, appliedDoseText, eatenAtText, correcting, clientKey])
 
   // The save an earlier Comida started ended well: the same as after a save
-  // of this form. reset gives a new key, so this runs once.
+  // of this form. reset gives a new key, so this runs once. This form only
+  // saves counted meals (records of another kind have kind).
   if (otherSave?.status === 'success') {
     const { saved: other, result: otherResult } = otherSave
-    reset({
-      ...otherResult,
-      replaced: other.replaces,
-      eatenAt: other.record.meal.eaten_at,
-      totalCarbsG: other.record.meal.total_carbs_g,
-      appliedDoseUnits: other.record.meal.applied_dose_units,
-    })
+    const { record } = other
+    if (!('kind' in record)) {
+      reset({
+        ...otherResult,
+        replaced: other.replaces,
+        eatenAt: record.meal.eaten_at,
+        totalCarbsG: record.meal.total_carbs_g,
+        appliedDoseUnits: record.meal.applied_dose_units,
+      })
+    }
   }
 
   const inputs = useMemo(() => items.map(toMealItemInput), [items])
