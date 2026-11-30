@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carga v6 · Lista</title>
+<script src="hoy-base.js"></script>
+<script src="carga-base.js"></script>
+<style>
+  .band{flex:none;padding:86px 16px 12px;border-radius:0 0 20px 20px}
+  .hero{display:grid;grid-template-columns:auto auto 1fr;column-gap:10px;height:72px}
+  .hero .num{font-size:72px}
+  .unitcol{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:5px 0 7px}
+  .unit{font-size:13px;line-height:16px;font-weight:500}
+  .right{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;margin:0 -10px 0 0}
+  .icons{display:flex}
+  .time{font-size:15px;line-height:20px;padding:0 10px 6px 0}
+  .periods{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:16px}
+  .per{height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:500;border:2px solid transparent;color:var(--ink-soft)}
+  .per.on{font-weight:600;background:var(--surface);color:var(--ink);border-color:var(--accent);box-shadow:var(--shadow-1)}
+  .panel{flex:1;margin-top:12px;border-top:1px solid var(--line);background:var(--surface);padding-top:12px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+  .tabbar.three{grid-template-columns:repeat(3,1fr)}
+  .fab{position:absolute;right:16px;bottom:114px;z-index:25;height:56px;padding:0 22px 0 18px;border-radius:28px;background:var(--accent);color:#fff;display:flex;align-items:center;gap:8px;font-weight:600;font-size:17px;box-shadow:var(--shadow-2)}
+  .dash{border-style:dashed}
+  .sheet .scr{padding:0;gap:16px;overflow:visible}
+  .optional{height:44px;border:1.5px solid var(--line-strong);border-radius:12px;background:var(--surface);display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-size:17px;color:var(--ink-soft)}
+  .list{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .li{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 12px;border-top:1px solid var(--line)}
+  .li:first-child{border-top:0}
+  .ck{flex:none;width:24px;height:24px;border-radius:12px;border:2px solid var(--line-strong);display:flex;align-items:center;justify-content:center;color:#fff}
+  .ck.on{background:var(--accent);border-color:var(--accent)}
+  .li .nm{flex:1;min-width:0}
+  .li .sub{font-size:13px;color:var(--ink-soft)}
+  .qty{flex:none;height:40px;min-width:120px;border:1.5px solid var(--line-strong);border-radius:10px;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 10px;font-size:13px;color:var(--ink-soft)}
+  .qty b{font-size:17px;color:var(--ink)}
+  .qty.focus{border:2px solid var(--accent)}
+  .sw{flex:none;width:51px;height:31px;border-radius:16px;background:var(--line-strong);position:relative}
+  .sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:14px;background:#fff;box-shadow:0 1px 3px rgb(0 0 0 / .2)}
+  .sw.on{background:var(--accent)}
+  .sw.on::after{left:22px}
+  .dlg{position:absolute;left:24px;right:24px;top:200px;z-index:41;background:var(--paper);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:var(--shadow-2)}
+  .scrim2{position:absolute;inset:0;background:rgb(20 12 18 / .38);z-index:40}
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>Desde el gráfico, con una lista (versión de Claude)</h1>
+  <p>Todo pasa en una sola hoja que sube desde abajo. Los alimentos se marcan en una lista y los gramos van en el mismo renglón: no hay otra pantalla. "Hidratos desconocidos" es un interruptor aparte, no un alimento. Un alimento nuevo se carga en una ventana sobre la hoja. La hora es la del momento de guardar.</p>
+</div>
+<div class="frames" id="frames"></div>
+<script>
+  ;(function () {
+    const S = B.states
+    const header = (st) =>
+      `<header class="band" style="background:var(--glucose-level-${B.level(st.v)});color:var(--ink)">` +
+      `<div class="hero"><span class="num">${st.v}</span>` +
+      `<span class="unitcol">${B.icon(st.trend, 32, 2.5)}<span class="unit" style="color:var(--ink-soft)">mg/dL</span></span>` +
+      `<span class="right"><span class="icons" style="color:var(--ink-soft)"><span class="ib">${B.icon('info')}</span><span class="ib">${B.icon('gear')}</span></span><span class="time" style="color:var(--ink-soft)">hace 1 min</span></span></div>` +
+      `<div class="periods">${['6 h', '12 h', '24 h', 'Día'].map((p) => `<span class="per ${p === '6 h' ? 'on' : ''}">${p}</span>`).join('')}</div></header>`
+    const tabs = () =>
+      `<nav class="tabbar three">` +
+      [['sun', 'Hoy', true], ['history', 'Historial'], ['apple', 'Alimentos']]
+        .map(([i, l, on]) => `<div class="tab ${on ? 'on' : ''}"><span class="pill">${B.icon(i)}</span>${l}</div>`)
+        .join('') +
+      `<span class="home"></span></nav>`
+    const hoy = (st, extra = '') =>
+      header(st) + `<main class="panel">${B.chart(st.vals, { h: 874 - 98 - 230 - 33 })}</main>` + extra
+    const frame = (inner, caption) =>
+      `<figure><div class="phone">${B.statusBar()}${inner}${tabs()}</div><figcaption>${caption}</figcaption></figure>`
+    const fab = `<div class="fab">${B.icon('plus', 24, 2.5)}Anotar</div>`
+
+
+    const ck = (on) => `<span class="ck ${on ? 'on' : ''}">${on ? B.icon('check', 18, 2.5).replace('<circle cx="12" cy="12" r="10"/>', '') : ''}</span>`
+    const li = (name, sub, on, qty) =>
+      `<div class="li">${ck(on)}<div class="nm"><p>${name}</p>${sub ? `<p class="sub">${sub}</p>` : ''}</div>${qty || ''}</div>`
+    const qty = (v, u, focus) => `<span class="qty ${focus ? 'focus' : ''}"><b>${v}</b>${u}</span>`
+    const search = (q) => `<div class="field ${q ? 'focus' : ''}">${B.icon('search', 20)}${q ? `<span style="color:var(--ink)">${q}</span>` : 'Buscar alimento'}</div>`
+    const unknown = (on) =>
+      `<div class="list"><div class="li"><div class="nm"><p>Hidratos desconocidos</p><p class="sub">Comida sin conteo. No se calcula dosis.</p></div><span class="sw ${on ? 'on' : ''}"></span></div>` +
+      (on ? `<div class="li"><div class="nm" style="color:var(--ink-soft)">Descripción (opcional)</div><span style="color:var(--accent)">${B.icon('camera', 22)}</span></div>` : '') +
+      `</div>`
+    const insulin = (val, calc) =>
+      `<div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><div><p style="font-weight:600;font-size:17px">Insulina</p>${calc ? `<p class="sub" style="font-size:13px;color:var(--ink-soft)">${calc}</p>` : ''}</div>` +
+      `<div class="field" style="width:160px;justify-content:space-between"><span class="v">${val || ''}</span><span style="font-size:15px">unidades</span></div></div>`
+    const save = (off) => `<div class="btn1" style="${off ? 'background:var(--sunken);color:var(--ink-soft)' : ''}">Guardar</div>`
+    const sheet = (inner, top) => C.sheet(`<div class="scr" style="gap:14px">${inner}</div>`, { top })
+
+    const freq = (a, b) =>
+      `<div class="list">` +
+      li('Arroz yamani', a ? '' : 'La última vez, 180 g cocidos', a, a ? qty('180', 'g cocidos', true) : '') +
+      li('Banana', b ? '' : 'La última vez, 1 unidad', b, b ? qty('1', 'unidad') : '') +
+      li('Pan lactal', 'La última vez, 2 rodajas', false) +
+      li('Alfajor de chocolate', '', false) +
+      `</div>`
+
+    const empty = sheet(search() + freq(false, false) + unknown(false) + insulin('') + save(true), 150)
+    const meal = sheet(
+      `<div style="display:flex;justify-content:space-between;align-items:baseline"><span class="lbl">Hidratos <b style="color:var(--ink);font-size:20px">63,0 g</b></span><span class="lbl">Dosis calculada <b style="color:var(--ink);font-size:20px">4,2</b></span></div>` +
+        search() +
+        freq(true, true) +
+        insulin('4,2') +
+        save(),
+      150,
+    )
+    const onlyInsulin = sheet(search() + freq(false, false) + unknown(false) + insulin('2') + save(), 150)
+    const unknownOn = sheet(unknown(true) + insulin('5', 'Opcional') + save(), 420)
+    const found = sheet(
+      search('papa') +
+        `<div class="list">${li('Papa hervida', 'Tabla · 20,0 g de HC cada 100 g', false)}${li('Puré de papa', 'Tabla · 15,0 g de HC cada 100 g', false)}${li('Papas fritas', 'Mis alimentos', false)}` +
+        `<div class="li" style="color:var(--accent);font-weight:600">${B.icon('plus', 22)}Alimento nuevo</div></div>` +
+        insulin('') +
+        save(true),
+      150,
+    )
+    const dialog =
+      `<div class="scrim2"></div><div class="dlg">` +
+      `<p style="font-weight:700;font-size:20px">Alimento nuevo</p>` +
+      `<div class="field"><span style="color:var(--ink)">Fideos tirabuzón</span></div>` +
+      `<div class="list"><div class="li"><div class="nm">Hidratos cada 100 g</div><b>72,0 g</b><span style="color:var(--accent)">${B.icon('camera', 22)}</span></div>` +
+      `<div class="li"><div class="nm">Se cocina antes de comer</div><span class="sw on"></span></div>` +
+      `<div class="li"><div class="nm">100 g crudos rinden</div>${qty('240', 'g')}</div></div>` +
+      `<div class="row"><div class="btn2" style="flex:1">Cancelar</div><div class="btn1" style="flex:1">Agregar</div></div></div>`
+
+    document.getElementById('frames').innerHTML = [
+      frame(hoy(S.in, fab), '<b>1 · Hoy</b>El gráfico, como siempre. Abajo a la derecha, "Anotar".'),
+      frame(hoy(S.in, empty), '<b>2 · Anotar</b>Una sola hoja. Arriba, los alimentos de siempre en una lista, con la cantidad de la última vez. Abajo, "Hidratos desconocidos" aparte, la insulina y Guardar.'),
+      frame(hoy(S.in, meal), '<b>3 · Con alimentos</b>Se marcan en la lista y los gramos se escriben en el mismo renglón. Arriba, los hidratos y la dosis; la insulina la toma. "Hidratos desconocidos" se oculta.'),
+      frame(hoy(S.in, onlyInsulin), '<b>4 · Solo insulina</b>No se marca nada: se escriben las unidades y Guardar.'),
+      frame(hoy(S.in, unknownOn), '<b>5 · Hidratos desconocidos</b>Con el interruptor, la lista se oculta. Descripción y foto, opcionales. Queda guardada como comida sin conteo, con la insulina si se cargó.'),
+      frame(hoy(S.in, found), '<b>6 · Buscar</b>Mis alimentos y la tabla en la misma lista, con la misma marca. Al final, "Alimento nuevo".'),
+      frame(hoy(S.in, found + dialog), '<b>7 · Alimento nuevo, en una ventana</b>Sin salir de la hoja: la cámara lee los hidratos de la etiqueta (o se escriben), y si se cocina, cuánto rinde. "Agregar" lo marca en la lista.'),
+      frame(hoy(S.in, B.savedNotice()), '<b>8 · Guardado</b>La hoja se cierra y la marca aparece en el gráfico a esta hora.'),
+    ].join('')
+  })()
+</script>
+</body>
+</html>
