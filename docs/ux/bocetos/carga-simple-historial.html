@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carga · Segunda vuelta: Historial y detalle</title>
+<script src="hoy-base.js"></script>
+<script src="carga-base.js"></script>
+<style>
+  .body{flex:1;overflow:hidden;padding:62px 16px 16px;display:flex;flex-direction:column;gap:20px}
+  .gh{font-size:13px;color:var(--ink-soft);padding:0 16px 6px}
+  .gb{background:var(--surface);border-radius:12px;overflow:hidden}
+  .gr{min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;position:relative}
+  .gr+.gr::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:1px solid var(--line)}
+  .sub{font-size:15px;color:var(--ink-soft)}
+  .act{color:var(--accent)}
+  .t{font-weight:600;font-variant-numeric:tabular-nums;width:48px;flex:none;align-self:flex-start}
+  .d{text-align:right;flex:none}
+  .d b{display:block;font-family:var(--font-display);font-size:20px;font-variant-numeric:tabular-nums}
+  .d small{font-size:13px;color:var(--ink-soft)}
+  .dose{font-family:var(--font-display);font-weight:700;font-size:36px;font-variant-numeric:tabular-nums;line-height:1}
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>Segunda vuelta · Historial y detalle</h1>
+  <p>Las filas del historial no cambian de forma ni suman íconos: la diferencia la dice el texto. El detalle de los registros nuevos es una lista común, con lo que se anotó y nada más.</p>
+</div>
+<div class="frames" id="frames"></div>
+<script>
+  ;(function () {
+    const row = (t, main, sub, dose) =>
+      `<span class="t">${t}</span><span style="flex:1"><span style="display:block">${main}</span>${sub ? `<span class="sub">${sub}</span>` : ''}</span>` +
+      `<span class="d">${dose ? `<b>${dose}</b><small>unidades</small>` : '<b style="color:var(--ink-soft)">—</b>'}</span>`
+    const list = (rows) => `<div class="gb">${rows.map((r) => `<div class="gr">${r}</div>`).join('')}</div>`
+
+    const hist =
+      `<div class="body"><h1 class="ptitle">Historial</h1><div><p class="gh" style="font-size:15px;color:var(--ink);font-weight:600;padding-bottom:2px">Hoy</p><p class="gh">4 comidas, 2 sin contar · 149,5 g de HC</p>` +
+      list([
+        row('22:40', 'Insulina sola', '', '2'),
+        row('20:15', 'Empanadas', 'Sin contar los HC', '6'),
+        row('16:30', 'Comida sin contar', '', ''),
+        row('13:10', 'Alfajor de chocolate, Arroz largo fino', '104,0 g de HC · calculada 6,93', '7'),
+        row('08:30', 'Yogur bebible, Pan lactal', '45,5 g de HC', '3'),
+      ]) +
+      `</div></div>`
+
+    const back = `<span class="act" style="display:flex;align-items:center;gap:2px;height:44px;margin:-8px 0 -12px -6px">${B.icon('back', 22)}Historial</span>`
+    const kv = (k, v) => `<span>${k}</span><span class="sub" style="color:var(--ink)">${v}</span>`
+
+    const dInsulin =
+      `<div class="body">${back}<h1 class="ptitle">Hoy, 22:40</h1>` +
+      list([`<span>Insulina sola</span><span style="display:flex;align-items:baseline;gap:6px"><span class="dose">2</span><span>unidades</span></span>`]) +
+      `<p class="sub" style="padding:0 16px;margin-top:-8px">Sin comida.</p>` +
+      `<div><p class="gh">Glucosa antes y después</p><div class="gb">${B.chart(B.states.in.vals.slice(0, 40), { w: 370, h: 170, meals: false })}</div></div>` +
+      list([`<span class="act">Corregir</span>`, `<span style="color:var(--danger,#b3261e)">Borrar</span>`]) +
+      `</div>`
+
+    const dUncounted =
+      `<div class="body">${back}<h1 class="ptitle">Hoy, 20:15</h1>` +
+      list([
+        `<span>Me apliqué</span><span style="display:flex;align-items:baseline;gap:6px"><span class="dose">6</span><span>unidades</span></span>`,
+        kv('Qué comiste', 'Empanadas'),
+        `<span>Foto</span><span style="width:44px;height:44px;border-radius:8px;background:var(--sunken);display:flex;align-items:center;justify-content:center;color:var(--ink-soft)">${B.icon('image', 20)}</span>`,
+      ]) +
+      `<p class="sub" style="padding:0 16px;margin-top:-8px">Sin contar los HC: la app no calculó una dosis.</p>` +
+      list([`<span class="act">Contar los HC</span>`, `<span class="act">Corregir</span>`, `<span style="color:#b3261e">Borrar</span>`]) +
+      `</div>`
+
+    document.getElementById('frames').innerHTML = [
+      C.frame(hist, '<b>1 · Historial</b>"Insulina sola" y "Sin contar los HC" dichos con palabras, en el mismo lugar donde una comida dice sus HC. A la derecha, siempre lo aplicado o "—". El día aclara cuántas comidas no se contaron.', 'Historial'),
+      C.frame(dInsulin, '<b>2 · Detalle de una insulina sola</b>El número, la glucosa de antes y después (como en una comida) y las acciones en una lista.', 'Historial'),
+      C.frame(dUncounted, '<b>3 · Detalle de una comida sin contar</b>Lo que se anotó, la foto si hay y una frase que dice que no hubo cálculo. "Contar los HC" abre la comida para cargarle alimentos; al guardar, la reemplaza.', 'Historial'),
+    ].join('')
+  })()
+</script>
+</body>
+</html>

@@ -22,16 +22,24 @@ export function readMealDraft(): unknown {
 }
 
 /**
- * Whether there is a meal in progress, for the dot on Comida in the bar
- * (UX-20): a stored draft with at least one item. Only its shape is looked
- * at; the meals feature validates the rest when Comida reads it.
+ * Whether there is a meal in progress, for "Comida sin guardar" on Hoy
+ * (M17): a stored draft with at least one item, or with "Hidratos
+ * desconocidos" on (`uncounted`, an object). Only its shape is looked at;
+ * the meals feature validates the rest when the sheet reads it.
  */
 export function hasMealDraft(): boolean {
   const draft = readMealDraft()
-  if (typeof draft !== 'object' || draft === null || !('items' in draft)) {
-    return false
+  if (typeof draft !== 'object' || draft === null) return false
+  if (
+    'uncounted' in draft &&
+    typeof draft.uncounted === 'object' &&
+    draft.uncounted !== null
+  ) {
+    return true
   }
-  return Array.isArray(draft.items) && draft.items.length > 0
+  return (
+    'items' in draft && Array.isArray(draft.items) && draft.items.length > 0
+  )
 }
 
 export function writeMealDraft(draft: unknown): void {

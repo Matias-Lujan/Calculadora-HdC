@@ -3,6 +3,7 @@ import type { Food } from '../../lib/foods.ts'
 import {
   RECENT_FOODS_MAX,
   isAtThisTime,
+  lastQuantityText,
   recentFoods,
   suggestedMeals,
 } from './recentMeals.ts'
@@ -55,6 +56,14 @@ function meal(eatenAt: string, items: CopyableMealItem[] = []): RecentMeal {
   }
 }
 
+/** Only the foods of recentFoods, without their last quantity. */
+function recentFoodsOnly(
+  meals: readonly RecentMeal[],
+  foods: readonly Food[],
+): Food[] {
+  return recentFoods(meals, foods).map((recent) => recent.food)
+}
+
 describe('recentFoods', () => {
   const foods = Array.from({ length: 9 }, (_, i) => food(i + 1))
   const [a, b, c, d, e, f, g, h] = foods as [
@@ -75,12 +84,12 @@ describe('recentFoods', () => {
       meal('2026-11-16T12:00:00+00:00', [item(1, b), item(0, a)]),
       meal('2026-11-15T12:00:00+00:00', [item(0, a), item(1, c)]),
     ]
-    expect(recentFoods(meals, foods)).toEqual([a, b, c])
+    expect(recentFoodsOnly(meals, foods)).toEqual([a, b, c])
   })
 
   it('the same food twice in a meal counts once', () => {
     const meals = [meal('2026-11-16T12:00:00+00:00', [item(0, a), item(1, a)])]
-    expect(recentFoods(meals, foods)).toEqual([a])
+    expect(recentFoodsOnly(meals, foods)).toEqual([a])
   })
 
   it(`at most ${RECENT_FOODS_MAX}`, () => {
@@ -89,13 +98,13 @@ describe('recentFoods', () => {
       meal('2026-11-15T12:00:00+00:00', [item(0, d), item(1, e), item(2, f)]),
       meal('2026-11-14T12:00:00+00:00', [item(0, g), item(1, h)]),
     ]
-    expect(recentFoods(meals, foods)).toEqual([a, b, c, d, e, f])
+    expect(recentFoodsOnly(meals, foods)).toEqual([a, b, c, d, e, f])
   })
 
   it('takes them as they are now in the catalog', () => {
     const renamed = { ...a, name: 'Otro nombre', carbs_per_100g: 30 }
     const meals = [meal('2026-11-16T12:00:00+00:00', [item(0, a)])]
-    expect(recentFoods(meals, [renamed])).toEqual([renamed])
+    expect(recentFoodsOnly(meals, [renamed])).toEqual([renamed])
   })
 
   it('leaves out a food that is not in the catalog (archived or gone), and the next one takes its place', () => {
@@ -110,7 +119,7 @@ describe('recentFoods', () => {
       ]),
     ]
     const withoutB = foods.filter((one) => one !== b)
-    expect(recentFoods(meals, withoutB)).toEqual([a, c, d, e, f, g])
+    expect(recentFoodsOnly(meals, withoutB)).toEqual([a, c, d, e, f, g])
   })
 
   it('leaves out a cooked food that has no yield now (it cannot be picked)', () => {
@@ -119,14 +128,62 @@ describe('recentFoods', () => {
     const meals = [
       meal('2026-11-16T12:00:00+00:00', [item(0, cooked), item(1, rice)]),
     ]
-    expect(recentFoods(meals, [cooked, rice])).toEqual([rice])
+    expect(recentFoodsOnly(meals, [cooked, rice])).toEqual([rice])
+  })
+
+  it('each with the quantity of its most recent item', () => {
+    const inUnits: CopyableMealItem = {
+      ...item(1, b),
+      quantity_mode: 'units',
+      units: 2,
+      grams: 120,
+    }
+    const meals = [
+      meal('2026-11-16T12:00:00+00:00', [
+        { ...item(0, a), grams: 180 },
+        inUnits,
+        // The same food again in the meal: the first one counts.
+        { ...item(2, a), grams: 50 },
+      ]),
+      // An older meal does not change the last quantity.
+      meal('2026-11-15T12:00:00+00:00', [{ ...item(0, b), grams: 90 }]),
+    ]
+    expect(recentFoods(meals, foods)).toEqual([
+      { food: a, last: { quantity_mode: 'grams', units: null, grams: 180 } },
+      { food: b, last: { quantity_mode: 'units', units: 2, grams: 120 } },
+    ])
   })
 
   it('nothing without meals or without catalog', () => {
-    expect(recentFoods([], foods)).toEqual([])
+    expect(recentFoodsOnly([], foods)).toEqual([])
     expect(
-      recentFoods([meal('2026-11-16T12:00:00+00:00', [item(0, a)])], []),
+      recentFoodsOnly([meal('2026-11-16T12:00:00+00:00', [item(0, a)])], []),
     ).toEqual([])
+  })
+})
+
+describe('lastQuantityText', () => {
+  const asEaten = food(30)
+  const cooked = food(31, { state: 'raw_cooked', cooking_factor: 2.6 })
+
+  it.each([
+    // [food, quantity_mode, units, grams, expected]
+    [asEaten, 'grams', null, 180, '180 g'],
+    [asEaten, 'grams', null, 22.46, '22,5 g'],
+    [cooked, 'grams', null, 180, '180 g cocidos'],
+    [asEaten, 'units', 1, 60, '1 unidad'],
+    [asEaten, 'units', 0.5, 30, '0,5 unidad'],
+    [asEaten, 'units', 2, 120, '2 unidades'],
+    [cooked, 'units', 1.5, 90, '1,5 unidades'],
+    // In units without units: nothing to say.
+    [asEaten, 'units', null, 180, null],
+  ] as const)('%#: %s', (of, mode, units, grams, expected) => {
+    expect(
+      lastQuantityText({
+        food: of,
+        last: { quantity_mode: mode, units, grams },
+      }),
+    ).toBe(expected)
   })
 })
 

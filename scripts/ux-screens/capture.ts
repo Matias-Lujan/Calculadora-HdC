@@ -600,6 +600,50 @@ function instantAt(day: string, time: string): string {
 }
 
 /**
+ * Makes sure yesterday has a record of insulin alone and one eaten without
+ * counting (M17, spec §6.6), for the history and their details. Yesterday,
+ * not today: the most recent record of today stays a counted meal, which
+ * the states of the meal detail open. Returns how many it added.
+ */
+async function ensureOtherKinds(supabase: Supabase): Promise<number> {
+  const yesterday = daysBefore(eatenDay(new Date().toISOString()), 1)
+  const { data, error } = await supabase
+    .from('meals')
+    .select('kind')
+    .is('deleted_at', null)
+    .in('kind', ['insulin_only', 'unknown_carbs'])
+    .gte('eaten_at', instantAt(yesterday, '00:00'))
+    .lte('eaten_at', instantAt(yesterday, '23:59'))
+  if (error)
+    throw new Error(`No se pudieron leer los registros: ${error.message}`)
+  const kinds = new Set(data.map((row) => row.kind))
+  const records = [
+    {
+      kind: 'insulin_only',
+      eaten_at: instantAt(yesterday, '10:30'),
+      applied_dose_units: 2,
+    },
+    {
+      kind: 'unknown_carbs',
+      eaten_at: instantAt(yesterday, '17:00'),
+      applied_dose_units: 3,
+      notes: 'Dos empanadas de carne\ny un café con leche',
+    },
+  ].filter((record) => !kinds.has(record.kind))
+  for (const meal of records) {
+    const { error: saveError } = await supabase.rpc('create_meal', {
+      payload: { meal, items: [] },
+    })
+    if (saveError) {
+      throw new Error(
+        `No se pudo guardar un registro de demo: ${saveError.message}`,
+      )
+    }
+  }
+  return records.length
+}
+
+/**
  * Makes sure the history has meals today, yesterday and on at least 3 other
  * days (Buenos Aires days, as the history groups them). Adds 1 to 3 meals to
  * each missing day; if none is missing, adds nothing.
@@ -775,11 +819,16 @@ function buildStates(
   // The states after the --sin-alerta ones need the dose alert back.
   putDoseAlertBack: () => Promise<void>,
 ): State[] {
+  // The search over the whole screen, inside the sheet of the meal (also a
+  // dialog).
+  const searchDialog = (page: Page) =>
+    page.getByRole('dialog', { name: 'Agregar alimento' })
+
   const go = async (page: Page, route: string) => {
     await page.goto(`${baseUrl}${route}`)
   }
 
-  // Comida (`/meal`, UX-53) with an empty meal: the meal in progress lives
+  // The sheet of the meal over Hoy (`/meal`, M17) with an empty meal: the meal in progress lives
   // in sessionStorage (spec §6.6), so it is removed and the page reloaded.
   const emptyMeal = async (page: Page) => {
     await go(page, '/meal')
@@ -797,7 +846,7 @@ function buildStates(
     } else {
       await page.getByRole('button', { name: 'Agregar alimento' }).click()
     }
-    await page.getByRole('dialog').waitFor()
+    await searchDialog(page).waitFor()
   }
 
   const itemCard = (page: Page, food: Food) =>
@@ -811,12 +860,12 @@ function buildStates(
     await openSearch(page)
     await page.locator('#meal-food-search').fill(food.name)
     await page
-      .getByRole('dialog')
+      .getByRole('dialog', { name: 'Agregar alimento' })
       .getByRole('button', { name: food.name })
       .first()
       .click()
     // Picking closes the search and leaves its entry of the browser history.
-    await page.getByRole('dialog').waitFor({ state: 'detached' })
+    await searchDialog(page).waitFor({ state: 'detached' })
     await page.waitForFunction(
       '!(history.state && history.state.usr && history.state.usr.foodSearch)',
     )
@@ -849,9 +898,13 @@ function buildStates(
   // At the top of the page, as when it opens: ScrollRestoration may have
   // restored the place a former state left (the key of a new load is
   // always "default").
-  const toTop = (page: Page) => page.evaluate('window.scrollTo(0, 0)')
+  // The meal scrolls inside its sheet (M17); the other screens, the page.
+  const toTop = (page: Page) =>
+    page.evaluate(
+      "window.scrollTo(0, 0); document.getElementById('meal-sheet-scroll')?.scrollTo(0, 0)",
+    )
 
-  // "Guardar comida" in Comida, "Guardar" in the other screens.
+  // "Guardar" in Comida and in the other screens.
   const saveButton = (page: Page) =>
     page.getByRole('button', { name: /^Guardar( comida)?$/ })
 
@@ -931,28 +984,23 @@ function buildStates(
     // --- Inicio (spec §6.6) ---
     {
       name: 'inicio-vacio',
-      description:
-        'Inicio sin alimentos en la comida: el campo de búsqueda con «Con foto» a su derecha y, debajo, «Recientes» y «A esta hora comiste» (o «Tus últimas comidas»).',
+      description: 'Inicio sin alimentos en la comida: el campo de búsqueda.',
       run: emptyMeal,
     },
     {
       name: 'inicio-buscador',
-      description: `Inicio con el buscador a pantalla completa, escribiendo «${breadQuery}»: resultados de «Tus alimentos» y de la «Tabla de alimentos».`,
+      description: `Inicio con el buscador en el lugar de la hoja, escribiendo «${breadQuery}»: los resultados en una sola lista (propios y de la tabla) y, debajo, «Alimento nuevo».`,
       run: async (page) => {
         await emptyMeal(page)
         await openSearch(page)
         await page.locator('#meal-food-search').fill(breadQuery)
-        await page
-          .getByRole('heading', { name: 'Tus alimentos' })
-          .or(page.getByRole('heading', { name: 'Tabla de alimentos' }))
-          .first()
-          .waitFor()
+        await page.getByRole('heading', { name: 'Alimento nuevo' }).waitFor()
       },
     },
     {
       name: 'inicio-falta-rinde',
       description:
-        'Inicio con el buscador a pantalla completa, buscando un alimento que se cocina y no tiene cargado cuánto rinde: no se puede elegir, con «Falta cuánto rinde» y «Cargar cuánto rinde».',
+        'Inicio con el buscador en el lugar de la hoja, buscando un alimento que se cocina y no tiene cargado cuánto rinde: no se puede elegir, con «Falta cuánto rinde» y «Cargar cuánto rinde».',
       run: async (page) => {
         const food = need(foods.missingYield, 'que se cocina sin cuánto rinde')
         await emptyMeal(page)
@@ -969,11 +1017,11 @@ function buildStates(
     {
       name: 'inicio-items',
       description:
-        'Inicio con tres alimentos y sus cantidades (uno en unidades, uno cocido y uno de la tabla), el visor con los hidratos, la dosis y el ratio, «Agregar alimento» y «Con foto», «Me apliqué» con sus atajos, la fecha y «Guardar comida».',
+        'Inicio con tres alimentos y sus cantidades (uno en unidades, uno cocido y uno de la tabla), cada uno con sus hidratos, «Agregar alimento», «Insulina» con la dosis calculada y cómo se calculó, y «Guardar».',
       run: async (page) => {
         await buildMeal(page)
         await page
-          .getByRole('heading', { name: 'Nueva comida' })
+          .getByRole('heading', { name: 'Comida', exact: true })
           .scrollIntoViewIfNeeded()
       },
     },
@@ -991,22 +1039,9 @@ function buildStates(
       },
     },
     {
-      name: 'inicio-cuenta-visor',
-      description:
-        'Inicio con la cuenta de la dosis abierta en el globo, debajo del visor (UX-60).',
-      run: async (page) => {
-        await buildMeal(page)
-        // The arrow of the dose display, the one that controls its
-        // calculation. Only one bubble is open at a time.
-        await page
-          .locator('button[aria-controls="meal-dose-calculation"]')
-          .click()
-      },
-    },
-    {
       name: 'inicio-error-cantidad',
       description:
-        'Inicio con la cantidad de un alimento borrada, después de salir del campo: «Poné cuántos gramos comiste.» y el visor con «—» en lugar de los números.',
+        'Inicio con «0» en la cantidad de un alimento, después de salir del campo: «Tiene que ser mayor que 0.», «Insulina» vacía y debajo «Se calcula al completar los alimentos.» (un campo vacío no muestra el error hasta tocar «Guardar»).',
       run: async (page) => {
         await buildMeal(page)
         const field = itemCard(
@@ -1014,15 +1049,16 @@ function buildStates(
           need(foods.table, 'copiado de la tabla'),
         ).locator('input[id$="-quantity"]')
         await clearField(field)
+        await field.pressSequentially('0')
         await field.blur()
-        await page.getByText('Poné cuántos gramos comiste.').waitFor()
+        await page.getByText('Tiene que ser mayor que 0.').waitFor()
         await center(field)
       },
     },
     {
       name: 'inicio-advertencias',
       description:
-        'Inicio después de tocar «Guardar comida» con un alimento por encima de la alerta de gramos: el aviso en vivo debajo de su cantidad y el recuadro «Revisá antes de guardar», en lugar de «Guardar comida», con «Revisar» (principal) y «Guardar igual».',
+        'Inicio después de tocar «Guardar» con un alimento por encima de la alerta de gramos: el aviso en vivo debajo de su cantidad y el recuadro «Revisá antes de guardar», en lugar de «Guardar», con «Revisar» (principal) y «Guardar igual».',
       run: async (page) => {
         // More grams than the alert, so at least that warning shows up.
         await buildMeal(
@@ -1038,42 +1074,69 @@ function buildStates(
       },
     },
     {
-      name: 'inicio-cambiar-fecha',
-      description:
-        'Inicio con «Cambiar» la fecha abierto: el campo de fecha y hora y «Usar ahora».',
-      run: async (page) => {
-        await buildMeal(page)
-        await page.getByRole('button', { name: 'Cambiar' }).click()
-        await center(page.locator('#meal-eaten-at'))
-      },
-    },
-    {
       name: 'inicio-dosis-editada',
       description:
-        'Inicio con «Me apliqué» cambiado a mano (8,5): los atajos de la lapicera, con el elegido marcado si coincide, y «Volver a» la dosis calculada.',
+        'Inicio con «Insulina» cambiada a mano (8,5): debajo, «Calculada: … unidades» y «Volver a» la dosis calculada.',
       run: async (page) => {
         await buildMeal(page)
         const dose = page.locator('#meal-applied-dose')
         await clearField(dose)
         await dose.pressSequentially('8,5')
         await dose.blur()
-        await page.locator('#meal-applied-dose-shortcuts').waitFor()
+        await page.getByText(/^Calculada: /).waitFor()
         await center(dose)
       },
     },
     {
       name: 'hoy-comida-guardada',
       description:
-        'Hoy después de guardar una comida en Comida (se guarda de verdad; UX-59): debajo del título, «Listo, guardada.», la dosis y los hidratos, arriba del gráfico.',
+        'Hoy después de guardar una comida desde la hoja (se guarda de verdad; UX-59): «Guardado», los hidratos y la dosis, arriba del gráfico.',
       run: async (page) => {
         await buildMeal(page)
         await saveButton(page).click()
-        const saved = page.getByText('Listo, guardada.')
+        const saved = page.getByText('Guardado', { exact: true })
         const anyway = page.getByRole('button', { name: 'Guardar igual' })
         await saved.or(anyway).first().waitFor()
         if (await anyway.isVisible()) await anyway.click()
         await saved.waitFor({ timeout: 30_000 })
         await saved.scrollIntoViewIfNeeded()
+      },
+    },
+    {
+      name: 'insulina-sola',
+      description:
+        'La hoja de solo insulina, desde «Insulina» de Hoy (M17): el título «Insulina», el campo grande de unidades vacío y con el foco, «Sin comida. Se guarda con la hora actual.» y «Guardar».',
+      run: async (page) => {
+        await go(page, '/')
+        await page
+          .getByRole('button', { name: 'Insulina', exact: true })
+          .click()
+        await page.getByRole('heading', { name: 'Insulina' }).waitFor()
+      },
+    },
+    {
+      name: 'buscador-hidratos-desconocidos',
+      description:
+        'El buscador de una comida sin alimentos (M17): debajo de la lista sin texto, el interruptor apagado «Hidratos desconocidos» con «No se calcula la dosis».',
+      run: async (page) => {
+        await emptyMeal(page)
+        await openSearch(page)
+        await page
+          .getByRole('switch', { name: 'Hidratos desconocidos' })
+          .waitFor()
+      },
+    },
+    {
+      name: 'hidratos-desconocidos',
+      description:
+        'La hoja con «Hidratos desconocidos» activado (M17): el interruptor encendido, «Descripción (opcional)», el campo grande «Insulina» vacío, «Comida sin conteo. No se calcula la dosis.» y «Guardar».',
+      run: async (page) => {
+        await emptyMeal(page)
+        await openSearch(page)
+        await page
+          .getByRole('switch', { name: 'Hidratos desconocidos' })
+          .click()
+        await page.getByLabel('Descripción (opcional)').waitFor()
       },
     },
 
@@ -1170,7 +1233,7 @@ function buildStates(
     {
       name: 'alimento-foto',
       description:
-        'Agregar con una foto sin una foto elegida: lo que queda de la pantalla intermedia, que solo se ve si se abre por URL o se recarga (desde «Con foto» se abre directo la cámara o la galería, UX-16; el script no elige fotos).',
+        'Agregar con una foto sin una foto elegida: lo que queda de la pantalla intermedia, que solo se ve si se abre por URL o se recarga (desde «Foto de la etiqueta» del buscador se abre directo la cámara o la galería, UX-16; el script no elige fotos).',
       run: async (page) => {
         await go(page, '/foods/label')
         await page.getByText('Sacar o elegir la foto').waitFor()
@@ -1195,7 +1258,7 @@ function buildStates(
     {
       name: 'historial-hoy-ayer',
       description:
-        'Historial con «Hoy» y «Ayer» abiertos, como al entrar desde la barra (UX-11).',
+        'Historial con «Hoy» y «Ayer» abiertos, como al entrar desde la barra (UX-11); «Ayer» tiene los tres tipos de registro (M17).',
       run: async (page) => {
         await go(page, '/history')
         await openDay(page, /^Hoy\b/)
@@ -1206,6 +1269,41 @@ function buildStates(
       name: 'comida-detalle',
       description: 'Detalle de una comida guardada (la más reciente de hoy).',
       run: todayMeal,
+    },
+    {
+      name: 'insulina-detalle',
+      description:
+        'Detalle de un registro de solo insulina (de ayer, M17): la dosis, «Solo insulina, sin comida.», la glucosa y «Borrar insulina».',
+      run: async (page) => {
+        await go(page, '/history')
+        await openDay(page, /^Ayer\b/)
+        await page
+          .locator('a[href^="/history/"][aria-label*=". Insulina. "]')
+          .first()
+          .click()
+        await page
+          .getByRole('heading', { level: 1, name: /^Insulina de ayer, / })
+          .waitFor()
+      },
+    },
+    {
+      name: 'sin-conteo-detalle',
+      description:
+        'Detalle de una comida sin conteo (de ayer, M17): «Sin conteo», la dosis, «No se calculó la dosis.», la descripción en dos renglones y la glucosa.',
+      run: async (page) => {
+        await go(page, '/history')
+        await openDay(page, /^Ayer\b/)
+        await page
+          .locator('a[href^="/history/"][aria-label*=". Sin conteo. "]')
+          .first()
+          .click()
+        await page
+          .getByRole('heading', {
+            level: 1,
+            name: /^Comida sin conteo de ayer, /,
+          })
+          .waitFor()
+      },
     },
     {
       name: 'comida-ver-la-cuenta',
@@ -1294,7 +1392,7 @@ function buildStates(
     {
       name: 'inicio-alerta-dosis',
       description:
-        'Inicio con una comida cuya dosis calculada supera la alerta de dosis máxima: el visor con «Más que tu alerta de … unidades.» (sin tocar «Guardar comida»).',
+        'Inicio con una comida cuya dosis calculada supera la alerta de dosis máxima: debajo de «Insulina», «Más que tu alerta de … unidades.» (sin tocar «Guardar»).',
       run: async (page) => {
         await putDoseAlertBack()
         await buildMeal(
@@ -1305,7 +1403,7 @@ function buildStates(
           .getByText(/Más que tu alerta de [\d.,]+\sunidad/)
           .first()
           .waitFor()
-        await page.evaluate('window.scrollTo(0, 0)')
+        await toTop(page)
       },
     },
     {
@@ -1350,7 +1448,7 @@ function buildStates(
     {
       name: 'inicio-guardar-con-error',
       description:
-        'Inicio con la cantidad de un alimento vacía y la página bajada del todo, después de tocar «Guardar comida»: la pantalla salta a esa cantidad, con el foco, y junto al botón «Falta la cantidad de {nombre}.» (no se guarda).',
+        'Inicio con la cantidad de un alimento vacía y la página bajada del todo, después de tocar «Guardar»: la pantalla salta a esa cantidad, con el foco, y junto al botón «Falta la cantidad de {nombre}.» (no se guarda).',
       run: async (page) => {
         await buildMeal(page)
         const field = itemCard(
@@ -1359,7 +1457,7 @@ function buildStates(
         ).locator('input[id$="-quantity"]')
         await clearField(field)
         await page.evaluate(
-          'window.scrollTo(0, document.documentElement.scrollHeight)',
+          "document.getElementById('meal-sheet-scroll')?.scrollTo(0, 1e6)",
         )
         await saveButton(page).click()
         await page.getByText(/^Falta la cantidad de /).waitFor()
@@ -1388,43 +1486,12 @@ function buildStates(
     // --- Added in tanda 4 of M1 (UX-08 to UX-10), at the end so the
     // numbers above do not move. None of them saves anything. ---
     {
-      name: 'inicio-recientes',
-      description:
-        'Inicio vacía con «Recientes» (los últimos alimentos usados, a un toque) y «A esta hora comiste» (o «Tus últimas comidas»), cada comida con «Repetir».',
-      run: async (page) => {
-        await emptyMeal(page)
-        await page.getByRole('heading', { name: 'Recientes' }).waitFor()
-        await page
-          .getByRole('heading', {
-            name: /^(A esta hora comiste|Tus últimas comidas)$/,
-          })
-          .waitFor()
-      },
-    },
-    {
       name: 'inicio-buscador-pantalla-completa',
       description:
-        'Inicio después de tocar el campo de búsqueda: el buscador a pantalla completa, sin nada escrito, con la ayuda y «Recientes».',
+        'Inicio después de tocar el campo de búsqueda: el buscador en el lugar de la hoja, sin nada escrito, con los alimentos de siempre y la cantidad de la última vez.',
       run: async (page) => {
         await emptyMeal(page)
         await openSearch(page)
-      },
-    },
-    {
-      name: 'inicio-repetir',
-      description:
-        'Inicio después de tocar «Repetir» en la primera comida de «A esta hora comiste» (o «Tus últimas comidas»): los mismos alimentos y cantidades, con los valores de hoy, el aviso «Copiaste la comida de…» y, si alguno no se pudo traer, el aviso de cada uno (no se guarda).',
-      run: async (page) => {
-        await emptyMeal(page)
-        await page
-          .getByRole('button', { name: /^Repetir la comida / })
-          .first()
-          .click()
-        await page
-          .getByText(/^(Copiaste la comida |No se pudo traer )/)
-          .first()
-          .waitFor()
-        await page.evaluate('window.scrollTo(0, 0)')
       },
     },
     {
@@ -1444,7 +1511,7 @@ function buildStates(
         await replace.or(correcting).first().waitFor()
         if (await replace.isVisible()) await replace.click()
         await correcting.waitFor()
-        await page.evaluate('window.scrollTo(0, 0)')
+        await toTop(page)
       },
     },
 
@@ -1452,16 +1519,6 @@ function buildStates(
     // so the numbers above do not move. The demo user has no sensor: the
     // first two answer the glucose with invented readings, in the browser
     // only (nothing is saved). ---
-    {
-      name: 'inicio-glucosa',
-      description:
-        'Comida vacía con el renglón de la glucosa arriba de todo (lecturas inventadas, respondidas en el navegador; UX-55): «Glucosa», el valor, «mg/dL», la flecha y «hace 3 min»; solo se lee.',
-      run: async (page) => {
-        await fakeGlucose(page)
-        await emptyMeal(page)
-        await page.getByRole('link', { name: /^Glucosa del sensor/ }).waitFor()
-      },
-    },
     {
       name: 'glucosa',
       description:
@@ -1651,28 +1708,6 @@ function buildStates(
 
     // --- Added with the fixes of the verification of batch 4 of M11. ---
     {
-      name: 'comida-glucosa-items',
-      description:
-        'Comida con tres alimentos y el renglón de la glucosa arriba de todo (lecturas inventadas, respondidas en el navegador; UX-55), sin desplazar.',
-      run: async (page) => {
-        await fakeGlucose(page)
-        await buildMeal(page)
-        await page.getByRole('link', { name: /^Glucosa del sensor/ }).waitFor()
-        await toTop(page)
-      },
-    },
-    {
-      name: 'comida-glucosa-items-desplazada',
-      description:
-        'Comida con tres alimentos y la glucosa, desplazada 240 px: el renglón de la glucosa se fue por arriba y el visor queda fijo, solo (regla 7).',
-      run: async (page) => {
-        await fakeGlucose(page)
-        await buildMeal(page)
-        await page.getByRole('link', { name: /^Glucosa del sensor/ }).waitFor()
-        await page.evaluate('window.scrollTo(0, 240)')
-      },
-    },
-    {
       name: 'hoy-guardada-glucosa',
       description:
         'Hoy después de guardar una comida con la glucosa (se guarda de verdad; lecturas inventadas): el aviso flotando sobre la barra de pestañas (UX-82).',
@@ -1680,7 +1715,7 @@ function buildStates(
         await fakeGlucose(page)
         await buildMeal(page)
         await saveButton(page).click()
-        const saved = page.getByText('Listo, guardada.')
+        const saved = page.getByText('Guardado', { exact: true })
         const anyway = page.getByRole('button', { name: 'Guardar igual' })
         await saved.or(anyway).first().waitFor()
         if (await anyway.isVisible()) await anyway.click()
@@ -1965,6 +2000,10 @@ try {
   const foods = demoFoods(await activeFoods(supabase))
   const settings = await ensureDoseAlert(supabase, userId)
   const added = await ensureMeals(supabase, settings, foods)
+  const otherKinds = await ensureOtherKinds(supabase)
+  if (otherKinds > 0) {
+    console.log(`Datos de demo: ${otherKinds} registros sin conteo agregados.`)
+  }
   console.log(
     `Datos de demo: ${loadedFoods > 0 ? `${loadedFoods} alimentos cargados` : 'los alimentos ya estaban'}; ${added.meals > 0 ? `${added.meals} comidas agregadas en ${added.days} días` : 'las comidas ya estaban'}.`,
   )

@@ -414,6 +414,7 @@ describe('plain words on the screen', () => {
 
   it('the history', () => {
     const meal = {
+      kind: 'counted' as const,
       id: '00000000-0000-4000-8000-000000000001',
       eaten_at: '2026-11-14T16:05:00.000Z',
       total_carbs_g: 128.2,
@@ -526,6 +527,7 @@ describe('plain words: every code, exhaustively', () => {
     ITEM_GRAMS_ABOVE_THRESHOLD: true,
     COOKING_FACTOR_UNUSUAL: true,
     DOSE_ABOVE_THRESHOLD: true,
+    APPLIED_DOSE_ABOVE_THRESHOLD: true,
   }
 
   it('food field errors', () => {
@@ -619,8 +621,10 @@ describe('plain words: every code, exhaustively', () => {
     expectPlain(codes.map(errors.typedNumberNoticeMessage))
   })
 
+  // The three of spec §8.5; the dose one twice: calculated, or typed without
+  // a calculation (M17).
   it('the warning codes are the three of spec §8.5', () => {
-    expect(Object.keys(warningCodes)).toHaveLength(3)
+    expect(Object.keys(warningCodes)).toHaveLength(4)
   })
 
   it('every exported string of errors.ts, not only *_MESSAGE', () => {

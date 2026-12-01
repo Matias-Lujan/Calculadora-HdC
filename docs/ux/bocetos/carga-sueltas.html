@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carga · Mejoras sueltas de la comida contada</title>
+<script src="hoy-base.js"></script>
+<script src="carga-base.js"></script>
+</head>
+<body>
+<div class="intro">
+  <h1>Mejoras sueltas de la comida contada (sirven con cualquier concepto)</h1>
+  <p>Hoy y propuesta, la misma comida (alfajor en unidades y arroz en gramos). Lo amarillo son notas del boceto, no van en la app.</p>
+</div>
+<div class="frames" id="frames"></div>
+<script>
+  const today =
+    `<div class="scr" style="gap:12px"><h1 class="ptitle">Nueva comida</h1>${C.visor()}` +
+    C.item('Alfajor de chocolate', 'Dulcería Ejemplo', '1', 'unidades', '29,0 g de HC', { seg: true, hint: '1 alfajor = 50 g' }) +
+    C.item('Arroz largo fino', 'Molinos Ejemplo', '250', 'g cocidos', '75,0 g de HC') + `</div>` +
+    C.ann('"Me apliqué" y "Guardar comida" quedan dos pantallas más abajo', 700, 120)
+
+  const proposal =
+    `<div class="scr" style="gap:12px"><h1 class="ptitle">Comida</h1>${C.visor()}` +
+    C.item('Alfajor de chocolate', 'Dulcería Ejemplo', '1', 'unidades', '29,0 g de HC', { seg: 'inline', hint: '1 alfajor = 50 g' }) +
+    C.item('Arroz largo fino', 'Molinos Ejemplo', '', 'g cocidos', '', { focus: true, last: '250 g cocidos' }) +
+    `<div class="row"><div class="btnsoft" style="flex:1">${B.icon('plus', 20)}Agregar alimento</div><div class="btn2">${B.icon('camera', 20)}Con foto</div></div>` +
+    `${C.chips(['Banana', 'Yogur bebible', 'Pan lactal'])}</div>` +
+    `<div class="dock"><div class="row" style="justify-content:space-between"><span class="lbl">Me apliqué</span><span class="row">${['6,5', '7', '7,5'].map((p) => `<span class="pen">${p}</span>`).join('')}<span class="pen" style="width:auto;padding:0 14px;font-family:inherit;font-weight:600;font-size:15px">Otro</span></span></div><div class="btn1">Guardar comida · 6,93 unidades</div></div>` +
+    C.ann('UX-94: unidades o gramos, dentro del campo', 240, 40) +
+    C.ann('UX-92: la cantidad de la última vez, a un toque (nunca precargada)', 450, 150) +
+    C.ann('UX-93: recientes debajo de Agregar', 600, 190) +
+    C.ann('UX-91: Guardar siempre a mano, con lo que se aplica', 700, 150)
+
+  const when =
+    `<div class="scr" style="gap:16px"><h1 class="ptitle">Comida</h1>${C.applied('7', ['6,5', '7', '7,5'], '7')}${C.when(true, 'Hace 30 min')}<p class="note" style="margin-top:-8px">Se guarda a las 12:40.</p><div class="btn1">Guardar comida</div></div>` +
+    C.ann('UX-95: atajos de hora, sin abrir el selector de fecha', 330, 120)
+
+  document.getElementById('frames').innerHTML = [
+    C.frame(today, '<b>Hoy</b>El control Unidades/Gramos ocupa un renglón entero por alimento; para guardar hay que bajar y buscar "Me apliqué" y el botón.'),
+    C.frame(proposal, '<b>Propuesta</b>El título corto, el modo dentro del campo, la última cantidad como un botón, los recientes a mano y un panel fijo abajo con los valores de la lapicera y "Guardar comida", que dice lo que se va a guardar como aplicado ("· 6,93 unidades" mientras no se toca nada; "· 7 unidades" al tocar el 7). "Otro" abre el campo para tipear.'),
+    C.frame(when, '<b>¿Cuándo?, con atajos</b>Cuatro botones en lugar de "Cambiar": Ahora, Hace 15 min, Hace 30 min y Otra hora (abre el selector de hoy). Debajo, la hora que se va a guardar, para que no haya dudas. Sirve igual para la insulina sola y la comida sin contar.'),
+  ].join('')
+</script>
+</body>
+</html>

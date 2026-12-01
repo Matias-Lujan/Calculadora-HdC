@@ -1,42 +1,34 @@
-import { useId } from 'react'
-import { press } from '../../../components/styles.ts'
 import type { Food } from '../../../lib/foods.ts'
+import { lastQuantityText, type RecentFood } from '../recentMeals.ts'
+import { PickRow } from './PickRow.tsx'
 
 type Props = {
-  foods: Food[]
+  foods: RecentFood[]
   onPick: (food: Food) => void
 }
 
 /**
- * "Recientes" (spec §6.6, UX-08): a chip per food, to add it with one tap,
- * as if it were picked in the search. Nothing if there are none.
+ * The foods of always (spec §6.6, M17), while nothing is written in the
+ * search: a row per food, with how much of it was eaten the last time, to
+ * add it with one tap, as if it were picked in the search. Nothing if there
+ * are none.
  */
 export function RecentFoods({ foods, onPick }: Props) {
-  const titleId = useId()
   if (foods.length === 0) return null
   return (
-    <section className="flex flex-col gap-2" aria-labelledby={titleId}>
-      <h2 id={titleId} className="text-sm font-medium text-ink-soft">
-        Recientes
-      </h2>
-      {/* Lighter than the other chips (UX-65): 15 px, medium weight and
-          40 px seen, inside a 44 px tap area (the 2 px above and below are
-          the button, not the chip), so 4 px between rows look like 8. */}
-      <ul className="flex flex-wrap gap-x-2 gap-y-1">
-        {foods.map((food) => (
-          <li key={food.id} className="max-w-full">
-            <button
-              type="button"
-              className={`flex min-h-11 max-w-full items-center ${press}`}
-              onClick={() => onPick(food)}
-            >
-              <span className="flex h-10 max-w-full items-center rounded-full border-[1.5px] border-line-strong bg-surface px-4 text-sm font-medium text-ink">
-                <span className="truncate">{food.name}</span>
-              </span>
-            </button>
+    <ul aria-label="Alimentos recientes" className="flex flex-col">
+      {foods.map((recent) => {
+        const last = lastQuantityText(recent)
+        return (
+          <li key={recent.food.id}>
+            <PickRow
+              food={recent.food}
+              detail={last === null ? 'Propio' : `Propio · última vez: ${last}`}
+              onPick={() => onPick(recent.food)}
+            />
           </li>
-        ))}
-      </ul>
-    </section>
+        )
+      })}
+    </ul>
   )
 }

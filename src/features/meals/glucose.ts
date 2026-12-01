@@ -7,7 +7,7 @@ import {
   VERY_HIGH_MGDL,
   type ChartPeriod,
 } from './glucoseChart.ts'
-import type { GlucoseReading } from './types.ts'
+import type { GlucoseReading, MealMark } from './types.ts'
 
 // The texts of the glucose of the sensor (spec §6.9): the card of Hoy and
 // the row of Comida. The reading is only shown: it never goes into the
@@ -108,37 +108,6 @@ export function glucoseAgoSpoken(minutes: number): string {
   if (minutes === 1) return 'hace 1 minuto'
   if (minutes < 60) return `hace ${minutes} minutos`
   return 'hace más de una hora'
-}
-
-// The row of the glucose on top of Comida (UX-55): short texts, the long
-// ones of §6.9 stay on Hoy.
-
-export const GLUCOSE_ROW_NO_READING_TEXT =
-  'Glucosa: el sensor no tiene lecturas por ahora.'
-
-export const GLUCOSE_ROW_ERROR_TEXT = 'Glucosa: no se pudo leer.'
-
-/**
- * What VoiceOver says of the row with a reading: "Glucosa del sensor: 135
- * mg/dL, estable, hace 3 minutos. No cambia la dosis. Ver el gráfico." An
- * old one, without the trend and with "puede no ser la actual".
- */
-export function glucoseRowLabel(reading: GlucoseReading, now: number): string {
-  const minutes = minutesSince(reading.measured_at, now)
-  const stale = isStaleReading(minutes)
-  const parts = [`${reading.mgdl} mg/dL`]
-  if (!stale && reading.trend !== null) parts.push(trendLabel(reading.trend))
-  parts.push(glucoseAgoSpoken(minutes))
-  if (stale) parts.push(GLUCOSE_STALE_TEXT)
-  return `Glucosa del sensor: ${parts.join(', ')}. No cambia la dosis.`
-}
-
-/**
- * What VoiceOver says of the row with one of its messages:
- * "Glucosa del sensor: no se pudo leer. Ver el gráfico."
- */
-export function glucoseRowMessageLabel(message: string): string {
-  return `Glucosa del sensor: ${message.replace(/^Glucosa: /, '')}`
 }
 
 const TREND_LABELS: Record<NonNullable<GlucoseReading['trend']>, string> = {
@@ -262,6 +231,13 @@ export const MEAL_GLUCOSE_TITLE = 'Glucosa antes y después'
 export const MEAL_GLUCOSE_INFO =
   'Las lecturas de tu sensor desde 1 hora antes hasta 4 horas después de esta comida. Se guardan con la comida.'
 
+/** The ⓘ of the section for insulin alone (M17, #150). */
+export const INSULIN_GLUCOSE_INFO =
+  'Las lecturas de tu sensor desde 1 hora antes hasta 4 horas después de esta dosis.'
+
+export const INSULIN_GLUCOSE_EMPTY_TEXT =
+  'No hay lecturas guardadas de esta dosis.'
+
 export const MEAL_GLUCOSE_EMPTY_TEXT =
   'No hay lecturas guardadas de esta comida.'
 
@@ -302,9 +278,19 @@ export function mealMarkText(time: number, foods: string): string {
   return `${clockText(time)} · ${foods}`
 }
 
-/** What VoiceOver says of a mark: "Comida de las 13:05: Milanesa, puré. Abrir." */
-export function mealMarkLabel(time: number, foods: string): string {
-  return `Comida de las ${clockText(time)}: ${foods}. Abrir.`
+/**
+ * What VoiceOver says of a mark: "Comida de las 13:05: Milanesa, puré.
+ * Abrir."; for insulin alone (M17), "A las 13:05: Insulina, 4 unidades.
+ * Abrir." (`name` is mealMarkName).
+ */
+export function mealMarkLabel(
+  time: number,
+  name: string,
+  kind: MealMark['kind'] = 'counted',
+): string {
+  return kind === 'insulin_only'
+    ? `A las ${clockText(time)}: ${name}. Abrir.`
+    : `Comida de las ${clockText(time)}: ${name}. Abrir.`
 }
 
 /** What VoiceOver says of a mark of several meals: "2 comidas: 13:05 y 13:25. Elegir una." */

@@ -18,7 +18,7 @@ import {
   type CreateMealPayload,
   type MealToSave,
   type MealsPage,
-  type NewMealRecord,
+  type RecordToSave,
   type NewTableFood,
   type RecentMeal,
   type ReferenceFood,
@@ -81,11 +81,13 @@ export async function findOrCreateTableFood(
 }
 
 /**
- * Saves a meal and its items, and returns the id of the meal.
+ * Saves a record and returns its id. A record of another kind than a
+ * counted meal (insulin only, or eaten without counting, spec §6.6) has no
+ * items: it goes straight to create_meal, with an empty list.
  *
- * First, each reference table food of the meal (one per code, in order) is
- * resolved to its copy in the catalog, with findOrCreateTableFood. If one
- * fails, its error is thrown and the meal is not saved; the copies already
+ * For a counted meal, first, each reference table food of the meal (one per
+ * code, in order) is resolved to its copy in the catalog, with
+ * findOrCreateTableFood. If one fails, its error is thrown and the meal is not saved; the copies already
  * created stay, and a retry finds them (spec §14 #51).
  *
  * Then the meal and all its items are saved in a single call to the
@@ -96,9 +98,16 @@ export async function findOrCreateTableFood(
  * function inserts nothing and returns the id of that meal.
  */
 export async function createMeal(
-  record: NewMealRecord,
+  record: RecordToSave,
   clientKey: string,
 ): Promise<string> {
+  if ('kind' in record) {
+    // Without food: no items and nothing to resolve.
+    return callCreateMeal({
+      meal: { ...record, client_key: clientKey },
+      items: [],
+    })
+  }
   const copies = new Map<string, string>()
   for (const { food } of record.items) {
     if ('copy' in food && !copies.has(food.copy.reference_code)) {
@@ -109,7 +118,7 @@ export async function createMeal(
     }
   }
   const payload: CreateMealPayload = {
-    meal: { ...record.meal, client_key: clientKey },
+    meal: { ...record.meal, kind: 'counted', client_key: clientKey },
     items: record.items.map(({ food, ...row }) => {
       const foodId =
         'id' in food ? food.id : copies.get(food.copy.reference_code)
@@ -117,16 +126,24 @@ export async function createMeal(
       return { ...row, food_id: foodId }
     }),
   }
+  return callCreateMeal(payload)
+}
 
+/** One call to create_meal; returns the id of the meal. */
+async function callCreateMeal(payload: CreateMealPayload): Promise<string> {
   const { data, error } = await supabase.rpc('create_meal', { payload })
   if (error) throw error
   return z.guid().parse(data as unknown)
 }
 
-// The history (spec §6.7, §14 #47). Deleted meals (deleted_at) never show,
-// and neither do meals without items (left in dev by failed saves before
-// create_meal, #46): the `meal_items!inner` embed keeps only meals with at
-// least one item.
+// The history (spec §6.7, §14 #47): records of every kind (M17, #145).
+// Deleted ones (deleted_at) never show, and neither do counted meals without
+// items (left in dev by failed saves before create_meal, #46): the filter
+// keeps a counted meal only with at least one item (null filtering on the
+// embed), on the server, so the pages of the list keep their size.
+
+/** Keeps every record but a counted meal without items. */
+const WITH_ITEMS_IF_COUNTED = 'kind.neq.counted,meal_items.not.is.null'
 
 /** Meals per page of the history list. */
 export const MEALS_PAGE_SIZE = 50
@@ -141,9 +158,10 @@ export async function fetchMealsPage(offset: number): Promise<MealsPage> {
   const { data, error } = await supabase
     .from('meals')
     .select(
-      'id, eaten_at, total_carbs_g, calculated_dose_units, applied_dose_units, meal_items!inner(position, food_name)',
+      'id, eaten_at, kind, notes, total_carbs_g, calculated_dose_units, applied_dose_units, meal_items(position, food_name)',
     )
     .is('deleted_at', null)
+    .or(WITH_ITEMS_IF_COUNTED)
     .order('eaten_at', { ascending: false })
     .order('created_at', { ascending: false })
     .range(offset, offset + MEALS_PAGE_SIZE)
@@ -159,7 +177,7 @@ export async function fetchMealsPage(offset: number): Promise<MealsPage> {
 /**
  * A saved meal with its items in order, from the values stored in the
  * record (never the catalog). Returns null when it does not exist, is
- * deleted, is another user's or has no items. An id that is not a UUID
+ * deleted, is another user's or is a counted meal without items. An id that is not a UUID
  * would make Postgres fail (22P02), so it is answered as "not found"
  * without querying (like fetchFood).
  */
@@ -168,10 +186,11 @@ export async function fetchMeal(id: string): Promise<SavedMeal | null> {
   const { data, error } = await supabase
     .from('meals')
     .select(
-      'id, eaten_at, carb_ratio_g_per_unit, total_carbs_g, calculated_dose_units, applied_dose_units, meal_items!inner(position, food_id, food_name, food_brand, food_state, quantity_mode, units, unit_weight_g, grams, carbs_per_100g, cooking_factor, effective_carbs_per_100g, carbs_g)',
+      'id, eaten_at, kind, notes, carb_ratio_g_per_unit, total_carbs_g, calculated_dose_units, applied_dose_units, meal_items(position, food_id, food_name, food_brand, food_state, quantity_mode, units, unit_weight_g, grams, carbs_per_100g, cooking_factor, effective_carbs_per_100g, carbs_g)',
     )
     .eq('id', id)
     .is('deleted_at', null)
+    .or(WITH_ITEMS_IF_COUNTED)
     .order('position', { referencedTable: 'meal_items' })
     .maybeSingle()
   if (error) throw error
@@ -203,7 +222,7 @@ export const RECENT_MEALS_LIMIT = 30
 /**
  * The last meals, for the shortcuts of an empty Inicio (spec §6.6): the
  * RECENT_MEALS_LIMIT most recent ones by eaten_at (like the history: not
- * deleted, with at least one item), each with what "Recientes", "A esta
+ * deleted, with at least one item: only counted meals have items), each with what "Recientes", "A esta
  * hora comiste" and "Repetir" need. The items come in any order.
  */
 export async function fetchRecentMeals(): Promise<RecentMeal[]> {
@@ -333,21 +352,29 @@ export async function fetchMealGlucose(
 }
 
 /**
- * The meals (not deleted, with items) eaten from `from` on and, if `to` is
- * given, up to it (both included), oldest first, for the marks of a glucose
- * chart (spec §6.10, UX-57): the time, the id and the names of the foods,
- * never carbs nor doses (#102). The items come in any order.
+ * The records (not deleted) eaten from `from` on and, if `to` is given, up
+ * to it (both included), oldest first, for the marks of a glucose chart
+ * (spec §6.10, UX-57), of every kind (M17, #145): the time, the id and what
+ * names each one (the names of the foods, the dose of insulin alone, the
+ * description of a meal not counted), never carbs (#102). A counted meal
+ * without items (it should not exist, #46) is dropped. The items come in
+ * any order.
  */
 async function fetchMealMarks(from: string, to?: string): Promise<MealMark[]> {
   let query = supabase
     .from('meals')
-    .select('id, eaten_at, meal_items!inner(position, food_name)')
+    .select(
+      'id, eaten_at, kind, notes, applied_dose_units, meal_items(position, food_name)',
+    )
     .is('deleted_at', null)
     .gte('eaten_at', from)
   if (to !== undefined) query = query.lte('eaten_at', to)
   const { data, error } = await query.order('eaten_at', { ascending: true })
   if (error) throw error
-  return z.array(mealMarkSchema).parse(data as unknown)
+  return z
+    .array(mealMarkSchema)
+    .parse(data as unknown)
+    .filter((mark) => mark.kind !== 'counted' || mark.meal_items.length > 0)
 }
 
 /** The meals of the last 24 hours, for the marks of the chart (spec §6.10). */

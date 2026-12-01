@@ -1,10 +1,7 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useLocation, useNavigate } from 'react-router'
-import { PhotoPickerButton } from '../../../components/PhotoPickerButton.tsx'
 import { revealAndFocus } from '../../../components/focusProblem.ts'
-import { APP_NAV_ID } from '../../../components/AppLayout.tsx'
-import { pageTitle } from '../../../components/styles.ts'
 import {
   calculateMeal,
   parseNonNegativeUserNumber,
@@ -17,18 +14,16 @@ import {
   type MealProblem,
 } from '../../../lib/errors.ts'
 import type { Food } from '../../../lib/foods.ts'
-import { holdLabelPhoto } from '../../../lib/labelPhotoHandoff.ts'
 import {
   clearMealDraft,
   readMealDraft,
   writeMealDraft,
 } from '../../../lib/mealDraftStorage.ts'
-import { FROM_MEAL_STATE, foodToAddToMeal } from '../../../lib/mealHandoff.ts'
+import { foodToAddToMeal } from '../../../lib/mealHandoff.ts'
 import type { Settings } from '../../../lib/settings.ts'
-import { eatenAtFromInput } from '../eatenAt.ts'
 import { FOOD_SEARCH_STATE, isFoodSearchState } from '../foodSearchState.ts'
 import { mealCopyRequest } from '../mealCopy.ts'
-import { recentFoods, suggestedMeals } from '../recentMeals.ts'
+import { recentFoods } from '../recentMeals.ts'
 import {
   appliedDose,
   doseWarning,
@@ -36,23 +31,30 @@ import {
   firstMealProblem,
   newItemDraft,
   quantityError,
+  appliedDoseWarning,
   removeItem,
   restoreItem,
   saveWarnings,
   toDoseSettings,
   toMealItemInput,
   toNewMealRecord,
+  toUncountedRecord,
+  uncountedDose,
   type RemovedItem,
+  type UncountedDraft,
 } from '../mealDraft.ts'
 import { useCreateMeal, useOtherMealSave } from '../queries.ts'
-import { savedNoticeState, type SavedNotice } from '../savedNotice.ts'
+import {
+  savedNoticeOf,
+  savedNoticeState,
+  type SavedNotice,
+} from '../savedNotice.ts'
 import {
   copiedMealForm,
   initialMealForm,
   mealChanged,
   newClientKey,
   parseStoredMealDraft,
-  type InitialMealForm,
   type KeyedMeal,
   type StoredMealDraft,
 } from '../storedDraft.ts'
@@ -63,17 +65,22 @@ import type {
   RecentMeal,
   ReferenceFood,
 } from '../types.ts'
-import { DoseDisplay } from './DoseDisplay.tsx'
 import { FOOD_SEARCH_INPUT_ID, FoodSearchSheet } from './FoodSearchSheet.tsx'
+import { MEAL_SHEET_TITLE_ID, mealSheetTitle } from './MealSheet.tsx'
 import { AddFoodSection } from './mealForm/AddFoodSection.tsx'
 import { AppliedDoseField } from './mealForm/AppliedDoseField.tsx'
 import { CorrectionNotice } from './mealForm/CorrectionNotice.tsx'
-import { EatenAtField } from './mealForm/EatenAtField.tsx'
 import { MealItemList } from './mealForm/MealItemList.tsx'
 import { MealNotices } from './mealForm/MealNotices.tsx'
 import { SaveSection } from './mealForm/SaveSection.tsx'
 import {
+  UNCOUNTED_SWITCH_ID,
+  UncountedSection,
+} from './mealForm/UncountedSection.tsx'
+import { UncountedSwitch } from './mealForm/UncountedSwitch.tsx'
+import {
   ADD_FOOD_BUTTON_ID,
+  APPLIED_DOSE_ID,
   COPY_NOTICE_ID,
   CORRECTION_NOTICE_ID,
   SEARCH_FIELD_ID,
@@ -87,27 +94,27 @@ type Props = {
   referenceFoods: ReferenceFood[]
   settings: Settings
   /**
-   * The last meals, for the shortcuts of an empty Comida; undefined while
+   * The last meals, for the recent foods of the search; undefined while
    * they load (or if they could not be read): then they are not shown.
    */
   recentMeals: RecentMeal[] | undefined
   /**
-   * The row of the glucose (UX-55), on top of everything, with or without
-   * foods. Not fixed: scrolling, it goes away and the dose display stays
-   * alone.
+   * Closes the sheet of the meal (M17): "Cancelar" of the search, with the
+   * meal still without foods.
    */
-  glucose: ReactNode
+  onClose: () => void
 }
 
-/** The title of Comida without foods (UX-23); with them, "Nueva comida". */
-export const EMPTY_MEAL_TITLE = '¿Qué vas a comer?'
+/** The title of the sheet of the meal (M17); "Corregir comida" correcting. */
+export const MEAL_TITLE = 'Comida'
 
 // How long "Quitaste {nombre}." and its "Deshacer" stay (spec §6.6).
 const UNDO_MS = 5000
 
 /**
- * The meal being entered (spec §6.6): the dose display, the items, the live
- * breakdown (§8.3), the applied dose, the date and time, and saving. The
+ * The meal being entered (spec §6.6): the items with the carbs of each
+ * (§8.3), "Insulina" (the calculated dose, which can be changed) and
+ * saving, with the time of the moment it is saved (M17). The
  * calculation is derived in the render from the form state, with
  * calculateMeal (CLAUDE.md: no react-query for the dose).
  */
@@ -116,7 +123,7 @@ export function MealForm({
   referenceFoods,
   settings,
   recentMeals,
-  glucose,
+  onClose,
 }: Props) {
   const tableFoods = useMemo(
     () => referenceFoods.map(tableFoodAsMealFood),
@@ -135,8 +142,8 @@ export function MealForm({
       ? copiedMealForm(stored, copy, foods)
       : initialMealForm(stored, foodToAddToMeal(location.state))
   })
-  // "Hoy" and "Ayer", and "A esta hora comiste", are worked out when Comida
-  // opens (like the history).
+  // "Hoy" and "Ayer" of the notices are worked out when Comida opens (like
+  // the history).
   const [now] = useState(() => new Date())
   const [items, setItems] = useState<MealItemDraft[]>(initial.items)
   // The quantity error each item shows: the one found on its last blur or
@@ -153,11 +160,11 @@ export function MealForm({
   )
   const [appliedDoseShownError, setAppliedDoseShownError] =
     useState<NonNegativeNumberError | null>(null)
-  // null: "Ahora", the moment "Guardar" is tapped.
+  // null: the moment "Guardar" is tapped. The time is not on screen (M17):
+  // only a correction keeps the one of the corrected meal (spec §6.7).
   const [eatenAtText, setEatenAtText] = useState<string | null>(
     initial.eatenAtText,
   )
-  const [eatenAtShownError, setEatenAtShownError] = useState(false)
   // The warnings confirmation is open (spec §8.5). It takes the place of
   // "Guardar": the focus goes to "Revisar" when it opens (Confirmation) and
   // back to "Guardar" when "Revisar" closes it.
@@ -181,13 +188,26 @@ export function MealForm({
   // saving it) makes it another meal, with a new key, adjusted in the
   // render: a retry after editing must not get the meal saved before the
   // edit (spec §14 #85).
+  // "Hidratos desconocidos" on (M17): a meal without foods, not counted,
+  // with what was typed; null for a meal with foods.
+  const [uncounted, setUncounted] = useState<UncountedDraft | null>(
+    initial.uncounted,
+  )
+  const [uncountedShownError, setUncountedShownError] =
+    useState<NonNegativeNumberError | null>(null)
   const [clientKey, setClientKey] = useState(initial.clientKey)
   const [keyedMeal, setKeyedMeal] = useState<KeyedMeal>({
     items,
     appliedDoseText,
     eatenAtText,
+    uncounted,
   })
-  const enteredNow: KeyedMeal = { items, appliedDoseText, eatenAtText }
+  const enteredNow: KeyedMeal = {
+    items,
+    appliedDoseText,
+    eatenAtText,
+    uncounted,
+  }
   if (mealChanged(keyedMeal, enteredNow)) {
     setKeyedMeal(enteredNow)
     setClientKey(newClientKey())
@@ -195,11 +215,18 @@ export function MealForm({
   // The notices of a saved meal just loaded ("Repetir" or "Corregir"),
   // until the next change.
   const [copyNotice, setCopyNotice] = useState(initial.copyNotice)
-  // The search over the whole screen (UX-08). It has its own entry in the
-  // browser history, so "atrás" closes it. It always starts closed: after a
-  // reload on that entry (or coming back to the app), the mark is removed.
-  const searchInHistory = isFoodSearchState(location.state)
-  const [searchOpen, setSearchOpen] = useState(false)
+  // The search in the place of the sheet (UX-08, M17). Opened from the sheet, it has
+  // its own entry in the browser history, so "atrás" closes it. "Buscar
+  // alimento" on Hoy opens the sheet with the search already open, in the
+  // entry of the sheet (M17): that one is not the search's, and its mark is
+  // removed when the form opens (also after a reload on an entry of the
+  // search).
+  const [openedOnKey] = useState(location.key)
+  const searchInHistory =
+    isFoodSearchState(location.state) && location.key !== openedOnKey
+  const [searchOpen, setSearchOpen] = useState(() =>
+    isFoodSearchState(location.state),
+  )
   // What opened the search, to give it the focus back when it closes.
   const searchOpenerRef = useRef(ADD_FOOD_BUTTON_ID)
   // What has the focus when the search closes: going back in the browser
@@ -267,15 +294,6 @@ export function MealForm({
     void navigate('/', { replace: true, state: savedNoticeState(saved) })
   }, [saved, navigate])
 
-  // While the search is open, the bar at the bottom is inert too (outside
-  // this component; aria-modal alone does not keep the keyboard out).
-  useEffect(() => {
-    if (!searchOpen) return
-    const bar = document.getElementById(APP_NAV_ID)
-    bar?.setAttribute('inert', '')
-    return () => bar?.removeAttribute('inert')
-  }, [searchOpen])
-
   // "Atrás" on the open search leaves its entry: the search closes, and what
   // got the focus (the quantity of a picked food, or what opened it) is
   // shown again, because going back restored the scroll of the entry.
@@ -322,11 +340,12 @@ export function MealForm({
     return () => window.clearTimeout(timer)
   }, [removed])
 
-  // Every change is kept while the app is open; a meal without items (also
-  // after saving it) is not kept. Only what the user entered: the
-  // calculation is derived again in the render.
+  // Every change is kept while the app is open; a meal without items and
+  // without "Hidratos desconocidos" (also after saving it) is not kept.
+  // Only what the user entered: the calculation is derived again in the
+  // render.
   useEffect(() => {
-    if (items.length === 0) {
+    if (items.length === 0 && uncounted === null) {
       clearMealDraft()
       return
     }
@@ -336,21 +355,16 @@ export function MealForm({
       eatenAtText,
       correcting,
       clientKey,
+      uncounted,
     }
     writeMealDraft(draft)
-  }, [items, appliedDoseText, eatenAtText, correcting, clientKey])
+  }, [items, appliedDoseText, eatenAtText, correcting, clientKey, uncounted])
 
-  // The save an earlier Comida started ended well: the same as after a save
-  // of this form. reset gives a new key, so this runs once.
+  // The save an earlier Comida started ended well (a counted meal or one
+  // not counted, the ones this form keeps): the same as after a save of
+  // this form. reset gives a new key, so this runs once.
   if (otherSave?.status === 'success') {
-    const { saved: other, result: otherResult } = otherSave
-    reset({
-      ...otherResult,
-      replaced: other.replaces,
-      eatenAt: other.record.meal.eaten_at,
-      totalCarbsG: other.record.meal.total_carbs_g,
-      appliedDoseUnits: other.record.meal.applied_dose_units,
-    })
+    reset(savedNoticeOf(otherSave.saved, otherSave.result))
   }
 
   const inputs = useMemo(() => items.map(toMealItemInput), [items])
@@ -386,7 +400,7 @@ export function MealForm({
     leaveSearchEntry(quantityId)
   }
 
-  // Opens the search over the whole screen, with the focus in its field
+  // Opens the search in the place of the sheet, with the focus in its field
   // inside the tap (iOS opens the keyboard only that way, #44), and adds its
   // entry to the browser history (without moving the page).
   function openSearch(openerId: string) {
@@ -403,8 +417,12 @@ export function MealForm({
   }
 
   // ✕ or Escape: closes without picking; the focus goes back to what opened
-  // it.
+  // it. With a meal still without foods, the whole sheet closes (M17).
   function closeSearch() {
+    if (items.length === 0) {
+      onClose()
+      return
+    }
     const opener = searchOpenerRef.current
     flushSync(() => setSearchOpen(false))
     document.getElementById(opener)?.focus()
@@ -418,45 +436,6 @@ export function MealForm({
     revealAfterBackRef.current = revealId
     leavingSearchRef.current = true
     void navigate(-1)
-  }
-
-  // "Repetir" on a meal of "A esta hora comiste": the same as from the
-  // detail (spec §6.6). Comida has no items here, so nothing is replaced.
-  function handleRepeat(meal: RecentMeal) {
-    const form = copiedMealForm(
-      { items, appliedDoseText, eatenAtText, correcting, clientKey },
-      {
-        mode: 'repeat',
-        mealId: meal.id,
-        eatenAt: meal.eaten_at,
-        appliedDoseUnits: null,
-        items: meal.meal_items,
-      },
-      foods,
-    )
-    loadForm(form)
-  }
-
-  // Loads a saved meal in the form, with its notices, which get the focus
-  // (the button that was tapped is gone).
-  function loadForm(form: InitialMealForm) {
-    flushSync(() => {
-      touch()
-      if (form.items.length > 0) {
-        setItems(form.items)
-        nextKey.current = form.nextKey
-        setRemoved(null)
-        setShownErrors({})
-        setAppliedDoseText(form.appliedDoseText)
-        setAppliedDoseShownError(null)
-        setEatenAtText(form.eatenAtText)
-        setEatenAtShownError(false)
-        setCorrecting(form.correcting)
-        setClientKey(form.clientKey)
-      }
-      setCopyNotice(form.copyNotice)
-    })
-    document.getElementById(COPY_NOTICE_ID)?.focus()
   }
 
   // "Cancelar la corrección": Comida empties, and the corrected meal is
@@ -524,8 +503,9 @@ export function MealForm({
     setAppliedDoseText(null)
     setAppliedDoseShownError(null)
     setEatenAtText(null)
-    setEatenAtShownError(false)
     setCorrecting(null)
+    setUncounted(null)
+    setUncountedShownError(null)
     // Right away (the change of the meal gives another one too, a render
     // later): the save of an earlier Comida must stop matching.
     setClientKey(newClientKey())
@@ -569,13 +549,7 @@ export function MealForm({
       { record, replaces, clientKey },
       {
         onSuccess: (savedMeal) =>
-          reset({
-            ...savedMeal,
-            replaced: replaces,
-            eatenAt: record.meal.eaten_at,
-            totalCarbsG: record.meal.total_carbs_g,
-            appliedDoseUnits: applied.value,
-          }),
+          reset(savedNoticeOf({ record, replaces, clientKey }, savedMeal)),
         onSettled: () => {
           savingRef.current = false
         },
@@ -606,9 +580,6 @@ export function MealForm({
           ? null
           : errorOf(parseNonNegativeUserNumber(appliedDoseText)),
       )
-      setEatenAtShownError(
-        eatenAtText !== null && eatenAtFromInput(eatenAtText) === null,
-      )
       setBlockedProblem(first?.problem ?? null)
     })
 
@@ -626,63 +597,116 @@ export function MealForm({
     save()
   }
 
+  // "Hidratos desconocidos" turned on in the search (M17): the search
+  // closes, inside the tap, and the focus goes to the switch, now on the
+  // sheet.
+  function turnOnUncounted() {
+    if (savingRef.current || otherSaving) return
+    flushSync(() => {
+      touch()
+      setRemoved(null)
+      setUncounted({ notesText: '', appliedDoseText: '' })
+      setUncountedShownError(null)
+      setSearchOpen(false)
+    })
+    document.getElementById(UNCOUNTED_SWITCH_ID)?.focus()
+    leaveSearchEntry(UNCOUNTED_SWITCH_ID)
+  }
+
+  // Turned off: back to the empty meal, with the search open. What was
+  // typed is dropped (the stored draft goes with it).
+  function turnOffUncounted() {
+    if (savingRef.current || otherSaving) return
+    flushSync(() => {
+      touch()
+      setUncounted(null)
+      setUncountedShownError(null)
+    })
+    openSearch(SEARCH_FIELD_ID)
+  }
+
+  // The dose of a meal not counted, if it has one, and its warning.
+  const uncountedUnits =
+    uncounted === null ? null : uncountedDose(uncounted.appliedDoseText)
+  const uncountedWarning = appliedDoseWarning(
+    uncountedUnits !== null && 'value' in uncountedUnits
+      ? uncountedUnits.value
+      : null,
+    settings,
+  )
+
+  function saveUncounted() {
+    if (savingRef.current || otherSaving || uncounted === null) return
+    const built = toUncountedRecord(uncounted, new Date())
+    if ('error' in built) return
+    const { record } = built
+    setConfirming(false)
+    savingRef.current = true
+    createMeal.mutate(
+      { record, replaces: null, clientKey },
+      {
+        onSuccess: (savedMeal) =>
+          reset(
+            savedNoticeOf({ record, replaces: null, clientKey }, savedMeal),
+          ),
+        onSettled: () => {
+          savingRef.current = false
+        },
+      },
+    )
+  }
+
+  function handleUncountedSave() {
+    if (savingRef.current || otherSaving || uncounted === null) return
+    const dose = uncountedDose(uncounted.appliedDoseText)
+    const error = 'error' in dose ? dose.error : null
+    flushSync(() => {
+      touch()
+      setUncountedShownError(error)
+      setBlockedProblem(error === null ? null : { code: 'APPLIED_DOSE', error })
+    })
+    if (error !== null) {
+      revealAndFocus(document.getElementById(APPLIED_DOSE_ID))
+      return
+    }
+    if (uncountedWarning !== null) {
+      setConfirming(true)
+      return
+    }
+    saveUncounted()
+  }
+
   function review() {
     flushSync(() => setConfirming(false))
     saveButtonRef.current?.focus()
   }
 
-  const warnings =
-    confirming && result.ok ? saveWarnings(items, result, settings) : []
+  const warnings = !confirming
+    ? []
+    : uncounted !== null
+      ? uncountedWarning === null
+        ? []
+        : [uncountedWarning]
+      : result.ok
+        ? saveWarnings(items, result, settings)
+        : []
   const liveDoseWarning = doseWarning(result, settings)
-  // The shortcuts of an empty Comida (UX-08, UX-09), from the last meals and
-  // today's catalog.
+  // The foods of always of the search (M17), from the last meals and today's
+  // catalog.
   const recents = useMemo(
     () => recentFoods(recentMeals ?? [], foods),
     [recentMeals, foods],
   )
-  const suggestions = useMemo(
-    () => (recentMeals === undefined ? null : suggestedMeals(recentMeals, now)),
-    [recentMeals, now],
-  )
-
-  // "Con foto" opens the camera or the gallery in the same tap (UX-16); the
-  // photo screen starts with the photo picked, comes back here after saving
-  // and the food is added to the meal (spec §6.1, §14 #61). While saving,
-  // the fieldset disables its input.
-  const photoButton = (
-    <PhotoPickerButton
-      label="Con foto"
-      accessibleName="Agregar con foto"
-      variant="secondary"
-      className="shrink-0"
-      onFile={(file) => {
-        if (savingRef.current || otherSaving) return
-        void navigate('/foods/label', {
-          state: { ...FROM_MEAL_STATE, ...holdLabelPhoto(file) },
-        })
-      }}
-    />
-  )
 
   return (
-    // What gets the focus scrolls into view below the dose display, which
-    // stays stuck to the top (WCAG 2.4.11): the display is at most about
-    // 13rem tall, plus 20 px of its band (8 over it and the 12 of the fade
-    // under it), and 5rem more leave the name of a food in grams (or the
-    // "1 alfajor = 50 g" hint of one in units) in sight.
     <>
-      {glucose}
-      <h1 className={pageTitle}>
-        {correcting !== null
-          ? 'Corregir comida'
-          : items.length === 0
-            ? EMPTY_MEAL_TITLE
-            : 'Nueva comida'}
+      <h1 id={MEAL_SHEET_TITLE_ID} className={mealSheetTitle}>
+        {correcting !== null ? 'Corregir comida' : MEAL_TITLE}
       </h1>
-      {/* While the search is open over the whole screen, the rest of the
+      {/* While the search is open over the sheet, the rest of the
           page is inert (the bar too, in an effect). */}
       <fieldset
-        className="flex min-w-0 flex-col gap-4 [&_:is(input,button,a,select)]:scroll-mt-[calc(18rem+20px+env(safe-area-inset-top))]"
+        className="flex min-w-0 flex-col gap-4"
         disabled={saving}
         inert={searchOpen}
       >
@@ -701,20 +725,38 @@ export function MealForm({
           now={now}
         />
 
-        {/* Without items there is no dose display: the search comes first. */}
-        {items.length > 0 && (
-          <DoseDisplay
-            result={result}
-            carbRatioGPerUnit={settings.carb_ratio_g_per_unit}
-            warning={
-              liveDoseWarning === null
-                ? null
-                : mealLiveWarningMessage(liveDoseWarning)
-            }
-          />
+        {uncounted !== null && (
+          <div className="flex flex-col gap-4">
+            <UncountedSection
+              draft={uncounted}
+              shownError={uncountedShownError}
+              warning={
+                uncountedWarning === null
+                  ? null
+                  : mealLiveWarningMessage(uncountedWarning)
+              }
+              onDraftChange={(draft) => {
+                touch()
+                setUncounted(draft)
+              }}
+              onShownErrorChange={setUncountedShownError}
+              onTurnOff={turnOffUncounted}
+            />
+            <SaveSection
+              warnings={warnings}
+              reviewButtonRef={reviewButtonRef}
+              saveButtonRef={saveButtonRef}
+              onReview={review}
+              onSaveAnyway={saveUncounted}
+              blockedProblem={blockedProblem}
+              saveFailed={createMeal.isError}
+              saving={saving}
+              onSave={handleUncountedSave}
+            />
+          </div>
         )}
 
-        {(items.length > 0 || removed !== null) && (
+        {uncounted === null && (items.length > 0 || removed !== null) && (
           <MealItemList
             items={items}
             inputs={inputs}
@@ -733,37 +775,31 @@ export function MealForm({
           />
         )}
 
-        <AddFoodSection
-          hasItems={items.length > 0}
-          photoButton={photoButton}
-          onOpenSearch={openSearch}
-          recents={recents}
-          suggestions={suggestions}
-          now={now}
-          onPick={handlePick}
-          onRepeat={handleRepeat}
-        />
+        {uncounted === null && (
+          <AddFoodSection
+            hasItems={items.length > 0}
+            onOpenSearch={openSearch}
+          />
+        )}
 
+        {/* The dose appears once (M17): in "Insulina", under the foods. */}
         {items.length > 0 && (
           <div className="flex flex-col gap-4">
             <AppliedDoseField
               text={appliedDoseText}
               shownError={appliedDoseShownError}
               result={result}
+              carbRatioGPerUnit={settings.carb_ratio_g_per_unit}
+              warning={
+                liveDoseWarning === null
+                  ? null
+                  : mealLiveWarningMessage(liveDoseWarning)
+              }
               onTextChange={(text) => {
                 touch()
                 setAppliedDoseText(text)
               }}
               onShownErrorChange={setAppliedDoseShownError}
-            />
-            <EatenAtField
-              text={eatenAtText}
-              shownError={eatenAtShownError}
-              onTextChange={(text) => {
-                touch()
-                setEatenAtText(text)
-              }}
-              onShownErrorChange={setEatenAtShownError}
             />
             <SaveSection
               warnings={warnings}
@@ -780,8 +816,7 @@ export function MealForm({
         )}
       </fieldset>
 
-      {/* Outside the fieldset: the margin that keeps what gets the focus
-        below the dose display does not apply over the whole screen. */}
+      {/* Outside the fieldset, which is inert while it is open. */}
       {searchOpen && (
         <FoodSearchSheet
           foods={foods}
@@ -789,7 +824,16 @@ export function MealForm({
           recents={recents}
           onPick={handlePick}
           onClose={closeSearch}
-        />
+        >
+          {/* Only for a meal still without foods (M17). */}
+          {items.length === 0 && (
+            <UncountedSwitch
+              checked={false}
+              withHint
+              onChange={turnOnUncounted}
+            />
+          )}
+        </FoodSearchSheet>
       )}
     </>
   )

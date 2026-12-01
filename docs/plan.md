@@ -4,7 +4,7 @@ Este documento lleva las **mejoras** de la app, después del MVP descrito en [sp
 
 Lo ya hecho (los criterios y las etapas del MVP, y las subsecciones de las mejoras terminadas) está en [historia.md](historia.md), que se lee solo cuando hace falta ese detalle. Este archivo se lee en cada sesión: tiene que quedar corto.
 
-**Estado: MVP terminado y publicado sobre `prod`; se trabaja por mejoras (tabla de abajo). M11 (repensar la app) en curso en `mejora-repensar-app`: las cinco tandas hechas y verificadas con capturas (la 1, en `prod`), más el gráfico como primera pantalla con el período "Día"; faltan probar en el iPhone las tandas 2 a 5 y eso último. M10 en `prod`; falta confirmar 24 h sin huecos. M9 es imprescindible antes de abrir el registro.** Última actualización: 2026-11-29.
+**Estado: MVP terminado y publicado sobre `prod`; se trabaja por mejoras (tabla de abajo). M11 (repensar la app) en curso en `mejora-repensar-app`: las cinco tandas hechas y verificadas con capturas (la 1, en `prod`), más el gráfico como primera pantalla con el período "Día"; faltan probar en el iPhone las tandas 2 a 5 y eso último. M17 (cargar fácil) en `mejora-carga-facil`: hecha y verificada con capturas; falta probarla en el iPhone y el PR. M10 en `prod`; falta confirmar 24 h sin huecos. M9 es imprescindible antes de abrir el registro.** Última actualización: 2026-12-01.
 
 ---
 
@@ -37,6 +37,7 @@ Desde el cierre de la etapa 7 la app está publicada sobre `prod`. Lo que sigue 
 | M14 | Replantear la UI entera de la app, con el criterio de diseño senior e innovador del `ux-designer` (varios conceptos por pantalla, con bocetos) | Pedido del usuario al rediseñar el encabezado de Hoy (2026-11-29) | Pendiente (para después de M11) |
 | M15 | Ordenar el código sin cambiar lo que hace la app: sacar los caminos sin uso de "volver a Hoy" y partir `GlucoseChart.tsx` y `MealForm.tsx` (más de 1100 líneas cada uno) | Pedido del usuario de achicar el código (2026-11-29) | ✅ PR #60 |
 | M16 | App más minimalista: la glucosa de Comida solo se lee (no abre el gráfico) y Hoy sin el ⓘ (#144) | Pedido del usuario con capturas del iPhone (2026-11-29) | Terminada (`mejora-minimalista`, PR abierto) |
+| M17 | Cargar todo fácil y rápido, desde el lugar del usuario: una comida, las unidades que se aplicó, solo la insulina sin comer, y una comida sin saber sus HC (comida comprada, sin pesar ni etiqueta) | Pedido del usuario (2026-11-29). Acordado: (1) un registro de solo insulina, con unidades y hora, sin alimentos; (2) "Comí" sin saber los HC: alcanza con anotar que comió y, si quiere, cuánto se aplicó; qué comió es opcional (sin foto, #145); la app no calcula dosis ni estima HC. Empieza con una revisión del `ux-designer` con bocetos | En curso (`mejora-carga-facil`) |
 
 ### M11 — Repensar la app
 
@@ -69,3 +70,50 @@ No incluye: alarmas, corrección por glucemia, insulina activa, informes ni pred
 - [ ] Lo elegido está implementado, verificado con capturas y probado en el iPhone.
 - [ ] Una comida guardada muestra su glucosa de antes y después, también pasadas las 24 h.
 - [ ] Spec y `docs/decisiones.md` al día.
+
+### M17 — Cargar todo fácil y rápido
+
+Rama: `mejora-carga-facil`. El alcance lo acordó el usuario el 2026-11-30, al elegir la versión del diseñador de la revisión 4 ("Cuarta vuelta: desde el gráfico"; boceto `docs/ux/bocetos/carga-v5-disenador.html`).
+
+**Objetivo**: que anotar sea rápido y sin vueltas. Una comida, solo la insulina o una comida de la que no se saben los hidratos se cargan desde el gráfico de Hoy, en una hoja, sin elegir antes qué tipo de registro es y sin nada que configurar.
+
+**Criterio para todo M17**: es una app en la que se confía, no una para configurar. Lo que no hace falta para anotar no está en pantalla. Los textos son serios e impersonales: "Insulina", "Hidratos desconocidos", "Descripción (opcional)"; nada en primera persona.
+
+Incluye:
+1. **Los datos** (ciclo completo, con planner): un registro puede no tener alimentos. Lo que se guarda depende de lo que se carga:
+   - con alimentos, una comida con sus HC y su dosis, como hoy;
+   - sin alimentos, solo la insulina;
+   - con "Hidratos desconocidos", una comida sin conteo, con descripción opcional y la insulina si se cargó. Sin foto: la foto es solo para la etiqueta de un alimento nuevo (usuario, 2026-11-30).
+
+   La app nunca estima HC ni calcula dosis sin alimentos. La migración tiene que ser compatible con la versión publicada (`CLAUDE.md`), con RLS, `rls-check` y tests. Va a `prod` antes de mergear. Cambia spec §6.6, §7.1, §7.2 y §8.5, y la decisión #58.
+
+   Avance: hechos el código, la migración `20261130034031_meal_kinds`, los tests y los casos de `rls-check` (#145). Aplicada en `dev` y en `prod` (2026-11-30), con `database.types.ts` regenerado y `rls-check` en `dev`. Las lecturas no cambian hasta los puntos 2 y 3.
+2. **La carga desde Hoy** (implementer y reviewer):
+   - Abajo del gráfico, "Buscar alimento" y un botón "Insulina". Los dos abren una hoja sobre el gráfico, y sale la pestaña Comida.
+   - Al tocar el buscador aparecen los alimentos de siempre, con la cantidad de la última vez. La búsqueda trae los alimentos propios y la tabla juntos.
+   - Un alimento conocido se toca y se le ponen los gramos, sin error antes de tipear.
+   - Un alimento nuevo se carga con la foto de la etiqueta o a mano, como hoy, incluido cuánto rinde si se cocina.
+   - La dosis calculada aparece una sola vez, como valor inicial del campo Insulina. Si se cambia, se ve la calculada debajo.
+   - "Hidratos desconocidos" es una opción aparte, no un alimento de la lista.
+   - La hora es siempre la del momento de guardar: no hay "¿Cuándo?". Al guardar, la hoja se cierra y queda la marca en el gráfico.
+   - Si se cierra a medio cargar, se retoma donde quedó.
+
+   Avance: hecho (#146 a #149), revisado por el reviewer (su hallazgo, la comparación con la alerta de dosis fuera de `src/domain/`, arreglado). Las marcas de solo insulina y sin conteo abren un detalle que todavía no los lee (punto 3). Verificado con capturas (punto 4); falta probarlo en el iPhone, sobre todo el "atrás" y el teclado al abrir la hoja.
+3. **Historial y detalle**: muestran la insulina sola y la comida sin conteo con palabras claras (implementer).
+
+   Avance: hecho (#150): la lista y el detalle leen los tres tipos (los recientes de la hoja siguen solo con comidas contadas), con sus textos por tipo y sin "Repetir" ni "Corregir" fuera de las contadas. Estados nuevos en `scripts/ux-screens/`: `insulina-detalle` y `sin-conteo-detalle` (y "Ayer" con los tres tipos en `historial-hoy-ayer`), con un registro de cada tipo que el script agrega ayer. Revisado por el reviewer sin hallazgos y probado en `dev`.
+4. **Verificación**: el `ux-designer`, con capturas de antes y después, y el usuario, en el iPhone.
+
+   Avance: verificado con capturas (`docs/ux/revision-4.md`, "Verificación de M17"): los puntos 2 y 3 cumplidos, con tres arreglos elegidos por el usuario y hechos (UX-103 a UX-105, #151; UX-106 descartado). Falta probarlo en el iPhone con la lista de esa nota (sobre todo el "atrás" y el teclado al abrir la hoja); después, el PR.
+
+Las decisiones que cambian (además de #58, las de Comida que la hoja reemplaza: #66, #71, #74, #75, #124, #129 y UX-63) se registran al implementar.
+
+No incluye: elegir o corregir la hora de un registro, estimar HC por tamaño de plato, ni los conceptos descartados de la revisión 4.
+
+Terminada cuando:
+- [x] El usuario eligió el diseño (revisión 4, 2026-11-30).
+- [x] Un registro sin alimentos (solo insulina, o comida sin conteo) se guarda en `dev` y en `prod`, sin romper la versión publicada, con `rls-check` y tests al día.
+- [x] Los tres casos se cargan desde Hoy como en el boceto, sin la pestaña Comida (falta verlo en el iPhone).
+- [x] Historial y detalle muestran los tres tipos (falta verlo en `dev` y en el iPhone).
+- [ ] Verificado con capturas y probado en el iPhone (capturas hechas, 2026-12-01; falta el iPhone).
+- [x] Spec y `docs/decisiones.md` al día.

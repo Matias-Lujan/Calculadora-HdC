@@ -1,7 +1,9 @@
 import type { MealProblem } from '../../../../lib/errors.ts'
 
 export const APPLIED_DOSE_ID = 'meal-applied-dose'
-export const EATEN_AT_ID = 'meal-eaten-at'
+// The group of "Insulina", with the line of the calculated dose: where a
+// problem of the meal itself (the total or the dose) takes the user.
+export const APPLIED_DOSE_GROUP_ID = 'meal-applied-dose-group'
 // What opens the search: "+ Agregar alimento" (with items) and the search
 // field of an empty Comida. The focus goes back to them when it closes, and
 // to them when no card is left after a removed one.
@@ -25,10 +27,12 @@ export function problemElementId(
     case 'APPLIED_DOSE':
       return APPLIED_DOSE_ID
     case 'EATEN_AT':
-      return EATEN_AT_ID
-    case 'MEAL':
-      // The total and the dose: the dose display, always in sight.
+      // The time is not on screen (M17): it is the one of saving, or the
+      // one of the corrected meal.
       return null
+    case 'MEAL':
+      // The total and the dose: the line under "Insulina".
+      return APPLIED_DOSE_GROUP_ID
   }
 }
 

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carga · Concepto B: el botón Anotar (recomendado)</title>
+<script src="hoy-base.js"></script>
+<script src="carga-base.js"></script>
+</head>
+<body>
+<div class="intro">
+  <h1>Concepto B · El botón Anotar (recomendado)</h1>
+  <p>La pestaña Comida pasa a ser <b>Anotar</b>: un botón redondo, lleno del color de la app, el protagonista de la barra. Desde cualquier pantalla, un toque abre una hoja con las tres formas de anotar a la altura del pulgar: arriba, buscar o tocar un reciente (la comida contada); abajo, dos botones grandes, <b>Insulina sola</b> y <b>Comí sin contar</b>. Elegir un alimento lleva a la pantalla de la comida de siempre; los otros dos se completan en la misma hoja, sin cambiar de pantalla.</p>
+  <p>Con una comida a medio cargar, el botón lleva un punto y abre directo esa comida. Toques: comida contada, 5 (con las mejoras sueltas); insulina sola, 3 y el número; comí sin contar, 3. Historial y detalle: <a href="carga-historial.html">carga-historial.html</a>.</p>
+</div>
+<div class="frames" id="frames"></div>
+<script>
+  const hoy =
+    `<div class="scr" style="padding-top:62px"><div style="height:200px;border-radius:0 0 20px 20px;margin:-62px -16px 0;background:var(--glucose-level-in);padding:86px 16px 0;display:flex;justify-content:space-between"><span class="num" style="font-size:72px">124</span><span class="ib">${B.icon('gear')}</span></div>${B.chart(B.states.in.vals, { w: 370, h: 440, meals: false })}</div>`
+
+  const chooser =
+    hoy +
+    C.sheet(
+      `<div class="shead"><h2>Anotar</h2><span class="link">Cerrar</span></div>` +
+      C.search() +
+      `<p class="lbl" style="margin-bottom:-8px">Recientes</p>${C.chips(C.RECENT.slice(0, 4))}` +
+      `<p class="note" style="margin:-4px 0 -4px">Repetir: <span style="color:var(--accent);font-weight:600">ayer 13:05 · Arroz, Banana ›</span></p>` +
+      `<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px">` +
+      `<div class="card" style="height:96px;display:flex;flex-direction:column;justify-content:space-between;border-color:var(--line-strong)"><span style="color:var(--accent)">${B.icon('syringe', 24)}</span><b>Insulina sola</b></div>` +
+      `<div class="card" style="height:96px;display:flex;flex-direction:column;justify-content:space-between;border-color:var(--line-strong)"><span style="color:var(--accent)">${B.icon('bag', 24)}</span><b>Comí sin contar</b></div></div>`,
+      { top: 300 },
+    )
+
+  const insulin =
+    hoy +
+    C.sheet(
+      `<div class="shead"><span class="link">‹ Anotar</span><h2>Insulina sola</h2><span style="width:72px"></span></div>` +
+      `<div class="big"><span class="v">2</span><span class="caret"></span><span class="u">unidades</span></div>` +
+      C.when(true) +
+      `<div class="btn1">Guardar insulina</div>`,
+      { top: 54 },
+    ) +
+    C.keyboard()
+
+  const uncounted =
+    hoy +
+    C.sheet(
+      `<div class="shead"><span class="link">‹ Anotar</span><h2>Comí sin contar</h2><span style="width:72px"></span></div>` +
+      `<p class="note" style="margin-top:-8px">Sin los HC, la app no calcula la dosis.</p>` +
+      `<div class="field">${B.icon('bag', 20)}¿Qué comiste? (si querés)</div>` +
+      `<div class="row"><div class="btn2" style="flex:1">${B.icon('camera', 20)}Foto</div><div class="field" style="flex:1.3;justify-content:space-between"><span style="font-size:15px">Me apliqué</span><span style="font-size:15px">unidades</span></div></div>` +
+      C.when(true) +
+      `<div class="btn1">Guardar comida</div>`,
+      { top: 300 },
+    )
+
+  const meal =
+    `<div class="scr" style="gap:12px"><div class="row" style="justify-content:space-between"><h1 class="ptitle">Comida</h1><span class="link">Vaciar</span></div>${C.visor()}` +
+    C.item('Alfajor de chocolate', 'Dulcería Ejemplo', '1', 'unidades', '29,0 g de HC', { seg: 'inline' }) +
+    C.item('Arroz largo fino', 'Molinos Ejemplo', '250', 'g cocidos', '75,0 g de HC') + `</div>`
+
+  document.getElementById('frames').innerHTML = [
+    C.frame(hoy, '<b>1 · Hoy, con el botón Anotar</b>Anotar reemplaza a Comida en la barra: un círculo lleno, lo primero que encuentra el pulgar. El resto de la barra no cambia.', 'Hoy', { anotar: true }),
+    C.frame(chooser, '<b>2 · Un toque: la hoja de Anotar</b>Las tres formas a la vista, sin elegir un "tipo" con palabras raras. Arriba lo de siempre (buscar, foto, recientes, repetir); abajo, en la zona del pulgar, los dos botones nuevos. La hoja tapa el gráfico con una sombra: el color de la glucosa nunca queda al lado de una dosis.', 'Hoy', { anotar: true }),
+    C.frame(insulin, '<b>3 · Insulina sola</b>La hoja sube hasta arriba (tapa el encabezado de color) y abre el teclado. Tres toques en total: Anotar, Insulina sola, Guardar.', 'Hoy', { noTabs: true }),
+    C.frame(uncounted, '<b>4 · Comí sin contar</b>En la misma hoja, a media altura: qué comiste, la foto y cuánto te aplicaste, todo opcional y en un solo vistazo. Sin dosis calculada.', 'Hoy', { anotar: true }),
+    C.frame(meal, '<b>5 · Al elegir un alimento, la comida de siempre</b>Con el título corto "Comida" y el control de unidades dentro del campo (UX-94). Con una comida a medio cargar, Anotar lleva un punto y abre directo acá.', 'Anotar', { anotar: true, dot: true }),
+  ].join('')
+</script>
+</body>
+</html>

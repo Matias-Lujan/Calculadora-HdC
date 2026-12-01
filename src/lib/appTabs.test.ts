@@ -9,9 +9,13 @@ vi.mock('./supabase.ts', () => ({ supabase: {} }))
 describe('markedTab (UX-53)', () => {
   it('each tab marks itself', () => {
     expect(markedTab('/', null)).toBe('/')
-    expect(markedTab('/meal', null)).toBe('/meal')
     expect(markedTab('/history', null)).toBe('/history')
     expect(markedTab('/foods', null)).toBe('/foods')
+  })
+
+  it('the sheet of the meal opens over Hoy', () => {
+    expect(markedTab('/meal', null)).toBe('/')
+    expect(markedTab('/meal', { foodSearch: true })).toBe('/')
   })
 
   it('Configuración opens over Hoy', () => {

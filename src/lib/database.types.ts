@@ -237,44 +237,47 @@ export type Database = {
       meals: {
         Row: {
           applied_dose_units: number | null
-          calc_version: string
-          calculated_dose_units: number
-          carb_ratio_g_per_unit: number
+          calc_version: string | null
+          calculated_dose_units: number | null
+          carb_ratio_g_per_unit: number | null
           client_key: string | null
           created_at: string
           deleted_at: string | null
           eaten_at: string
           id: string
+          kind: string
           notes: string | null
-          total_carbs_g: number
+          total_carbs_g: number | null
           user_id: string
         }
         Insert: {
           applied_dose_units?: number | null
-          calc_version: string
-          calculated_dose_units: number
-          carb_ratio_g_per_unit: number
+          calc_version?: string | null
+          calculated_dose_units?: number | null
+          carb_ratio_g_per_unit?: number | null
           client_key?: string | null
           created_at?: string
           deleted_at?: string | null
           eaten_at: string
           id?: string
+          kind?: string
           notes?: string | null
-          total_carbs_g: number
+          total_carbs_g?: number | null
           user_id?: string
         }
         Update: {
           applied_dose_units?: number | null
-          calc_version?: string
-          calculated_dose_units?: number
-          carb_ratio_g_per_unit?: number
+          calc_version?: string | null
+          calculated_dose_units?: number | null
+          carb_ratio_g_per_unit?: number | null
           client_key?: string | null
           created_at?: string
           deleted_at?: string | null
           eaten_at?: string
           id?: string
+          kind?: string
           notes?: string | null
-          total_carbs_g?: number
+          total_carbs_g?: number | null
           user_id?: string
         }
         Relationships: []

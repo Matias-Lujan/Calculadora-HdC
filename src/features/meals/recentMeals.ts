@@ -1,4 +1,9 @@
-import { needsCookingFactor } from '../../domain/dose/index.ts'
+import {
+  foodUnitsWord,
+  formatGrams,
+  formatUserNumber,
+  needsCookingFactor,
+} from '../../domain/dose/index.ts'
 import type { Food } from '../../lib/foods.ts'
 import { secondOfDayAt } from './eatenAt.ts'
 import type { CopyableMealItem, RecentMeal } from './types.ts'
@@ -28,20 +33,27 @@ export function itemsInOrder(
   return items.toSorted((a, b) => a.position - b.position)
 }
 
+/** A food of "Recientes", with how much of it was eaten the last time. */
+export type RecentFood = {
+  food: Food
+  last: Pick<CopyableMealItem, 'quantity_mode' | 'units' | 'grams'>
+}
+
 /**
  * The last distinct foods used in the meals (`meals` most recent first; the
  * items of each in the order they were entered), as they are now in the
- * catalog (`foods`: the active ones). A food that is not there (archived or
- * gone) is left out, and so is one that cannot be picked (cooked, without
- * how much it yields, spec §6.4). At most RECENT_FOODS_MAX.
+ * catalog (`foods`: the active ones), each with its most recent item (the
+ * first one found). A food that is not there (archived or gone) is left
+ * out, and so is one that cannot be picked (cooked, without how much it
+ * yields, spec §6.4). At most RECENT_FOODS_MAX.
  */
 export function recentFoods(
   meals: readonly RecentMeal[],
   foods: readonly Food[],
-): Food[] {
+): RecentFood[] {
   const byId = new Map(foods.map((food) => [food.id, food]))
   const seen = new Set<string>()
-  const recent: Food[] = []
+  const recent: RecentFood[] = []
   for (const meal of meals) {
     for (const item of itemsInOrder(meal.meal_items)) {
       if (recent.length === RECENT_FOODS_MAX) return recent
@@ -50,10 +62,31 @@ export function recentFoods(
       const food = byId.get(item.food_id)
       if (food === undefined) continue
       if (needsCookingFactor(food.state, food.cooking_factor)) continue
-      recent.push(food)
+      recent.push({
+        food,
+        last: {
+          quantity_mode: item.quantity_mode,
+          units: item.units,
+          grams: item.grams,
+        },
+      })
     }
   }
   return recent
+}
+
+/**
+ * How much of a recent food was eaten the last time, as it was typed:
+ * "180 g", "180 g cocidos" (a food weighed cooked), "1 unidad",
+ * "2 unidades". null if an item in units has no units.
+ */
+export function lastQuantityText({ food, last }: RecentFood): string | null {
+  if (last.quantity_mode === 'units') {
+    if (last.units === null) return null
+    return `${formatUserNumber(last.units)} ${foodUnitsWord(last.units)}`
+  }
+  const grams = `${formatGrams(last.grams)} g`
+  return food.state === 'raw_cooked' ? `${grams} cocidos` : grams
 }
 
 /** The meals Inicio offers to repeat, and the title they go under. */

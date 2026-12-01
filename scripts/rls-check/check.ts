@@ -1128,6 +1128,243 @@ console.log('\ncreate_meal')
     .update({ client_key: crypto.randomUUID() })
     .eq('id', typeof first.data === 'string' ? first.data : '')
   check('meals: la clave no se puede cambiar', changeKey.error !== null)
+
+  // --- Kinds of record (M17): insulin only, and eaten without counting ---
+  const insulinOnly = {
+    meal: {
+      kind: 'insulin_only',
+      eaten_at: new Date().toISOString(),
+      applied_dose_units: 2,
+    },
+    items: [],
+  }
+  const uncounted = {
+    meal: {
+      kind: 'unknown_carbs',
+      eaten_at: new Date().toISOString(),
+      applied_dose_units: 3,
+      notes: 'rls-check empanadas',
+    },
+    items: [],
+  }
+  const kindColumns =
+    'user_id, kind, carb_ratio_g_per_unit, total_carbs_g, calculated_dose_units, applied_dose_units, calc_version, notes, meal_items(id)'
+  const readKind = (id: unknown) =>
+    a.supabase
+      .from('meals')
+      .select(kindColumns)
+      .eq('id', typeof id === 'string' ? id : '')
+      .maybeSingle()
+
+  const insulinSaved = await a.supabase.rpc('create_meal', {
+    payload: insulinOnly,
+  })
+  const insulinRow = await readKind(insulinSaved.data)
+  check(
+    'create_meal: A guarda solo insulina, sin valores del cálculo ni ítems',
+    insulinSaved.error === null &&
+      insulinRow.data?.user_id === a.id &&
+      insulinRow.data.kind === 'insulin_only' &&
+      insulinRow.data.carb_ratio_g_per_unit === null &&
+      insulinRow.data.total_carbs_g === null &&
+      insulinRow.data.calculated_dose_units === null &&
+      insulinRow.data.calc_version === null &&
+      insulinRow.data.notes === null &&
+      insulinRow.data.applied_dose_units === 2 &&
+      insulinRow.data.meal_items.length === 0,
+    insulinSaved.error?.message ?? JSON.stringify(insulinRow.data),
+  )
+
+  const uncountedSaved = await a.supabase.rpc('create_meal', {
+    payload: uncounted,
+  })
+  const uncountedRow = await readKind(uncountedSaved.data)
+  check(
+    'create_meal: A guarda algo comido sin contar, con descripción',
+    uncountedSaved.error === null &&
+      uncountedRow.data?.kind === 'unknown_carbs' &&
+      uncountedRow.data.notes === 'rls-check empanadas' &&
+      uncountedRow.data.applied_dose_units === 3 &&
+      uncountedRow.data.total_carbs_g === null &&
+      uncountedRow.data.calc_version === null &&
+      uncountedRow.data.meal_items.length === 0,
+    uncountedSaved.error?.message ?? JSON.stringify(uncountedRow.data),
+  )
+
+  const bare = await a.supabase.rpc('create_meal', {
+    payload: {
+      meal: { kind: 'unknown_carbs', eaten_at: new Date().toISOString() },
+      items: [],
+    },
+  })
+  const bareRow = await readKind(bare.data)
+  check(
+    'create_meal: acepta algo comido sin contar sin dosis ni descripción',
+    bare.error === null &&
+      bareRow.data?.applied_dose_units === null &&
+      bareRow.data.notes === null,
+    bare.error?.message,
+  )
+
+  // The published version sends no kind: it is a counted meal.
+  const withoutKind = await a.supabase.rpc('create_meal', {
+    payload: mealOf(foodA.id),
+  })
+  const withoutKindRow = await readKind(withoutKind.data)
+  check(
+    'create_meal: un payload sin tipo se guarda como comida contada',
+    withoutKind.error === null &&
+      withoutKindRow.data?.kind === 'counted' &&
+      withoutKindRow.data.meal_items.length === 1,
+    withoutKind.error?.message,
+  )
+
+  const counted = mealOf(foodA.id)
+  const [countedItem] = counted.items
+  if (countedItem === undefined) throw new Error('no item')
+  const beforeKinds = await countMeals(a)
+  const rejectedKinds: [string, unknown][] = [
+    [
+      'rechaza solo insulina sin dosis aplicada',
+      {
+        ...insulinOnly,
+        meal: { ...insulinOnly.meal, applied_dose_units: null },
+      },
+    ],
+    [
+      'rechaza solo insulina con dosis 0',
+      { ...insulinOnly, meal: { ...insulinOnly.meal, applied_dose_units: 0 } },
+    ],
+    [
+      'rechaza solo insulina con un ítem',
+      { ...insulinOnly, items: [countedItem] },
+    ],
+    [
+      'rechaza solo insulina con total de HC',
+      { ...insulinOnly, meal: { ...insulinOnly.meal, total_carbs_g: 0 } },
+    ],
+    [
+      'rechaza solo insulina con descripción',
+      { ...insulinOnly, meal: { ...insulinOnly.meal, notes: 'x' } },
+    ],
+    [
+      'rechaza algo comido sin contar con un ítem',
+      { ...uncounted, items: [countedItem] },
+    ],
+    [
+      'rechaza algo comido sin contar con ratio, total y dosis',
+      {
+        ...uncounted,
+        meal: {
+          ...uncounted.meal,
+          carb_ratio_g_per_unit: 15,
+          total_carbs_g: 75,
+          calculated_dose_units: 5,
+        },
+      },
+    ],
+    [
+      'rechaza algo comido sin contar con descripción vacía',
+      { ...uncounted, meal: { ...uncounted.meal, notes: '' } },
+    ],
+    [
+      'rechaza algo comido sin contar con descripción de 501 caracteres',
+      { ...uncounted, meal: { ...uncounted.meal, notes: 'x'.repeat(501) } },
+    ],
+    [
+      'rechaza algo comido sin contar con dosis negativa',
+      { ...uncounted, meal: { ...uncounted.meal, applied_dose_units: -1 } },
+    ],
+    [
+      'rechaza una comida contada sin tipo y sin ítems',
+      { meal: { ...counted.meal }, items: [] },
+    ],
+    [
+      'rechaza una comida contada con tipo y sin ítems',
+      { meal: { ...counted.meal, kind: 'counted' }, items: [] },
+    ],
+    [
+      'rechaza un tipo desconocido',
+      // Without items or calculation values, so only the kind CHECK rejects it.
+      { ...insulinOnly, meal: { ...insulinOnly.meal, kind: 'other' } },
+    ],
+  ]
+  for (const [description, payload] of rejectedKinds) {
+    const { error } = await a.supabase.rpc('create_meal', { payload })
+    check(`create_meal: ${description}`, error !== null)
+  }
+  const direct = await a.supabase.from('meals').insert({
+    kind: 'insulin_only',
+    eaten_at: new Date().toISOString(),
+    applied_dose_units: 2,
+    total_carbs_g: 10,
+  })
+  check(
+    'meals: rechaza un insert directo de solo insulina con total de HC',
+    direct.error !== null,
+  )
+  check(
+    'create_meal: las llamadas rechazadas de otros tipos no dejaron registros',
+    (await countMeals(a)) === beforeKinds,
+  )
+
+  const insulinNullItems = await a.supabase.rpc('create_meal', {
+    payload: { meal: insulinOnly.meal, items: null },
+  })
+  check(
+    'create_meal: acepta solo insulina con items null',
+    insulinNullItems.error === null,
+    insulinNullItems.error?.message,
+  )
+
+  const insulinKey = crypto.randomUUID()
+  const keyedInsulin = {
+    ...insulinOnly,
+    meal: { ...insulinOnly.meal, client_key: insulinKey },
+  }
+  const firstInsulin = await a.supabase.rpc('create_meal', {
+    payload: keyedInsulin,
+  })
+  const secondInsulin = await a.supabase.rpc('create_meal', {
+    payload: keyedInsulin,
+  })
+  const insulinRows = await a.supabase
+    .from('meals')
+    .select('id')
+    .eq('client_key', insulinKey)
+  check(
+    'create_meal: solo insulina con la misma clave dos veces devuelve el mismo id y deja un registro',
+    firstInsulin.error === null &&
+      secondInsulin.error === null &&
+      typeof firstInsulin.data === 'string' &&
+      firstInsulin.data === secondInsulin.data &&
+      insulinRows.data?.length === 1,
+    firstInsulin.error?.message ?? secondInsulin.error?.message,
+  )
+
+  const insulinByB = await b.supabase
+    .from('meals')
+    .select('id')
+    .eq('id', typeof insulinSaved.data === 'string' ? insulinSaved.data : '')
+  check(
+    'meals: B no lee el registro de solo insulina de A',
+    insulinByB.data?.length === 0,
+  )
+
+  const uncountedId =
+    typeof uncountedSaved.data === 'string' ? uncountedSaved.data : ''
+  const changeKind = await a.supabase
+    .from('meals')
+    .update({ kind: 'counted' })
+    .eq('id', uncountedId)
+  const changeNotes = await a.supabase
+    .from('meals')
+    .update({ notes: 'otra' })
+    .eq('id', uncountedId)
+  check(
+    'meals: el tipo y la descripción no se pueden cambiar',
+    changeKind.error !== null && changeNotes.error !== null,
+  )
 }
 
 // --- Cleanup: files are not deleted with the users -------------------------------

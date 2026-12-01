@@ -9,6 +9,7 @@ import type {
 import { mealLiveWarningMessage } from '../../../../lib/errors.ts'
 import type { Settings } from '../../../../lib/settings.ts'
 import {
+  errorOnBlur,
   itemWarnings,
   quantityError,
   toMealItemInput,
@@ -51,7 +52,7 @@ export function MealItemList({
   onRemove,
 }: Props) {
   // "Quitaste {nombre}." with "Deshacer", for a while, in the place of the
-  // removed card (at the end at most), so it never covers "Guardar comida"
+  // removed card (at the end at most), so it never covers "Guardar"
   // (spec §6.6). Announced when it shows; the focus goes to "Deshacer".
   const undoIndex =
     removed === null ? -1 : Math.min(removed.index, items.length)
@@ -60,7 +61,7 @@ export function MealItemList({
       <li
         key={`removed-${removed.item.key}`}
         role="status"
-        className={`flex items-center justify-between gap-3 rounded-card border border-dashed border-line-strong bg-sunken py-1 pr-2 pl-4 ${enter}`}
+        className={`my-2 flex items-center justify-between gap-3 rounded-card border border-dashed border-line-strong bg-sunken py-1 pr-2 pl-4 ${enter}`}
       >
         <p className="min-w-0">{`Quitaste ${removed.item.food.name}.`}</p>
         <button
@@ -75,7 +76,8 @@ export function MealItemList({
     )
 
   return (
-    <ul className="flex flex-col gap-3">
+    // Rows one under the other, each with its line below (M17).
+    <ul className="flex flex-col">
       {items.map((item, index) => (
         <Fragment key={item.key}>
           {removed !== null && undoIndex === index && undoNotice}
@@ -92,7 +94,11 @@ export function MealItemList({
             onQuantityBlur={() =>
               onShownError(
                 item.key,
-                quantityError(item.quantityText, result.items[index]),
+                errorOnBlur(
+                  item.quantityText,
+                  shownErrors[item.key] ?? null,
+                  quantityError(item.quantityText, result.items[index]),
+                ),
               )
             }
             onModeChange={(mode) => onModeChange(item.key, mode)}

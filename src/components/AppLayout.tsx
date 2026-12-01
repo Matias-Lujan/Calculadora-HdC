@@ -1,12 +1,13 @@
-import { Apple, History, Sun, Utensils } from 'lucide-react'
+import { Apple, History, Sun } from 'lucide-react'
+import { useEffect } from 'react'
 import { Link, Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { markedTab, type TabPath } from '../lib/appTabs.ts'
-import { hasMealDraft } from '../lib/mealDraftStorage.ts'
+import { forgetSheetOpener, keepsSheetOpener } from '../lib/mealSheetHistory.ts'
 
-// The four tabs (UX-53). Configuración is not one: it opens from Hoy.
+// The three tabs (UX-53; M17: the meal is a sheet over Hoy). Configuración
+// is not one: it opens from Hoy.
 const sections: { to: TabPath; label: string; Icon: typeof Sun }[] = [
   { to: '/', label: 'Hoy', Icon: Sun },
-  { to: '/meal', label: 'Comida', Icon: Utensils },
   { to: '/history', label: 'Historial', Icon: History },
   { to: '/foods', label: 'Alimentos', Icon: Apple },
 ]
@@ -15,17 +16,18 @@ const sections: { to: TabPath; label: string; Icon: typeof Sun }[] = [
 export const APP_NAV_ID = 'app-nav'
 
 export function AppLayout() {
-  // Read again on every navigation (this layout renders again when the
-  // location changes): leaving Comida, the meal it kept is already stored.
   const { pathname, state } = useLocation()
-  // The dot on Comida (UX-20, UX-53): a meal left half entered. Not on
-  // Comida itself, where the meal is in sight.
-  const mealInProgress = pathname !== '/meal' && hasMealDraft()
   // A screen that is not a tab marks the one it was opened from (UX-53):
-  // Configuración and the chart, Hoy (or Comida); a meal opened from the
-  // 24-hour chart, Hoy.
+  // Configuración, the chart and the sheet of the meal, Hoy; a meal opened
+  // from the 24-hour chart, Hoy.
   const markedPath = markedTab(pathname, state)
   const marked = (to: TabPath) => to === markedPath
+
+  // Away from the sheet of the meal (and the screens of a food it opens),
+  // closing it no longer goes back to the entry of Hoy that opened it.
+  useEffect(() => {
+    if (!keepsSheetOpener(pathname)) forgetSheetOpener()
+  }, [pathname])
 
   return (
     <>
@@ -60,17 +62,8 @@ export function AppLayout() {
                   }`}
                 >
                   <Icon aria-hidden="true" className="size-6" />
-                  {to === '/meal' && mealInProgress && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute top-0.5 right-3 size-2.5 rounded-full bg-accent ring-2 ring-surface"
-                    />
-                  )}
                 </span>
                 <span className="max-w-full truncate">{label}</span>
-                {to === '/meal' && mealInProgress && (
-                  <span className="sr-only">, con una comida sin guardar</span>
-                )}
               </Link>
             </li>
           ))}

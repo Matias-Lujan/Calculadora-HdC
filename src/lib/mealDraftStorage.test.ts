@@ -64,7 +64,18 @@ describe('mealDraftStorage', () => {
     expect(hasMealDraft()).toBe(false)
     writeMealDraft({ items: [{ key: 0 }] })
     expect(hasMealDraft()).toBe(true)
-    for (const draft of [{ items: [] }, { items: 'x' }, {}, [], 3, null]) {
+    // "Hidratos desconocidos" on, without foods (M17).
+    writeMealDraft({ items: [], uncounted: { notesText: '' } })
+    expect(hasMealDraft()).toBe(true)
+    for (const draft of [
+      { items: [] },
+      { items: [], uncounted: null },
+      { items: 'x' },
+      {},
+      [],
+      3,
+      null,
+    ]) {
       writeMealDraft(draft)
       expect(hasMealDraft(), JSON.stringify(draft)).toBe(false)
     }

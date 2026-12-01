@@ -3,8 +3,8 @@
 
 /**
  * Puts the element in the middle of the screen and gives it the focus.
- * The middle leaves it clear of the dose display stuck at the top of Inicio
- * and of the bar at the bottom. Called inside the tap on "Guardar", so iOS
+ * The middle leaves it clear of the top and the bottom of the screen (the
+ * keyboard, a bar). Called inside the tap on "Guardar", so iOS
  * opens the keyboard of a field.
  */
 export function revealAndFocus(element: HTMLElement | null): void {

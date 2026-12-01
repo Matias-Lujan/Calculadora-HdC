@@ -31,10 +31,10 @@ export function itemCarbsText(carbsG: number): string {
 
 /**
  * The first line of the notice after saving a meal, on Hoy (UX-23, UX-59):
- * "Listo, guardada." or, for a correction, "Listo, corregida.".
+ * "Guardado" or, for a correction, "Corregido" (impersonal, M17, UX-104).
  */
 export function savedMealTitle(corrected: boolean): string {
-  return corrected ? 'Listo, corregida.' : 'Listo, guardada.'
+  return corrected ? 'Corregido' : 'Guardado'
 }
 
 /**
@@ -73,6 +73,25 @@ export function doseText(doseUnits: number): string {
  */
 export function ratioText(carbRatioGPerUnit: number): string {
   return `Ratio: 1 unidad cada ${formatUserNumber(carbRatioGPerUnit)} g de HC`
+}
+
+/**
+ * Under "Insulina" while it follows the calculated dose (M17): "Calculada
+ * con 63,0 g de HC · 1 unidad cada 15 g", with the ratio exact.
+ */
+export function calculatedFromText(
+  totalCarbsG: number,
+  carbRatioGPerUnit: number,
+): string {
+  return `Calculada con ${itemCarbsText(totalCarbsG)} · 1 unidad cada ${formatUserNumber(carbRatioGPerUnit)} g`
+}
+
+/**
+ * Under "Insulina" once the user changed it (M17): "Calculada: 4,2
+ * unidades", the calculated dose as the field shows it.
+ */
+export function calculatedDoseText(doseUnits: number): string {
+  return `Calculada: ${withUnitsWord(formatDoseCompact(doseUnits))}`
 }
 
 /**

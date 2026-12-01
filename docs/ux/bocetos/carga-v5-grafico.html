@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carga v5 · Desde el gráfico</title>
+<script src="hoy-base.js"></script>
+<script src="carga-base.js"></script>
+<style>
+  .band{flex:none;padding:86px 16px 12px;border-radius:0 0 20px 20px}
+  .hero{display:grid;grid-template-columns:auto auto 1fr;column-gap:10px;height:72px}
+  .hero .num{font-size:72px}
+  .unitcol{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:5px 0 7px}
+  .unit{font-size:13px;line-height:16px;font-weight:500}
+  .right{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;margin:0 -10px 0 0}
+  .icons{display:flex}
+  .time{font-size:15px;line-height:20px;padding:0 10px 6px 0}
+  .periods{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:16px}
+  .per{height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:500;border:2px solid transparent;color:var(--ink-soft)}
+  .per.on{font-weight:600;background:var(--surface);color:var(--ink);border-color:var(--accent);box-shadow:var(--shadow-1)}
+  .panel{flex:1;margin-top:12px;border-top:1px solid var(--line);background:var(--surface);padding-top:12px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+  .tabbar.three{grid-template-columns:repeat(3,1fr)}
+  .fab{position:absolute;right:16px;bottom:114px;z-index:25;height:56px;padding:0 22px 0 18px;border-radius:28px;background:var(--accent);color:#fff;display:flex;align-items:center;gap:8px;font-weight:600;font-size:17px;box-shadow:var(--shadow-2)}
+  .dash{border-style:dashed}
+  .sheet .scr{padding:0;gap:16px;overflow:visible}
+  .optional{height:44px;border:1.5px solid var(--line-strong);border-radius:12px;background:var(--surface);display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-size:17px;color:var(--ink-soft)}
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>Desde el gráfico (versión de Claude)</h1>
+  <p>Se anota desde Hoy, mirando la glucosa. Un botón "Anotar" abajo a la derecha, a mano del pulgar, abre desde abajo la misma pantalla de carga del boceto anterior: alimentos, insulina, "No sé los hidratos" y Guardar. Se guarda con la hora de ese momento, se cierra y la marca aparece en el gráfico.</p>
+  <p>La pestaña Comida desaparece: la barra queda en Hoy, Historial y Alimentos. Si se cierra a medio cargar, "Anotar" la vuelve a abrir donde quedó.</p>
+</div>
+<div class="frames" id="frames"></div>
+<script>
+  ;(function () {
+    const S = B.states
+    const header = (st) =>
+      `<header class="band" style="background:var(--glucose-level-${B.level(st.v)});color:var(--ink)">` +
+      `<div class="hero"><span class="num">${st.v}</span>` +
+      `<span class="unitcol">${B.icon(st.trend, 32, 2.5)}<span class="unit" style="color:var(--ink-soft)">mg/dL</span></span>` +
+      `<span class="right"><span class="icons" style="color:var(--ink-soft)"><span class="ib">${B.icon('info')}</span><span class="ib">${B.icon('gear')}</span></span><span class="time" style="color:var(--ink-soft)">hace 1 min</span></span></div>` +
+      `<div class="periods">${['6 h', '12 h', '24 h', 'Día'].map((p) => `<span class="per ${p === '6 h' ? 'on' : ''}">${p}</span>`).join('')}</div></header>`
+    const tabs = () =>
+      `<nav class="tabbar three">` +
+      [['sun', 'Hoy', true], ['history', 'Historial'], ['apple', 'Alimentos']]
+        .map(([i, l, on]) => `<div class="tab ${on ? 'on' : ''}"><span class="pill">${B.icon(i)}</span>${l}</div>`)
+        .join('') +
+      `<span class="home"></span></nav>`
+    const hoy = (st, extra = '') =>
+      header(st) + `<main class="panel">${B.chart(st.vals, { h: 874 - 98 - 230 - 33 })}</main>` + extra
+    const frame = (inner, caption) =>
+      `<figure><div class="phone">${B.statusBar()}${inner}${tabs()}</div><figcaption>${caption}</figcaption></figure>`
+    const fab = `<div class="fab">${B.icon('plus', 24, 2.5)}Anotar</div>`
+
+    const search = `<div class="field">${B.icon('search', 20)}Buscar alimento</div>`
+    const chips = `<div class="chips">${['Arroz yamani', 'Alfajor de chocolate', 'Banana'].map((c) => `<span class="chip">${c}</span>`).join('')}<span class="chip dash">No sé los hidratos</span></div>`
+    const insulin = (val) =>
+      `<div style="display:flex;flex-direction:column;gap:8px"><p class="lbl">Insulina</p>` +
+      `<div class="field" style="width:176px;justify-content:space-between"><span class="v">${val || ''}</span><span style="font-size:15px">unidades</span></div></div>`
+    const save = (off) => `<div class="btn1" style="${off ? 'background:var(--sunken);color:var(--ink-soft)' : ''}">Guardar</div>`
+    const sheet = (inner, top) => C.sheet(`<div class="scr">${inner}</div>`, { top })
+
+    const empty = sheet(search + chips + insulin('') + save(true), 300)
+    const meal = sheet(
+      C.visor('63,0 g', '4,2') +
+        C.item('Arroz yamani', 'Gallo', '180', 'g cocidos', '54,0 g de HC', { focus: true }) +
+        C.item('Banana', '', '1', 'unidad', '9,0 g de HC') +
+        insulin('4,2') +
+        save(),
+      96,
+    )
+    const uncounted = sheet(
+      `<div class="card" style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between"><p class="iname">No sé los hidratos</p><span class="ib" style="margin:-8px -12px 0 0;color:var(--ink-soft)">${B.icon('x', 20)}</span></div>` +
+        `<div class="optional">Qué comiste (opcional)<span style="color:var(--accent)">${B.icon('camera', 20)}</span></div>` +
+        `<p class="note">Sin los hidratos, la app no calcula la dosis.</p></div>` +
+        insulin('5') +
+        save(),
+      300,
+    )
+
+    const res = (name, sub) => `<div style="display:flex;flex-direction:column;justify-content:center;min-height:52px;border-bottom:1px solid var(--line)"><p class="iname" style="font-weight:500">${name}</p>${sub ? `<p class="note">${sub}</p>` : ''}</div>`
+    const found = sheet(
+      `<div class="field focus"><span style="color:var(--ink)">papa</span></div>` +
+        `<div>${res('Papa hervida', 'De la tabla · 20,0 g de HC cada 100 g')}${res('Puré de papa', 'De la tabla · 15,0 g de HC cada 100 g')}${res('Papas fritas', 'Tus alimentos')}</div>` +
+        `<p class="note">¿No está? Cargalo vos:</p>` +
+        `<div class="row"><div class="btn2" style="flex:1">${B.icon('camera', 20)}Foto de la etiqueta</div><div class="btn2" style="flex:1">A mano</div></div>`,
+      96,
+    )
+    const newFood = sheet(
+      `<div><p class="iname" style="font-size:20px">Fideos tirabuzón</p><p class="note">Leído de la foto de la etiqueta</p></div>` +
+        `<div class="card" style="display:flex;justify-content:space-between;align-items:center"><span>Hidratos cada 100 g</span><b>72,0 g</b></div>` +
+        `<p class="lbl">¿Se cocina antes de comer?</p>` +
+        `<div class="row"><span class="chip on" style="flex:1;justify-content:center">Sí</span><span class="chip" style="flex:1;justify-content:center">No</span></div>` +
+        `<p class="lbl">¿Cuánto rinde?</p>` +
+        `<div class="row"><span>100 g crudos rinden</span><div class="field" style="width:120px;justify-content:space-between"><span class="v">240</span><span style="font-size:15px">g</span></div></div>` +
+        `<div class="btn1">Guardar y agregar</div>`,
+      96,
+    )
+
+    document.getElementById('frames').innerHTML = [
+      frame(hoy(S.in, fab), '<b>1 · Hoy</b>El gráfico, como siempre. Abajo a la derecha, "Anotar".'),
+      frame(hoy(S.in, empty), '<b>2 · Anotar</b>Sube desde abajo, a mitad de pantalla: buscador, tus alimentos, "No sé los hidratos", la insulina y Guardar. Arriba se sigue viendo la glucosa.'),
+      frame(hoy(S.in, meal), '<b>3 · Con alimentos</b>Tocás un alimento y ponés los gramos. Aparecen los HC y la dosis, y la insulina la toma. Si te pusiste otra cosa, la cambiás.'),
+      frame(hoy(S.in, uncounted), '<b>4 · No sé los hidratos, o solo insulina</b>Para la comida comprada: qué comiste y la foto son opcionales. Solo insulina: no tocás ningún alimento, ponés las unidades y Guardar.'),
+      frame(hoy(S.in, found), '<b>6 · Buscar: tus alimentos y la tabla juntos</b>El buscador muestra tus alimentos y los de la tabla en la misma lista, como hoy. Tocás uno y ponés los gramos. Si no está, foto de la etiqueta o a mano.'),
+      frame(hoy(S.in, newFood), '<b>7 · Un alimento nuevo, crudo y cocido</b>Con la foto, la app lee los hidratos de la etiqueta. Si se cocina antes de comer, le decís una sola vez cuánto rinde (100 g crudos rinden 240 g cocidos), y desde ahí pesás siempre cocido. "Guardar y agregar" lo suma a la comida.'),
+      frame(hoy(S.in, B.savedNotice()), '<b>5 · Guardado</b>Se cierra, queda "Listo, guardada." y la marca aparece en el gráfico a esta hora.'),
+    ].join('')
+  })()
+</script>
+</body>
+</html>

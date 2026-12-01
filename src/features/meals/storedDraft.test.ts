@@ -79,6 +79,7 @@ const draft: StoredMealDraft = {
   eatenAtText: '2026-11-16T13:30',
   correcting: null,
   clientKey: '00000000-0000-4000-8000-0000000000dd',
+  uncounted: null,
 }
 
 /** What sessionStorage gives back: the draft as JSON, parsed. */
@@ -196,6 +197,7 @@ describe('initialMealForm', () => {
       eatenAtText: null,
       correcting: null,
       clientKey: expect.stringMatching(UUID) as string,
+      uncounted: null,
       nextKey: 0,
       focusKey: null,
       notUsableFood: null,
@@ -351,6 +353,7 @@ describe('copiedMealForm', () => {
       eatenAtText: null,
       correcting: null,
       clientKey: expect.stringMatching(UUID) as string,
+      uncounted: null,
       nextKey: 1,
       focusKey: null,
       notUsableFood: null,
@@ -499,6 +502,7 @@ describe('mealChanged', () => {
     items: draft.items,
     appliedDoseText: draft.appliedDoseText,
     eatenAtText: draft.eatenAtText,
+    uncounted: null,
   }
 
   it('the same entered meal is not a change (a retry keeps the key)', () => {
@@ -517,7 +521,70 @@ describe('mealChanged', () => {
     ],
     ['the date', { eatenAtText: '2026-11-16T13:31' }],
     ['the date back to "Ahora"', { eatenAtText: null }],
+    [
+      '"Hidratos desconocidos" (turned on, or what it has typed)',
+      { uncounted: { notesText: '', appliedDoseText: '' } },
+    ],
   ])('a change of %s is a change', (_, change) => {
     expect(mealChanged(entered, { ...entered, ...change })).toBe(true)
+  })
+})
+
+describe('parseStoredMealDraft: "Hidratos desconocidos" (M17)', () => {
+  const uncounted: StoredMealDraft = {
+    ...draft,
+    items: [],
+    appliedDoseText: null,
+    eatenAtText: null,
+    uncounted: { notesText: 'Empanadas de prueba', appliedDoseText: '4' },
+  }
+
+  it('reads it back without foods, with what was typed', () => {
+    expect(parseStoredMealDraft(roundTrip(uncounted))).toEqual(uncounted)
+    const empty = {
+      ...uncounted,
+      uncounted: { notesText: '', appliedDoseText: '' },
+    }
+    expect(parseStoredMealDraft(roundTrip(empty))).toEqual(empty)
+  })
+
+  it('a draft kept before it existed is a meal with foods', () => {
+    const { uncounted: _, ...old } = draft
+    expect(parseStoredMealDraft(roundTrip(old))).toEqual(draft)
+  })
+
+  it('gives null with foods, as a correction, or with a wrong shape', () => {
+    expect(
+      parseStoredMealDraft(roundTrip({ ...uncounted, items: draft.items })),
+    ).toBeNull()
+    expect(
+      parseStoredMealDraft(
+        roundTrip({
+          ...uncounted,
+          correcting: {
+            mealId: '00000000-0000-4000-8000-0000000000aa',
+            eatenAt: '2026-11-16T16:30:00.000Z',
+            eatenAtText: '2026-11-16T13:30',
+            appliedDose: null,
+            skipped: [],
+          },
+        }),
+      ),
+    ).toBeNull()
+    expect(
+      parseStoredMealDraft({ ...uncounted, uncounted: { notesText: 'x' } }),
+    ).toBeNull()
+    expect(
+      parseStoredMealDraft({
+        ...uncounted,
+        uncounted: { notesText: 'x'.repeat(501), appliedDoseText: '' },
+      }),
+    ).toBeNull()
+  })
+
+  it('a food sent back from the photo turns it off', () => {
+    const form = initialMealForm(uncounted, rice)
+    expect(form.uncounted).toBeNull()
+    expect(form.items).toHaveLength(1)
   })
 })

@@ -4,6 +4,8 @@ import { LoadingShapes } from '../../../components/LoadingShapes.tsx'
 import { button, card, cardTitle } from '../../../components/styles.ts'
 import { GlucoseError } from '../../../lib/errors.ts'
 import {
+  INSULIN_GLUCOSE_EMPTY_TEXT,
+  INSULIN_GLUCOSE_INFO,
   MEAL_GLUCOSE_EMPTY_TEXT,
   MEAL_GLUCOSE_FUTURE_TEXT,
   MEAL_GLUCOSE_INFO,
@@ -58,6 +60,8 @@ export function MealGlucose({ meal }: Props) {
   const saved = useMealGlucose(meal.eaten_at)
   const marks = useMealMarksAround(meal.eaten_at)
   const titleId = useId()
+  // Insulin alone speaks of a dose, not a meal (#150).
+  const insulin = meal.kind === 'insulin_only'
 
   if (
     latest.error instanceof GlucoseError &&
@@ -113,6 +117,7 @@ export function MealGlucose({ meal }: Props) {
               back: 'meal',
               mealId: meal.id,
               eatenAt: meal.eaten_at,
+              kind: meal.kind,
             }}
           />
           <div className="flex flex-col gap-1 px-4 text-sm text-ink-soft">
@@ -159,7 +164,11 @@ export function MealGlucose({ meal }: Props) {
       // goes away.
       body = loading
     } else {
-      body = <Centered>{MEAL_GLUCOSE_EMPTY_TEXT}</Centered>
+      body = (
+        <Centered>
+          {insulin ? INSULIN_GLUCOSE_EMPTY_TEXT : MEAL_GLUCOSE_EMPTY_TEXT}
+        </Centered>
+      )
     }
   } else if (failed.length > 0) {
     body = (
@@ -187,7 +196,7 @@ export function MealGlucose({ meal }: Props) {
         <h2 id={titleId} className={cardTitle}>
           {MEAL_GLUCOSE_TITLE}
         </h2>
-        <InfoTip text={MEAL_GLUCOSE_INFO} />
+        <InfoTip text={insulin ? INSULIN_GLUCOSE_INFO : MEAL_GLUCOSE_INFO} />
       </div>
       <div className={`${card} px-0 py-3`}>{body}</div>
     </section>

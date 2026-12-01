@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carga v3 · Concepto B: escribilo</title>
+<script src="hoy-base.js"></script>
+<script src="carga-base.js"></script>
+<script src="carga-v3-base.js"></script>
+<style>
+  .say{font-family:var(--font-display);font-size:28px;line-height:36px;font-weight:600;min-height:72px}
+  .say .cur{display:inline-block;width:2px;height:30px;background:var(--accent);vertical-align:-5px;margin-left:2px}
+  .say .ph{color:var(--line-strong);font-weight:500}
+  .tok{display:inline-flex;align-items:baseline;gap:4px;border-radius:8px;padding:0 6px;margin:0 -2px}
+  .tok.food{background:var(--accent-soft);color:var(--accent)}
+  .tok.ins{background:#2b1b33;color:#fff6e0}
+  .tok.free{background:var(--sunken);color:var(--ink);text-decoration:underline dotted var(--line-strong)}
+  .kbt{position:absolute;left:0;right:0;bottom:0;height:300px;background:#d1d3d9;z-index:40;display:flex;flex-direction:column;gap:10px;padding:10px 4px 40px}
+  .kbt .r{display:flex;gap:6px;justify-content:center;flex:1}
+  .kbt .r span{flex:0 0 33px;background:#fff;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#000;box-shadow:0 1px 0 #898a8d}
+  .kbt .sug{flex:none;height:40px;background:#d1d3d9;display:flex;gap:8px;padding:0 6px;align-items:center;overflow:hidden}
+  .kbt .sug span{flex:none;height:34px;border-radius:17px;background:#fff;padding:0 12px;display:flex;align-items:center;font-size:15px;color:#221b1f}
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>Concepto B · Escribilo</h1>
+  <p>Como Fantastical o Drafts: una sola línea donde se escribe lo que pasó, como se le diría a alguien ("alfajor 1, arroz 250, 7 u"), y la app lo entiende mientras se escribe: lo que reconoce se pinta (un alimento de tus alimentos en el color de la app, las unidades de insulina en el oscuro del visor) y, debajo, se arma el registro con sus HC. La app <b>nunca adivina HC</b>: solo reconoce alimentos que ya están cargados; una palabra que no conoce queda como texto, y el registro pasa a "sin contar" diciéndolo.</p>
+  <p>Toques: insulina sola, <b>2</b> y tipear "2 u"; comí sin contar, <b>2</b> y tipear "empanadas" (o "comí"); comida contada, <b>4</b> (dos sugerencias tocadas) y tipear las cantidades.</p>
+</div>
+<div class="frames" id="frames"></div>
+<script>
+  ;(function () {
+    const V = C.v3
+    const kb = (sugs) =>
+      `<div class="kbt"><div class="sug">${sugs.map((s) => `<span>${s}</span>`).join('')}</div>` +
+      ['qwertyuiop', 'asdfghjklñ', 'zxcvbnm'].map((r) => `<div class="r">${r.split('').map((k) => `<span>${k}</span>`).join('')}</div>`).join('') +
+      `<div class="r"><span style="flex:0 0 80px;font-size:15px">123</span><span style="flex:1;font-size:15px">espacio</span><span style="flex:0 0 80px;font-size:15px;background:var(--accent);color:#fff">Guardar</span></div></div>`
+
+    const scr = (sayHtml, visorHtml, linesHtml, saveHtml) =>
+      `<div class="v3"><p class="lbl" style="margin-bottom:-8px">¿Qué pasó?</p><p class="say">${sayHtml}</p>${visorHtml}${linesHtml}${saveHtml}</div>`
+
+    const empty = scr(
+      '<span class="cur"></span><span class="ph">Por ejemplo: alfajor 1, arroz 250, 7 u</span>',
+      '',
+      '',
+      '',
+    ) + kb(['Alfajor de chocolate', 'Arroz largo fino', 'Banana', 'comí sin contar'])
+
+    const insulin = scr(
+      '<span class="tok ins">2 unidades</span><span class="cur"></span>',
+      V.visor('Insulina sola', '2', 'unidades'),
+      '',
+      '',
+    ) + kb(['Guardar insulina sola · 2 unidades'])
+
+    const uncounted = scr(
+      '<span class="tok free">empanadas</span> <span class="tok ins">6 unidades</span><span class="cur"></span>',
+      V.visor('Comida sin contar · la app no calcula la dosis', '6', 'unidades'),
+      V.lines([V.line(`<span class="tag" style="color:var(--ink)">${B.icon('bag', 18)}Empanadas</span>`, 'No está en tus alimentos: se anota sin contar', null, ''), V.line(`<span class="act" style="color:var(--accent)">Buscar en la tabla de alimentos</span>`, '', null, '')]),
+      '',
+    ) + kb(['Guardar comida sin contar', 'Agregar foto'])
+
+    const meal =
+      scr(
+        '<span class="tok food">alfajor 1</span>, <span class="tok food">arroz 250</span>',
+        `<div class="visor"><div style="display:grid;grid-template-columns:auto 1fr;column-gap:24px;align-items:end"><div><p class="v3k">Hidratos</p><p class="n" style="font-size:24px;margin-top:10px">104,0 g</p></div><div><p class="v3k">Dosis calculada</p><p style="display:flex;align-items:baseline;gap:8px;margin-top:4px"><span class="n" style="font-size:48px">6,93</span><span style="font-size:17px">unidades</span></p></div></div></div>`,
+        V.lines([
+          V.line('Alfajor de chocolate', '29,0 g de HC', '1', 'unidad', { unitBtn: true }),
+          V.line('Arroz largo fino', '75,0 g de HC', '250', 'g cocidos'),
+          V.line('Me apliqué', 'Sigue a la calculada · escribí "7 u" para cambiarla', '6,93', 'unidades'),
+        ]),
+        V.save('Guardar comida', 'te aplicaste 6,93 unidades'),
+      )
+
+    document.getElementById('frames').innerHTML = [
+      C.frame(empty, '<b>1 · Al abrir</b>Una línea grande con el cursor y el teclado de iPhone. Arriba del teclado, sugerencias de tus alimentos y "comí sin contar". El ejemplo enseña la forma de escribir.', 'Comida', { noTabs: true }),
+      C.frame(insulin, '<b>2 · "2 u"</b>Un número con "u" o "unidades" es insulina: se pinta en oscuro. Sin alimentos, el visor dice "Insulina sola" y la tecla de guardar del teclado, también.', 'Comida', { noTabs: true }),
+      C.frame(uncounted, '<b>3 · "empanadas 6 u"</b>Una palabra que no está en tus alimentos queda subrayada, como texto, y el registro pasa a "sin contar", dicho en el visor. Debajo, la salida por si sí estaba: buscarla en la tabla.', 'Comida', { noTabs: true }),
+      C.frame(meal, '<b>4 · "alfajor 1, arroz 250"</b>Con el teclado cerrado: cada alimento reconocido con su cantidad, sus HC y el modo (que se toca para cambiar). Un número solo, después de un alimento, es su cantidad; nunca insulina.'),
+    ].join('')
+  })()
+</script>
+</body>
+</html>

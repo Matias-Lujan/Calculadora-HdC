@@ -83,20 +83,21 @@ export type NewTableFood = Required<
 export type MealItemFood = { id: string } | { copy: NewTableFood }
 
 /**
- * A meal to insert (spec §7.1): the calculation result and the values that
- * produced it. Without id, user_id (column default, auth.uid()), notes
+ * A counted meal to insert (spec §7.1): the calculation result and the
+ * values that produced it (required for this kind, though the columns allow
+ * null). Without id, user_id (column default, auth.uid()), notes
  * (not entered yet), deleted_at and created_at.
  */
-export type NewMeal = Required<
-  Pick<
-    TablesInsert<'meals'>,
-    | 'eaten_at'
-    | 'carb_ratio_g_per_unit'
-    | 'total_carbs_g'
-    | 'calculated_dose_units'
-    | 'calc_version'
-  >
-> & {
+export type NewMeal = {
+  [
+    K in
+      | 'eaten_at'
+      | 'carb_ratio_g_per_unit'
+      | 'total_carbs_g'
+      | 'calculated_dose_units'
+      | 'calc_version'
+  ]-?: NonNullable<TablesInsert<'meals'>[K]>
+} & {
   /** Always given: saving asks for it (spec §6.6), though the column allows null. */
   applied_dose_units: number
 }
@@ -119,12 +120,38 @@ export type NewMealRecord = {
 }
 
 /**
+ * A record of only an insulin dose, without food (spec §6.6): kind
+ * insulin_only, with the applied dose (greater than 0) and nothing of the
+ * calculation.
+ */
+export type InsulinRecord = {
+  kind: 'insulin_only'
+  eaten_at: string
+  applied_dose_units: number
+}
+
+/**
+ * Something eaten without counting it (spec §6.6): kind unknown_carbs, with
+ * an optional dose and an optional description (notes, 1 to 500
+ * characters), and nothing of the calculation.
+ */
+export type UncountedMealRecord = {
+  kind: 'unknown_carbs'
+  eaten_at: string
+  applied_dose_units: number | null
+  notes: string | null
+}
+
+/** Any record createMeal saves: a counted meal (without kind) or another kind. */
+export type RecordToSave = NewMealRecord | InsulinRecord | UncountedMealRecord
+
+/**
  * What saving a meal from Inicio sends: the meal, the id of the saved meal
  * it corrects ("Corregir", spec §6.7) or null for a new one, and the key of
  * the meal in progress (spec §7.2).
  */
 export type MealToSave = {
-  record: NewMealRecord
+  record: RecordToSave
   replaces: string | null
   clientKey: string
 }
@@ -139,15 +166,21 @@ export type SavedMealResult = { id: string; replacedDeleted: boolean | null }
  * The payload of the create_meal function (spec §7.2): the record, with
  * each item's food already resolved to its food_id, and the key of the meal
  * (client_key: if that user already saved a meal with it, the function
- * returns that one's id and inserts nothing). The function reads only these
+ * returns that one's id and inserts nothing). Only a counted meal has
+ * items; the other kinds send an empty list. The function reads only these
  * keys; user_id, meal_id and id come from the column defaults.
  */
-export type CreateMealPayload = {
-  meal: NewMeal & { client_key: string }
-  items: (Omit<NewMealItem, 'food'> & { food_id: string })[]
-}
+export type CreateMealPayload =
+  | {
+      meal: NewMeal & { kind: 'counted'; client_key: string }
+      items: (Omit<NewMealItem, 'food'> & { food_id: string })[]
+    }
+  | {
+      meal: (InsulinRecord | UncountedMealRecord) & { client_key: string }
+      items: []
+    }
 
-// Saved meals, as the history reads them (spec §6.7). The rows enter as
+// Saved records, as the history reads them (spec §6.7). The rows enter as
 // `unknown` and are validated here. `eaten_at` comes from PostgREST with an
 // offset ("2026-11-14T16:05:00+00:00"), which z.iso.datetime() only accepts
 // with `offset: true`; z.number() rejects NaN and infinities.
@@ -162,8 +195,8 @@ type MealSummaryRow = Pick<
 >
 
 /**
- * A meal in the history list. Unknown columns (like the `meal_items!inner`
- * embed used to filter) are dropped.
+ * The numbers of a counted meal in the history list. Unknown columns (like
+ * kind, notes or the embed of its items) are dropped.
  */
 export const mealSummarySchema = z.object({
   id: z.string(),
@@ -175,25 +208,53 @@ export const mealSummarySchema = z.object({
 
 export type MealSummary = z.infer<typeof mealSummarySchema>
 
-/**
- * A meal in the history list, with the names of its foods (spec §6.7). The
- * `meal_items!inner` embed keeps only meals with at least one item, so a
- * meal without items is not valid.
- */
-export const listedMealSchema = mealSummarySchema.extend({
-  meal_items: z
-    .array(
-      z.object({
-        position: z.number(),
-        food_name: z.string(),
-      }) satisfies z.ZodType<
-        Pick<Tables<'meal_items'>, 'position' | 'food_name'>
-      >,
-    )
-    .min(1),
+// The other two kinds (spec §6.6) have none of the calculation values (null
+// in the base, dropped here) nor items.
+
+/** A record of only insulin: its applied dose, greater than 0. */
+const insulinRecordSchema = z.object({
+  kind: z.literal('insulin_only'),
+  id: z.string(),
+  eaten_at: z.iso.datetime({ offset: true }),
+  applied_dose_units: z.number().positive(),
 })
 
+/**
+ * Something eaten without counting it: the applied dose and the
+ * description (notes), both optional.
+ */
+const uncountedRecordSchema = z.object({
+  kind: z.literal('unknown_carbs'),
+  id: z.string(),
+  eaten_at: z.iso.datetime({ offset: true }),
+  applied_dose_units: z.number().nullable(),
+  notes: z.string().nullable(),
+})
+
+/** The name of a food of a meal, for the list and the marks of a chart. */
+const listedMealItemSchema = z.object({
+  position: z.number(),
+  food_name: z.string(),
+}) satisfies z.ZodType<Pick<Tables<'meal_items'>, 'position' | 'food_name'>>
+
+/**
+ * A record in the history list (spec §6.7), by its kind (M17). A counted
+ * meal comes with the names of its foods, and without items it is not valid
+ * (the reading leaves those out, #145).
+ */
+export const listedMealSchema = z.discriminatedUnion('kind', [
+  mealSummarySchema.extend({
+    kind: z.literal('counted'),
+    meal_items: z.array(listedMealItemSchema).min(1),
+  }),
+  insulinRecordSchema,
+  uncountedRecordSchema,
+])
+
 export type ListedMeal = z.infer<typeof listedMealSchema>
+
+/** A counted meal of the history list. */
+export type ListedCountedMeal = Extract<ListedMeal, { kind: 'counted' }>
 
 /** One page of the history list; `hasMore` says whether there is a next one. */
 export type MealsPage = {
@@ -243,20 +304,28 @@ export const savedMealItemSchema = z.object({
 export type SavedMealItem = z.infer<typeof savedMealItemSchema>
 
 /**
- * A saved meal with its items, for the detail. A meal without items is not
- * valid.
+ * A saved record for the detail, by its kind (M17). A counted meal comes
+ * with its items, and without them it is not valid.
  */
-export const savedMealSchema = mealSummarySchema.extend({
-  carb_ratio_g_per_unit: z.number(),
-  meal_items: z.array(savedMealItemSchema).min(1),
-}) satisfies z.ZodType<
-  MealSummaryRow &
-    Pick<Tables<'meals'>, 'carb_ratio_g_per_unit'> & {
-      meal_items: SavedMealItemRow[]
-    }
->
+export const savedMealSchema = z.discriminatedUnion('kind', [
+  mealSummarySchema.extend({
+    kind: z.literal('counted'),
+    carb_ratio_g_per_unit: z.number(),
+    meal_items: z.array(savedMealItemSchema).min(1),
+  }) satisfies z.ZodType<
+    MealSummaryRow &
+      Pick<Tables<'meals'>, 'carb_ratio_g_per_unit'> & {
+        meal_items: SavedMealItemRow[]
+      }
+  >,
+  insulinRecordSchema,
+  uncountedRecordSchema,
+])
 
 export type SavedMeal = z.infer<typeof savedMealSchema>
+
+/** A saved counted meal, with its items. */
+export type SavedCountedMeal = Extract<SavedMeal, { kind: 'counted' }>
 
 /**
  * What repeating or correcting a meal reads of each item (spec §6.6): the
@@ -311,20 +380,33 @@ export const savedGlucoseReadingSchema = z.object({
 export type SavedGlucoseReading = z.infer<typeof savedGlucoseReadingSchema>
 
 /**
- * A saved meal as its mark on a glucose chart reads it (spec §6.10, UX-57):
- * when it was eaten, its id (the mark opens it) and the names of its foods
- * (for the bubble of grouped marks and VoiceOver). Never carbs nor doses
- * (#102). The `meal_items!inner` embed keeps only meals with items.
+ * A saved record as its mark on a glucose chart reads it (spec §6.10,
+ * UX-57), by its kind (M17, #145): when it was eaten, its id (the mark opens
+ * it) and what names it (for the bubble of grouped marks and VoiceOver): the
+ * names of the foods of a counted meal, the dose of insulin alone, the
+ * description of a meal not counted. Never carbs (#102). A counted meal
+ * without items is read here and dropped by the reading (fetchMealMarks).
  */
-export const mealMarkSchema = z.object({
-  id: z.string(),
-  eaten_at: z.iso.datetime({ offset: true }),
-  meal_items: listedMealSchema.shape.meal_items,
-}) satisfies z.ZodType<
-  Pick<Tables<'meals'>, 'id' | 'eaten_at'> & {
-    meal_items: Pick<Tables<'meal_items'>, 'position' | 'food_name'>[]
-  }
->
+export const mealMarkSchema = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('counted'),
+    id: z.string(),
+    eaten_at: z.iso.datetime({ offset: true }),
+    meal_items: z.array(listedMealItemSchema),
+  }),
+  z.object({
+    kind: z.literal('insulin_only'),
+    id: z.string(),
+    eaten_at: z.iso.datetime({ offset: true }),
+    applied_dose_units: z.number().positive(),
+  }),
+  z.object({
+    kind: z.literal('unknown_carbs'),
+    id: z.string(),
+    eaten_at: z.iso.datetime({ offset: true }),
+    notes: z.string().nullable(),
+  }),
+])
 
 export type MealMark = z.infer<typeof mealMarkSchema>
 

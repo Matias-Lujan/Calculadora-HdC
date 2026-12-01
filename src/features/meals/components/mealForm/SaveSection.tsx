@@ -11,7 +11,7 @@ import {
 } from '../../../../lib/errors.ts'
 
 type Props = {
-  /** The warnings to confirm (spec §8.5); none: "Guardar comida". */
+  /** The warnings to confirm (spec §8.5); none: "Guardar". */
   warnings: MealSaveWarning[]
   reviewButtonRef: RefObject<HTMLButtonElement | null>
   saveButtonRef: RefObject<HTMLButtonElement | null>
@@ -24,7 +24,7 @@ type Props = {
 }
 
 /**
- * "Guardar comida", with the problem the last tap found or the error of a
+ * "Guardar", with the problem the last tap found or the error of a
  * failed save; or, in its place, the confirmation of the warnings (spec
  * §8.5), with "Revisar" as the main button.
  */
@@ -98,7 +98,7 @@ export function SaveSection({
         className={button.primary}
         onClick={onSave}
       >
-        {saving ? 'Guardando…' : 'Guardar comida'}
+        {saving ? 'Guardando…' : 'Guardar'}
       </button>
     </>
   )

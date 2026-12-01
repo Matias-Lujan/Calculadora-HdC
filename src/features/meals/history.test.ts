@@ -16,17 +16,24 @@ import {
   mealFoodsText,
   mealRowDetailText,
   mealRowLabel,
+  mealRowSubtitle,
+  mealRowTitle,
   nextMealsOffset,
+  recordName,
   openDaysFromState,
   toggledDays,
   withoutMeal,
 } from './history.ts'
-import type { ListedMeal, MealsPage } from './types.ts'
+import type { ListedCountedMeal, ListedMeal, MealsPage } from './types.ts'
 
 // Invented data.
 
-function meal(n: number, overrides: Partial<ListedMeal> = {}): ListedMeal {
+function meal(
+  n: number,
+  overrides: Partial<ListedCountedMeal> = {},
+): ListedCountedMeal {
   return {
+    kind: 'counted',
     id: `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`,
     eaten_at: '2026-11-14T16:05:00+00:00',
     total_carbs_g: 30,
@@ -1065,4 +1072,123 @@ describe('groupMealsByDay and daySummaryText: bordes', () => {
       ).toBe('2 comidas')
     },
   )
+})
+
+describe('the three kinds of record in the list (M17)', () => {
+  function insulin(n: number, units = 4): ListedMeal {
+    return {
+      kind: 'insulin_only',
+      id: `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`,
+      eaten_at: '2026-11-14T16:05:00+00:00',
+      applied_dose_units: units,
+    }
+  }
+  function uncounted(
+    n: number,
+    notes: string | null = null,
+    units: number | null = null,
+  ): ListedMeal {
+    return {
+      kind: 'unknown_carbs',
+      id: `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`,
+      eaten_at: '2026-11-14T16:05:00+00:00',
+      applied_dose_units: units,
+      notes,
+    }
+  }
+  function summary(meals: ListedMeal[], complete = true) {
+    return daySummaryText({ day: '2026-11-14', meals, complete })
+  }
+
+  it('the summary of a day counts each kind, in a fixed order', () => {
+    expect(
+      summary([
+        insulin(0),
+        meal(1, { total_carbs_g: 80 }),
+        uncounted(2),
+        meal(3, { total_carbs_g: 40 }),
+      ]),
+    ).toBe('2 comidas · 120,0 g de HC · 1 sin conteo · 1 solo insulina')
+  })
+
+  it('leaves out the kinds a day does not have', () => {
+    expect(summary([insulin(0)])).toBe('1 solo insulina')
+    expect(summary([insulin(0), insulin(1)])).toBe('2 solo insulina')
+    expect(summary([uncounted(0), uncounted(1)])).toBe('2 sin conteo')
+    expect(summary([uncounted(0), insulin(1)])).toBe(
+      '1 sin conteo · 1 solo insulina',
+    )
+    expect(summary([meal(0, { total_carbs_g: 30 }), insulin(1)])).toBe(
+      '1 comida · 30,0 g de HC · 1 solo insulina',
+    )
+  })
+
+  it('the carbs are only of the counted meals', () => {
+    expect(summary([meal(0, { total_carbs_g: 0 }), uncounted(1)])).toBe(
+      '1 comida · 0,0 g de HC · 1 sin conteo',
+    )
+  })
+
+  it('a day that is not complete shows nothing, whatever its kinds', () => {
+    expect(summary([insulin(0), uncounted(1)], false)).toBeNull()
+  })
+
+  it('grouping by day keeps every kind', () => {
+    const meals = [insulin(0), uncounted(1), meal(2)]
+    const [day] = groupMealsByDay(meals, false)
+    expect(day?.meals.map((m) => m.kind)).toEqual([
+      'insulin_only',
+      'unknown_carbs',
+      'counted',
+    ])
+  })
+
+  it('the rows of insulin alone', () => {
+    expect(mealRowTitle(insulin(0))).toBe('Insulina')
+    expect(mealRowSubtitle(insulin(0))).toBeNull()
+    expect(mealRowLabel(insulin(0, 4))).toBe(
+      `13:05. Insulina. ${appliedDoseText(4)}.`,
+    )
+    expect(mealRowLabel(insulin(0, 1))).toBe(
+      `13:05. Insulina. ${appliedDoseText(1)}.`,
+    )
+  })
+
+  it('the rows of a meal not counted', () => {
+    expect(mealRowTitle(uncounted(0))).toBe('Comida sin conteo')
+    expect(mealRowTitle(uncounted(0, 'Empanadas'))).toBe('Empanadas')
+    expect(mealRowSubtitle(uncounted(0))).toBe('Sin conteo')
+    expect(mealRowLabel(uncounted(0))).toBe(
+      '13:05. Comida sin conteo. Sin conteo. Sin insulina anotada.',
+    )
+    expect(mealRowLabel(uncounted(0, 'Empanadas', 2.5))).toBe(
+      `13:05. Empanadas. Sin conteo. ${appliedDoseText(2.5)}.`,
+    )
+  })
+
+  it('a counted row keeps its texts', () => {
+    const m = meal(0, { total_carbs_g: 30, calculated_dose_units: 2 })
+    expect(mealRowTitle(m)).toBe(mealFoodsText(m))
+    expect(mealRowSubtitle(m)).toBe(mealRowDetailText(m))
+  })
+
+  it('the name of each kind, for the detail and the link back', () => {
+    expect(recordName('counted')).toBe('Comida')
+    expect(recordName('insulin_only')).toBe('Insulina')
+    expect(recordName('unknown_carbs')).toBe('Comida sin conteo')
+  })
+
+  it('the link back to a record keeps its kind, and an old entry has none', () => {
+    const back = {
+      back: 'meal',
+      mealId: 'x',
+      eatenAt: '2026-11-14T16:05:00+00:00',
+    }
+    expect(detailBackFromState({ ...back, kind: 'insulin_only' })).toEqual({
+      ...back,
+      kind: 'insulin_only',
+    })
+    expect(detailBackFromState(back)).toEqual(back)
+    expect(detailBackFromState({ ...back, kind: 'snack' })).toBeNull()
+  })
 })

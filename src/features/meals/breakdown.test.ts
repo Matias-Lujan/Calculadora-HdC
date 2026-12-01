@@ -28,6 +28,8 @@ import {
   savedItemLines,
   savedItemQuantityText,
   totalCarbsText,
+  calculatedDoseText,
+  calculatedFromText,
 } from './breakdown.ts'
 import { toMealItemInput, toNewMealRecord } from './mealDraft.ts'
 import {
@@ -872,11 +874,13 @@ describe('savedItemLines: the same lines the meal screen showed', () => {
         JSON.parse(
           JSON.stringify({
             id: '00000000-0000-4000-8000-0000000000aa',
+            kind: 'counted',
             ...record.meal,
             meal_items: record.items.map(asStoredItem),
           }),
         ) as unknown,
       )
+      if (saved.kind !== 'counted') throw new Error('not counted')
 
       saved.meal_items.forEach((item, index) => {
         const draft = drafts[index]
@@ -1008,9 +1012,9 @@ describe('savedDoseNoteLines', () => {
 })
 
 describe('the notice after saving (UX-23, UX-59)', () => {
-  it('"Listo, guardada." or "Listo, corregida."', () => {
-    expect(savedMealTitle(false)).toBe('Listo, guardada.')
-    expect(savedMealTitle(true)).toBe('Listo, corregida.')
+  it('"Guardado" or "Corregido"', () => {
+    expect(savedMealTitle(false)).toBe('Guardado')
+    expect(savedMealTitle(true)).toBe('Corregido')
   })
 
   it('says the total and the applied dose without trailing zeros', () => {
@@ -1026,5 +1030,25 @@ describe('the notice after saving (UX-23, UX-59)', () => {
       carbs: '0,0 g de HC',
       applied: '0 unidades',
     })
+  })
+})
+
+describe('the lines under "Insulina" (M17)', () => {
+  it.each([
+    [63, 15, 'Calculada con 63,0 g de HC · 1 unidad cada 15 g'],
+    [0, 12.5, 'Calculada con 0,0 g de HC · 1 unidad cada 12,5 g'],
+    [1234.56, 10, 'Calculada con 1234,6 g de HC · 1 unidad cada 10 g'],
+  ])('calculatedFromText(%s, %s) → %j', (total, ratio, text) => {
+    expect(calculatedFromText(total, ratio)).toBe(text)
+  })
+
+  it.each([
+    // The space before the word does not break (U+00A0).
+    [4.2, 'Calculada: 4,2 unidades'],
+    [7, 'Calculada: 7 unidades'],
+    [1, 'Calculada: 1 unidad'],
+    [0, 'Calculada: 0 unidades'],
+  ])('calculatedDoseText(%s) → %j', (dose, text) => {
+    expect(calculatedDoseText(dose)).toBe(text)
   })
 })

@@ -19,6 +19,7 @@ import {
   chartExtremes,
   chartHours,
   chartMeals,
+  mealMarkName,
   chartPoints,
   chartSegments,
   chartTime,
@@ -32,7 +33,7 @@ import {
   pickAt,
   type ChartReading,
 } from '../glucoseChart.ts'
-import { mealFoodsText, type DetailBack } from '../history.ts'
+import type { DetailBack } from '../history.ts'
 import type { MealMark } from '../types.ts'
 import { ChartDots } from './glucoseChart/ChartDots.tsx'
 import { ChartHours } from './glucoseChart/ChartHours.tsx'
@@ -179,7 +180,12 @@ export function GlucoseChart({
   const bridges = chartBridges(points)
   const top = chartTop(points)
   const laneMeals: LaneMeal[] = chartMeals(meals, end, windowMs, now).map(
-    (meal) => ({ id: meal.id, time: meal.time, foods: mealFoodsText(meal) }),
+    (meal) => ({
+      id: meal.id,
+      time: meal.time,
+      name: mealMarkName(meal),
+      kind: meal.kind,
+    }),
   )
   const marks = laneMeals.map((meal) => meal.time)
   const hours = chartHours(

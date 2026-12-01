@@ -28,6 +28,9 @@
   /* The border of what floats (the ⓘ bubble): in dark, a shadow does not
      separate it, so it is lighter than line (UX-42). */
   --color-line-raised: #e4dccf;
+  /* The veil over the screen under a sheet (M17): it also hides the band
+     of the glucose next to the dose (UX-80). */
+  --color-scrim: rgb(20 12 18 / 0.38);
   --color-accent: #5b2a6e;
   --color-accent-soft: #efe4f2;
   --color-on-accent: #ffffff;
@@ -211,6 +214,7 @@
       --color-line: #3a3037;
       --color-line-strong: #8c8087;
       --color-line-raised: #6b6066;
+      --color-scrim: rgb(0 0 0 / 0.55);
       --color-accent: #d9a8e8;
       --color-accent-soft: #3a2542;
       --color-on-accent: #221b1f;

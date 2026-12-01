@@ -9,7 +9,12 @@ import {
   withUnitsWord,
 } from '../../domain/dose/index.ts'
 import { eatenDay, formatEatenTime } from './eatenAt.ts'
-import type { ListedMeal, MealSummary, MealsPage } from './types.ts'
+import type {
+  ListedCountedMeal,
+  ListedMeal,
+  MealSummary,
+  MealsPage,
+} from './types.ts'
 
 // Pure logic of the history (spec §6.7, §14 #47 and #62): the paging of the
 // list, its days, its texts and how the detail knows it was opened from the
@@ -38,7 +43,11 @@ export function isFromHistoryList(state: unknown): boolean {
  * as the location state of the detail.
  */
 export type DetailBack =
-  { back: 'glucose' } | { back: 'meal'; mealId: string; eatenAt: string }
+  | { back: 'glucose' }
+  | { back: 'meal'; mealId: string; eatenAt: string; kind?: RecordKind }
+
+/** The kind of a saved record (spec §6.6). */
+export type RecordKind = ListedMeal['kind']
 
 const detailBackSchema = z.union([
   z.object({ back: z.literal('glucose') }),
@@ -46,8 +55,21 @@ const detailBackSchema = z.union([
     back: z.literal('meal'),
     mealId: z.string(),
     eatenAt: z.iso.datetime({ offset: true }),
+    // Optional: an entry of the browser history from before M17 has none.
+    kind: z.enum(['counted', 'insulin_only', 'unknown_carbs']).optional(),
   }),
 ])
+
+/**
+ * What a record is called before its date, in the title of its detail for
+ * VoiceOver and in the link back to it (#150): "Comida", "Insulina" or
+ * "Comida sin conteo".
+ */
+export function recordName(kind: RecordKind): string {
+  if (kind === 'insulin_only') return INSULIN_ONLY_TITLE
+  if (kind === 'unknown_carbs') return UNCOUNTED_TITLE
+  return 'Comida'
+}
 
 /**
  * The DetailBack of the location state of a detail, or null when it was
@@ -160,13 +182,56 @@ export function mealRowDetailText(meal: MealSummary): string {
     : `${carbs} · calculada ${formatDose(meal.calculated_dose_units)}`
 }
 
+/** The title of a record without food counted (M17, #150). */
+export const INSULIN_ONLY_TITLE = 'Insulina'
+export const UNCOUNTED_TITLE = 'Comida sin conteo'
+/** Where a record eaten without counting has its carbs. */
+export const UNCOUNTED_CARBS_TEXT = 'Sin conteo'
+/** A record eaten without counting, without an applied dose. */
+export const NO_DOSE_TEXT = 'Sin insulina anotada.'
+
+/**
+ * The main line of a row (#150): the names of the foods of a counted meal,
+ * "Insulina", or the description of a meal not counted ("Comida sin
+ * conteo" without one).
+ */
+export function mealRowTitle(meal: ListedMeal): string {
+  if (meal.kind === 'counted') return mealFoodsText(meal)
+  if (meal.kind === 'insulin_only') return INSULIN_ONLY_TITLE
+  return meal.notes ?? UNCOUNTED_TITLE
+}
+
+/**
+ * The line under the title of a row: the carbs and the calculated dose of a
+ * counted meal (mealRowDetailText), "Sin conteo", or nothing for insulin
+ * alone.
+ */
+export function mealRowSubtitle(meal: ListedMeal): string | null {
+  if (meal.kind === 'counted') return mealRowDetailText(meal)
+  if (meal.kind === 'insulin_only') return null
+  return UNCOUNTED_CARBS_TEXT
+}
+
 /**
  * Everything a row says, read at once by VoiceOver: "21:00. Arroz, Pan.
  * 80,8 g de HC. Te aplicaste 5,5 unidades. Calculada: 5,39 unidades." (the
  * calculated dose only if the row shows it), or "No anotaste cuánto te
- * aplicaste." without an applied dose.
+ * aplicaste." without an applied dose. The other kinds, without the first
+ * person (#150): "13:05. Insulina. 4 unidades." and "13:05. Comida sin
+ * conteo. Sin conteo. Sin insulina anotada.".
  */
 export function mealRowLabel(meal: ListedMeal): string {
+  const time = formatEatenTime(meal.eaten_at)
+  if (meal.kind === 'insulin_only') {
+    return `${time}. ${INSULIN_ONLY_TITLE}. ${appliedDoseText(meal.applied_dose_units)}.`
+  }
+  if (meal.kind === 'unknown_carbs') {
+    const dose =
+      meal.applied_dose_units === null
+        ? NO_DOSE_TEXT
+        : `${appliedDoseText(meal.applied_dose_units)}.`
+    return `${time}. ${mealRowTitle(meal)}. ${UNCOUNTED_CARBS_TEXT}. ${dose}`
+  }
   const parts = [
     formatEatenTime(meal.eaten_at),
     mealFoodsText(meal),
@@ -189,7 +254,7 @@ export function mealRowLabel(meal: ListedMeal): string {
  */
 export function mealFoodsText(meal: {
   meal_items: readonly Pick<
-    ListedMeal['meal_items'][number],
+    ListedCountedMeal['meal_items'][number],
     'position' | 'food_name'
   >[]
 }): string {
@@ -238,16 +303,28 @@ export function groupMealsByDay(
 }
 
 /**
- * The count and total of a day: "3 comidas · 185,0 g de HC" ("1 comida").
- * Null if the day is not complete. The total is added up in the domain
- * (sumCarbs); if it can't be shown, only the count.
+ * The counts and total of a day, by kind (#150): "2 comidas · 120,0 g de HC
+ * · 1 sin conteo · 1 solo insulina" ("1 comida"), leaving out each kind
+ * with none. "comidas" and the total are only of the counted meals; the
+ * total is added up in the domain (sumCarbs), and if it can't be shown,
+ * only the count. Null if the day is not complete.
  */
 export function daySummaryText(day: MealDay): string | null {
   if (!day.complete) return null
-  const count =
-    day.meals.length === 1 ? '1 comida' : `${day.meals.length} comidas`
-  const total = sumCarbs(day.meals.map((meal) => meal.total_carbs_g))
-  return total === null ? count : `${count} · ${formatCarbs(total)} g de HC`
+  const counted = day.meals.filter((meal) => meal.kind === 'counted')
+  const uncounted = day.meals.filter((meal) => meal.kind === 'unknown_carbs')
+  const insulinOnly = day.meals.filter((meal) => meal.kind === 'insulin_only')
+  const parts: string[] = []
+  if (counted.length > 0) {
+    parts.push(counted.length === 1 ? '1 comida' : `${counted.length} comidas`)
+    const total = sumCarbs(counted.map((meal) => meal.total_carbs_g))
+    if (total !== null) parts.push(`${formatCarbs(total)} g de HC`)
+  }
+  if (uncounted.length > 0) parts.push(`${uncounted.length} sin conteo`)
+  if (insulinOnly.length > 0) {
+    parts.push(`${insulinOnly.length} solo insulina`)
+  }
+  return parts.join(' · ')
 }
 
 const openDaysStateSchema = z.object({ openDays: z.array(z.string()) })
