@@ -562,3 +562,44 @@ Esto reemplaza lo dicho arriba sobre los nombres ("suenan a una persona") y sobr
 **Para implementar (ajustes).** El interruptor es un `role="switch"` con `aria-checked`, de 51 por 31 (el de iOS), `line-strong` apagado y `accent` encendido, en una fila de 56 de alto con 8 de separación sobre la lista; la aclaración, 13 en `ink-soft`.
 
 **Para implementar.** La barra de abajo de Hoy: un campo de 48 de alto y un botón `btnsoft` con el ícono de jeringa, relleno de 12 y 16, encima de la barra de pestañas de tres. La dosis: el campo grande de 88 de alto, número de 48 en `--font-display`, borde `line-strong` (con foco, `accent`); la línea de abajo, 15 en `ink-soft`, con `tabular-nums`. El resumen de la marca, sobre `accent` con texto blanco. La hoja tapa la franja de glucosa con el velo, así que nada de `glucose-*` queda al lado de la dosis. Cambia el spec de la pantalla de Comida (la pestaña sale) y es parte de M17; la hora se toma al guardar, sin control (decisión del usuario del 2026-11-29).
+
+## Verificación de M17 (2026-12-01)
+
+Antes: `scripts/ux-screens/out/rev4/` (`main`, 2026-11-29). Después: `scripts/ux-screens/out/m17-despues/`, con los reintentos en `m17-reintento/` y `m17-reintento2/`, y los arreglos en `m17-arreglos/`. La comparación la terminó la sesión principal: la corrida del diseñador se cortó por el límite de uso, con las capturas ya sacadas.
+
+**Punto 2, la carga desde Hoy**
+
+| Qué | Resultado | Captura |
+|---|---|---|
+| "Buscar alimento" e "Insulina" abajo del gráfico, con hoja; sin la pestaña Comida | Cumplido. Con una comida empezada, el campo dice "Comida sin guardar" | 45, 10 |
+| Los alimentos de siempre con la última cantidad; búsqueda con propios y tabla juntos | Cumplido | 41, 03 |
+| Un alimento conocido, sin error antes de tipear | Cumplido | 05 |
+| Alimento nuevo con foto o a mano, con cuánto rinde | Cumplido (las pantallas de alta no cambian) | 23, 24 |
+| La dosis una sola vez, en el campo "Insulina"; la calculada debajo si se cambia | Parcial: el número salía del tamaño de un texto común, no grande (UX-103, arreglado) | 09 |
+| "Hidratos desconocidos" aparte, no en la lista | Cumplido: interruptor debajo de la lista | 41, 13 |
+| Hora del momento, sin "¿Cuándo?"; la hoja se cierra y queda la marca | Cumplido. El aviso de después de guardar seguía siendo el de antes, en segunda persona (UX-104, arreglado) | 10, 58 |
+| Retomar lo que quedó a medio cargar | Cumplido ("Comida sin guardar") | 45 |
+
+La hoja tapa la franja de la glucosa con el velo: nada de su color queda al lado de la dosis (02 a 13).
+
+**Punto 3, historial y detalle**: cumplido. "Insulina" y "Sin conteo" en la lista, el encabezado del día con "1 sin conteo · 1 solo insulina", los detalles con "Solo insulina, sin comida." y "No se calculó la dosis.", la descripción en su tarjeta y "Borrar insulina" o "Borrar comida", sin "Repetir" ni "Corregir" (26, 28, 29).
+
+### Hallazgos
+
+- **UX-103 — La dosis, grande.** El número del campo "Insulina" se veía como un texto común: el dato más importante de la hoja no se leía de un vistazo. El estilo compartido de los campos le ganaba al tamaño grande.
+- **UX-104 — El aviso al guardar, impersonal.** Seguía "Listo, guardada. Te aplicaste 8,55 unidades", contra el criterio de M17 (textos serios, sin hablarle al usuario) y distinto del aviso de los otros dos tipos ("Guardado · 2 unidades"). Pasa a "Guardado" y "128,3 g de HC · 8,55 unidades" ("Corregido" en una corrección).
+- **UX-105 — "Insulina" repetida.** En solo insulina, el título y el rótulo del campo decían lo mismo. El rótulo queda solo para lectores de pantalla, como en el boceto.
+- **UX-106 — La ✕ se va al bajar.** Con varios alimentos, al bajar por la hoja se van el título y la ✕, y la barrita de arriba queda sobre el contenido (09). Para cerrar hay que subir o deslizar.
+
+**Lo que eligió el usuario (2026-12-01)**: UX-103, UX-104 y UX-105, hechos y verificados en `m17-arreglos/` (09, 10 y 11). UX-106 queda afuera.
+
+**Del script**: los estados que abren el buscador desde la hoja vacía (`inicio-falta-rinde`, `buscador-hidratos-desconocidos`, `hidratos-desconocidos`) fallan a veces esperando el campo de búsqueda ("no estable"); corridos de nuevo, pasan. Varias descripciones siguen diciendo "Inicio" o "Comida".
+
+### A probar en el iPhone
+
+1. **Atrás** con la hoja abierta (el gesto de borde y el botón del navegador): tiene que cerrar la hoja y quedar en Hoy, sin perder lo cargado; al volver a tocar el campo, "Comida sin guardar" retoma.
+2. **El teclado** al abrir "Insulina" y al tocar "Buscar alimento": la hoja sube con el teclado, Guardar queda a la vista y nada se esconde debajo de la barra de Safari ni de la de inicio.
+3. El número grande de la dosis entra entero con 3 dígitos y la coma ("12,5").
+4. "Hidratos desconocidos": el interruptor responde al primer toque y, activado, la descripción y la insulina se ven con el teclado abierto.
+5. Al guardar, la hoja baja, la marca nueva se ve en el extremo derecho del gráfico y el aviso "Guardado" no la tapa del todo.
+6. Historial y detalle de solo insulina y sin conteo, con "← Historial" y atrás.

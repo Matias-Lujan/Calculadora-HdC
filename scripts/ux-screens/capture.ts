@@ -1090,11 +1090,11 @@ function buildStates(
     {
       name: 'hoy-comida-guardada',
       description:
-        'Hoy después de guardar una comida en Comida (se guarda de verdad; UX-59): debajo del título, «Listo, guardada.», la dosis y los hidratos, arriba del gráfico.',
+        'Hoy después de guardar una comida desde la hoja (se guarda de verdad; UX-59): «Guardado», los hidratos y la dosis, arriba del gráfico.',
       run: async (page) => {
         await buildMeal(page)
         await saveButton(page).click()
-        const saved = page.getByText('Listo, guardada.')
+        const saved = page.getByText('Guardado', { exact: true })
         const anyway = page.getByRole('button', { name: 'Guardar igual' })
         await saved.or(anyway).first().waitFor()
         if (await anyway.isVisible()) await anyway.click()
@@ -1715,7 +1715,7 @@ function buildStates(
         await fakeGlucose(page)
         await buildMeal(page)
         await saveButton(page).click()
-        const saved = page.getByText('Listo, guardada.')
+        const saved = page.getByText('Guardado', { exact: true })
         const anyway = page.getByRole('button', { name: 'Guardar igual' })
         await saved.or(anyway).first().waitFor()
         if (await anyway.isVisible()) await anyway.click()

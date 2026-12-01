@@ -1012,9 +1012,9 @@ describe('savedDoseNoteLines', () => {
 })
 
 describe('the notice after saving (UX-23, UX-59)', () => {
-  it('"Listo, guardada." or "Listo, corregida."', () => {
-    expect(savedMealTitle(false)).toBe('Listo, guardada.')
-    expect(savedMealTitle(true)).toBe('Listo, corregida.')
+  it('"Guardado" or "Corregido"', () => {
+    expect(savedMealTitle(false)).toBe('Guardado')
+    expect(savedMealTitle(true)).toBe('Corregido')
   })
 
   it('says the total and the applied dose without trailing zeros', () => {

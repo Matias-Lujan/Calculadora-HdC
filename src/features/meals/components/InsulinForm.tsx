@@ -117,6 +117,7 @@ export function InsulinForm({ settings }: { settings: Settings }) {
       >
         <InsulinUnitsField
           id={INSULIN_UNITS_ID}
+          hideLabel
           value={text}
           onValueChange={(value) => {
             setConfirming(false)

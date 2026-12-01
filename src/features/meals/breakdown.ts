@@ -31,10 +31,10 @@ export function itemCarbsText(carbsG: number): string {
 
 /**
  * The first line of the notice after saving a meal, on Hoy (UX-23, UX-59):
- * "Listo, guardada." or, for a correction, "Listo, corregida.".
+ * "Guardado" or, for a correction, "Corregido" (impersonal, M17, UX-104).
  */
 export function savedMealTitle(corrected: boolean): string {
-  return corrected ? 'Listo, corregida.' : 'Listo, guardada.'
+  return corrected ? 'Corregido' : 'Guardado'
 }
 
 /**

@@ -63,7 +63,7 @@ export function useReferenceFoods() {
   return useQuery(referenceFoodsOptions)
 }
 
-// No optimistic updates (CLAUDE.md): "Listo, guardada." is shown only when
+// No optimistic updates (CLAUDE.md): "Guardado" is shown only when
 // the server confirms. A 401 is handled by the global MutationCache. Saving
 // can copy reference table foods to the catalog (spec §6.2), so the catalog
 // list is read again too. The meal kept while the app is open is cleared

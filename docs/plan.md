@@ -4,7 +4,7 @@ Este documento lleva las **mejoras** de la app, después del MVP descrito en [sp
 
 Lo ya hecho (los criterios y las etapas del MVP, y las subsecciones de las mejoras terminadas) está en [historia.md](historia.md), que se lee solo cuando hace falta ese detalle. Este archivo se lee en cada sesión: tiene que quedar corto.
 
-**Estado: MVP terminado y publicado sobre `prod`; se trabaja por mejoras (tabla de abajo). M11 (repensar la app) en curso en `mejora-repensar-app`: las cinco tandas hechas y verificadas con capturas (la 1, en `prod`), más el gráfico como primera pantalla con el período "Día"; faltan probar en el iPhone las tandas 2 a 5 y eso último. M10 en `prod`; falta confirmar 24 h sin huecos. M9 es imprescindible antes de abrir el registro.** Última actualización: 2026-11-29.
+**Estado: MVP terminado y publicado sobre `prod`; se trabaja por mejoras (tabla de abajo). M11 (repensar la app) en curso en `mejora-repensar-app`: las cinco tandas hechas y verificadas con capturas (la 1, en `prod`), más el gráfico como primera pantalla con el período "Día"; faltan probar en el iPhone las tandas 2 a 5 y eso último. M17 (cargar fácil) en `mejora-carga-facil`: hecha y verificada con capturas; falta probarla en el iPhone y el PR. M10 en `prod`; falta confirmar 24 h sin huecos. M9 es imprescindible antes de abrir el registro.** Última actualización: 2026-12-01.
 
 ---
 
@@ -98,11 +98,13 @@ Incluye:
    - La hora es siempre la del momento de guardar: no hay "¿Cuándo?". Al guardar, la hoja se cierra y queda la marca en el gráfico.
    - Si se cierra a medio cargar, se retoma donde quedó.
 
-   Avance: hecho (#146 a #149), revisado por el reviewer (su hallazgo, la comparación con la alerta de dosis fuera de `src/domain/`, arreglado). Las marcas de solo insulina y sin conteo abren un detalle que todavía no los lee (punto 3). Falta la verificación con capturas (punto 4) y probarlo en el iPhone, sobre todo el "atrás" y el teclado al abrir la hoja.
+   Avance: hecho (#146 a #149), revisado por el reviewer (su hallazgo, la comparación con la alerta de dosis fuera de `src/domain/`, arreglado). Las marcas de solo insulina y sin conteo abren un detalle que todavía no los lee (punto 3). Verificado con capturas (punto 4); falta probarlo en el iPhone, sobre todo el "atrás" y el teclado al abrir la hoja.
 3. **Historial y detalle**: muestran la insulina sola y la comida sin conteo con palabras claras (implementer).
 
-   Avance: hecho (#150): la lista y el detalle leen los tres tipos (los recientes de la hoja siguen solo con comidas contadas), con sus textos por tipo y sin "Repetir" ni "Corregir" fuera de las contadas. Estados nuevos en `scripts/ux-screens/`: `insulina-detalle` y `sin-conteo-detalle` (y "Ayer" con los tres tipos en `historial-hoy-ayer`), con un registro de cada tipo que el script agrega ayer. Falta el reviewer, confirmar en `dev` que el filtro de la lista anda contra la API real y la verificación (punto 4).
+   Avance: hecho (#150): la lista y el detalle leen los tres tipos (los recientes de la hoja siguen solo con comidas contadas), con sus textos por tipo y sin "Repetir" ni "Corregir" fuera de las contadas. Estados nuevos en `scripts/ux-screens/`: `insulina-detalle` y `sin-conteo-detalle` (y "Ayer" con los tres tipos en `historial-hoy-ayer`), con un registro de cada tipo que el script agrega ayer. Revisado por el reviewer sin hallazgos y probado en `dev`.
 4. **Verificación**: el `ux-designer`, con capturas de antes y después, y el usuario, en el iPhone.
+
+   Avance: verificado con capturas (`docs/ux/revision-4.md`, "Verificación de M17"): los puntos 2 y 3 cumplidos, con tres arreglos elegidos por el usuario y hechos (UX-103 a UX-105, #151; UX-106 descartado). Falta probarlo en el iPhone con la lista de esa nota (sobre todo el "atrás" y el teclado al abrir la hoja); después, el PR.
 
 Las decisiones que cambian (además de #58, las de Comida que la hoja reemplaza: #66, #71, #74, #75, #124, #129 y UX-63) se registran al implementar.
 
@@ -113,5 +115,5 @@ Terminada cuando:
 - [x] Un registro sin alimentos (solo insulina, o comida sin conteo) se guarda en `dev` y en `prod`, sin romper la versión publicada, con `rls-check` y tests al día.
 - [x] Los tres casos se cargan desde Hoy como en el boceto, sin la pestaña Comida (falta verlo en el iPhone).
 - [x] Historial y detalle muestran los tres tipos (falta verlo en `dev` y en el iPhone).
-- [ ] Verificado con capturas y probado en el iPhone.
-- [ ] Spec y `docs/decisiones.md` al día.
+- [ ] Verificado con capturas y probado en el iPhone (capturas hechas, 2026-12-01; falta el iPhone).
+- [x] Spec y `docs/decisiones.md` al día.

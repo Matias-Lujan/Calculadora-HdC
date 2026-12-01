@@ -16,6 +16,9 @@ type Props = {
   error: string | null
   /** The dose warning, already worded, or null. */
   warning: string | null
+  /** The label only for screen readers, where the sheet's title already
+   * says "Insulina" (insulin alone, UX-105). */
+  hideLabel?: boolean
   /** The line under the field. */
   children: ReactNode
 }
@@ -35,6 +38,7 @@ export function InsulinUnitsField({
   onBlur,
   error,
   warning,
+  hideLabel = false,
   children,
 }: Props) {
   const lineId = `${id}-line`
@@ -57,7 +61,11 @@ export function InsulinUnitsField({
       tabIndex={-1}
       className="flex flex-col gap-2 outline-none"
     >
-      <label id={`${id}-label`} htmlFor={id} className={fieldLabel}>
+      <label
+        id={`${id}-label`}
+        htmlFor={id}
+        className={hideLabel ? 'sr-only' : fieldLabel}
+      >
         Insulina
         {/* "unidades" is written inside the field, only seen. */}
         <span className="sr-only"> (unidades)</span>
@@ -73,7 +81,8 @@ export function InsulinUnitsField({
         invalid={error !== null}
         describedBy={describedBy}
         suffix="unidades"
-        className="h-22 font-display text-5xl font-semibold"
+        // `!`: the shared field sets text-base, which otherwise wins (UX-103).
+        className="h-22 font-display text-5xl! font-semibold"
       />
       {error !== null && <FieldMessage id={errorId}>{error}</FieldMessage>}
 

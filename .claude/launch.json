@@ -16,7 +16,13 @@
     {
       "name": "bocetos",
       "runtimeExecutable": "npx",
-      "runtimeArgs": ["vite", "docs/ux/bocetos", "--port", "5180", "--strictPort"],
+      "runtimeArgs": [
+        "vite",
+        "docs/ux/bocetos",
+        "--port",
+        "5180",
+        "--strictPort"
+      ],
       "port": 5180
     }
   ]
