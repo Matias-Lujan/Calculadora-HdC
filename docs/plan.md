@@ -80,7 +80,7 @@ Rama: `mejora-tipo-insulina`. Alcance acordado con el usuario el 2026-12-01, al 
 
 Incluye:
 1. **Rápida o lenta** (implementer, tester y reviewer, por la base y la alerta):
-   - En la hoja "Insulina", un control de dos opciones, "Rápida" y "Lenta" (nombres genéricos, sirven para cualquier marca). Arranca **sin ninguna elegida**: hay que elegir antes de guardar, para no anotar una lenta como rápida sin querer.
+   - En la hoja "Insulina", "Rápida" y "Lenta" (nombres genéricos, sirven para cualquier marca), en dos renglones con un redondel, uno arriba del otro, y debajo las unidades (#154). Arranca **sin ninguna elegida** y sin el teclado: elegir abre el teclado en las unidades. Hay que elegir antes de guardar, para no anotar una lenta como rápida sin querer.
    - La insulina de una comida (contada o sin conteo) es siempre rápida; no se elige.
    - La alerta de dosis alta aplica solo a la rápida.
    - Se guarda en `meals` con una columna nueva, compatible con la versión publicada (los registros de antes y los de la versión publicada son rápida). Va a `prod` antes de mergear.
@@ -88,13 +88,15 @@ Incluye:
    - Estado: código, tests, `rls-check` y docs hechos (migración `20261201151415_meal_insulin_type.sql`, #152). Aplicada en `dev` (2026-12-01), con `database.types.ts` regenerado y `rls-check` en `dev`; tester y reviewer sin hallazgos. Aplicada en `prod` (2026-12-03); sin `rls-check` contra `prod`, porque no crea tablas ni cambia RLS.
 2. **Hoy con dos botones** (sesión principal o implementer): "Comida" e "Insulina", del mismo tamaño, en lugar del buscador. "Comida" abre la hoja con el buscador listo para tipear (los mismos toques que hoy); con una comida a medio cargar, el botón lo indica.
    - Estado: hecho (#153), revisado por el reviewer.
+3. **Revisión del diseñador** (pedida por el usuario, 2026-12-03; `docs/ux/revision-4.md`, "Revisión de M18"): la hoja con los dos renglones queda (#154), y el usuario eligió UX-107 a UX-110: "Guardar insulina rápida/lenta" con la marca del gráfico en cada renglón, la última lenta a la vista al elegir "Lenta", el tipo arriba del número en el detalle y dos retoques (#155 y #156).
+   - Estado: hecho, revisado por el reviewer sin hallazgos y verificado con capturas (`out/m18-ux/`). UX-111 (un grupo de marcas que incluye una lenta, dibujado lleno) queda afuera: el usuario no la eligió (2026-12-03).
 
 No incluye: nombres o marcas configurables, ni registrar la lenta como parte de una comida.
 
 Terminada cuando:
-- [ ] Se puede anotar insulina rápida y lenta, y cada una se ve con su nombre en el gráfico, el historial y el detalle.
-- [ ] La lenta no dispara la alerta de dosis.
-- [ ] Hoy tiene los dos botones.
+- [x] Se puede anotar insulina rápida y lenta, y cada una se ve con su nombre en el gráfico, el historial y el detalle.
+- [x] La lenta no dispara la alerta de dosis.
+- [x] Hoy tiene los dos botones.
 - [x] Migración en `dev` y en `prod` antes de mergear, con `rls-check` y tests al día.
-- [ ] Verificado con capturas; probado en el iPhone.
-- [ ] Spec y `docs/decisiones.md` al día.
+- [ ] Verificado con capturas (2026-12-03); falta probarlo en el iPhone.
+- [x] Spec y `docs/decisiones.md` al día.

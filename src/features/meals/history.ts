@@ -8,9 +8,10 @@ import {
   unitsWord,
   withUnitsWord,
 } from '../../domain/dose/index.ts'
-import { eatenDay, formatEatenTime } from './eatenAt.ts'
+import { eatenDay, formatEatenTime, formatMealDateTime } from './eatenAt.ts'
 import type {
   InsulinType,
+  LastBasal,
   ListedCountedMeal,
   ListedMeal,
   MealSummary,
@@ -201,6 +202,20 @@ export const INSULIN_ONLY_TITLE = 'Insulina'
 export function insulinName(type: InsulinType): string {
   return type === 'basal' ? 'Insulina lenta' : 'Insulina rápida'
 }
+
+/** The sheet of only insulin, with "Lenta" chosen and none saved (UX-109). */
+export const NO_LAST_BASAL_TEXT = 'No hay ninguna lenta anotada.'
+
+/**
+ * When the last basal insulin was saved and how many units, after "Última
+ * lenta:" in the sheet of only insulin (UX-109): the day as the history
+ * names it, in lowercase, the time and the units ("ayer, 22:00 · 18
+ * unidades", "lunes 30/11, 08:10 · 1 unidad").
+ */
+export function lastBasalText(last: LastBasal, now: Date): string {
+  const moment = formatMealDateTime(last.eaten_at, now).toLowerCase()
+  return `${moment} · ${appliedDoseText(last.applied_dose_units)}`
+}
 export const UNCOUNTED_TITLE = 'Comida sin conteo'
 /** Where a record eaten without counting has its carbs. */
 export const UNCOUNTED_CARBS_TEXT = 'Sin conteo'
@@ -341,8 +356,11 @@ export function daySummaryText(day: MealDay): string | null {
   if (insulinOnly.length > 0) {
     parts.push(`${insulinOnly.length} solo insulina`)
   }
-  return parts.join(' · ')
+  return parts.join(DAY_SUMMARY_SEPARATOR)
 }
+
+/** Between the parts of the summary of a day. */
+export const DAY_SUMMARY_SEPARATOR = ' · '
 
 const openDaysStateSchema = z.object({ openDays: z.array(z.string()) })
 

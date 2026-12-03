@@ -186,7 +186,7 @@ describe('useRecentMeals', () => {
 })
 
 describe('useDeleteMeal', () => {
-  it('after deleting, reads again the list, the shortcuts of Inicio and the marks of the chart, not the detail', async () => {
+  it('after deleting, reads again the list, the shortcuts of Inicio, the marks of the chart and the last basal insulin, not the detail', async () => {
     const client = new QueryClient()
     const invalidate = vi
       .spyOn(client, 'invalidateQueries')
@@ -207,6 +207,7 @@ describe('useDeleteMeal', () => {
       { queryKey: mealsKeys.list },
       { queryKey: mealsKeys.recent },
       { queryKey: mealsKeys.glucoseMarks },
+      { queryKey: mealsKeys.lastBasal },
     ])
   })
 })

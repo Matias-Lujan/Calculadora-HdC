@@ -10,6 +10,7 @@ import {
   fetchMealGlucose,
   fetchMealMarksAround,
   fetchGlucoseDay,
+  fetchLastBasal,
   fetchLatestGlucose,
   fetchMeal,
   fetchMealsPage,
@@ -1179,6 +1180,63 @@ describe('fetchRecentMeals', () => {
     const error = { message: 'JWT expired', code: 'PGRST301' }
     fake.state.results = [{ data: null, error }]
     await expect(fetchRecentMeals()).rejects.toBe(error)
+  })
+})
+
+describe('fetchLastBasal', () => {
+  const row = { eaten_at: '2026-12-02T01:00:00+00:00', applied_dose_units: 18 }
+
+  it('reads the most recent basal insulin alone, not deleted', async () => {
+    fake.state.results = [{ data: row, error: null }]
+    await expect(fetchLastBasal()).resolves.toEqual(row)
+
+    expect(fake.state.chains[0]?.table).toBe('meals')
+    expect(methods(0)).toEqual([
+      'select',
+      'eq',
+      'eq',
+      'is',
+      'order',
+      'order',
+      'limit',
+      'maybeSingle',
+    ])
+    expect(argsOf(0, 'select')).toEqual(['eaten_at, applied_dose_units'])
+    expect(callsOf(0, 'eq')).toEqual([
+      ['kind', 'insulin_only'],
+      ['insulin_type', 'basal'],
+    ])
+    expect(argsOf(0, 'is')).toEqual(['deleted_at', null])
+    expect(callsOf(0, 'order')).toEqual([
+      ['eaten_at', { ascending: false }],
+      ['created_at', { ascending: false }],
+    ])
+    expect(argsOf(0, 'limit')).toEqual([1])
+  })
+
+  it('none saved: null', async () => {
+    fake.state.results = [{ data: null, error: null }]
+    await expect(fetchLastBasal()).resolves.toBeNull()
+  })
+
+  it('drops the columns it does not use', async () => {
+    fake.state.results = [{ data: { ...row, id: MEAL_ID }, error: null }]
+    await expect(fetchLastBasal()).resolves.toEqual(row)
+  })
+
+  it.each([
+    ['without units', { ...row, applied_dose_units: null }],
+    ['with 0 units', { ...row, applied_dose_units: 0 }],
+    ['with a date that is not one', { ...row, eaten_at: 'ayer' }],
+  ])('a row %s throws', async (_, data) => {
+    fake.state.results = [{ data, error: null }]
+    await expect(fetchLastBasal()).rejects.toThrow()
+  })
+
+  it('throws the Supabase error as is', async () => {
+    const error = { message: 'JWT expired', code: 'PGRST301' }
+    fake.state.results = [{ data: null, error }]
+    await expect(fetchLastBasal()).rejects.toBe(error)
   })
 })
 

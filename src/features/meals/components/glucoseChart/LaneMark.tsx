@@ -2,7 +2,11 @@ import { ChevronRight, Syringe, Utensils } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { Bubble } from '../../../../components/Bubble.tsx'
-import { press } from '../../../../components/styles.ts'
+import {
+  basalCircle,
+  markCircle,
+  press,
+} from '../../../../components/styles.ts'
 import { mealGroupLabel, mealMarkLabel, mealMarkText } from '../../glucose.ts'
 import type { DetailBack } from '../../history.ts'
 import type { LaneMeal } from './chartLayout.ts'
@@ -21,15 +25,6 @@ type LaneMarkProps = {
 // The 44 × 44 tap area of a mark, centered on its place across (UX-57).
 const markArea =
   'absolute top-1/2 flex size-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-accent'
-
-// The 28 px circle of a mark (revision 3, §2.10).
-const markCircle =
-  'flex size-7 items-center justify-center rounded-full border-[1.5px] border-accent bg-accent-soft text-accent'
-
-// The mark of basal insulin alone (M18, #152): the same circle, filled, so
-// it does not look like a rapid one.
-const basalCircle =
-  'flex size-7 items-center justify-center rounded-full border-[1.5px] border-accent bg-accent text-on-accent'
 
 /**
  * A mark of the lane of meals (UX-57): the fork and knife in a circle,

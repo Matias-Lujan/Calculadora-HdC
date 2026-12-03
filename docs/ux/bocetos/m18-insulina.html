@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M18 · Insulina rápida y lenta (bocetos)</title>
+<style>
+  :root{
+    --paper:#faf6ef;--surface:#fff;--sunken:#f1ebe0;--ink:#221b1f;--ink-soft:#5f555a;
+    --line:#e4dccf;--line-strong:#857a80;--scrim:rgb(20 12 18 / .38);
+    --accent:#5b2a6e;--accent-soft:#efe4f2;--on-accent:#fff;
+    --display:#2b1b33;--on-display:#fff6e0;--on-display-soft:#cdbfd3;
+    --font-display:ui-rounded,system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0}
+  body{font-family:system-ui,-apple-system,sans-serif;background:#ddd6cc;color:var(--ink);padding:24px;font-size:17px}
+  h1{font-size:22px;margin-bottom:4px}
+  .intro{max-width:900px;color:var(--ink-soft);font-size:15px;margin-bottom:24px}
+  .row{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}
+  .col{width:393px}
+  .cap{font-size:15px;font-weight:600;margin:0 0 4px}
+  .capsub{font-size:13px;color:var(--ink-soft);margin:0 0 10px;min-height:34px}
+  .phone{width:393px;height:659px;background:var(--paper);border-radius:28px;overflow:hidden;position:relative;box-shadow:0 8px 30px rgb(0 0 0 / .18)}
+  .behind{position:absolute;inset:0 0 auto 0;height:150px;background:#d7ece6}
+  .behind .t{padding:30px 16px;font-weight:700;font-size:22px}
+  .veil{position:absolute;inset:0;background:var(--scrim)}
+  .sheet{position:absolute;left:0;right:0;top:150px;bottom:0;background:var(--paper);border-radius:20px 20px 0 0;padding:8px 16px 16px;display:flex;flex-direction:column;gap:16px}
+  .grab{width:36px;height:5px;border-radius:3px;background:var(--line-strong);opacity:.5;margin:0 auto -4px}
+  .head{display:flex;justify-content:space-between;align-items:center}
+  .head h2{font-size:28px;font-weight:700}
+  .x{font-size:26px;color:var(--ink-soft);width:44px;text-align:center}
+  .group{border:1.5px solid var(--line-strong);border-radius:12px;background:var(--surface);overflow:hidden}
+  .opt{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 16px;font-size:18px}
+  .opt+.opt{border-top:1px solid var(--line)}
+  .opt.on{font-weight:600}
+  .radio{width:24px;height:24px;border-radius:12px;border:2px solid var(--line-strong);display:flex;align-items:center;justify-content:center;flex:none}
+  .opt.on .radio{border-color:var(--accent)}
+  .opt.on .radio::after{content:"";width:12px;height:12px;border-radius:6px;background:var(--accent)}
+  .opt .grow{flex:1}
+  .mk{width:28px;height:28px;border-radius:14px;border:1.5px solid var(--accent);background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:14px;flex:none}
+  .mk.fill{background:var(--accent);color:#fff}
+  .last{font-size:15px;color:var(--ink-soft);padding:0 16px 12px 52px;margin-top:-8px;font-weight:400}
+  .last b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+  .field{height:88px;border:1.5px solid var(--line-strong);border-radius:12px;background:var(--surface);display:flex;align-items:flex-end;justify-content:space-between;padding:0 16px 14px}
+  .field.focus{border:2px solid var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+  .num{font-family:var(--font-display);font-size:48px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+  .unit{font-size:15px;color:var(--ink-soft);padding-bottom:4px}
+  .hint{font-size:15px;color:var(--ink-soft)}
+  .btn{height:52px;border-radius:12px;background:var(--accent);color:var(--on-accent);font-weight:600;display:flex;align-items:center;justify-content:center}
+  .kbd{position:absolute;left:0;right:0;bottom:0;height:216px;background:#d1d3d9;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px}
+  .kbd span{background:#fff;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:22px}
+  /* B: dos campos */
+  .pair{display:flex;flex-direction:column;gap:12px}
+  .slot{border:1.5px solid var(--line-strong);border-radius:12px;background:var(--surface);display:flex;align-items:center;gap:12px;padding:0 16px;height:80px}
+  .slot.focus{border:2px solid var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+  .slot.dim{opacity:.45}
+  .slot .lab{font-size:18px;font-weight:600;flex:1}
+  .slot .num{font-size:40px}
+  /* C: Hoy con globo */
+  .hoy{position:absolute;inset:0;display:flex;flex-direction:column}
+  .band{background:#d7ece6;padding:22px 16px 16px}
+  .band .g{font-family:var(--font-display);font-size:72px;font-weight:800;line-height:1}
+  .chart{flex:1;background:var(--surface);border-top:1px solid var(--line);position:relative}
+  .chart svg{position:absolute;inset:0;width:100%;height:100%}
+  .bar{background:var(--surface);display:flex;gap:8px;padding:12px 16px}
+  .soft{flex:1;height:52px;border-radius:12px;background:var(--accent-soft);color:var(--accent);font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px}
+  .tabs{height:64px;border-top:1px solid var(--line);background:var(--surface);display:grid;grid-template-columns:repeat(3,1fr);font-size:12px;color:var(--ink-soft);place-items:center}
+  .pop{position:absolute;right:16px;bottom:146px;width:220px;background:var(--surface);border-radius:14px;box-shadow:0 10px 30px rgb(0 0 0 / .22);overflow:hidden}
+  .pop .opt{min-height:52px}
+  /* UX-108 detalle */
+  .det{padding:40px 16px;display:flex;flex-direction:column;gap:16px}
+  .back{color:var(--accent);font-size:17px}
+  .det h2{font-size:28px}
+  .card{background:var(--display);color:var(--on-display);border-radius:20px;padding:16px 20px}
+  .eyebrow{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:var(--on-display-soft);margin-bottom:8px}
+  .eyebrow .mk{width:24px;height:24px;font-size:12px;border-color:var(--on-display-soft);background:transparent;color:var(--on-display)}
+  .eyebrow .mk.fill{background:var(--on-display);color:var(--display);border-color:var(--on-display)}
+  .card .num{font-size:48px}
+  .card .u{font-size:17px;margin-left:6px}
+  .card .s{font-size:13px;color:var(--on-display-soft);margin-top:8px}
+  .del{color:#b3261e;text-decoration:underline;font-weight:500}
+  .note{max-width:393px;font-size:13px;color:var(--ink-soft);margin-top:10px}
+</style>
+</head>
+<body>
+<h1>Insulina rápida y lenta: tres caminos para la hoja, y el detalle</h1>
+<p class="intro">Ancho de un iPhone 15. El símbolo de la jeringa se dibuja como "✎" para no depender de un set de íconos: en la app es la jeringa de siempre. Recomendado: A (UX-107 y UX-109). B y C son alternativas para comparar.</p>
+
+<div class="row">
+
+  <!-- A -->
+  <div class="col">
+    <p class="cap">A · Recomendado: la elección viaja con el número</p>
+    <p class="capsub">Lo de hoy, más: la marca del gráfico en cada renglón, la última lenta a la vista y el botón que dice qué se guarda.</p>
+    <div class="phone">
+      <div class="behind"><div class="t">Glucosa</div></div><div class="veil"></div>
+      <div class="sheet">
+        <div class="grab"></div>
+        <div class="head"><h2>Insulina</h2><span class="x">✕</span></div>
+        <div class="group">
+          <div class="opt"><span class="radio"></span><span class="grow">Rápida</span><span class="mk">✎</span></div>
+          <div class="opt on"><span class="radio"></span><span class="grow">Lenta</span><span class="mk fill">✎</span></div>
+          <div class="last">Última lenta: <b>ayer, 22:00 · 18 unidades</b></div>
+        </div>
+        <div class="field focus"><span class="num">18</span><span class="unit">unidades</span></div>
+        <div class="hint">Se guarda con la hora actual.</div>
+        <div class="btn">Guardar insulina lenta</div>
+      </div>
+    </div>
+    <p class="note">Sin elegir, el botón dice "Guardar" y la línea de la última lenta no está. Con "Rápida", el botón dice "Guardar insulina rápida".</p>
+  </div>
+
+  <!-- A con teclado -->
+  <div class="col">
+    <p class="cap">A · con el teclado abierto</p>
+    <p class="capsub">Lo que queda a la vista mientras se tipea: la elección, la última lenta y el número. El botón queda a un deslizamiento.</p>
+    <div class="phone">
+      <div class="behind"><div class="t">Glucosa</div></div><div class="veil"></div>
+      <div class="sheet" style="top:60px">
+        <div class="grab"></div>
+        <div class="head"><h2>Insulina</h2><span class="x">✕</span></div>
+        <div class="group">
+          <div class="opt"><span class="radio"></span><span class="grow">Rápida</span><span class="mk">✎</span></div>
+          <div class="opt on"><span class="radio"></span><span class="grow">Lenta</span><span class="mk fill">✎</span></div>
+          <div class="last">Última lenta: <b>ayer, 22:00 · 18 unidades</b></div>
+        </div>
+        <div class="field focus"><span class="num">18</span><span class="unit">unidades</span></div>
+      </div>
+      <div class="kbd"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>,</span><span>0</span><span>⌫</span></div>
+    </div>
+  </div>
+
+  <!-- B -->
+  <div class="col">
+    <p class="cap">B · Audaz: dos campos, cada uno con su nombre</p>
+    <p class="capsub">No hay que elegir: el campo donde se escribe es la elección. El aviso "Elegí si es rápida o lenta" deja de existir.</p>
+    <div class="phone">
+      <div class="behind"><div class="t">Glucosa</div></div><div class="veil"></div>
+      <div class="sheet">
+        <div class="grab"></div>
+        <div class="head"><h2>Insulina</h2><span class="x">✕</span></div>
+        <div class="pair">
+          <div class="slot dim"><span class="mk">✎</span><span class="lab">Rápida</span><span class="unit">unidades</span></div>
+          <div class="slot focus"><span class="mk fill">✎</span><span class="lab">Lenta</span><span class="num">18</span><span class="unit">unidades</span></div>
+        </div>
+        <div class="hint">Última lenta: ayer, 22:00 · 18 unidades</div>
+        <div class="btn">Guardar insulina lenta</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- C -->
+  <div class="col">
+    <p class="cap">C · Rompe la forma: se elige en Hoy</p>
+    <p class="capsub">"Insulina" abre un globo con las dos; la hoja abre con el título "Insulina lenta" y el teclado. Mismos toques.</p>
+    <div class="phone">
+      <div class="hoy">
+        <div class="band"><div class="g">135 →</div></div>
+        <div class="chart"><svg viewBox="0 0 393 300" preserveAspectRatio="none"><rect x="40" y="110" width="340" height="90" fill="#ddefeb"/><path d="M40 150 C80 60,110 240,150 200 S220 40,260 120 S330 220,380 150" fill="none" stroke="#5b2a6e" stroke-width="3"/></svg></div>
+        <div class="bar"><div class="soft">Comida</div><div class="soft">✎ Insulina</div></div>
+        <div class="tabs"><span>Hoy</span><span>Historial</span><span>Alimentos</span></div>
+      </div>
+      <div class="veil" style="background:rgb(20 12 18 / .15)"></div>
+      <div class="pop">
+        <div class="opt"><span class="mk">✎</span><span class="grow">Rápida</span></div>
+        <div class="opt"><span class="mk fill">✎</span><span class="grow">Lenta</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- UX-108 -->
+  <div class="col">
+    <p class="cap">UX-108 · El detalle dice qué insulina antes que cuánto</p>
+    <p class="capsub">El nombre pasa arriba del número, con la misma marca que el gráfico. Abajo queda solo "Sin comida."</p>
+    <div class="phone">
+      <div class="det">
+        <span class="back">‹ Historial</span>
+        <h2>Ayer, 22:00</h2>
+        <div class="card">
+          <div class="eyebrow"><span class="mk fill">✎</span>Insulina lenta</div>
+          <span class="num">18</span><span class="u">unidades</span>
+          <div class="s">Sin comida.</div>
+        </div>
+        <span class="del">Borrar insulina</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

@@ -376,6 +376,17 @@ export const recentMealSchema = z.object({
 export type RecentMeal = z.infer<typeof recentMealSchema>
 
 /**
+ * The last basal insulin saved (M18, UX-109): when and how many units, for
+ * "Última lenta" in the sheet of only insulin.
+ */
+export const lastBasalSchema = z.object({
+  eaten_at: z.iso.datetime({ offset: true }),
+  applied_dose_units: z.number().positive(),
+})
+
+export type LastBasal = z.infer<typeof lastBasalSchema>
+
+/**
  * The last reading of the sensor, as glucose-latest answers it (spec §9.8).
  * Only shown on Inicio: it never goes into the calculation nor into a meal
  * (CLAUDE.md, rule 7).

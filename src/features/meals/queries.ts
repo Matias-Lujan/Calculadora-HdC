@@ -16,6 +16,7 @@ import {
   deleteMeal,
   fetchDayMealMarks,
   fetchGlucoseDay,
+  fetchLastBasal,
   fetchMeal,
   fetchMealGlucose,
   fetchMealMarksAround,
@@ -43,6 +44,9 @@ export const mealsKeys = {
   // The meals of the window of a meal, for the marks of its chart (UX-56).
   glucoseMarksAround: (eatenAt: string) =>
     ['meals', 'glucose-marks', 'around', eatenAt] as const,
+  // The last basal insulin, for the sheet of only insulin (UX-109): saving
+  // any insulin reads it again.
+  lastBasal: ['meals', 'last-basal'] as const,
 }
 
 // Outside mealsKeys.all on purpose: saving a meal invalidates that prefix,
@@ -119,6 +123,14 @@ export function useRecentMeals() {
   return useQuery({ queryKey: mealsKeys.recent, queryFn: fetchRecentMeals })
 }
 
+/**
+ * The last basal insulin (UX-109), read when the sheet of only insulin
+ * opens. Under the meals prefix: saving a meal reads it again.
+ */
+export function useLastBasal() {
+  return useQuery({ queryKey: mealsKeys.lastBasal, queryFn: fetchLastBasal })
+}
+
 export function useMeal(id: string) {
   return useQuery({
     queryKey: mealsKeys.detail(id),
@@ -131,8 +143,8 @@ export function useMeal(id: string) {
 // too (otherwise, going back would show it until the list is read again),
 // and the list is read again. The detail being shown is not invalidated: it
 // would show "No encontramos esta comida." before navigating to the list.
-// The shortcuts of Comida and the marks of the glucose chart are read
-// again too.
+// The shortcuts of Comida, the marks of the glucose chart and the last
+// basal insulin are read again too.
 export function useDeleteMeal() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -146,6 +158,7 @@ export function useDeleteMeal() {
         queryClient.invalidateQueries({ queryKey: mealsKeys.list }),
         queryClient.invalidateQueries({ queryKey: mealsKeys.recent }),
         queryClient.invalidateQueries({ queryKey: mealsKeys.glucoseMarks }),
+        queryClient.invalidateQueries({ queryKey: mealsKeys.lastBasal }),
       ])
     },
   })
