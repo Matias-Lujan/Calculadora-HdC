@@ -1114,7 +1114,7 @@ function buildStates(
     {
       name: 'insulina-sola',
       description:
-        'La hoja de solo insulina, desde «Insulina» de Hoy (M17): el título «Insulina», «Rápida» y «Lenta» sin ninguna elegida (M18), el campo grande de unidades vacío y con el foco, «Sin comida. Se guarda con la hora actual.» y «Guardar».',
+        'La hoja de solo insulina, desde «Insulina» de Hoy (M17): el título «Insulina», «Rápida» y «Lenta», una arriba de la otra, sin ninguna elegida y sin el teclado (M18, #154), el campo grande de unidades vacío, «Sin comida. Se guarda con la hora actual.» y «Guardar».',
       run: async (page) => {
         await go(page, '/')
         await page
@@ -1133,8 +1133,9 @@ function buildStates(
           .getByRole('button', { name: 'Insulina', exact: true })
           .click()
         await page.getByRole('heading', { name: 'Insulina' }).waitFor()
-        await page.getByRole('button', { name: 'Lenta', exact: true }).click()
-        await page.locator('#insulin-units').fill('18')
+        await page.getByText('Lenta', { exact: true }).click()
+        // Choosing moves the focus to the units (#154).
+        await page.keyboard.type('18')
       },
     },
     {

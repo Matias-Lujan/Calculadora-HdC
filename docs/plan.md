@@ -80,7 +80,7 @@ Rama: `mejora-tipo-insulina`. Alcance acordado con el usuario el 2026-12-01, al 
 
 Incluye:
 1. **Rápida o lenta** (implementer, tester y reviewer, por la base y la alerta):
-   - En la hoja "Insulina", un control de dos opciones, "Rápida" y "Lenta" (nombres genéricos, sirven para cualquier marca). Arranca **sin ninguna elegida**: hay que elegir antes de guardar, para no anotar una lenta como rápida sin querer.
+   - En la hoja "Insulina", "Rápida" y "Lenta" (nombres genéricos, sirven para cualquier marca), en dos renglones con un redondel, uno arriba del otro, y debajo las unidades (#154). Arranca **sin ninguna elegida** y sin el teclado: elegir abre el teclado en las unidades. Hay que elegir antes de guardar, para no anotar una lenta como rápida sin querer.
    - La insulina de una comida (contada o sin conteo) es siempre rápida; no se elige.
    - La alerta de dosis alta aplica solo a la rápida.
    - Se guarda en `meals` con una columna nueva, compatible con la versión publicada (los registros de antes y los de la versión publicada son rápida). Va a `prod` antes de mergear.

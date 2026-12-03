@@ -11,7 +11,6 @@ import { rememberSheetOpener } from '../../../lib/mealSheetHistory.ts'
 import { useSettings } from '../../../lib/settings.ts'
 import { FOOD_SEARCH_INPUT_ID } from '../components/FoodSearchSheet.tsx'
 import { GlucoseChart } from '../components/GlucoseChart.tsx'
-import { INSULIN_UNITS_ID } from '../components/InsulinForm.tsx'
 import { LatestGlucose } from '../components/LatestGlucose.tsx'
 import { SavedMealNotice } from '../components/SavedMealNotice.tsx'
 import {
@@ -84,12 +83,11 @@ export function GlucoseChartPage() {
     if (!mealInProgress) document.getElementById(FOOD_SEARCH_INPUT_ID)?.focus()
   }
 
-  // "Insulina": the sheet of insulin alone, with the focus in its field
-  // inside the tap (the keyboard opens, #44).
+  // "Insulina": the sheet of insulin alone, without the keyboard: first
+  // "Rápida" or "Lenta", and choosing opens it (#154).
   function openInsulin() {
     rememberSheetOpener()
     void navigate('/meal', { flushSync: true, state: INSULIN_SHEET_STATE })
-    document.getElementById(INSULIN_UNITS_ID)?.focus()
   }
 
   // The notice of a meal just saved (UX-59), read once: the state that
