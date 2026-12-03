@@ -21,8 +21,6 @@ type Props = {
   saveFailed: boolean
   saving: boolean
   onSave: () => void
-  /** The text of the button; "Guardar" if not given. */
-  saveLabel?: string
 }
 
 /**
@@ -40,7 +38,6 @@ export function SaveSection({
   saveFailed,
   saving,
   onSave,
-  saveLabel = 'Guardar',
 }: Props) {
   return warnings.length > 0 ? (
     <Confirmation focusRef={reviewButtonRef}>
@@ -101,7 +98,7 @@ export function SaveSection({
         className={button.primary}
         onClick={onSave}
       >
-        {saving ? 'Guardando…' : saveLabel}
+        {saving ? 'Guardando…' : 'Guardar'}
       </button>
     </>
   )

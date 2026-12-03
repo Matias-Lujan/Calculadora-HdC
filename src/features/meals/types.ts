@@ -377,7 +377,7 @@ export type RecentMeal = z.infer<typeof recentMealSchema>
 
 /**
  * The last basal insulin saved (M18, UX-109): when and how many units, for
- * "Última lenta" in the sheet of only insulin.
+ * "Última" under "Lenta" in the sheet of only insulin.
  */
 export const lastBasalSchema = z.object({
   eaten_at: z.iso.datetime({ offset: true }),

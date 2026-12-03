@@ -19,8 +19,8 @@ type Props = {
   /** The label only for screen readers, where the sheet's title already
    * says "Insulina" (insulin alone, UX-105). */
   hideLabel?: boolean
-  /** The line under the field. */
-  children: ReactNode
+  /** The line under the field, if any. */
+  children?: ReactNode
 }
 
 /**
@@ -45,7 +45,7 @@ export function InsulinUnitsField({
   const errorId = `${id}-error`
   const warningId = `${id}-warning`
   const describedBy = [
-    lineId,
+    ...(children !== undefined ? [lineId] : []),
     ...(error !== null ? [errorId] : []),
     ...(warning !== null ? [warningId] : []),
   ].join(' ')
@@ -86,9 +86,11 @@ export function InsulinUnitsField({
       />
       {error !== null && <FieldMessage id={errorId}>{error}</FieldMessage>}
 
-      <div id={lineId} className="text-[15px] text-ink-soft tabular-nums">
-        {children}
-      </div>
+      {children !== undefined && (
+        <div id={lineId} className="text-[15px] text-ink-soft tabular-nums">
+          {children}
+        </div>
+      )}
 
       {/* Always in the page, so the warning is announced when it shows
           (WCAG 4.1.3); empty, it takes no room. */}
