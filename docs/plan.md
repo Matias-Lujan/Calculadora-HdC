@@ -88,6 +88,8 @@ Incluye:
    - Estado: código, tests, `rls-check` y docs hechos (migración `20261201151415_meal_insulin_type.sql`, #152). Aplicada en `dev` (2026-12-01), con `database.types.ts` regenerado y `rls-check` en `dev`; tester y reviewer sin hallazgos. Aplicada en `prod` (2026-12-03); sin `rls-check` contra `prod`, porque no crea tablas ni cambia RLS.
 2. **Hoy con dos botones** (sesión principal o implementer): "Comida" e "Insulina", del mismo tamaño, en lugar del buscador. "Comida" abre la hoja con el buscador listo para tipear (los mismos toques que hoy); con una comida a medio cargar, el botón lo indica.
    - Estado: hecho (#153), revisado por el reviewer.
+3. **Revisión del diseñador** (pedida por el usuario, 2026-12-03; `docs/ux/revision-4.md`, "Revisión de M18"): la hoja con los dos renglones queda (#154), y el usuario eligió UX-107 a UX-110: "Guardar insulina rápida/lenta" con la marca del gráfico en cada renglón, la última lenta a la vista al elegir "Lenta", el tipo arriba del número en el detalle y dos retoques (#155 y #156).
+   - Estado: hecho, revisado por el reviewer sin hallazgos y verificado con capturas (`out/m18-ux/`). El diseñador propone UX-111 (un grupo de marcas que incluye una lenta, dibujado lleno), a elegir por el usuario.
 
 No incluye: nombres o marcas configurables, ni registrar la lenta como parte de una comida.
 

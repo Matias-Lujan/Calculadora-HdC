@@ -603,3 +603,148 @@ La hoja tapa la franja de la glucosa con el velo: nada de su color queda al lado
 4. "Hidratos desconocidos": el interruptor responde al primer toque y, activado, la descripción y la insulina se ven con el teclado abierto.
 5. Al guardar, la hoja baja, la marca nueva se ve en el extremo derecho del gráfico y el aviso "Guardado" no la tapa del todo.
 6. Historial y detalle de solo insulina y sin conteo, con "← Historial" y atrás.
+
+## Revisión de M18 (2026-12-03)
+
+Esta vez el diseño lo decidió la sesión principal con el usuario (decisiones #152 a #154) y la revisión viene después. Antes: `scripts/ux-screens/out/m17-despues/` y `m17-arreglos/`. Después: `scripts/ux-screens/out/m18/` (el control de dos opciones y el resto) y `m18-radio/` (los dos renglones con redondel). Boceto: [bocetos/m18-insulina.html](bocetos/m18-insulina.html).
+
+### En corto
+
+- **La hoja "Insulina" con los dos renglones es mejor que el control de dos opciones**, y es la que dejaría. Le falta una cosa: una vez elegida, la elección queda arriba y el número y el botón no dicen de qué insulina son. Se arregla sin cambiar la forma (UX-107).
+- **Los dos botones de Hoy están bien.** Son dos acciones del mismo peso y se ven así; "Comida" sigue abriendo el buscador con el teclado en el mismo toque. Un detalle chico (UX-110).
+- **La marca de la lenta se distingue bien**: es la única marca llena del gráfico y se ve primero. La dejaría como está.
+- **Lo que más valor agregaría**: mostrar la última lenta al anotar una, para que nadie se la ponga dos veces (UX-109). Es el error más serio que puede pasar con esta función.
+
+### La hoja "Insulina"
+
+**Qué se ve** (`m18-radio/11-insulina-sola.png`, `12-insulina-lenta.png`). Título, los dos renglones "Rápida" y "Lenta" dentro de un mismo recuadro, el campo grande de unidades, "Sin comida. Se guarda con la hora actual." y Guardar. Ninguno elegido al abrir y sin teclado; al tocar uno, se elige, se marca en negrita y se abre el teclado en las unidades.
+
+**Contra el control de dos opciones** (`m18/11-insulina-sola.png`): el control de antes, sin nada elegido, era un rectángulo beige con dos palabras, y no se entendía si había que tocarlo, si ya había algo elegido o si era un título. Los redondeles vacíos se leen enseguida como "elegí uno" (la gente ya los conoce de cualquier formulario), y el orden de arriba hacia abajo es el orden de la decisión: qué insulina, cuánto, guardar. Además, que tocar la opción abra el teclado hace que elegir no cueste un toque de más. **El cambio del usuario fue bueno.**
+
+**Lo que le falta.** La elección y el número quedan en dos lugares distintos, y el botón final dice solo "Guardar". Con el teclado abierto en el iPhone, la hoja sube y lo que queda a la vista es poco: según el alto del teclado, Guardar o los renglones quedan tapados (esto se prueba en el teléfono). El momento de mayor riesgo es el último toque, y en ese momento la pantalla no repite qué se va a guardar. La guía de factores humanos de la FDA y la heurística de prevención de errores de Nielsen dicen lo mismo: confirmar lo que se va a hacer en el punto donde se hace.
+
+Pensé tres caminos (los tres en el boceto):
+
+| | Qué es | Qué gana | Qué arriesga |
+|---|---|---|---|
+| **A · La elección viaja con el número** (recomendado) | La hoja de hoy. El botón pasa a decir "Guardar insulina rápida" o "Guardar insulina lenta" según lo elegido, y cada renglón lleva a la derecha la misma marca que el gráfico (vacía para la rápida, llena para la lenta) | El último toque confirma qué se guarda; la marca del gráfico se aprende sin explicarla; respeta lo que eligió el usuario | Poco: un botón con texto más largo |
+| **B · Dos campos, cada uno con su nombre** | No hay redondeles: dos campos, "Rápida" y "Lenta", uno arriba del otro; se escribe en el que corresponde y el otro se apaga | No hay que elegir: el aviso "Elegí si es rápida o lenta." deja de existir, porque el número ya está pegado a su nombre | Dos campos vacíos invitan a dudar en cuál escribir; el número pierde tamaño; vuelve a cambiar algo que el usuario acaba de decidir |
+| **C · Se elige en Hoy** | "Insulina" abre un globo chico con "Rápida" y "Lenta"; la hoja abre con el título "Insulina lenta" y el teclado ya listo | El tipo es el título, en letras grandes: imposible no verlo. Mismos toques | Cambiar de idea obliga a cerrar la hoja; un globo sobre un botón es menos conocido que una hoja; dos pasos para algo que hoy es uno |
+
+**Recomiendo A.** La forma de la hoja ya es buena y la eligió el usuario; lo único que le faltaba se arregla con el texto del botón. C es el más fuerte para que el tipo no se pase por alto, y sería la opción si en el iPhone se ve que el teclado tapa los renglones. B lo descarto: saca un error pero agrega una duda.
+
+**Lo que descarté**: elegir "Rápida" de antemano (o según la hora). Una elección ya hecha que está mal es justo el error que se quiere evitar, y la lenta es la que más daño hace si se anota como rápida o al revés.
+
+### UX-107 — Guardar dice qué insulina se guarda
+
+- **Pantallas**: hoja "Insulina" (`m18-radio/11`, `12`).
+- **Qué se observa**: el botón dice "Guardar" sea cual sea la elección; la elección queda arriba, lejos del último toque.
+- **Por qué importa**: prevención de errores (Nielsen, heurística 5: confirmar antes de que la persona se comprometa con la acción) y la guía de la FDA sobre factores humanos: lo que se confirma tiene que estar donde se actúa.
+- **La propuesta**: sin elegir, "Guardar". Con "Rápida", **"Guardar insulina rápida"**; con "Lenta", **"Guardar insulina lenta"**. A la derecha de cada renglón, la marca del gráfico: la jeringa en un círculo claro para la rápida y en un círculo lleno para la lenta. Así quien ve después la marca llena en el gráfico ya sabe qué es. Además, "Sin comida. Se guarda con la hora actual." pasa a **"Se guarda con la hora actual."**: el título "Insulina" y la falta de alimentos ya dicen que no hay comida.
+- **Prioridad**: Seguridad. **Esfuerzo**: S. **Depende de**: nada. **Cambia**: el texto de spec §6.6 "Solo insulina" (#154).
+
+**Para implementar.** En `InsulinForm.tsx`, el texto del botón de `SaveSection` (hoy fijo) pasa a depender de `insulinType`: `null` → "Guardar", `rapid` → "Guardar insulina rápida", `basal` → "Guardar insulina lenta". La marca: el mismo círculo de 28 px de `LaneMark.tsx` (`markCircle` / `basalCircle`, con `Syringe` de 16), `aria-hidden`, al final de cada `label`, con `flex-1` en el texto. Conviene sacar esas dos clases a `components/styles.ts` para que el gráfico y la hoja usen la misma. "Sin comida." sale del texto de ayuda.
+
+### UX-108 — El detalle dice qué insulina antes que cuánto
+
+- **Pantallas**: detalle de solo insulina (`m18/29-insulina-detalle.png`).
+- **Qué se observa**: el número grande "2 unidades" y, debajo, chico y en gris, "Insulina rápida, sin comida.". Lo que distingue un registro de otro es lo que menos se ve.
+- **Por qué importa**: el tipo cambia por completo lo que significa el número (2 de rápida no es lo mismo que 2 de lenta). Lo que cambia el sentido de una dosis va antes de la dosis, no en la letra chica (*Refactoring UI*, jerarquía: lo que se lee primero tiene que ser lo que más importa).
+- **La propuesta**: arriba del número, **"Insulina rápida"** o **"Insulina lenta"**, con la marca del gráfico al lado; el número igual que hoy; debajo, solo **"Sin comida."**. Ver el boceto.
+- **Prioridad**: Seguridad. **Esfuerzo**: S. **Depende de**: nada (comparte la marca con UX-107). **Cambia**: el texto del detalle en spec §6.6 / historial.
+
+**Para implementar.** En `MealDetail.tsx`, una línea encima del número en la tarjeta oscura: 15 seminegrita en `on-display-soft`, con la marca de 24 px (rápida: borde `on-display-soft` sin relleno; lenta: relleno `on-display` con la jeringa en `display`), 8 de separación con el número. La línea de abajo queda "Sin comida." en 13 `on-display-soft`.
+
+### UX-109 — La última lenta, a la vista al anotar una
+
+- **Pantallas**: hoja "Insulina", al elegir "Lenta" (`m18-radio/12-insulina-lenta.png`).
+- **Qué se observa**: nada en la hoja dice si ya hubo una lenta hoy o cuándo fue la última. Para saberlo hay que cerrar la hoja y buscar la marca llena en el gráfico o ir al historial.
+- **Por qué importa**: ponerse la lenta dos veces por no recordar si ya se la puso es un error conocido y serio en la diabetes tipo 1, porque su efecto dura todo el día ([Terveyskylä, "Double insulin dose"](https://www.terveyskyla.fi/en/diabeteshub/diabetes-self-management/diabetes-management-in-variable-situations/problematic-situations-in-insulin-treatment/double-insulin-dose)). Reconocer es más fácil que recordar (Nielsen, heurística 6): la app ya tiene el dato y lo puede mostrar justo cuando se decide.
+- **La propuesta**: al elegir "Lenta", aparece dentro del recuadro, debajo de ese renglón, **"Última lenta: ayer, 22:00 · 18 unidades"** (o "hoy, 08:10 · …"). Sin ninguna anotada: **"No hay ninguna lenta anotada."** (o no se muestra nada; recomiendo mostrarlo, para que la ausencia del renglón no se lea como "no me la puse"). Es un dato, no un aviso: no tiene color de advertencia, no pide confirmar y no dice qué hacer, porque los horarios de la lenta cambian de persona a persona. Aparece dentro del recuadro, así no empuja el resto hacia abajo más que un renglón.
+- **Alternativa más fuerte, que no recomiendo por ahora**: avisar con la advertencia de dosis si hubo una lenta en las últimas 12 horas. Sería una indicación médica con un número que la app no conoce de cada persona.
+- **Prioridad**: Seguridad. **Esfuerzo**: M. **Depende de**: nada. **Cambia**: spec §6.6 "Solo insulina" (un renglón nuevo) y es una decisión nueva.
+
+**Para implementar.** Una lectura nueva (react-query, en `features/meals/queries.ts` y `api.ts`): el último registro `kind = 'insulin_only'` e `insulin_type = 'basal'` del usuario, sin borrar, ordenado por fecha (limit 1). No hace falta backend nuevo ni migración (la columna ya existe). Se pide al abrir la hoja, para que al elegir "Lenta" ya esté. Texto en 15 `ink-soft` con la fecha y las unidades en `ink` seminegrita y `tabular-nums`, alineado al texto de los renglones (no al redondel), con el formato de fecha del historial ("hoy", "ayer", "lunes 30/11") y el formato de unidades de `src/domain/dose/`. Cargando: no se muestra nada; con error: no se muestra nada (no es parte de guardar). VoiceOver: el renglón "Lenta" lleva `aria-describedby` a ese texto.
+
+### UX-110 — Detalles de la pasada
+
+- **"Comida sin guardar" pierde el ícono** (Hoy, código de `GlucoseChartPage.tsx`; en `m17-despues/43-glucosa.png` se ve el estado anterior). Con una comida empezada, el botón cambia los cubiertos por un punto: los dos botones dejan de verse como un par y el de la izquierda ya no dice con el dibujo qué es. **Propuesta**: dejar los cubiertos y poner el punto como un globito arriba a la derecha del ícono, como el aviso de las apps de iPhone. Texto igual, "Comida sin guardar".
+- **El resumen del día corta "2 solo / insulina"** (`m18/27-historial-hoy-ayer.png`, Ayer: "4 comidas · 401,4 g de HC · 1 sin conteo · 2 solo" y abajo "insulina"). Se lee "2 solo" suelto. **Propuesta**: cada parte del resumen ("2 solo insulina", "1 sin conteo") no se parte nunca; si no entra, pasa entera al renglón de abajo.
+- **El historial no distingue a la vista una lenta de una rápida** (`m18/27`): "Insulina lenta 18" y "Insulina rápida 2" se ven igual, salvo por la palabra. Lo dejaría así: el nombre está escrito completo, la columna de números es la de las dosis, y agregar marcas en cada renglón de la lista le sumaría ruido a la pantalla de todas las comidas. Si se hace UX-107, se puede reconsiderar con la misma marca.
+
+- **Prioridad**: Pulido. **Esfuerzo**: S. **Depende de**: nada. **Cambia**: nada del spec.
+
+**Para implementar.** El punto: `Utensils` dentro de un `relative`, con un `span` de 10 px `bg-accent` y borde de 2 px `accent-soft`, `absolute -top-0.5 -right-0.5`. El resumen: en `history.ts`, unir las palabras de cada parte con espacio duro (` `), o renderizar cada parte en un `span` con `whitespace-nowrap`.
+
+### Los dos botones de Hoy
+
+**Qué se ve** (`m18/44-glucosa.png`). "Comida" con los cubiertos e "Insulina" con la jeringa, del mismo ancho, suaves, abajo del gráfico y encima de las pestañas.
+
+**Veredicto: bien resuelto.** Acá la simetría es la decisión correcta: son dos acciones del mismo nivel, y verlas iguales dice exactamente eso. Contra el campo "Buscar alimento" de antes, se gana que "Insulina" deja de parecer un agregado al costado de un buscador, que "Hidratos desconocidos" queda claramente dentro de "Comida" y que no se pierde ningún toque (Comida abre el buscador con el teclado en el mismo toque). Los dos están a mano del pulgar.
+
+Lo que marcaría un director de diseño:
+- Con una comida empezada, el ícono desaparece (UX-110).
+- Hay tres píldoras del mismo violeta claro una cerca de otra: los dos botones y la pestaña "Hoy" marcada. No confunden (las pestañas tienen otra forma y otro tamaño), pero si algún día se toca la barra de pestañas, la marcada podría ser solo el ícono y el texto en violeta, sin el fondo. No lo propongo ahora.
+- Descarté dar más peso a "Comida" (relleno oscuro) por ser lo más usado: dos botones de pesos distintos uno al lado del otro se leen como "uno es el bueno y el otro es cancelar".
+
+### La marca de la lenta en el gráfico
+
+**Qué se ve** (`m18/44-glucosa.png`, cerca de las 22 h). Círculo violeta lleno con la jeringa clara; la comida y la rápida son círculos claros con borde.
+
+**Veredicto: se distingue bien y la dejaría.** Es la única marca llena del carril, así que se encuentra de un vistazo aun en un día con muchas marcas, y eso viene bien para la pregunta "¿me puse la lenta?". Que sea la más visible es razonable: hay una por día. El código (lleno = lenta) no se explica en ningún lado, pero se aprende con un toque (el detalle dice "Insulina lenta") y con UX-107 se aprende en el momento de anotarla.
+
+Dos bordes que revisé:
+- **Dentro de un grupo** (marcas a menos de un dedo entre sí, que se juntan en un círculo con el número), la lenta pierde su relleno. Lo dejaría así: la lenta suele ir sola, a otra hora que las comidas, y el globo del grupo la nombra ("22:00 · Insulina lenta").
+- **El punto del final de la curva** es del mismo violeta y también lleno, pero mucho más chico, adentro del dibujo y no en el carril de arriba: no se confunden.
+
+### Flujos (solo insulina)
+
+| Tarea | Hoy (M18) | Con las propuestas |
+|---|---|---|
+| Anotar una rápida sola | 3 toques: "Insulina", "Rápida" (abre el teclado), Guardar | Igual; el botón dice "Guardar insulina rápida" |
+| Anotar la lenta | 3 toques: "Insulina", "Lenta", Guardar | Igual, viendo cuándo fue la última antes de tipear (UX-109) |
+| ¿Me puse la lenta hoy? | Buscar la marca llena en el gráfico (24 h) o ir al historial: 1 o 2 toques y leer | Lo mismo, o abrir "Insulina" y tocar "Lenta": se ve la última, y se cierra sin guardar |
+| Ver qué insulina fue un registro | Historial → el registro: leer la letra chica | El tipo, arriba del número (UX-108) |
+
+### A probar en el iPhone
+
+1. **Con el teclado abierto** en la hoja "Insulina": qué queda a la vista. Si se ven los renglones, el número y Guardar, A alcanza. Si el teclado tapa los renglones y Guardar a la vez, el texto del botón de UX-107 es lo único que dice el tipo cuando se baja: en ese caso, pasaría a C (el tipo como título).
+2. Tocar el texto "Lenta" (no el redondel) elige y abre el teclado en el mismo toque, y tocar la otra opción con el teclado abierto cambia la elección sin cerrarlo.
+3. La marca llena de la lenta a pleno sol y con brillo bajo: que se siga viendo distinta de las claras.
+4. VoiceOver: los dos renglones se anuncian como "Rápida, botón de opción, 1 de 2" y el error "Elegí si es rápida o lenta." se lee al tocar Guardar sin elegir.
+
+**Lo que eligió el usuario (2026-12-03)**: las cuatro, UX-107 a UX-110, con el camino A para la hoja.
+
+### Fuentes (M18)
+
+- Nielsen Norman Group, [10 Usability Heuristics](https://www.nngroup.com/articles/ten-usability-heuristics/) (5, prevención de errores; 6, reconocer antes que recordar).
+- FDA, *Applying Human Factors and Usability Engineering to Medical Devices* (confirmar en el punto de acción), como referencia general.
+- Terveyskylä, [Double insulin dose](https://www.terveyskyla.fi/en/diabeteshub/diabetes-self-management/diabetes-management-in-variable-situations/problematic-situations-in-insulin-treatment/double-insulin-dose) (la duda de si ya se puso la lenta y el riesgo de duplicarla).
+- Adam Wathan y Steve Schoger, *Refactoring UI* (jerarquía).
+
+## Verificación de UX-107 a UX-110 (2026-12-03)
+
+Antes: `scripts/ux-screens/out/m18/` y `m18-radio/`. Después: `scripts/ux-screens/out/m18-ux/`. Contra el boceto [bocetos/m18-insulina.html](bocetos/m18-insulina.html), camino A.
+
+| Propuesta | Resultado | Dónde se ve |
+|---|---|---|
+| **UX-107** Guardar dice qué insulina | **Cumplida.** Sin elegir, "Guardar"; con "Lenta", "Guardar insulina lenta". Cada renglón lleva la marca del gráfico a la derecha (clara la rápida, llena la lenta), del mismo tamaño y color que en el gráfico, ahora compartida. La ayuda dice "Se guarda con la hora actual." | `m18-ux/11-insulina-sola.png`, `12-insulina-lenta.png` |
+| **UX-108** El tipo antes que el número | **Cumplida.** Arriba, la marca y "Insulina rápida"; el número igual; abajo, solo "Sin comida.". Se lee primero qué insulina es. La lenta (marca llena en claro) se revisó en el código: no hay captura del detalle de una lenta. | `m18-ux/29-insulina-detalle.png` |
+| **UX-109** La última lenta a la vista | **Cumplida.** Con "Lenta" elegida aparece, dentro del recuadro y alineado con el texto "Lenta", "Última lenta: **ayer, 22:00 · 18 unidades**", en gris con el dato en negrita, sin color de aviso. Al guardar o borrar se vuelve a leer. El caso "No hay ninguna lenta anotada." no tiene captura (está en el código). | `m18-ux/12-insulina-lenta.png` |
+| **UX-110** Detalles | **Cumplida.** El resumen de Ayer pasa "2 solo insulina" entero al renglón de abajo. "Comida sin guardar" conserva los cubiertos con el punto en la esquina (revisado en el código; no hay captura de ese estado). | `m18-ux/27-historial-hoy-ayer.png` |
+
+**Pasada de detalle.** La hoja quedó bien: el orden se lee de arriba abajo (qué, cuánto, guardar) y el último toque repite la elección. El dato de la última lenta usa letra un punto más chica que la propuesta (la de los textos de ayuda), y está bien así: no compite con "Lenta". En el resumen del día, el "·" queda al final del primer renglón; es lo habitual y se lee bien. No empeoró nada en las otras pantallas capturadas.
+
+### Hallazgos
+
+**UX-111 — La lenta se pierde dentro de un grupo del gráfico** (`m18-ux/44-glucosa.png`, cerca de las 22 h). Con los datos de esta captura, la cena de las 21:00 y la lenta de las 22:00 se juntan en un círculo "2", y la única marca llena del gráfico desaparece. En la revisión dije que la lenta "suele ir sola"; esta captura muestra el caso común contrario: la lenta a la noche, una hora después de cenar. Justo ahí se pierde la respuesta a "¿me puse la lenta?" sin tocar el grupo.
+- **Propuesta**: un grupo que incluye una lenta se dibuja con la marca llena (el mismo círculo violeta lleno, con el número en claro). El globo del grupo ya la nombra ("22:00 · Insulina lenta"). Así "lleno" sigue queriendo decir "acá hay una lenta".
+- **Prioridad**: Uso diario. **Esfuerzo**: S. **Cambia**: nada del spec (afina #152).
+- **Para implementar**: en `LaneMark.tsx`, el círculo del grupo usa `basalCircle` si alguna comida del grupo tiene `basal`; el número queda en `on-accent`, `tabular-nums`. Revisar el texto accesible del grupo (que siga nombrando la lenta).
+
+### A probar en el iPhone
+
+1. Con el teclado abierto y "Lenta" elegida: que se vean a la vez "Última lenta…", el número y "Guardar insulina lenta". Si el teclado tapa el botón, el renglón de la última lenta es lo primero que hay que conservar a la vista.
+2. Guardar una lenta y volver a abrir "Insulina" → "Lenta": que diga "hoy" con la hora recién guardada.
+3. "Comida sin guardar" en Hoy: que el punto se vea pegado a los cubiertos y no los tape.
+4. Con letra agrandada: que "Guardar insulina lenta" entre en un renglón y que el resumen del día parta en las partes enteras.

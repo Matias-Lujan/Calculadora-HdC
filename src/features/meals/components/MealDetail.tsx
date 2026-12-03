@@ -1,3 +1,4 @@
+import { Syringe } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { card, pageTitle } from '../../../components/styles.ts'
 import {
@@ -56,8 +57,23 @@ export function MealDetail({ meal }: Props) {
       ) : meal.kind === 'insulin_only' ? (
         <>
           <Summary>
+            {/* Which insulin before how much (UX-108), with the mark of the
+                chart, in the colors of the dark card. */}
+            <p className="flex items-center gap-2 text-[15px] font-semibold text-on-display-soft">
+              <span
+                aria-hidden="true"
+                className={`flex size-6 shrink-0 items-center justify-center rounded-full border-[1.5px] ${
+                  meal.insulin_type === 'basal'
+                    ? 'border-on-display bg-on-display text-display'
+                    : 'border-on-display-soft text-on-display'
+                }`}
+              >
+                <Syringe className="size-3.5" strokeWidth={2} />
+              </span>
+              {insulinName(meal.insulin_type)}
+            </p>
             <DoseFigure units={meal.applied_dose_units} />
-            <SummaryNote>{`${insulinName(meal.insulin_type)}, sin comida.`}</SummaryNote>
+            <p className="text-[13px] text-on-display-soft">Sin comida.</p>
           </Summary>
           <MealGlucose meal={meal} />
         </>

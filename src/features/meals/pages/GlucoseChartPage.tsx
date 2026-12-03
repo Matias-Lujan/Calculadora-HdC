@@ -240,10 +240,15 @@ export function GlucoseChartPage() {
         >
           {mealInProgress ? (
             <>
-              <span
-                aria-hidden="true"
-                className="size-2.5 shrink-0 rounded-full bg-accent"
-              />
+              {/* The fork and knife with a dot on its corner, like the badge
+                  of an iPhone app (UX-110). */}
+              <span className="relative shrink-0">
+                <Utensils aria-hidden="true" />
+                <span
+                  aria-hidden="true"
+                  className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full border-2 border-accent-soft bg-accent"
+                />
+              </span>
               <span className="truncate">Comida sin guardar</span>
             </>
           ) : (

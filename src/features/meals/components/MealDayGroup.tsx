@@ -1,8 +1,12 @@
-import { useId } from 'react'
+import { Fragment, useId } from 'react'
 import { DisclosureIcon } from '../../../components/DisclosureIcon.tsx'
 import { enter } from '../../../components/styles.ts'
 import { formatDayTitle } from '../eatenAt.ts'
-import { daySummaryText, type MealDay } from '../history.ts'
+import {
+  DAY_SUMMARY_SEPARATOR,
+  daySummaryText,
+  type MealDay,
+} from '../history.ts'
 import { MealListItem } from './MealListItem.tsx'
 
 type Props = {
@@ -37,8 +41,15 @@ export function MealDayGroup({ day, open, onToggle, now }: Props) {
         <span className="flex flex-col">
           <span className="font-semibold">{formatDayTitle(day.day, now)}</span>
           {summary !== null && (
+            // Each part never breaks ("2 solo insulina"): if it does not
+            // fit, it goes whole to the next line, with its "·" (UX-110).
             <span className="text-sm text-ink-soft tabular-nums">
-              {summary}
+              {summary.split(DAY_SUMMARY_SEPARATOR).map((part, index) => (
+                <Fragment key={part}>
+                  {index > 0 && ' · '}
+                  <span className="whitespace-nowrap">{part}</span>
+                </Fragment>
+              ))}
             </span>
           )}
         </span>

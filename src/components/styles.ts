@@ -58,6 +58,20 @@ export const field =
  */
 export const chip = `inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border-[1.5px] border-line-strong bg-surface px-4 font-display text-base font-semibold text-ink tabular-nums aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-on-accent disabled:opacity-60 ${press}`
 
+/**
+ * The 28 px circle of a mark of the glucose chart (revision 3, §2.10), also
+ * next to "Rápida" in the sheet of only insulin (UX-107).
+ */
+export const markCircle =
+  'flex size-7 shrink-0 items-center justify-center rounded-full border-[1.5px] border-accent bg-accent-soft text-accent'
+
+/**
+ * The mark of basal insulin alone (M18, #152): the same circle, filled, so
+ * it does not look like a rapid one; also next to "Lenta" (UX-107).
+ */
+export const basalCircle =
+  'flex size-7 shrink-0 items-center justify-center rounded-full border-[1.5px] border-accent bg-accent text-on-accent'
+
 /** The label above a field. */
 export const fieldLabel = 'text-sm font-medium text-ink-soft'
 

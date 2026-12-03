@@ -13,6 +13,7 @@ import {
   groupMealsByDay,
   isFromHistoryList,
   isPlainLeftClick,
+  lastBasalText,
   mealFoodsText,
   mealRowDetailText,
   mealRowLabel,
@@ -1211,5 +1212,23 @@ describe('the three kinds of record in the list (M17)', () => {
     })
     expect(detailBackFromState(back)).toEqual(back)
     expect(detailBackFromState({ ...back, kind: 'snack' })).toBeNull()
+  })
+})
+
+describe('lastBasalText', () => {
+  // 2026-12-03 10:00 in Buenos Aires (UTC-3), a Thursday.
+  const now = new Date('2026-12-03T13:00:00Z')
+
+  it.each([
+    ['2026-12-03T11:10:00Z', 18, 'hoy, 08:10 · 18 unidades'],
+    ['2026-12-03T01:00:00Z', 18, 'ayer, 22:00 · 18 unidades'],
+    ['2026-12-03T02:59:00Z', 20.5, 'ayer, 23:59 · 20,5 unidades'],
+    ['2026-12-03T03:00:00Z', 18, 'hoy, 00:00 · 18 unidades'],
+    ['2026-11-30T11:10:00Z', 1, 'lunes 30/11, 08:10 · 1 unidad'],
+    ['2025-12-31T23:00:00Z', 16, 'miércoles 31/12/2025, 20:00 · 16 unidades'],
+  ])('%s, %s units: "%s"', (eatenAt, units, text) => {
+    expect(
+      lastBasalText({ eaten_at: eatenAt, applied_dose_units: units }, now),
+    ).toBe(text)
   })
 })

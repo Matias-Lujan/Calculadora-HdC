@@ -7,6 +7,8 @@ import { glucoseSuccessSchema } from '../../../supabase/functions/glucose-latest
 import {
   glucoseErrorSchema,
   type GlucoseReading,
+  lastBasalSchema,
+  type LastBasal,
   listedMealSchema,
   mealMarkSchema,
   type MealMark,
@@ -237,6 +239,25 @@ export async function fetchRecentMeals(): Promise<RecentMeal[]> {
     .limit(RECENT_MEALS_LIMIT)
   if (error) throw error
   return z.array(recentMealSchema).parse(data as unknown)
+}
+
+/**
+ * The last basal insulin of the user (M18, UX-109): the most recent record
+ * of only insulin of type basal, not deleted, or null if there is none.
+ */
+export async function fetchLastBasal(): Promise<LastBasal | null> {
+  const { data, error } = await supabase
+    .from('meals')
+    .select('eaten_at, applied_dose_units')
+    .eq('kind', 'insulin_only')
+    .eq('insulin_type', 'basal')
+    .is('deleted_at', null)
+    .order('eaten_at', { ascending: false })
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle()
+  if (error) throw error
+  return data === null ? null : lastBasalSchema.parse(data as unknown)
 }
 
 /**
