@@ -1154,7 +1154,7 @@ function buildStates(
     {
       name: 'hidratos-desconocidos',
       description:
-        'La hoja con «Hidratos desconocidos» activado (M17): el interruptor encendido, «Descripción (opcional)», el campo grande «Insulina» vacío, «Comida sin conteo. No se calcula la dosis.» y «Guardar».',
+        'La hoja con «Hidratos desconocidos» activado (M17): el interruptor encendido, el campo grande «Insulina» vacío, «Descripción (opcional)» y «Guardar» (#158).',
       run: async (page) => {
         await emptyMeal(page)
         await openSearch(page)
