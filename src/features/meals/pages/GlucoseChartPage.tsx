@@ -249,7 +249,9 @@ export function GlucoseChartPage() {
                   className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full border-2 border-accent-soft bg-accent"
                 />
               </span>
-              <span className="truncate">Comida sin guardar</span>
+              {/* Only the dot says it is not saved; VoiceOver hears it
+                  (#159). */}
+              Comida<span className="sr-only"> sin guardar</span>
             </>
           ) : (
             <>

@@ -22,7 +22,7 @@ export function readMealDraft(): unknown {
 }
 
 /**
- * Whether there is a meal in progress, for "Comida sin guardar" on Hoy
+ * Whether there is a meal in progress, for the dot on "Comida" on Hoy
  * (M17): a stored draft with at least one item, or with "Hidratos
  * desconocidos" on (`uncounted`, an object). Only its shape is looked at;
  * the meals feature validates the rest when the sheet reads it.
