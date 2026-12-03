@@ -1,9 +1,9 @@
-import { Search, Syringe } from 'lucide-react'
+import { Syringe, Utensils } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { LoadingShapes } from '../../../components/LoadingShapes.tsx'
 import { Notice } from '../../../components/Notice.tsx'
-import { button, field, press } from '../../../components/styles.ts'
+import { button } from '../../../components/styles.ts'
 import { GlucoseError, LOAD_ERROR_MESSAGE } from '../../../lib/errors.ts'
 import { useFoods } from '../../../lib/foods.ts'
 import { hasMealDraft } from '../../../lib/mealDraftStorage.ts'
@@ -71,7 +71,7 @@ export function GlucoseChartPage() {
   // Read on every render: the sheet stores the meal while it is entered.
   const mealInProgress = hasMealDraft()
 
-  // "Buscar alimento": the sheet opens over Hoy with the search open and
+  // "Comida": the sheet opens over Hoy with the search open and
   // the focus in its field inside the tap (iOS opens the keyboard only that
   // way, #44), so the route renders right away (flushSync). With a meal
   // half entered, the sheet opens with it, without the search.
@@ -231,33 +231,34 @@ export function GlucoseChartPage() {
       )}
       {body}
       {/* The bar to note (M17): from edge to edge, on surface like the
-          panel of the chart, right over the tab bar. */}
+          panel of the chart, right over the tab bar. Two buttons of the same
+          size, "Comida" and "Insulina" (M18): two equal ways to note. */}
       <div className="-mx-4 flex items-center gap-2 bg-surface px-4 py-3">
         <button
           type="button"
           aria-haspopup="dialog"
-          className={`${field} flex min-w-0 flex-1 items-center gap-2 text-left ${press}`}
+          className={`${button.soft} min-w-0 flex-1`}
           onClick={openMeal}
         >
           {mealInProgress ? (
             <>
               <span
                 aria-hidden="true"
-                className="mx-1.75 size-2.5 shrink-0 rounded-full bg-accent"
+                className="size-2.5 shrink-0 rounded-full bg-accent"
               />
-              <span className="truncate text-ink">Comida sin guardar</span>
+              <span className="truncate">Comida sin guardar</span>
             </>
           ) : (
             <>
-              <Search aria-hidden="true" className="shrink-0 text-ink-soft" />
-              <span className="truncate text-ink-soft">Buscar alimento</span>
+              <Utensils aria-hidden="true" className="shrink-0" />
+              Comida
             </>
           )}
         </button>
         <button
           type="button"
           aria-haspopup="dialog"
-          className={`${button.soft} shrink-0`}
+          className={`${button.soft} min-w-0 flex-1`}
           onClick={openInsulin}
         >
           <Syringe aria-hidden="true" className="shrink-0" />

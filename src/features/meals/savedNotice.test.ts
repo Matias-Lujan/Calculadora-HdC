@@ -48,6 +48,7 @@ describe('the notice in the navigation state (UX-59)', () => {
         id: 'a',
         eatenAt: notice.eatenAt,
         appliedDoseUnits: 4,
+        insulinType: 'basal',
       },
       {
         kind: 'unknown_carbs',
@@ -145,6 +146,7 @@ describe('savedNoticeOf', () => {
             kind: 'insulin_only',
             eaten_at: notice.eatenAt,
             applied_dose_units: 4,
+            insulin_type: 'basal',
           },
           replaces: null,
           clientKey: 'k',
@@ -156,6 +158,7 @@ describe('savedNoticeOf', () => {
       id: 'saved',
       eatenAt: notice.eatenAt,
       appliedDoseUnits: 4,
+      insulinType: 'basal',
     })
     expect(
       savedNoticeOf(
@@ -185,14 +188,56 @@ describe('otherSavedText', () => {
 
   it('insulin alone: the units, without trailing zeros', () => {
     expect(
-      otherSavedText({ ...base, kind: 'insulin_only', appliedDoseUnits: 4 }),
-    ).toBe('Guardado · 4\u00a0unidades')
+      otherSavedText({
+        ...base,
+        kind: 'insulin_only',
+        appliedDoseUnits: 4,
+        insulinType: 'rapid',
+      }),
+    ).toBe('Guardado · Insulina rápida · 4\u00a0unidades')
     expect(
-      otherSavedText({ ...base, kind: 'insulin_only', appliedDoseUnits: 1 }),
-    ).toBe('Guardado · 1\u00a0unidad')
+      otherSavedText({
+        ...base,
+        kind: 'insulin_only',
+        appliedDoseUnits: 1,
+        insulinType: 'rapid',
+      }),
+    ).toBe('Guardado · Insulina rápida · 1\u00a0unidad')
     expect(
-      otherSavedText({ ...base, kind: 'insulin_only', appliedDoseUnits: 2.5 }),
-    ).toBe('Guardado · 2,5\u00a0unidades')
+      otherSavedText({
+        ...base,
+        kind: 'insulin_only',
+        appliedDoseUnits: 2.5,
+        insulinType: 'rapid',
+      }),
+    ).toBe('Guardado · Insulina rápida · 2,5\u00a0unidades')
+  })
+
+  it('basal insulin alone (M18)', () => {
+    expect(
+      otherSavedText({
+        ...base,
+        kind: 'insulin_only',
+        appliedDoseUnits: 20,
+        insulinType: 'basal',
+      }),
+    ).toBe('Guardado · Insulina lenta · 20 unidades')
+  })
+
+  it('a notice of insulin alone from before M18 reads back as rapid', () => {
+    const old = {
+      kind: 'insulin_only',
+      id: 'a',
+      eatenAt: notice.eatenAt,
+      appliedDoseUnits: 4,
+    }
+    expect(savedNoticeFromState({ savedMeal: old })).toEqual({
+      ...old,
+      insulinType: 'rapid',
+    })
+    expect(
+      savedNoticeFromState({ savedMeal: { ...old, insulinType: 'other' } }),
+    ).toBeNull()
   })
 
   it('a meal not counted, with or without a dose (0 is a dose)', () => {

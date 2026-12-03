@@ -158,7 +158,7 @@ export async function fetchMealsPage(offset: number): Promise<MealsPage> {
   const { data, error } = await supabase
     .from('meals')
     .select(
-      'id, eaten_at, kind, notes, total_carbs_g, calculated_dose_units, applied_dose_units, meal_items(position, food_name)',
+      'id, eaten_at, kind, insulin_type, notes, total_carbs_g, calculated_dose_units, applied_dose_units, meal_items(position, food_name)',
     )
     .is('deleted_at', null)
     .or(WITH_ITEMS_IF_COUNTED)
@@ -186,7 +186,7 @@ export async function fetchMeal(id: string): Promise<SavedMeal | null> {
   const { data, error } = await supabase
     .from('meals')
     .select(
-      'id, eaten_at, kind, notes, carb_ratio_g_per_unit, total_carbs_g, calculated_dose_units, applied_dose_units, meal_items(position, food_id, food_name, food_brand, food_state, quantity_mode, units, unit_weight_g, grams, carbs_per_100g, cooking_factor, effective_carbs_per_100g, carbs_g)',
+      'id, eaten_at, kind, insulin_type, notes, carb_ratio_g_per_unit, total_carbs_g, calculated_dose_units, applied_dose_units, meal_items(position, food_id, food_name, food_brand, food_state, quantity_mode, units, unit_weight_g, grams, carbs_per_100g, cooking_factor, effective_carbs_per_100g, carbs_g)',
     )
     .eq('id', id)
     .is('deleted_at', null)
@@ -364,7 +364,7 @@ async function fetchMealMarks(from: string, to?: string): Promise<MealMark[]> {
   let query = supabase
     .from('meals')
     .select(
-      'id, eaten_at, kind, notes, applied_dose_units, meal_items(position, food_name)',
+      'id, eaten_at, kind, insulin_type, notes, applied_dose_units, meal_items(position, food_name)',
     )
     .is('deleted_at', null)
     .gte('eaten_at', from)

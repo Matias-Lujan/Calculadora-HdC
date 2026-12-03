@@ -26,9 +26,15 @@ const markArea =
 const markCircle =
   'flex size-7 items-center justify-center rounded-full border-[1.5px] border-accent bg-accent-soft text-accent'
 
+// The mark of basal insulin alone (M18, #152): the same circle, filled, so
+// it does not look like a rapid one.
+const basalCircle =
+  'flex size-7 items-center justify-center rounded-full border-[1.5px] border-accent bg-accent text-on-accent'
+
 /**
  * A mark of the lane of meals (UX-57): the fork and knife in a circle,
- * that opens its meal; the one of the meal of the detail does not (UX-56).
+ * the syringe for insulin alone (filled for a basal one, M18), that opens
+ * its meal; the one of the meal of the detail does not (UX-56).
  * Several meals close together: the circle with how many they are, which
  * opens a bubble (#111) with a row for each.
  */
@@ -50,7 +56,7 @@ export function LaneMark({
     // Insulin alone (M17): the syringe, as on its button on Hoy.
     const Icon = only.kind === 'insulin_only' ? Syringe : Utensils
     const icon = (
-      <span className={markCircle}>
+      <span className={only.basal ? basalCircle : markCircle}>
         <Icon aria-hidden="true" className="size-4" strokeWidth={2} />
       </span>
     )

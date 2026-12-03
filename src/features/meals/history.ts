@@ -10,6 +10,7 @@ import {
 } from '../../domain/dose/index.ts'
 import { eatenDay, formatEatenTime } from './eatenAt.ts'
 import type {
+  InsulinType,
   ListedCountedMeal,
   ListedMeal,
   MealSummary,
@@ -63,10 +64,18 @@ const detailBackSchema = z.union([
 /**
  * What a record is called before its date, in the title of its detail for
  * VoiceOver and in the link back to it (#150): "Comida", "Insulina" or
- * "Comida sin conteo".
+ * "Comida sin conteo"; with the type of insulin alone, when it is known
+ * (M18), "Insulina rápida" or "Insulina lenta".
  */
-export function recordName(kind: RecordKind): string {
-  if (kind === 'insulin_only') return INSULIN_ONLY_TITLE
+export function recordName(
+  kind: RecordKind,
+  insulinType?: InsulinType,
+): string {
+  if (kind === 'insulin_only') {
+    return insulinType === undefined
+      ? INSULIN_ONLY_TITLE
+      : insulinName(insulinType)
+  }
   if (kind === 'unknown_carbs') return UNCOUNTED_TITLE
   return 'Comida'
 }
@@ -184,6 +193,14 @@ export function mealRowDetailText(meal: MealSummary): string {
 
 /** The title of a record without food counted (M17, #150). */
 export const INSULIN_ONLY_TITLE = 'Insulina'
+
+/**
+ * The name of a record of insulin alone, by its type (M18, #152):
+ * "Insulina rápida" or "Insulina lenta".
+ */
+export function insulinName(type: InsulinType): string {
+  return type === 'basal' ? 'Insulina lenta' : 'Insulina rápida'
+}
 export const UNCOUNTED_TITLE = 'Comida sin conteo'
 /** Where a record eaten without counting has its carbs. */
 export const UNCOUNTED_CARBS_TEXT = 'Sin conteo'
@@ -192,12 +209,12 @@ export const NO_DOSE_TEXT = 'Sin insulina anotada.'
 
 /**
  * The main line of a row (#150): the names of the foods of a counted meal,
- * "Insulina", or the description of a meal not counted ("Comida sin
+ * "Insulina rápida" or "Insulina lenta", or the description of a meal not counted ("Comida sin
  * conteo" without one).
  */
 export function mealRowTitle(meal: ListedMeal): string {
   if (meal.kind === 'counted') return mealFoodsText(meal)
-  if (meal.kind === 'insulin_only') return INSULIN_ONLY_TITLE
+  if (meal.kind === 'insulin_only') return insulinName(meal.insulin_type)
   return meal.notes ?? UNCOUNTED_TITLE
 }
 
@@ -217,13 +234,13 @@ export function mealRowSubtitle(meal: ListedMeal): string | null {
  * 80,8 g de HC. Te aplicaste 5,5 unidades. Calculada: 5,39 unidades." (the
  * calculated dose only if the row shows it), or "No anotaste cuánto te
  * aplicaste." without an applied dose. The other kinds, without the first
- * person (#150): "13:05. Insulina. 4 unidades." and "13:05. Comida sin
+ * person (#150): "13:05. Insulina rápida. 4 unidades." and "13:05. Comida sin
  * conteo. Sin conteo. Sin insulina anotada.".
  */
 export function mealRowLabel(meal: ListedMeal): string {
   const time = formatEatenTime(meal.eaten_at)
   if (meal.kind === 'insulin_only') {
-    return `${time}. ${INSULIN_ONLY_TITLE}. ${appliedDoseText(meal.applied_dose_units)}.`
+    return `${time}. ${insulinName(meal.insulin_type)}. ${appliedDoseText(meal.applied_dose_units)}.`
   }
   if (meal.kind === 'unknown_carbs') {
     const dose =
@@ -305,7 +322,7 @@ export function groupMealsByDay(
 /**
  * The counts and total of a day, by kind (#150): "2 comidas · 120,0 g de HC
  * · 1 sin conteo · 1 solo insulina" ("1 comida"), leaving out each kind
- * with none. "comidas" and the total are only of the counted meals; the
+ * with none. "solo insulina" counts rapid and basal together (#152). "comidas" and the total are only of the counted meals; the
  * total is added up in the domain (sumCarbs), and if it can't be shown,
  * only the count. Null if the day is not complete.
  */

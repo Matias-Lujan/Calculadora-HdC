@@ -147,6 +147,9 @@ export function insulinUnitsErrorMessage(code: PositiveNumberError): string {
     : positiveNumberErrorMessage(code)
 }
 
+/** Insulin alone saved without choosing "Rápida" or "Lenta" (M18, spec §6.6). */
+export const INSULIN_TYPE_REQUIRED_MESSAGE = 'Elegí si es rápida o lenta.'
+
 /** The error of the ratio in Configuración (spec §6.8). */
 export function ratioErrorMessage(code: PositiveNumberError): string {
   return code === 'REQUIRED'

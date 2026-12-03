@@ -1,7 +1,13 @@
 import { z } from 'zod'
 import { formatDoseCompact, withUnitsWord } from '../../domain/dose/index.ts'
 import { eatenDay, theDayText, todayAndYesterday } from './eatenAt.ts'
-import type { MealToSave, SavedMealResult } from './types.ts'
+import { insulinName } from './history.ts'
+import {
+  INSULIN_TYPES,
+  type InsulinType,
+  type MealToSave,
+  type SavedMealResult,
+} from './types.ts'
 
 // The notice after saving a meal (spec §6.6, UX-59): Comida goes to Hoy,
 // replacing its entry of the browser history, and the notice travels in
@@ -37,6 +43,7 @@ export type OtherSavedNotice =
       id: string
       eatenAt: string
       appliedDoseUnits: number
+      insulinType: InsulinType
     }
   | {
       kind: 'unknown_carbs'
@@ -64,6 +71,8 @@ const savedNoticeSchema = z.union([
     id: z.string(),
     eatenAt: z.iso.datetime({ offset: true }),
     appliedDoseUnits: z.number().positive(),
+    // Missing in a notice of before M18: rapid, as every record then.
+    insulinType: z.enum(INSULIN_TYPES).default('rapid'),
   }),
   z.object({
     kind: z.literal('unknown_carbs'),
@@ -103,6 +112,7 @@ export function savedNoticeOf(
         id: result.id,
         eatenAt: record.eaten_at,
         appliedDoseUnits: record.applied_dose_units,
+        insulinType: record.insulin_type,
       }
     : {
         kind: 'unknown_carbs',
@@ -113,7 +123,8 @@ export function savedNoticeOf(
 }
 
 /**
- * The line of the notice of another kind: "Guardado · 4 unidades", or
+ * The line of the notice of another kind: "Guardado · Insulina rápida · 4
+ * unidades" ("Insulina lenta", M18), or
  * "Guardado · Comida sin conteo" (with " · 4 unidades" if it has a dose).
  */
 export function otherSavedText(notice: OtherSavedNotice): string {
@@ -123,7 +134,7 @@ export function otherSavedText(notice: OtherSavedNotice): string {
       : withUnitsWord(formatDoseCompact(notice.appliedDoseUnits))
   const parts =
     notice.kind === 'insulin_only'
-      ? ['Guardado', dose]
+      ? ['Guardado', insulinName(notice.insulinType), dose]
       : ['Guardado', 'Comida sin conteo', dose]
   return parts.filter((part) => part !== null).join(' · ')
 }

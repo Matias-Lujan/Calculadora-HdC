@@ -600,7 +600,8 @@ function instantAt(day: string, time: string): string {
 }
 
 /**
- * Makes sure yesterday has a record of insulin alone and one eaten without
+ * Makes sure yesterday has a record of rapid insulin alone, one of basal
+ * insulin alone (M18) and one eaten without
  * counting (M17, spec §6.6), for the history and their details. Yesterday,
  * not today: the most recent record of today stays a counted meal, which
  * the states of the meal detail open. Returns how many it added.
@@ -609,27 +610,35 @@ async function ensureOtherKinds(supabase: Supabase): Promise<number> {
   const yesterday = daysBefore(eatenDay(new Date().toISOString()), 1)
   const { data, error } = await supabase
     .from('meals')
-    .select('kind')
+    .select('kind, insulin_type')
     .is('deleted_at', null)
     .in('kind', ['insulin_only', 'unknown_carbs'])
     .gte('eaten_at', instantAt(yesterday, '00:00'))
     .lte('eaten_at', instantAt(yesterday, '23:59'))
   if (error)
     throw new Error(`No se pudieron leer los registros: ${error.message}`)
-  const kinds = new Set(data.map((row) => row.kind))
+  const kinds = new Set(data.map((row) => `${row.kind} ${row.insulin_type}`))
   const records = [
     {
       kind: 'insulin_only',
+      insulin_type: 'rapid',
       eaten_at: instantAt(yesterday, '10:30'),
       applied_dose_units: 2,
     },
     {
+      kind: 'insulin_only',
+      insulin_type: 'basal',
+      eaten_at: instantAt(yesterday, '22:00'),
+      applied_dose_units: 18,
+    },
+    {
       kind: 'unknown_carbs',
+      insulin_type: 'rapid',
       eaten_at: instantAt(yesterday, '17:00'),
       applied_dose_units: 3,
       notes: 'Dos empanadas de carne\ny un café con leche',
     },
-  ].filter((record) => !kinds.has(record.kind))
+  ].filter((record) => !kinds.has(`${record.kind} ${record.insulin_type}`))
   for (const meal of records) {
     const { error: saveError } = await supabase.rpc('create_meal', {
       payload: { meal, items: [] },
@@ -1105,13 +1114,27 @@ function buildStates(
     {
       name: 'insulina-sola',
       description:
-        'La hoja de solo insulina, desde «Insulina» de Hoy (M17): el título «Insulina», el campo grande de unidades vacío y con el foco, «Sin comida. Se guarda con la hora actual.» y «Guardar».',
+        'La hoja de solo insulina, desde «Insulina» de Hoy (M17): el título «Insulina», «Rápida» y «Lenta» sin ninguna elegida (M18), el campo grande de unidades vacío y con el foco, «Sin comida. Se guarda con la hora actual.» y «Guardar».',
       run: async (page) => {
         await go(page, '/')
         await page
           .getByRole('button', { name: 'Insulina', exact: true })
           .click()
         await page.getByRole('heading', { name: 'Insulina' }).waitFor()
+      },
+    },
+    {
+      name: 'insulina-lenta',
+      description:
+        'La hoja de solo insulina con «Lenta» elegida (M18) y 18 unidades: por encima de la alerta, pero la lenta no avisa.',
+      run: async (page) => {
+        await go(page, '/')
+        await page
+          .getByRole('button', { name: 'Insulina', exact: true })
+          .click()
+        await page.getByRole('heading', { name: 'Insulina' }).waitFor()
+        await page.getByRole('button', { name: 'Lenta', exact: true }).click()
+        await page.locator('#insulin-units').fill('18')
       },
     },
     {
@@ -1273,16 +1296,19 @@ function buildStates(
     {
       name: 'insulina-detalle',
       description:
-        'Detalle de un registro de solo insulina (de ayer, M17): la dosis, «Solo insulina, sin comida.», la glucosa y «Borrar insulina».',
+        'Detalle de un registro de solo insulina rápida (de ayer, M17): la dosis, «Insulina rápida, sin comida.», la glucosa y «Borrar insulina».',
       run: async (page) => {
         await go(page, '/history')
         await openDay(page, /^Ayer\b/)
         await page
-          .locator('a[href^="/history/"][aria-label*=". Insulina. "]')
+          .locator('a[href^="/history/"][aria-label*=". Insulina rápida. "]')
           .first()
           .click()
         await page
-          .getByRole('heading', { level: 1, name: /^Insulina de ayer, / })
+          .getByRole('heading', {
+            level: 1,
+            name: /^Insulina rápida de ayer, /,
+          })
           .waitFor()
       },
     },

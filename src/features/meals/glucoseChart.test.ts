@@ -232,17 +232,19 @@ describe('mealMarkName (M17)', () => {
     ).toBe('Milanesa de prueba, Puré de prueba')
   })
 
-  it('insulin alone: the units, without trailing zeros', () => {
-    const insulin = (units: number) =>
+  it('insulin alone: its type and the units, without trailing zeros', () => {
+    const insulin = (units: number, type: 'rapid' | 'basal' = 'rapid') =>
       mealMarkName({
         kind: 'insulin_only',
         id: 'b',
         eaten_at: at,
         applied_dose_units: units,
+        insulin_type: type,
       })
-    expect(insulin(4)).toBe('Insulina, 4\u00a0unidades')
-    expect(insulin(1)).toBe('Insulina, 1\u00a0unidad')
-    expect(insulin(2.5)).toBe('Insulina, 2,5\u00a0unidades')
+    expect(insulin(4)).toBe('Insulina r\u00e1pida, 4\u00a0unidades')
+    expect(insulin(1)).toBe('Insulina r\u00e1pida, 1\u00a0unidad')
+    expect(insulin(2.5)).toBe('Insulina r\u00e1pida, 2,5\u00a0unidades')
+    expect(insulin(20, 'basal')).toBe('Insulina lenta, 20\u00a0unidades')
   })
 
   it('a meal not counted: its description, or "Comida sin conteo"', () => {

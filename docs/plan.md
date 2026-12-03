@@ -4,7 +4,7 @@ Este documento lleva las **mejoras** de la app, después del MVP descrito en [sp
 
 Lo ya hecho (los criterios y las etapas del MVP, y las subsecciones de las mejoras terminadas) está en [historia.md](historia.md), que se lee solo cuando hace falta ese detalle. Este archivo se lee en cada sesión: tiene que quedar corto.
 
-**Estado: MVP terminado y publicado sobre `prod`; se trabaja por mejoras (tabla de abajo). M11 (repensar la app) en curso en `mejora-repensar-app`: las cinco tandas hechas y verificadas con capturas (la 1, en `prod`), más el gráfico como primera pantalla con el período "Día"; faltan probar en el iPhone las tandas 2 a 5 y eso último. M17 (cargar fácil) terminada (PR #62). M10 en `prod`; falta confirmar 24 h sin huecos. M9 es imprescindible antes de abrir el registro.** Última actualización: 2026-12-01.
+**Estado: MVP terminado y publicado sobre `prod`; se trabaja por mejoras (tabla de abajo). M11 (repensar la app) en curso en `mejora-repensar-app`: las cinco tandas hechas y verificadas con capturas (la 1, en `prod`), más el gráfico como primera pantalla con el período "Día"; faltan probar en el iPhone las tandas 2 a 5 y eso último. M17 (cargar fácil) terminada (PR #62). M18 (insulina rápida y lenta) en curso en `mejora-tipo-insulina`. M10 en `prod`; falta confirmar 24 h sin huecos. M9 es imprescindible antes de abrir el registro.** Última actualización: 2026-12-01.
 
 ---
 
@@ -38,6 +38,7 @@ Desde el cierre de la etapa 7 la app está publicada sobre `prod`. Lo que sigue 
 | M15 | Ordenar el código sin cambiar lo que hace la app: sacar los caminos sin uso de "volver a Hoy" y partir `GlucoseChart.tsx` y `MealForm.tsx` (más de 1100 líneas cada uno) | Pedido del usuario de achicar el código (2026-11-29) | ✅ PR #60 |
 | M16 | App más minimalista: la glucosa de Comida solo se lee (no abre el gráfico) y Hoy sin el ⓘ (#144) | Pedido del usuario con capturas del iPhone (2026-11-29) | ✅ PR #61 |
 | M17 | Cargar todo fácil y rápido, desde el lugar del usuario: una comida, las unidades que se aplicó, solo la insulina sin comer, y una comida sin saber sus HC (comida comprada, sin pesar ni etiqueta) | Pedido del usuario (2026-11-29). Acordado: (1) un registro de solo insulina, con unidades y hora, sin alimentos; (2) "Comí" sin saber los HC: alcanza con anotar que comió y, si quiere, cuánto se aplicó; qué comió es opcional (sin foto, #145); la app no calcula dosis ni estima HC. Empieza con una revisión del `ux-designer` con bocetos | ✅ PR #62 |
+| M18 | Insulina rápida y lenta: al anotar solo insulina se elige cuál es, y Hoy con dos botones, "Comida" e "Insulina" | Pedido del usuario al cerrar M17 (2026-12-01) | En curso (`mejora-tipo-insulina`) |
 
 ### M11 — Repensar la app
 
@@ -69,4 +70,31 @@ No incluye: alarmas, corrección por glucemia, insulina activa, informes ni pred
 - [x] El usuario vio la revisión 3 y eligió qué se hace (las 22 propuestas).
 - [ ] Lo elegido está implementado, verificado con capturas y probado en el iPhone.
 - [ ] Una comida guardada muestra su glucosa de antes y después, también pasadas las 24 h.
+- [ ] Spec y `docs/decisiones.md` al día.
+
+### M18 — Insulina rápida y lenta
+
+Rama: `mejora-tipo-insulina`. Alcance acordado con el usuario el 2026-12-01, al cerrar M17.
+
+**Objetivo**: que una dosis de insulina lenta no se confunda con una de rápida, y que la carga desde Hoy se lea como dos acciones iguales: anotar una comida o anotar insulina.
+
+Incluye:
+1. **Rápida o lenta** (implementer, tester y reviewer, por la base y la alerta):
+   - En la hoja "Insulina", un control de dos opciones, "Rápida" y "Lenta" (nombres genéricos, sirven para cualquier marca). Arranca **sin ninguna elegida**: hay que elegir antes de guardar, para no anotar una lenta como rápida sin querer.
+   - La insulina de una comida (contada o sin conteo) es siempre rápida; no se elige.
+   - La alerta de dosis alta aplica solo a la rápida.
+   - Se guarda en `meals` con una columna nueva, compatible con la versión publicada (los registros de antes y los de la versión publicada son rápida). Va a `prod` antes de mergear.
+   - El historial, el detalle, el aviso al guardar y la marca del gráfico dicen cuál es ("Insulina rápida", "Insulina lenta").
+   - Estado: código, tests, `rls-check` y docs hechos (migración `20261201151415_meal_insulin_type.sql`, #152). Aplicada en `dev` (2026-12-01), con `database.types.ts` regenerado y `rls-check` en `dev`; tester y reviewer sin hallazgos. Falta llevarla a `prod` antes de mergear.
+2. **Hoy con dos botones** (sesión principal o implementer): "Comida" e "Insulina", del mismo tamaño, en lugar del buscador. "Comida" abre la hoja con el buscador listo para tipear (los mismos toques que hoy); con una comida a medio cargar, el botón lo indica.
+   - Estado: hecho (#153), revisado por el reviewer.
+
+No incluye: nombres o marcas configurables, ni registrar la lenta como parte de una comida.
+
+Terminada cuando:
+- [ ] Se puede anotar insulina rápida y lenta, y cada una se ve con su nombre en el gráfico, el historial y el detalle.
+- [ ] La lenta no dispara la alerta de dosis.
+- [ ] Hoy tiene los dos botones.
+- [ ] Migración en `dev` y en `prod` antes de mergear, con `rls-check` y tests al día.
+- [ ] Verificado con capturas; probado en el iPhone.
 - [ ] Spec y `docs/decisiones.md` al día.
