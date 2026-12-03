@@ -89,14 +89,14 @@ Incluye:
 2. **Hoy con dos botones** (sesión principal o implementer): "Comida" e "Insulina", del mismo tamaño, en lugar del buscador. "Comida" abre la hoja con el buscador listo para tipear (los mismos toques que hoy); con una comida a medio cargar, el botón lo indica.
    - Estado: hecho (#153), revisado por el reviewer.
 3. **Revisión del diseñador** (pedida por el usuario, 2026-12-03; `docs/ux/revision-4.md`, "Revisión de M18"): la hoja con los dos renglones queda (#154), y el usuario eligió UX-107 a UX-110: "Guardar insulina rápida/lenta" con la marca del gráfico en cada renglón, la última lenta a la vista al elegir "Lenta", el tipo arriba del número en el detalle y dos retoques (#155 y #156).
-   - Estado: hecho, revisado por el reviewer sin hallazgos y verificado con capturas (`out/m18-ux/`). El diseñador propone UX-111 (un grupo de marcas que incluye una lenta, dibujado lleno), a elegir por el usuario.
+   - Estado: hecho, revisado por el reviewer sin hallazgos y verificado con capturas (`out/m18-ux/`). UX-111 (un grupo de marcas que incluye una lenta, dibujado lleno) queda afuera: el usuario no la eligió (2026-12-03).
 
 No incluye: nombres o marcas configurables, ni registrar la lenta como parte de una comida.
 
 Terminada cuando:
-- [ ] Se puede anotar insulina rápida y lenta, y cada una se ve con su nombre en el gráfico, el historial y el detalle.
-- [ ] La lenta no dispara la alerta de dosis.
-- [ ] Hoy tiene los dos botones.
+- [x] Se puede anotar insulina rápida y lenta, y cada una se ve con su nombre en el gráfico, el historial y el detalle.
+- [x] La lenta no dispara la alerta de dosis.
+- [x] Hoy tiene los dos botones.
 - [x] Migración en `dev` y en `prod` antes de mergear, con `rls-check` y tests al día.
-- [ ] Verificado con capturas; probado en el iPhone.
-- [ ] Spec y `docs/decisiones.md` al día.
+- [ ] Verificado con capturas (2026-12-03); falta probarlo en el iPhone.
+- [x] Spec y `docs/decisiones.md` al día.

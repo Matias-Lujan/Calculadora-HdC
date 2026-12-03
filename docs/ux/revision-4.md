@@ -748,3 +748,5 @@ Antes: `scripts/ux-screens/out/m18/` y `m18-radio/`. Después: `scripts/ux-scree
 2. Guardar una lenta y volver a abrir "Insulina" → "Lenta": que diga "hoy" con la hora recién guardada.
 3. "Comida sin guardar" en Hoy: que el punto se vea pegado a los cubiertos y no los tape.
 4. Con letra agrandada: que "Guardar insulina lenta" entre en un renglón y que el resumen del día parta en las partes enteras.
+
+**Lo que eligió el usuario (2026-12-03)**: UX-111 queda afuera.
