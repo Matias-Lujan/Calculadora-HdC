@@ -120,14 +120,24 @@ export type NewMealRecord = {
 }
 
 /**
+ * Which insulin a record of only insulin is (M18, spec §6.6, #152): rapid
+ * (the one of the meals) or basal ("Lenta"). The insulin of a meal is
+ * always rapid.
+ */
+export const INSULIN_TYPES = ['rapid', 'basal'] as const
+
+export type InsulinType = (typeof INSULIN_TYPES)[number]
+
+/**
  * A record of only an insulin dose, without food (spec §6.6): kind
- * insulin_only, with the applied dose (greater than 0) and nothing of the
- * calculation.
+ * insulin_only, with the applied dose (greater than 0), which insulin it is
+ * and nothing of the calculation.
  */
 export type InsulinRecord = {
   kind: 'insulin_only'
   eaten_at: string
   applied_dose_units: number
+  insulin_type: InsulinType
 }
 
 /**
@@ -211,12 +221,16 @@ export type MealSummary = z.infer<typeof mealSummarySchema>
 // The other two kinds (spec §6.6) have none of the calculation values (null
 // in the base, dropped here) nor items.
 
-/** A record of only insulin: its applied dose, greater than 0. */
+/**
+ * A record of only insulin: its applied dose, greater than 0, and which
+ * insulin it is.
+ */
 const insulinRecordSchema = z.object({
   kind: z.literal('insulin_only'),
   id: z.string(),
   eaten_at: z.iso.datetime({ offset: true }),
   applied_dose_units: z.number().positive(),
+  insulin_type: z.enum(INSULIN_TYPES),
 })
 
 /**
@@ -383,7 +397,7 @@ export type SavedGlucoseReading = z.infer<typeof savedGlucoseReadingSchema>
  * A saved record as its mark on a glucose chart reads it (spec §6.10,
  * UX-57), by its kind (M17, #145): when it was eaten, its id (the mark opens
  * it) and what names it (for the bubble of grouped marks and VoiceOver): the
- * names of the foods of a counted meal, the dose of insulin alone, the
+ * names of the foods of a counted meal, the dose and the type of insulin alone, the
  * description of a meal not counted. Never carbs (#102). A counted meal
  * without items is read here and dropped by the reading (fetchMealMarks).
  */
@@ -394,12 +408,7 @@ export const mealMarkSchema = z.discriminatedUnion('kind', [
     eaten_at: z.iso.datetime({ offset: true }),
     meal_items: z.array(listedMealItemSchema),
   }),
-  z.object({
-    kind: z.literal('insulin_only'),
-    id: z.string(),
-    eaten_at: z.iso.datetime({ offset: true }),
-    applied_dose_units: z.number().positive(),
-  }),
+  insulinRecordSchema,
   z.object({
     kind: z.literal('unknown_carbs'),
     id: z.string(),

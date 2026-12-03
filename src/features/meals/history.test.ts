@@ -1075,12 +1075,17 @@ describe('groupMealsByDay and daySummaryText: bordes', () => {
 })
 
 describe('the three kinds of record in the list (M17)', () => {
-  function insulin(n: number, units = 4): ListedMeal {
+  function insulin(
+    n: number,
+    units = 4,
+    type: 'rapid' | 'basal' = 'rapid',
+  ): ListedMeal {
     return {
       kind: 'insulin_only',
       id: `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`,
       eaten_at: '2026-11-14T16:05:00+00:00',
       applied_dose_units: units,
+      insulin_type: type,
     }
   }
   function uncounted(
@@ -1144,13 +1149,29 @@ describe('the three kinds of record in the list (M17)', () => {
   })
 
   it('the rows of insulin alone', () => {
-    expect(mealRowTitle(insulin(0))).toBe('Insulina')
+    expect(mealRowTitle(insulin(0))).toBe('Insulina rápida')
     expect(mealRowSubtitle(insulin(0))).toBeNull()
     expect(mealRowLabel(insulin(0, 4))).toBe(
-      `13:05. Insulina. ${appliedDoseText(4)}.`,
+      `13:05. Insulina rápida. ${appliedDoseText(4)}.`,
     )
     expect(mealRowLabel(insulin(0, 1))).toBe(
-      `13:05. Insulina. ${appliedDoseText(1)}.`,
+      `13:05. Insulina rápida. ${appliedDoseText(1)}.`,
+    )
+    expect(mealRowTitle(insulin(0, 20, 'basal'))).toBe('Insulina lenta')
+    expect(mealRowLabel(insulin(0, 20, 'basal'))).toBe(
+      `13:05. Insulina lenta. ${appliedDoseText(20)}.`,
+    )
+  })
+
+  it('the name of a record, with the type of insulin when it is known (M18)', () => {
+    expect(recordName('insulin_only', 'rapid')).toBe('Insulina rápida')
+    expect(recordName('insulin_only', 'basal')).toBe('Insulina lenta')
+    expect(recordName('counted', undefined)).toBe('Comida')
+  })
+
+  it('the day counts rapid and basal together as "solo insulina" (#152)', () => {
+    expect(summary([insulin(0), insulin(1, 20, 'basal')])).toBe(
+      '2 solo insulina',
     )
   })
 

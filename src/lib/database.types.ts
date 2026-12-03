@@ -61,6 +61,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           archived_at?: string | null
           brand?: string | null
@@ -111,6 +112,7 @@ export type Database = {
           mgdl: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           measured_at: string
           mgdl: number
@@ -135,6 +137,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           account_id_hash?: string | null
           api_url?: string | null
@@ -179,6 +182,7 @@ export type Database = {
           units: number | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           carbs_g: number
           carbs_per_100g: number
@@ -245,11 +249,13 @@ export type Database = {
           deleted_at: string | null
           eaten_at: string
           id: string
+          insulin_type: string
           kind: string
           notes: string | null
           total_carbs_g: number | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           applied_dose_units?: number | null
           calc_version?: string | null
@@ -260,6 +266,7 @@ export type Database = {
           deleted_at?: string | null
           eaten_at: string
           id?: string
+          insulin_type?: string
           kind?: string
           notes?: string | null
           total_carbs_g?: number | null
@@ -275,6 +282,7 @@ export type Database = {
           deleted_at?: string | null
           eaten_at?: string
           id?: string
+          insulin_type?: string
           kind?: string
           notes?: string | null
           total_carbs_g?: number | null
@@ -294,6 +302,7 @@ export type Database = {
           state: string
           total_carbs_per_100g: number
         }
+        ComputedFields: never
         Insert: {
           carbs_per_100g: number
           description_original: string
@@ -327,6 +336,7 @@ export type Database = {
           usage_notice_accepted_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           carb_ratio_g_per_unit?: number
           max_dose_warning_units?: number | null
@@ -352,6 +362,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: never

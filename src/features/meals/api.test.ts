@@ -373,7 +373,7 @@ describe('fetchMealsPage', () => {
     ])
     const columns = argsOf(0, 'select')?.[0] as string
     expect(columns).toBe(
-      'id, eaten_at, kind, notes, total_carbs_g, calculated_dose_units, applied_dose_units, meal_items(position, food_name)',
+      'id, eaten_at, kind, insulin_type, notes, total_carbs_g, calculated_dose_units, applied_dose_units, meal_items(position, food_name)',
     )
     expect(argsOf(0, 'is')).toEqual(['deleted_at', null])
     // Every kind, but a counted meal only with items.
@@ -470,6 +470,7 @@ describe('fetchMealsPage', () => {
       total_carbs_g: null,
       calculated_dose_units: null,
       applied_dose_units: 4,
+      insulin_type: 'rapid',
       meal_items: [],
     }
     const uncounted = {
@@ -493,6 +494,7 @@ describe('fetchMealsPage', () => {
       kind: 'insulin_only',
       eaten_at: insulin.eaten_at,
       applied_dose_units: 4,
+      insulin_type: 'rapid',
     })
     expect(page.meals[2]).toEqual({
       id: uncounted.id,
@@ -574,7 +576,7 @@ describe('fetchMeal', () => {
     expect(columns).toContain(
       'meal_items(position, food_id, food_name, food_brand, food_state, quantity_mode, units, unit_weight_g, grams, carbs_per_100g, cooking_factor, effective_carbs_per_100g, carbs_g)',
     )
-    expect(columns).toContain('kind, notes')
+    expect(columns).toContain('kind, insulin_type, notes')
     expect(columns).not.toContain('calc_version')
     expect(argsOf(0, 'eq')).toEqual(['id', MEAL_ID])
     expect(argsOf(0, 'or')).toEqual(['kind.neq.counted,meal_items.not.is.null'])
@@ -1311,6 +1313,7 @@ describe('createMeal: records of another kind', () => {
     kind: 'insulin_only',
     eaten_at: '2026-11-14T16:05:00.000Z',
     applied_dose_units: 2,
+    insulin_type: 'basal',
   }
 
   it('a counted meal is sent with kind counted', async () => {
@@ -1331,6 +1334,7 @@ describe('createMeal: records of another kind', () => {
         kind: 'insulin_only',
         eaten_at: '2026-11-14T16:05:00.000Z',
         applied_dose_units: 2,
+        insulin_type: 'basal',
         client_key: CLIENT_KEY,
       },
       items: [],
@@ -1587,6 +1591,7 @@ describe('the reads of the 24-hour chart', () => {
         id: 'm2',
         eaten_at: '2026-11-27T13:00:00+00:00',
         kind: 'insulin_only',
+        insulin_type: 'basal',
         notes: null,
         applied_dose_units: 4,
         meal_items: [],
@@ -1626,6 +1631,7 @@ describe('the reads of the 24-hour chart', () => {
           eaten_at: rows[1]?.eaten_at,
           kind: 'insulin_only',
           applied_dose_units: 4,
+          insulin_type: 'basal',
         },
         {
           id: 'm3',
@@ -1644,7 +1650,7 @@ describe('the reads of the 24-hour chart', () => {
       expect(methods(0)).toEqual(['select', 'is', 'gte', 'order'])
       // The time, the id and what names it: never carbs (#102).
       expect(argsOf(0, 'select')).toEqual([
-        'id, eaten_at, kind, notes, applied_dose_units, meal_items(position, food_name)',
+        'id, eaten_at, kind, insulin_type, notes, applied_dose_units, meal_items(position, food_name)',
       ])
       expect(argsOf(0, 'is')).toEqual(['deleted_at', null])
       expect(argsOf(0, 'gte')).toEqual(['eaten_at', DAY_START])
@@ -1661,6 +1667,7 @@ describe('the reads of the 24-hour chart', () => {
           eaten_at: rows[1]?.eaten_at,
           kind: 'insulin_only',
           applied_dose_units: 4,
+          insulin_type: 'basal',
         },
       ])
     })
@@ -1736,7 +1743,7 @@ describe('the reads of the chart of a meal', () => {
       expect(fake.state.chains[0]?.table).toBe('meals')
       expect(methods(0)).toEqual(['select', 'is', 'gte', 'lte', 'order'])
       expect(argsOf(0, 'select')).toEqual([
-        'id, eaten_at, kind, notes, applied_dose_units, meal_items(position, food_name)',
+        'id, eaten_at, kind, insulin_type, notes, applied_dose_units, meal_items(position, food_name)',
       ])
       expect(argsOf(0, 'is')).toEqual(['deleted_at', null])
       expect(argsOf(0, 'gte')).toEqual(['eaten_at', START])

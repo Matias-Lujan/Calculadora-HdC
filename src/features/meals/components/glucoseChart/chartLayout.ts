@@ -51,6 +51,8 @@ export type LaneMeal = {
   time: number
   name: string
   kind: MealMark['kind']
+  /** Insulin alone of the basal type (M18): its mark looks different. */
+  basal: boolean
 }
 
 /** The keys that move the picked reading, and by how many readings. */

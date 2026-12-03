@@ -27,6 +27,7 @@ import {
   toMealItemInput,
   toNewMealRecord,
   appliedDoseWarning,
+  insulinOnlyWarning,
   toInsulinRecord,
   toUncountedRecord,
   uncountedDoseError,
@@ -2288,26 +2289,64 @@ describe('appliedDoseWarning', () => {
   })
 })
 
+describe('insulinOnlyWarning (M18, #152)', () => {
+  it('rapid, or none chosen yet: the same warning as a typed dose', () => {
+    for (const type of ['rapid', null] as const) {
+      expect(insulinOnlyWarning(10.5, type, row)).toEqual({
+        code: 'APPLIED_DOSE_ABOVE_THRESHOLD',
+        dose: '10,5',
+        threshold: '10',
+      })
+      expect(insulinOnlyWarning(10, type, row)).toBeNull()
+      expect(insulinOnlyWarning(null, type, row)).toBeNull()
+    }
+  })
+
+  it('basal never warns, however big the dose', () => {
+    expect(insulinOnlyWarning(10.5, 'basal', row)).toBeNull()
+    expect(insulinOnlyWarning(500, 'basal', row)).toBeNull()
+    expect(insulinOnlyWarning(10, 'basal', row)).toBeNull()
+    expect(insulinOnlyWarning(500, 'basal', noDoseThreshold)).toBeNull()
+  })
+})
+
 describe('toInsulinRecord', () => {
   const now = new Date('2026-11-30T16:05:00.000Z')
 
-  it('the units, with the time of the moment it is saved', () => {
-    expect(toInsulinRecord('4,5', now)).toEqual({
+  it('the units and the insulin, with the time of the moment it is saved', () => {
+    expect(toInsulinRecord('4,5', 'rapid', now)).toEqual({
       record: {
         kind: 'insulin_only',
         eaten_at: '2026-11-30T16:05:00.000Z',
         applied_dose_units: 4.5,
+        insulin_type: 'rapid',
+      },
+    })
+    expect(toInsulinRecord('20', 'basal', now)).toEqual({
+      record: {
+        kind: 'insulin_only',
+        eaten_at: '2026-11-30T16:05:00.000Z',
+        applied_dose_units: 20,
+        insulin_type: 'basal',
       },
     })
   })
 
   it('needs a number greater than 0', () => {
-    expect(toInsulinRecord('', now)).toEqual({ error: 'REQUIRED' })
-    expect(toInsulinRecord('  ', now)).toEqual({ error: 'REQUIRED' })
-    expect(toInsulinRecord('0', now)).toEqual({ error: 'NOT_POSITIVE' })
-    expect(toInsulinRecord('0,0', now)).toEqual({ error: 'NOT_POSITIVE' })
-    expect(toInsulinRecord('4.5', now)).toEqual({ error: 'INVALID_NUMBER' })
-    expect(toInsulinRecord('4,', now)).toEqual({ error: 'INVALID_NUMBER' })
+    expect(toInsulinRecord('', 'rapid', now)).toEqual({ error: 'REQUIRED' })
+    expect(toInsulinRecord('  ', 'basal', now)).toEqual({ error: 'REQUIRED' })
+    expect(toInsulinRecord('0', 'rapid', now)).toEqual({
+      error: 'NOT_POSITIVE',
+    })
+    expect(toInsulinRecord('0,0', 'basal', now)).toEqual({
+      error: 'NOT_POSITIVE',
+    })
+    expect(toInsulinRecord('4.5', 'rapid', now)).toEqual({
+      error: 'INVALID_NUMBER',
+    })
+    expect(toInsulinRecord('4,', 'rapid', now)).toEqual({
+      error: 'INVALID_NUMBER',
+    })
   })
 })
 

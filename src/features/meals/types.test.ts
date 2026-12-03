@@ -279,6 +279,7 @@ describe('the schemas by kind (M17)', () => {
     total_carbs_g: null,
     calculated_dose_units: null,
     applied_dose_units: 4,
+    insulin_type: 'basal',
     meal_items: [],
   }
   const uncountedRow = {
@@ -296,6 +297,7 @@ describe('the schemas by kind (M17)', () => {
         kind: 'insulin_only',
         eaten_at: insulinRow.eaten_at,
         applied_dose_units: 4,
+        insulin_type: 'basal',
       })
     },
   )

@@ -185,6 +185,7 @@ export function GlucoseChart({
       time: meal.time,
       name: mealMarkName(meal),
       kind: meal.kind,
+      basal: meal.kind === 'insulin_only' && meal.insulin_type === 'basal',
     }),
   )
   const marks = laneMeals.map((meal) => meal.time)

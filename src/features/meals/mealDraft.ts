@@ -31,6 +31,7 @@ import { tableFoodCopy } from './tableFoods.ts'
 import type {
   MealFood,
   InsulinRecord,
+  InsulinType,
   MealItemDraft,
   NewMealItem,
   NewMealRecord,
@@ -454,12 +455,27 @@ export function appliedDoseWarning(
 }
 
 /**
- * The record of insulin alone, with the time of the moment it is saved
- * (`now`, this moment if not given), or the error of its units, a number
- * greater than 0 (#145).
+ * The warning of a dose of insulin alone (M18, #152): only for rapid
+ * insulin, or while none is chosen yet; never for basal ("Lenta"), whatever
+ * the dose.
+ */
+export function insulinOnlyWarning(
+  units: number | null,
+  insulinType: InsulinType | null,
+  settings: Settings,
+): MealSaveWarning | null {
+  if (insulinType === 'basal') return null
+  return appliedDoseWarning(units, settings)
+}
+
+/**
+ * The record of insulin alone, of the insulin chosen, with the time of the
+ * moment it is saved (`now`, this moment if not given), or the error of
+ * its units, a number greater than 0 (#145).
  */
 export function toInsulinRecord(
   text: string,
+  insulinType: InsulinType,
   now: Date = new Date(),
 ): { record: InsulinRecord } | { error: PositiveNumberError } {
   const units = parsePositiveUserNumber(text)
@@ -469,6 +485,7 @@ export function toInsulinRecord(
       kind: 'insulin_only',
       eaten_at: now.toISOString(),
       applied_dose_units: units.value,
+      insulin_type: insulinType,
     },
   }
 }

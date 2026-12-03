@@ -11,6 +11,7 @@ import {
   NO_DOSE_TEXT,
   UNCOUNTED_CARBS_TEXT,
   appliedDoseParts,
+  insulinName,
   recordName,
 } from '../history.ts'
 import type { SavedCountedMeal, SavedMeal } from '../types.ts'
@@ -42,10 +43,10 @@ export function MealDetail({ meal }: Props) {
   return (
     <article className="flex flex-col gap-4">
       {/* The date is the title; VoiceOver reads "Comida de hoy, 17:39"
-          ("Insulina de hoy, 13:05", "Comida sin conteo de hoy, 13:05"). */}
+          ("Insulina lenta de hoy, 13:05", "Comida sin conteo de hoy, 13:05"). */}
       <h1
         className={`${pageTitle} tabular-nums`}
-        aria-label={`${recordName(meal.kind)} ${ofMealDateTime(meal.eaten_at, now)}`}
+        aria-label={`${recordName(meal.kind, meal.kind === 'insulin_only' ? meal.insulin_type : undefined)} ${ofMealDateTime(meal.eaten_at, now)}`}
       >
         {formatMealDateTime(meal.eaten_at, now)}
       </h1>
@@ -56,7 +57,7 @@ export function MealDetail({ meal }: Props) {
         <>
           <Summary>
             <DoseFigure units={meal.applied_dose_units} />
-            <SummaryNote>Solo insulina, sin comida.</SummaryNote>
+            <SummaryNote>{`${insulinName(meal.insulin_type)}, sin comida.`}</SummaryNote>
           </Summary>
           <MealGlucose meal={meal} />
         </>

@@ -1148,7 +1148,7 @@ console.log('\ncreate_meal')
     items: [],
   }
   const kindColumns =
-    'user_id, kind, carb_ratio_g_per_unit, total_carbs_g, calculated_dose_units, applied_dose_units, calc_version, notes, meal_items(id)'
+    'user_id, kind, insulin_type, carb_ratio_g_per_unit, total_carbs_g, calculated_dose_units, applied_dose_units, calc_version, notes, meal_items(id)'
   const readKind = (id: unknown) =>
     a.supabase
       .from('meals')
@@ -1165,6 +1165,8 @@ console.log('\ncreate_meal')
     insulinSaved.error === null &&
       insulinRow.data?.user_id === a.id &&
       insulinRow.data.kind === 'insulin_only' &&
+      // Without insulin_type (the published version): rapid (M18).
+      insulinRow.data.insulin_type === 'rapid' &&
       insulinRow.data.carb_ratio_g_per_unit === null &&
       insulinRow.data.total_carbs_g === null &&
       insulinRow.data.calculated_dose_units === null &&
@@ -1215,8 +1217,45 @@ console.log('\ncreate_meal')
     'create_meal: un payload sin tipo se guarda como comida contada',
     withoutKind.error === null &&
       withoutKindRow.data?.kind === 'counted' &&
+      withoutKindRow.data.insulin_type === 'rapid' &&
       withoutKindRow.data.meal_items.length === 1,
     withoutKind.error?.message,
+  )
+
+  // Rapid or basal (M18, #152): basal only for insulin alone.
+  const basalSaved = await a.supabase.rpc('create_meal', {
+    payload: {
+      ...insulinOnly,
+      meal: { ...insulinOnly.meal, insulin_type: 'basal' },
+    },
+  })
+  const basalRow = await readKind(basalSaved.data)
+  check(
+    'create_meal: A guarda solo insulina lenta',
+    basalSaved.error === null &&
+      basalRow.data?.kind === 'insulin_only' &&
+      basalRow.data.insulin_type === 'basal',
+    basalSaved.error?.message ?? JSON.stringify(basalRow.data),
+  )
+  const rapidSaved = await a.supabase.rpc('create_meal', {
+    payload: {
+      ...insulinOnly,
+      meal: { ...insulinOnly.meal, insulin_type: 'rapid' },
+    },
+  })
+  const rapidRow = await readKind(rapidSaved.data)
+  check(
+    'create_meal: A guarda solo insulina rápida',
+    rapidSaved.error === null && rapidRow.data?.insulin_type === 'rapid',
+    rapidSaved.error?.message ?? JSON.stringify(rapidRow.data),
+  )
+  const changeType = await a.supabase
+    .from('meals')
+    .update({ insulin_type: 'rapid' })
+    .eq('id', typeof basalSaved.data === 'string' ? basalSaved.data : '')
+  check(
+    'meals: el tipo de insulina no se puede cambiar',
+    changeType.error !== null,
   )
 
   const counted = mealOf(foodA.id)
@@ -1284,6 +1323,27 @@ console.log('\ncreate_meal')
       { meal: { ...counted.meal, kind: 'counted' }, items: [] },
     ],
     [
+      'rechaza insulina lenta en una comida contada',
+      {
+        ...counted,
+        meal: { ...counted.meal, kind: 'counted', insulin_type: 'basal' },
+      },
+    ],
+    [
+      'rechaza insulina lenta en algo comido sin contar',
+      {
+        ...uncounted,
+        meal: { ...uncounted.meal, insulin_type: 'basal' },
+      },
+    ],
+    [
+      'rechaza un tipo de insulina desconocido',
+      {
+        ...insulinOnly,
+        meal: { ...insulinOnly.meal, insulin_type: 'other' },
+      },
+    ],
+    [
       'rechaza un tipo desconocido',
       // Without items or calculation values, so only the kind CHECK rejects it.
       { ...insulinOnly, meal: { ...insulinOnly.meal, kind: 'other' } },
@@ -1302,6 +1362,15 @@ console.log('\ncreate_meal')
   check(
     'meals: rechaza un insert directo de solo insulina con total de HC',
     direct.error !== null,
+  )
+  const directBasal = await a.supabase.from('meals').insert({
+    kind: 'unknown_carbs',
+    eaten_at: new Date().toISOString(),
+    insulin_type: 'basal',
+  })
+  check(
+    'meals: rechaza un insert directo de insulina lenta en algo comido sin contar',
+    directBasal.error !== null,
   )
   check(
     'create_meal: las llamadas rechazadas de otros tipos no dejaron registros',

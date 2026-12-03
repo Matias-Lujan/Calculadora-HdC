@@ -1,19 +1,22 @@
 import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useNavigate } from 'react-router'
+import { FieldMessage } from '../../../components/FieldMessage.tsx'
 import { revealAndFocus } from '../../../components/focusProblem.ts'
+import { segmented } from '../../../components/styles.ts'
 import {
   parsePositiveUserNumber,
   type PositiveNumberError,
 } from '../../../domain/dose/index.ts'
 import {
+  INSULIN_TYPE_REQUIRED_MESSAGE,
   insulinUnitsErrorMessage,
   mealLiveWarningMessage,
 } from '../../../lib/errors.ts'
 import type { Settings } from '../../../lib/settings.ts'
 import {
-  appliedDoseWarning,
   errorOnBlur,
+  insulinOnlyWarning,
   toInsulinRecord,
 } from '../mealDraft.ts'
 import { useCreateMeal } from '../queries.ts'
@@ -23,6 +26,7 @@ import {
   type SavedNotice,
 } from '../savedNotice.ts'
 import { newClientKey } from '../storedDraft.ts'
+import type { InsulinType } from '../types.ts'
 import { MEAL_SHEET_TITLE_ID, mealSheetTitle } from './MealSheet.tsx'
 import { errorOf } from './mealForm/formIds.ts'
 import { InsulinUnitsField } from './mealForm/InsulinUnitsField.tsx'
@@ -31,14 +35,29 @@ import { SaveSection } from './mealForm/SaveSection.tsx'
 /** The field of the units: Hoy focuses it inside the tap on "Insulina". */
 export const INSULIN_UNITS_ID = 'insulin-units'
 
+// "Rápida" or "Lenta" (M18, #152): the first option takes the focus when
+// "Guardar" is tapped without choosing.
+const INSULIN_TYPE_FIRST_ID = 'insulin-type-rapid'
+const INSULIN_TYPE_ERROR_ID = 'insulin-type-error'
+
+const INSULIN_TYPE_OPTIONS: { value: InsulinType; label: string }[] = [
+  { value: 'rapid', label: 'Rápida' },
+  { value: 'basal', label: 'Lenta' },
+]
+
 /**
  * A dose of insulin alone, without food (M17, spec §6.6, #145): the units
- * (greater than 0), saved with the time of the moment "Guardar" is tapped.
- * It is not kept in sessionStorage: it is one number.
+ * (greater than 0) and which insulin it is, "Rápida" or "Lenta" (M18,
+ * #152), which starts with none chosen, so a basal one is never saved as
+ * rapid by mistake. Saved with the time of the moment "Guardar" is tapped.
+ * Only a rapid one warns of a dose above the alert. It is not kept in
+ * sessionStorage: it is one number.
  */
 export function InsulinForm({ settings }: { settings: Settings }) {
   const navigate = useNavigate()
   const [text, setText] = useState('')
+  const [insulinType, setInsulinType] = useState<InsulinType | null>(null)
+  const [typeMissing, setTypeMissing] = useState(false)
   const [shownError, setShownError] = useState<PositiveNumberError | null>(null)
   const [confirming, setConfirming] = useState(false)
   const reviewButtonRef = useRef<HTMLButtonElement>(null)
@@ -47,9 +66,10 @@ export function InsulinForm({ settings }: { settings: Settings }) {
   // A new key for each different value (spec §7.2, #85): a retry without
   // changes does not save it twice.
   const [clientKey, setClientKey] = useState(newClientKey)
-  const [keyedText, setKeyedText] = useState(text)
-  if (keyedText !== text) {
-    setKeyedText(text)
+  const keyed = `${text}|${insulinType}`
+  const [keyedValue, setKeyedValue] = useState(keyed)
+  if (keyedValue !== keyed) {
+    setKeyedValue(keyed)
     setClientKey(newClientKey())
   }
   const createMeal = useCreateMeal()
@@ -63,15 +83,17 @@ export function InsulinForm({ settings }: { settings: Settings }) {
   }, [saved, navigate])
 
   const units = parsePositiveUserNumber(text)
-  const warning = appliedDoseWarning(
+  const warning = insulinOnlyWarning(
     'value' in units ? units.value : null,
+    insulinType,
     settings,
   )
 
   function save() {
     if (savingRef.current) return
+    if (insulinType === null) return
     // With the time of this moment.
-    const built = toInsulinRecord(text)
+    const built = toInsulinRecord(text, insulinType)
     if ('error' in built) return
     const { record } = built
     setConfirming(false)
@@ -93,10 +115,17 @@ export function InsulinForm({ settings }: { settings: Settings }) {
   function handleSave() {
     if (savingRef.current) return
     const error = errorOf(units)
-    flushSync(() => setShownError(error))
+    flushSync(() => {
+      setShownError(error)
+      setTypeMissing(insulinType === null)
+    })
     if (error !== null) {
       // Inside the tap: iOS opens the keyboard only that way.
       revealAndFocus(document.getElementById(INSULIN_UNITS_ID))
+      return
+    }
+    if (insulinType === null) {
+      revealAndFocus(document.getElementById(INSULIN_TYPE_FIRST_ID))
       return
     }
     if (warning !== null) {
@@ -115,6 +144,38 @@ export function InsulinForm({ settings }: { settings: Settings }) {
         className="flex min-w-0 flex-col gap-4"
         disabled={createMeal.isPending}
       >
+        <div className="flex flex-col gap-1">
+          <div
+            role="group"
+            aria-label="Qué insulina"
+            className={segmented.group}
+          >
+            {INSULIN_TYPE_OPTIONS.map(({ value, label }) => (
+              <button
+                key={value}
+                id={value === 'rapid' ? INSULIN_TYPE_FIRST_ID : undefined}
+                type="button"
+                aria-pressed={insulinType === value}
+                aria-describedby={
+                  typeMissing ? INSULIN_TYPE_ERROR_ID : undefined
+                }
+                className={`${segmented.option} ${segmented.pressed}`}
+                onClick={() => {
+                  setConfirming(false)
+                  setTypeMissing(false)
+                  setInsulinType(value)
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          {typeMissing && (
+            <FieldMessage id={INSULIN_TYPE_ERROR_ID}>
+              {INSULIN_TYPE_REQUIRED_MESSAGE}
+            </FieldMessage>
+          )}
+        </div>
         <InsulinUnitsField
           id={INSULIN_UNITS_ID}
           hideLabel
