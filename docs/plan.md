@@ -85,7 +85,7 @@ Incluye:
    - La alerta de dosis alta aplica solo a la rápida.
    - Se guarda en `meals` con una columna nueva, compatible con la versión publicada (los registros de antes y los de la versión publicada son rápida). Va a `prod` antes de mergear.
    - El historial, el detalle, el aviso al guardar y la marca del gráfico dicen cuál es ("Insulina rápida", "Insulina lenta").
-   - Estado: código, tests, `rls-check` y docs hechos (migración `20261201151415_meal_insulin_type.sql`, #152). Aplicada en `dev` (2026-12-01), con `database.types.ts` regenerado y `rls-check` en `dev`; tester y reviewer sin hallazgos. Falta llevarla a `prod` antes de mergear.
+   - Estado: código, tests, `rls-check` y docs hechos (migración `20261201151415_meal_insulin_type.sql`, #152). Aplicada en `dev` (2026-12-01), con `database.types.ts` regenerado y `rls-check` en `dev`; tester y reviewer sin hallazgos. Aplicada en `prod` (2026-12-03); sin `rls-check` contra `prod`, porque no crea tablas ni cambia RLS.
 2. **Hoy con dos botones** (sesión principal o implementer): "Comida" e "Insulina", del mismo tamaño, en lugar del buscador. "Comida" abre la hoja con el buscador listo para tipear (los mismos toques que hoy); con una comida a medio cargar, el botón lo indica.
    - Estado: hecho (#153), revisado por el reviewer.
 
@@ -95,6 +95,6 @@ Terminada cuando:
 - [ ] Se puede anotar insulina rápida y lenta, y cada una se ve con su nombre en el gráfico, el historial y el detalle.
 - [ ] La lenta no dispara la alerta de dosis.
 - [ ] Hoy tiene los dos botones.
-- [ ] Migración en `dev` y en `prod` antes de mergear, con `rls-check` y tests al día.
+- [x] Migración en `dev` y en `prod` antes de mergear, con `rls-check` y tests al día.
 - [ ] Verificado con capturas; probado en el iPhone.
 - [ ] Spec y `docs/decisiones.md` al día.
