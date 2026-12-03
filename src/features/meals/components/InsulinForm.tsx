@@ -20,7 +20,7 @@ import {
   insulinOnlyWarning,
   toInsulinRecord,
 } from '../mealDraft.ts'
-import { insulinName, lastBasalText, NO_LAST_BASAL_TEXT } from '../history.ts'
+import { lastBasalText, NO_LAST_BASAL_TEXT } from '../history.ts'
 import { useCreateMeal, useLastBasal } from '../queries.ts'
 import {
   savedNoticeOf,
@@ -64,8 +64,7 @@ const INSULIN_TYPE_OPTIONS: {
  * then (#154). Saved with the time of the moment "Guardar" is tapped.
  * Only a rapid one warns of a dose above the alert. It is not kept in
  * sessionStorage: it is one number. With "Lenta" chosen, the last basal one
- * is shown under it, as a fact (UX-109); "Guardar" says which insulin is
- * saved (UX-107).
+ * is shown under it, as a fact (UX-109).
  */
 export function InsulinForm({ settings }: { settings: Settings }) {
   const navigate = useNavigate()
@@ -236,7 +235,7 @@ export function InsulinForm({ settings }: { settings: Settings }) {
                   NO_LAST_BASAL_TEXT
                 ) : (
                   <>
-                    Última lenta:{' '}
+                    Última:{' '}
                     <span className="font-semibold text-ink tabular-nums">
                       {lastBasalText(lastBasal.data, new Date(now))}
                     </span>
@@ -266,9 +265,7 @@ export function InsulinForm({ settings }: { settings: Settings }) {
             shownError === null ? null : insulinUnitsErrorMessage(shownError)
           }
           warning={warning === null ? null : mealLiveWarningMessage(warning)}
-        >
-          <p>Se guarda con la hora actual.</p>
-        </InsulinUnitsField>
+        />
         <SaveSection
           warnings={confirming && warning !== null ? [warning] : []}
           reviewButtonRef={reviewButtonRef}
@@ -282,11 +279,6 @@ export function InsulinForm({ settings }: { settings: Settings }) {
           saveFailed={createMeal.isError}
           saving={createMeal.isPending}
           onSave={handleSave}
-          saveLabel={
-            insulinType === null
-              ? 'Guardar'
-              : `Guardar ${insulinName(insulinType).toLowerCase()}`
-          }
         />
       </fieldset>
     </>

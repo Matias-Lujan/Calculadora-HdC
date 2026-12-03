@@ -26,8 +26,8 @@ type Props = {
 
 /**
  * A meal not counted (M17, spec §6.6): the switch on (to go back to a meal
- * with foods), an optional description and an optional dose, without a
- * calculation.
+ * with foods), an optional dose and an optional description, without a
+ * calculation (#158: the dose first).
  */
 export function UncountedSection({
   draft,
@@ -46,6 +46,19 @@ export function UncountedSection({
         withHint={false}
         onChange={onTurnOff}
       />
+      <InsulinUnitsField
+        id={APPLIED_DOSE_ID}
+        value={draft.appliedDoseText}
+        onValueChange={(text) =>
+          onDraftChange({ ...draft, appliedDoseText: text })
+        }
+        // Empty is no dose: never an error.
+        onBlur={() =>
+          onShownErrorChange(uncountedDoseError(draft.appliedDoseText))
+        }
+        error={shownError === null ? null : appliedDoseErrorMessage(shownError)}
+        warning={warning}
+      />
       <div className="flex flex-col gap-2">
         <label htmlFor={notesId} className={fieldLabel}>
           Descripción (opcional)
@@ -62,21 +75,6 @@ export function UncountedSection({
           className={field}
         />
       </div>
-      <InsulinUnitsField
-        id={APPLIED_DOSE_ID}
-        value={draft.appliedDoseText}
-        onValueChange={(text) =>
-          onDraftChange({ ...draft, appliedDoseText: text })
-        }
-        // Empty is no dose: never an error.
-        onBlur={() =>
-          onShownErrorChange(uncountedDoseError(draft.appliedDoseText))
-        }
-        error={shownError === null ? null : appliedDoseErrorMessage(shownError)}
-        warning={warning}
-      >
-        <p>Comida sin conteo. No se calcula la dosis.</p>
-      </InsulinUnitsField>
     </>
   )
 }
