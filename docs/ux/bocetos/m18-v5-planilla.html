@@ -1,0 +1,100 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>M18 · Quinta vuelta · La planilla en renglones</title><link rel="stylesheet" href="m18-v4-base.css"><style>
+.grp{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px}
+.search{border:1.5px solid var(--line-strong);border-radius:12px;background:var(--surface);min-height:48px;display:flex;align-items:center;gap:10px;padding:0 14px;color:var(--ink-soft)}
+.link{color:var(--accent);font-weight:600;font-size:16px;min-height:44px;display:flex;align-items:center}
+.box{background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:4px 14px}
+.irow{display:flex;align-items:center;gap:10px;min-height:64px}
+.irow + .sub + .irow,.irow + .irow{border-top:1px solid var(--line)}
+.iname{flex:1;font-weight:600;font-size:17px}
+.ifield{width:148px;height:48px;border:1.5px solid var(--line-strong);border-radius:12px;background:var(--paper);display:flex;align-items:center;justify-content:space-between;padding:0 12px}
+.ifield.focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);background:var(--surface)}
+.ifield .n{font-family:var(--font-display);font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+.ifield .u{font-size:14px;color:var(--ink-soft)}
+.sub{font-size:14px;color:var(--ink-soft);padding:0 0 10px 38px;margin-top:-8px}
+.sub b{color:var(--ink);font-variant-numeric:tabular-nums}
+.one{position:absolute;left:16px;right:16px;bottom:78px;min-height:56px;border-radius:16px;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:19px;display:flex;align-items:center;justify-content:center;gap:10px}
+.btn.off{background:var(--accent);opacity:1}
+.item{padding:2px 0 8px}
+.dot{width:9px;height:9px;border-radius:5px;background:#fff;margin-left:4px}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="jer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 2 4 4M17 7l3-3M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5M9 11l4 4M5 19l-3 3M14 4l6 6"/></symbol>
+  <symbol id="cub" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></symbol>
+  <symbol id="pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+</svg>
+<h1>Quinta vuelta · La planilla en renglones (recomendada)</h1>
+<p class="intro">UX-125 en <code>docs/ux/revision-4.md</code> ("Quinta vuelta: por experiencia"). Es la planilla de la cuarta vuelta, corregida: <b>un solo botón "Anotar"</b>; la hoja tiene siempre las mismas dos partes, <b>"Qué comiste"</b> e <b>"Insulina que te pusiste"</b>, y la insulina va en <b>dos renglones, uno debajo del otro</b>, con su nombre escrito al lado del número (como Ajustes o Salud del iPhone). Nada se tilda, nada se abre solo, no aparece el teclado al abrir. Se llena lo que pasó. <b>"Guardar" dice qué va a guardar.</b></p>
+<div class="row">
+
+<div class="col"><p class="cap">1 · Hoy, con un solo botón</p><p class="capsub">Siempre se entra por el mismo lugar. Si quedó algo a medio anotar, el punto blanco lo avisa, como hoy.</p>
+<div class="phone"><div class="hoy-top"><span class="big">135</span><span style="color:var(--ink-soft)">mg/dL</span></div>
+<div class="chart"><div class="band"></div><svg class="curve" viewBox="0 0 360 400" preserveAspectRatio="none"><path d="M0 200 C40 120 60 330 110 260 S170 90 210 150 S280 260 360 180" fill="none" stroke="#5b2a6e" stroke-width="3"/></svg></div>
+<div class="one"><svg width="20" height="20"><use href="#pen"/></svg>Anotar</div>
+<div class="tabs"><b>Hoy</b><span>Historial</span><span>Alimentos</span></div></div></div>
+
+<div class="col"><p class="cap">2 · Al abrir</p><p class="capsub">Todo a la vista y vacío. La forma de la hoja ya dice que la comida y la insulina son dos cosas, y cuál insulina va en cada renglón.</p>
+<div class="phone"><div class="behind"><div class="t">Glucosa</div></div><div class="veil"></div><div class="sheet"><div class="grab"></div>
+<div class="head"><div><h3>Anotar</h3><div class="when">Hoy, 15:19</div></div><span class="x">✕</span></div>
+<div class="grp"><span class="mk"><svg><use href="#cub"/></svg></span>Qué comiste</div>
+<div class="search">⌕ Buscar alimento</div>
+<div class="link" style="margin-top:-6px">No sé cuántos hidratos tiene</div>
+<div class="grp">Insulina que te pusiste</div>
+<div class="box">
+<div class="irow"><span class="mk"><svg><use href="#jer"/></svg></span><span class="iname">Rápida</span><div class="ifield"><span></span><span class="u">unidades</span></div></div>
+<div class="irow"><span class="mk fill"><svg><use href="#jer"/></svg></span><span class="iname">Lenta</span><div class="ifield"><span></span><span class="u">unidades</span></div></div>
+<div class="sub">Última: ayer, 22:00 · <b>18</b> unidades</div>
+</div>
+<div class="btn push">Guardar</div>
+</div></div></div>
+
+<div class="col"><p class="cap">3 · Comida contada y su rápida</p><p class="capsub">Los alimentos se cargan como hoy. La cuenta queda justo debajo del renglón de la rápida, como referencia; el número lo escribe la persona. El botón dice qué se guarda.</p>
+<div class="phone"><div class="behind"><div class="t">Glucosa</div></div><div class="veil"></div><div class="sheet" style="gap:10px"><div class="grab"></div>
+<div class="head"><div><h3>Anotar</h3><div class="when">Hoy, 15:19</div></div><span class="x">✕</span></div>
+<div class="grp"><span class="mk"><svg><use href="#cub"/></svg></span>Qué comiste</div>
+<div class="item"><div class="nm">Alfajor de chocolate<small>29,0 g de HC</small></div><div class="qty">1<span>unidad</span></div></div>
+<div class="item"><div class="nm">Arroz blanco<small>75,0 g de HC</small></div><div class="qty">250<span>g cocido</span></div></div>
+<div class="add">+ Agregar alimento</div>
+<div class="grp">Insulina que te pusiste</div>
+<div class="box">
+<div class="irow"><span class="mk"><svg><use href="#jer"/></svg></span><span class="iname">Rápida</span><div class="ifield focus"><span class="n">7</span><span class="u">unidades</span></div></div>
+<div class="sub">104,0 g de HC · la cuenta da <b>6,93</b> unidades</div>
+<div class="irow"><span class="mk fill"><svg><use href="#jer"/></svg></span><span class="iname">Lenta</span><div class="ifield"><span></span><span class="u">unidades</span></div></div>
+<div class="sub">Última: ayer, 22:00 · <b>18</b> unidades</div>
+</div>
+<div class="btn push">Guardar comida e insulina rápida</div>
+</div></div></div>
+
+<div class="col"><p class="cap">4 · Solo la lenta, a la noche</p><p class="capsub">Se toca el renglón "Lenta", se escribe y se guarda. Si alguien escribe en el renglón equivocado, el botón lo dice antes de guardar: "Guardar insulina lenta".</p>
+<div class="phone"><div class="behind"><div class="t">Glucosa</div></div><div class="veil"></div><div class="sheet" style="padding-bottom:240px"><div class="grab"></div>
+<div class="head"><div><h3>Anotar</h3><div class="when">Hoy, 22:00</div></div><span class="x">✕</span></div>
+<div class="grp"><span class="mk"><svg><use href="#cub"/></svg></span>Qué comiste</div>
+<div class="search">⌕ Buscar alimento</div>
+<div class="grp">Insulina que te pusiste</div>
+<div class="box">
+<div class="irow"><span class="mk"><svg><use href="#jer"/></svg></span><span class="iname">Rápida</span><div class="ifield"><span></span><span class="u">unidades</span></div></div>
+<div class="irow"><span class="mk fill"><svg><use href="#jer"/></svg></span><span class="iname">Lenta</span><div class="ifield focus"><span class="n">18</span><span class="u">unidades</span></div></div>
+<div class="sub">Última: ayer, 22:00 · <b>18</b> unidades</div>
+</div>
+<div class="btn">Guardar insulina lenta</div>
+</div><div class="kbd"><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b><b>6</b><b>7</b><b>8</b><b>9</b><b>,</b><b>0</b><b>⌫</b></div></div></div>
+
+<div class="col"><p class="cap">5 · Corregir una insulina</p><p class="capsub">Corregir muestra solo lo que se corrige, con su número. No hay lugar para sumar otra cosa sin querer.</p>
+<div class="phone"><div class="behind"><div class="t">Historial</div></div><div class="veil"></div><div class="sheet"><div class="grab"></div>
+<div class="head"><div><h3>Corregir</h3><div class="when">Hoy, 13:10</div></div><span class="x">✕</span></div>
+<div class="box">
+<div class="irow"><span class="mk"><svg><use href="#jer"/></svg></span><span class="iname">Rápida</span><div class="ifield focus"><span class="n">4</span><span class="u">unidades</span></div></div>
+</div>
+<div class="btn push">Guardar insulina rápida</div>
+</div></div></div>
+
+</div>
+
+<h2 class="sec">Las opciones, por experiencia</h2>
+<table class="cmp">
+<tr><th></th><th>Nota con casillas (UX-119)</th><th>Casillas que no abren de golpe</th><th>Sumar (UX-120)</th><th>Planilla (UX-121)</th><th><b>Planilla en renglones (UX-125)</b></th><th>En curso (UX-122)</th></tr>
+<tr><td>¿Se entiende la primera vez?</td><td>A medias: la casilla abre un buscador</td><td>Sí</td><td>Sí, si se ven los botones del pie</td><td>Sí</td><td><b>Sí: es un formulario en papel</b></td><td>Hay que entender "abierta"</td></tr>
+<tr><td>¿Algo sorprende?</td><td>Sí: teclado y buscador de golpe</td><td>No</td><td>Partes que aparecen; "Insulina" abre una hoja con "+ Comida"; el título cambia</td><td>No</td><td>No</td><td>Una tarjeta nueva en Hoy</td></tr>
+<tr><td>¿Puede frustrar?</td><td>Destildar esconde lo escrito y no lo guarda</td><td>Tildar y después tocar el campo: el tilde no suma nada</td><td>"¿Dónde pongo la insulina?" con la lista larga y el teclado arriba</td><td>Rápida y lenta lado a lado, con apuro</td><td>Hay que bajar hasta la insulina con varios alimentos</td><td>La insulina no queda anotada si te olvidás</td></tr>
+<tr><td>Riesgo con la dosis</td><td>Bajo</td><td>Bajo</td><td>Bajo</td><td>Medio</td><td><b>Bajo: renglones con nombre y botón que dice qué guarda</b></td><td>Alto</td></tr>
+</table>
+</body></html>
