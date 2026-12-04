@@ -878,6 +878,8 @@ Toques sin contar lo que se escribe.
 
 Pedido del usuario después de descartar UX-112 a UX-114: **la comida ya no guarda la insulina que te aplicaste**. Una comida es lo que comiste y, si contaste, el conteo (los HC y la dosis calculada, como referencia); la insulina es siempre un registro aparte, rápida o lenta. Pero anotar las dos tiene que ser un solo recorrido, sin entrar a Comida, guardar, salir, entrar a Insulina y volver a tipear, y sin preguntas ni mensajes de más. Pidió además buscar patrones en cualquier tipo de app, no solo de diabetes, y comparar al menos cuatro conceptos bien distintos.
 
+**Lo que decidió el usuario (2026-12-04):** el número de la insulina **arranca vacío** y lo escribe la persona (no con la dosis de la cuenta): la app no adivina ni decide por nadie, sirve igual a cualquier edad, y no pasa sola de una pantalla a otra. Falta que elija la opción (el diseñador recomienda la 1) y qué pasa con la insulina al borrar una comida.
+
 Capturas: `scripts/ux-screens/out/m18-sin-insulina/` (la comida `05-inicio-items.png`, con alerta `37-inicio-alerta-dosis.png`, el aviso `10-hoy-comida-guardada.png`, la insulina sola `11-insulina-sola.png`, el historial `27-historial-hoy-ayer.png`, los detalles `28-comida-detalle.png` y `30-sin-conteo-detalle.png`). "Hidratos desconocidos" y "Lenta" no salieron en esta corrida; se revisaron con la spec (§6.6). Boceto: [bocetos/m18-comida-e-insulina.html](bocetos/m18-comida-e-insulina.html).
 
 #### En corto
