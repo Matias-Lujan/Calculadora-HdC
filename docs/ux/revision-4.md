@@ -995,3 +995,79 @@ Ninguna app de diabetes resuelve esto sin agregar un paso o una decisión: mySug
 - GOV.UK Design System, [Question pages](https://design-system.service.gov.uk/patterns/question-pages/): empezar con una cosa por página; agrupar cuando la persona repite la tarea seguido.
 - Nielsen Norman Group, [The Power of Defaults](https://www.nngroup.com/articles/the-power-of-defaults/): un valor inicial bien elegido orienta; uno interesado quita credibilidad.
 - Laws of UX, [Tesler](https://lawsofux.com/teslers-law/), [Hick](https://lawsofux.com/hicks-law/) y [región común](https://lawsofux.com/law-of-common-region/).
+
+### Tercera vuelta: la nota de LibreLink (2026-12-04)
+
+El usuario trajo cuatro capturas de FreeStyle LibreLink en su iPhone. En la pantalla principal hay un solo botón, "Add note", debajo del gráfico. Ese botón abre una nota: una lista con casillas (Food, Rapid-Acting Insulin, Long-Acting Insulin, Exercise y Comments), con la glucosa, la fecha y la hora arriba, y "Cancel" y "Done" abajo. Al tildar una casilla se abre su campo ahí mismo: "Meal ▾" y "___ grams of carbs" para la comida, y "___ units" para la insulina. Además, sumó decisiones nuevas: la app no es invasiva ni adivina, **el número de insulina arranca vacío**, nada pasa solo de una pantalla a otra, tiene que servir de los 10 a los 45 años o más, y nada de laberintos. Boceto: [bocetos/m18-nota.html](bocetos/m18-nota.html).
+
+#### Qué pienso
+
+**La nota es mejor que mi opción 1 para lo que el usuario decidió ahora, y cambio la recomendación.** Hay cuatro razones:
+
+- **Dice la verdad sobre lo que se guarda.** Ahora la comida y la insulina son dos cosas distintas, y la nota las muestra así: renglones del mismo nivel que se tildan. En la opción 1, la insulina queda "colgada" de la comida, como antes, y la diferencia solo se ve en los datos.
+- **Entra todo lo que pasa de verdad, sin ramas.** Por ejemplo, la cena con su rápida y además la lenta: en la opción 1 son dos cargas (Comida y después Insulina); con la nota es una sola. Lo mismo vale para la rápida sola, la lenta sola y la comida sin insulina: siempre es la misma pantalla y se tilda lo que se hizo.
+- **No adivina.** Al abrir no hay nada tildado, y el número arranca vacío. La cuenta se muestra al lado ("La cuenta da 6,93 unidades"), pero no se escribe sola. Con el número vacío, mi opción 1 pierde su gran ventaja, que era la calculada ya escrita.
+- **Se entra por un solo lugar, y no es un menú.** Era el pedido original del usuario (un "Agregar"). En la ronda anterior lo descarté porque un menú suma una decisión antes de empezar. Esto no es un menú: es la misma hoja de carga, con lo que se puede anotar a la vista, y se tilda en el mismo lugar donde después se escribe. Tildar casillas es un gesto que se entiende a cualquier edad. Lo mismo hacen una lista del súper, un formulario en papel o la lista de los remedios de Apple Salud ("tomado").
+
+**Lo que cuesta**: un toque más en la comida contada ("Anotar" y después "Comida"), porque nada puede llegar tildado solo. Y la hoja se alarga cuando la comida tiene varios alimentos.
+
+#### Qué se toma y qué no
+
+| De LibreLink | ¿Se toma? | Por qué |
+|---|---|---|
+| Un solo botón en la pantalla principal | Sí: "Anotar", con un lápiz o un "+", del ancho de los dos de hoy | Se entra siempre por el mismo lugar; el gráfico no pierde lugar |
+| Una lista de casillas que abren su campo ahí mismo | Sí: "Comida", "Insulina rápida" e "Insulina lenta", cada una con la marca que tiene en el gráfico (los cubiertos, la jeringa clara y la jeringa rellena) | Lo que se ve es lo que se guarda; el mismo dibujo en la hoja, el gráfico y el historial |
+| Un solo "Done" | Sí: "Guardar", abajo y siempre activo, que marca los errores al tocarlo (como hoy) | Un botón gris apagado no dice qué falta; en LibreLink, además, se lee mal |
+| La fecha y la hora arriba | Sí, solo la hora: "Hoy, 15:19", en gris debajo del título | Dice cuándo queda anotado, sin preguntarlo |
+| La glucosa arriba de la nota | **No** | La glucosa nunca va al lado de la dosis (regla 7, UX-80): la hoja tapa el color, como hoy |
+| "Meal ▾" (desayuno, almuerzo…) | No | Es una elección más que no cambia nada; la hora ya lo dice |
+| "grams of carbs" escrito a mano | No: la comida abre el buscador de alimentos | Es lo que hace la app; contar es su razón de ser |
+| Exercise y Comments sueltos | No | No están en el alcance; el texto vive en "Hidratos desconocidos" |
+| "CANCEL" y "DONE" en mayúsculas, al pie y en dos mitades | No: la ✕ arriba y "Guardar" grande abajo, como hoy | Las mayúsculas se leen más lento; con la ✕ ya hay cómo cerrar |
+| El campo con una rayita debajo | No: el campo grande con borde, como hoy | Un número de insulina tiene que verse grande y claro |
+
+#### UX-119 — La nota: "Anotar" y se tilda lo que hiciste (reemplaza a la forma de la hoja de UX-115)
+
+- **Pantallas**: Hoy y la hoja de carga (boceto `m18-nota.html`, pantallas 1 a 3; hoy, `10-hoy-comida-guardada.png`, `05-inicio-items.png` y `11-insulina-sola.png`).
+- **Qué se observa**: con la insulina como registro aparte y el número vacío, la hoja de la comida con la insulina al pie (UX-115) ya no ahorra nada, y la lenta sigue yendo por otro lado.
+- **Por qué importa**: cuando se ven todas las opciones, la persona elige mirando y no tiene que recordar (Nielsen, heurística 6). Es un solo modelo para todas las cargas (heurística 4, consistencia; [ley de Jakob](https://lawsofux.com/jakobs-law/): la gente ya conoce las casillas y la nota de LibreLink). Y la región común agrupa cada casilla con su campo (Laws of UX, [región común](https://lawsofux.com/law-of-common-region/)).
+- **La propuesta**:
+  - **Hoy**: un solo botón, **"Anotar"**, del ancho de la pantalla, en el lugar de "Comida" e "Insulina". Si hay una nota a medio cargar, lleva el punto, como hoy (#159).
+  - **La hoja** "Anotar", con "Hoy, 15:19" debajo del título (la hora se actualiza mientras está abierta) y la ✕. Hay tres renglones de 56 de alto, con su marca a la izquierda y la casilla a la derecha: **Comida**, **Insulina rápida** e **Insulina lenta**. Al abrir no hay ninguno tildado y no aparece el teclado.
+  - **Tildar "Comida"** abre debajo, ahí mismo, el buscador de hoy, con los recientes y el foco en el campo en el mismo toque, así el teclado aparece con el tilde. Con alimentos, quedan los renglones de hoy, "Agregar alimento" y al final del bloque "128,3 g de HC · la cuenta da **8,55** unidades", el número en la letra de la dosis. Sin alimentos, aparece el interruptor "Hidratos desconocidos" y, prendido, "Qué comiste (opcional)" (la descripción de hoy).
+  - **Tildar "Insulina rápida"** abre el número **vacío** con el foco (el teclado aparece en el mismo toque, como en #154). Si la comida tiene cuenta, debajo dice "La cuenta da **8,55 unidades**", como referencia. La alerta de dosis alta mira este número y pide confirmar antes de guardar, como hoy.
+  - **Tildar "Insulina lenta"** abre su número vacío y debajo "Última: ayer, 22:00 · 18 unidades" (#157).
+  - **Destildar** cierra el renglón y lo que tenía no se guarda. Si se vuelve a tildar, lo cargado sigue ahí, porque queda en la nota a medio cargar. Con algo cargado, el renglón cerrado dice en gris lo que hay ("3 alimentos"), para que no se pierda de vista.
+  - **"Guardar"**, siempre activo. Guarda lo tildado, cada cosa como su registro y todo con la misma hora; o se guarda todo o nada. Sin nada tildado: "Tildá lo que querés anotar.". Una insulina tildada y vacía: "Falta la cantidad de unidades.". El foco va al primer problema, como hoy.
+  - **El aviso** junta lo guardado: "Guardado · 128,3 g de HC · Insulina rápida 8,5 unidades" (o "· Insulina lenta 18 unidades").
+  - **Corregir** una comida abre la misma nota, con la comida y su rápida tildadas (UX-117).
+- **Toques** (sin contar lo que se escribe):
+
+| Tarea | Hoy | Opción 1 (UX-115, con el número vacío) | La nota |
+|---|---|---|---|
+| Comida contada de dos alimentos con su rápida | 5 | 6 | 7 |
+| La misma, sin insulina | 6 (borrar la calculada) | 5 | 6 |
+| Comida sin conteo con rápida | 5 | 5 | 5 |
+| Solo rápida o solo lenta | 3 | 3 | 3 |
+| Cena contada con su rápida y la lenta | 8 (dos cargas) | 9 (dos cargas) | **8, una sola nota** |
+
+- **Prioridad**: Uso diario. **Esfuerzo**: L (la hoja se arma de nuevo y se guardan varios registros juntos). **Depende de**: UX-116 a UX-118, que siguen igual: así se ve todo después. **Cambia**: #153 (los dos botones de Hoy), #154 y #46/#71 (el número ya no arranca en la calculada), spec §6.6 y §6.11; deja sin efecto la forma de la hoja de UX-115. La lenta y la rápida guardadas en la misma nota son dos registros; si la lenta se agrupa con la comida en el historial, lo decide UX-116 (propongo que no: se agrupa solo la rápida tildada con la comida).
+
+**Para implementar.** Los renglones: `label` de 56 px con un `checkbox` real de 26 px (borde `line-strong`; tildado, `accent` con ✓ `on-accent`) y la marca de `LaneMark` de 28 px. La parte abierta, con sangría de 40 px y región `aria-labelledby` del renglón. Tildar, abrir y enfocar el campo van en el mismo toque (`flushSync` y `focus()`, #44). Lo que se guarda: comida (si está tildada), rápida y lenta (si están tildadas), en una sola operación; cómo, lo decide el planner. El número vacío no tiene valor inicial; "La cuenta da…" usa el formato de dosis de `src/domain/dose/`. La "Última:" de la lenta, la misma lectura de UX-109.
+
+#### Por qué no me quedo con la opción 1
+
+La opción 1 se apoyaba en dos ideas: que la calculada ya estuviera escrita y que la comida fuera "la" carga. Las dos se cayeron con las decisiones nuevas. Con el número vacío, la opción 1 es una comida con un campo de insulina abajo, que tiene que explicar que es otra cosa, y la lenta sigue en otro botón. La nota cuesta un toque más en la comida contada, pero a cambio no hay caminos: un botón, una lista y lo que hiciste.
+
+#### A probar en el iPhone
+
+1. Que tildar "Comida" abra el teclado en el mismo toque (como hoy con el botón "Comida"). Si iOS no lo deja, igual se toca el buscador: un toque más.
+2. Con tres alimentos y el teclado abierto, que "Insulina rápida" quede a un desplazamiento corto. Si se pierde, que al terminar la cantidad del último alimento la hoja se corra sola hasta ese renglón, sin tildarlo.
+3. Que una persona de 10 años y una de más de 45 anoten "comida y rápida" la primera vez, sin explicación.
+
+#### Fuentes (tercera vuelta)
+
+- Capturas del usuario de FreeStyle LibreLink (iOS, 2026-12-04): pantalla principal, "Add Note" vacía, con "Food" y con "Rapid-Acting Insulin".
+- Apple, [Medicamentos en Salud](https://support.apple.com/en-ca/105064): se registra tildando "Tomado" en la lista del horario.
+- Laws of UX, [ley de Jakob](https://lawsofux.com/jakobs-law/) y [región común](https://lawsofux.com/law-of-common-region/).
+- Nielsen Norman Group, [10 Usability Heuristics](https://www.nngroup.com/articles/ten-usability-heuristics/) (4, consistencia; 6, reconocer antes que recordar).
