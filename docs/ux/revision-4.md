@@ -1071,3 +1071,162 @@ La opción 1 se apoyaba en dos ideas: que la calculada ya estuviera escrita y qu
 - Apple, [Medicamentos en Salud](https://support.apple.com/en-ca/105064): se registra tildando "Tomado" en la lista del horario.
 - Laws of UX, [ley de Jakob](https://lawsofux.com/jakobs-law/) y [región común](https://lawsofux.com/law-of-common-region/).
 - Nielsen Norman Group, [10 Usability Heuristics](https://www.nngroup.com/articles/ten-usability-heuristics/) (4, consistencia; 6, reconocer antes que recordar).
+
+### Cuarta vuelta: opciones para anotar (2026-12-04)
+
+Pedido del usuario: repensar desde cero cómo se anotan la comida y la insulina, con opciones bien distintas, cada una con su boceto, de dónde sale y una tabla que las compare. Lo fijo: la comida ya no guarda la insulina (es lo que comiste, contado o sin conteo, y la cuenta queda como referencia); la insulina, rápida o lenta, se anota siempre aparte; anotar las dos no puede obligar a entrar, guardar, salir y volver a entrar; la app no adivina ni pasa sola de una pantalla a otra, no pregunta ni ofrece cosas, y el número de insulina arranca vacío; un solo recorrido, que entienda cualquiera de 10 a 50 años o más. Las vueltas anteriores se leyeron solo para saber qué se descartó.
+
+Capturas: `scripts/ux-screens/out/m18-v4/` (Hoy `44-glucosa.png`, la hoja de insulina `11-insulina-sola.png`, el buscador `03-inicio-buscador.png`, el aviso `10-hoy-comida-guardada.png` y el historial `27-historial-hoy-ayer.png`). La comida con alimentos y "Hidratos desconocidos" fallaron en esta corrida (el script no llegó a tocar el botón); la comida con alimentos se miró en `scripts/ux-screens/out/m18-sin-insulina/05-inicio-items.png`. Bocetos: [opción 1](bocetos/m18-v4-sumar.html), [opción 2](bocetos/m18-v4-planilla.html) y [opción 3](bocetos/m18-v4-en-curso.html).
+
+#### En corto
+
+- **Hay tres opciones bien distintas**: **1 · Sumar a la misma hoja** (quedan los dos botones de Hoy; al pie de la hoja, "+ Insulina rápida" y "+ Insulina lenta", que se agregan ahí mismo y se guardan juntas); **2 · La planilla** (un solo botón "Anotar"; la hoja tiene siempre a la vista el lugar de la comida y dos casilleros vacíos, rápida y lenta, y se llena lo que pasó); **3 · La comida en curso** (la comida queda abierta mientras comés, en Hoy, y se le suma la insulina en el momento en que te la ponés).
+- **Recomiendo la 1.** Es la que menos le cobra a la tarea de todos los días: anotar una comida con su rápida cuesta un solo toque más que hoy, que es el mínimo posible ahora que el número arranca vacío. La persona ve siempre lo que tocó y agrega lo demás con un botón que dice qué agrega; no hay casillas, preguntas ni menús, y sirve para todo, incluso la cena con la rápida y la lenta en una sola carga.
+- **Corregir y borrar quedan simples**: cada cosa se corrige y se borra por su lado, y la insulina gana "Corregir", que hoy no tiene (UX-123).
+
+#### Antes de proponer: qué cambió y qué miré de nuevo
+
+- **El número vacío cambia las cuentas.** Hasta ahora, la comida con la dosis de la cuenta ya escrita costaba 5 toques. Con el número vacío, cualquier forma de anotar la comida y su rápida necesita al menos uno más: el toque que pone el cursor en el número. **6 toques es el piso**, y una opción que lo logra no se puede mejorar en toques; se gana en claridad.
+- **Mirando de nuevo la nota con casillas (UX-119)**, hay dos cosas que hoy no firmaría. Primero, tildar una casilla abría el buscador y el teclado: una casilla que hace algo es una casilla usada como botón, y Nielsen Norman Group lo desaconseja ("solo para cambiar opciones, no como botones de acción"). Segundo, le cobraba un toque más (7) a la comida contada, que es lo que más se hace. La idea de la lista de LibreLink era buena; el control elegido, no tanto.
+- **Mirando de nuevo la hoja con la insulina al pie (UX-115)**: con el número vacío, un recuadro de insulina siempre presente obliga a leer "vacío" como "no me puse", y no resolvía la lenta. Sirve de antecedente para la opción 1, que lo cambia por un botón que la persona toca solo si se puso insulina.
+- **Una sola forma de hacer las cosas.** Las tres opciones de abajo usan una sola hoja para todo; ninguna tiene dos caminos distintos para lo mismo.
+
+#### De dónde salen las ideas
+
+| Patrón | Dónde | Qué se toma | Opción |
+|---|---|---|---|
+| "Agregar parada" | Uber: en "¿Adónde vamos?", el "+" agrega una parada en el mismo lugar y la ✕ la saca ([ayuda de Uber](https://help.uber.com/en/h/26f09874-91e9-4fe1-9537-ec680a47ecbe)) | Lo que es opcional no está hasta que lo pedís, y se pide con un botón que dice qué agrega | 1 |
+| "Agregar otro" en la misma página | Formularios del gobierno británico (Ministerio de Justicia): un botón secundario con el nombre de lo que agrega ("Agregar otro participante") y un "Quitar" fijo en cada uno; para cargas cortas y pocas veces ([componente "Add another"](https://design-patterns.service.justice.gov.uk/components/add-another)) | El texto del botón dice exactamente qué aparece; "Quitar" siempre en el mismo lugar | 1 |
+| Mostrar primero lo importante y lo demás a pedido | Nielsen Norman Group, [Progressive disclosure](https://www.nngroup.com/articles/progressive-disclosure/): "lo que aparece en la primera pantalla le dice a la persona que es importante"; el paso a lo secundario tiene que ser obvio y estar rotulado | La comida es lo principal; la insulina, un botón rotulado al pie, nunca escondido en un menú | 1 |
+| La libreta de control en papel | La planilla con columnas (hora, comida, rápida, lenta) que muchas personas con diabetes llenaron alguna vez; Apple Salud cuando se cargan datos a mano | Todos los casilleros a la vista; se llena lo que pasó | 2 |
+| Lo que está en curso queda a la vista | El reproductor chico de Música y Spotify, el viaje en curso de Uber (se pueden cambiar paradas durante el viaje) y las [Actividades en vivo](https://developer.apple.com/design/human-interface-guidelines/live-activities) del iPhone, pensadas para algo con principio y fin | La comida como algo que dura, a la que se le suma lo que pasa | 3 |
+| Casillas que no hacen cosas | Nielsen Norman Group, [casillas y redondeles](https://www.nngroup.com/articles/checkboxes-vs-radio-buttons/) | Por qué no se sigue con las casillas de UX-119 | — |
+
+Ninguna app de diabetes que revisamos en las vueltas anteriores (mySugr, Gluroo, Loop, Omnipod, LibreLink, xDrip) resuelve esto sin sumar un paso, un menú o una casilla; por eso las ideas vienen de afuera.
+
+#### Las tres opciones
+
+| | 1 · Sumar a la misma hoja (recomendada) | 2 · La planilla | 3 · La comida en curso |
+|---|---|---|---|
+| **Qué es** | Hoy sigue con "Comida" e "Insulina". La hoja arranca con lo que tocaste; al pie, "+ Insulina rápida" y "+ Insulina lenta" (y desde Insulina, "+ Comida"). Cada botón agrega su parte ahí mismo, con el número vacío y el teclado | Un solo botón, "Anotar". La hoja tiene siempre el lugar de la comida y dos casilleros, "Rápida" y "Lenta", vacíos. Lo que se llena se guarda | La comida se abre y queda abierta mientras comés, a la vista en Hoy. Se le suma la rápida cuando te la ponés, y los alimentos cuando servís; se guarda al terminar |
+| **De dónde sale** | "Agregar parada" de Uber y "Agregar otro" de los formularios británicos | La libreta de control en papel | El reproductor chico de Música y el viaje en curso de Uber |
+| **Qué gana** | El mínimo de toques en todo; la persona ve lo que tocó y agrega a propósito; vacío nunca quiere decir nada, porque lo que no sumaste no está | Lo más fácil de entender a primera vista: todo está ahí, nada se agrega ni se tilda; el gráfico gana el lugar de un botón | Es como pasa en la vida (la rápida antes, la comida después) y cada insulina queda con su hora real, en una sola carga |
+| **Qué arriesga** | Que alguien no vea los botones del pie (por eso van justo encima de "Guardar", con su marca); la hoja de Insulina cambia un poco su forma | Un toque más en la comida contada, porque nada se abre solo; dos casilleros de insulina uno al lado del otro se pueden confundir con apuro; la lenta siempre a la vista al lado de la comida | **La insulina no queda anotada hasta que guardás la comida**: si te olvidás de guardar, no está en el historial (y quien lo mire, por ejemplo una familia, no la ve). Suma una idea nueva, "algo abierto", que hay que entender |
+| **Boceto** | [m18-v4-sumar.html](bocetos/m18-v4-sumar.html) | [m18-v4-planilla.html](bocetos/m18-v4-planilla.html) | [m18-v4-en-curso.html](bocetos/m18-v4-en-curso.html) |
+
+**Comparación** (toques sin contar lo que se escribe; elegir un alimento de la lista cuenta como un toque; comida contada de dos alimentos):
+
+| | Sin cambiar nada (dos cargas) | La nota de LibreLink (UX-119) | **1 · Sumar** | 2 · Planilla | 3 · En curso |
+|---|---|---|---|---|---|
+| Comida contada con su rápida | 8 (dos veces "Guardar") | 7 | **6** | 7 | **6** |
+| Comida contada sin insulina | 5 | 6 | **5** | 6 | **5** |
+| Comida sin conteo con rápida | 6 | 5 | **4** | **4** | **4** |
+| Solo rápida o solo lenta | 3 | 3 | **3** | **3** | **3** |
+| Cena contada con rápida y lenta | 11 (tres cargas) | 8 | **7** | 8 | **7** |
+| Rápida a las 13:10 y la comida a las 13:35 | 8 | 9 | 8 | 9 | 8, pero queda sin anotar media hora |
+| Botones en Hoy | 2 | 1 | 2 | 1 | 2, más la comida abierta |
+| ¿Algo se agrega o se elige solo? | No | No | No | No | No |
+| ¿Se entiende sin explicación? | Sí | Las casillas que abren cosas sorprenden | Sí: "+ Insulina rápida" dice lo que hace | Sí, es lo más evidente | Hay que entender que queda abierta |
+| Riesgo con la dosis | Ninguno nuevo | Bajo | Bajo | Medio: casilleros vecinos | **Alto**: una insulina puesta y no anotada |
+| Esfuerzo | — | Grande | Mediano | Mediano | Grande |
+
+#### Recomendación: la 1, sumar a la misma hoja
+
+- **Le cobra lo mínimo a lo que más se hace.** La comida con su rápida cuesta 6 toques, el piso con el número vacío, y la comida sin insulina sigue costando lo mismo que hoy. La planilla y la nota cobran uno más en cada comida, varias veces por día.
+- **Nada se adivina y nada sobra.** La hoja arranca con lo que tocaste; la insulina aparece solo si la pedís, con un botón que dice qué agrega. Lo que no sumaste no existe, así que no hay que interpretar un casillero vacío.
+- **Un solo modelo para todo.** Comida, rápida y lenta son partes de la misma hoja, en el mismo orden siempre, con un "Guardar". La cena con las dos insulinas es una sola carga.
+- **Se parece a lo que la gente ya hace**: agregar una parada en Uber, un invitado en el calendario o un destinatario en el correo. Funciona igual a los 10 que a los 60.
+- **Por qué no la 2**: es la más clara a primera vista y la elegiría si la prioridad fuera la primera vez. Pero se paga en cada comida, y dos casilleros de insulina uno al lado del otro, con apuro y una mano, son un lugar donde puede caer un número en el casillero equivocado.
+- **Por qué no la 3**: es la más fiel a la vida real, pero deja una insulina aplicada sin anotar mientras la comida está abierta. En una app que se usa para saber cuánto te pusiste, eso no se negocia. Además, no ahorra toques en el caso que la motivaría.
+
+#### UX-120 — Sumar a la misma hoja (recomendada)
+
+- **Pantallas**: Hoy (`44-glucosa.png`), la hoja de comida (`m18-sin-insulina/05-inicio-items.png`) y la de insulina (`11-insulina-sola.png`); boceto [m18-v4-sumar.html](bocetos/m18-v4-sumar.html), pantallas 1 a 5.
+- **Qué se observa**: con la insulina como registro aparte y el número vacío, hoy hay que guardar la comida, volver a Hoy y abrir "Insulina" (8 toques para la comida con su rápida, 11 para la cena con las dos).
+- **Por qué importa**: lo opcional, a pedido y rotulado (Nielsen Norman Group, [progressive disclosure](https://www.nngroup.com/articles/progressive-disclosure/)); el texto del botón dice qué agrega (componente [Add another](https://design-patterns.service.justice.gov.uk/components/add-another)); la persona ya conoce el gesto ([ley de Jakob](https://lawsofux.com/jakobs-law/)); lo que va junto, cerca ([proximidad](https://lawsofux.com/law-of-proximity/)).
+- **La propuesta**:
+  - **Hoy no cambia**: "Comida" e "Insulina" (#153). Los dos abren **la misma hoja** y la misma carga a medio hacer: "Comida" con el buscador y el teclado, como hoy; "Insulina", con las opciones de abajo.
+  - **La hoja tiene hasta tres partes, siempre en este orden**: la comida, la insulina rápida y la insulina lenta. Cada una, una sola vez.
+  - **Al pie, encima de "Guardar"**, un botón por cada parte que falta, con borde punteado y su marca del gráfico: **"+ Insulina rápida"** y **"+ Insulina lenta"** (y **"+ Comida"** si la comida no está). Tocar uno lo convierte en su parte **en el mismo lugar**, con el número **vacío** y el teclado en el mismo toque; lo de arriba no se mueve.
+  - **La parte de la insulina**: su marca, "Insulina rápida" (o "Insulina lenta") y, a la derecha, **"✕ Quitar"**, siempre en el mismo lugar; debajo, el número con "unidades". Debajo de la rápida, si la comida tiene cuenta: "La cuenta da **6,93** unidades" (solo referencia, no se escribe sola). Debajo de la lenta: "Última: ayer, 22:00 · **18** unidades" (#157).
+  - **Desde "Insulina"**, la hoja abre vacía, sin teclado y sin nada elegido (como #154): dos opciones grandes, "Insulina rápida" e "Insulina lenta", y debajo, más chico, "+ Comida". Elegir una agrega su parte con el teclado: los mismos tres toques de hoy. "+ Comida" abre el buscador; al elegir el alimento, la comida queda arriba.
+  - **El título** es "Comida" si la hoja tiene comida, e "Insulina" si no.
+  - **"Guardar"**, siempre activo, guarda todo lo que hay en la hoja, **cada cosa como su propio registro y a la misma hora**; o se guarda todo o nada. Una insulina sin número: "Escribí cuántas unidades, o quitá la insulina." (al salir del campo o al tocar "Guardar", como hoy). La alerta de dosis alta mira solo la rápida y pide confirmar antes de guardar, como hoy.
+  - **El aviso** nombra todo, en el mismo orden: "Guardado · 104,0 g de HC · Insulina rápida **7** unidades" (con la lenta, "· Insulina lenta **18** unidades"; sin conteo, "Comida sin conteo · …").
+  - **Cerrar no borra**: la carga a medio hacer se retoma con cualquiera de los dos botones, y el punto en el botón avisa que hay algo sin guardar (#159).
+- **Prioridad**: Uso diario. **Esfuerzo**: M (L si guardar varias cosas juntas necesita algo nuevo en la base). **Depende de**: nada. **Cambia**: #154 (los dos redondeles de la hoja de insulina pasan a ser las opciones que agregan), #46 y #71 (la comida ya no tiene "Me apliqué", ya decidido por el usuario), spec §6.6 ("Desde Hoy", "Con alimentos", "Hidratos desconocidos", "Solo insulina" y "Al guardar") y §6.11. Deja sin efecto UX-115 y UX-119.
+
+**Para implementar.**
+- Una sola hoja (`MealSheet.tsx`) con un borrador que tiene `meal?`, `rapid?` y `slow?` (en `mealDraftStorage.ts`, que hoy guarda la comida en curso); `InsulinForm.tsx` deja de ser una hoja aparte y su campo pasa a ser la parte de insulina. El orden de las partes es fijo; el orden en que se agregan no importa.
+- Los botones del pie: clase del botón secundario de `components/styles.ts` con `border-dashed` y `border-line-strong`, texto 16 seminegrita `text-accent`, alto mínimo 44 px, marca de `LaneMark` de 28 px; en fila de a dos (`grid-cols-2 gap-3`) cuando son dos, de ancho completo cuando es uno. Las dos opciones grandes de la hoja vacía de insulina: 64 px de alto, `rounded-card`, `bg-surface`, borde `line-strong` de 1,5 px, texto 18 seminegrita, "+" a la derecha en `accent`.
+- Agregar, montar la parte y enfocar el número en el mismo toque (`flushSync` y `focus()`, #44), para que iOS abra el teclado. Al quitar, el foco va al botón "+ …" que vuelve a aparecer.
+- La parte de insulina: tarjeta `bg-surface`, `rounded-card`, borde `line-strong` de 1,5 px, relleno 12/16; encabezado 17 seminegrita; "✕ Quitar" como botón de texto `text-ink-soft` de 44 px; el número con la letra redondeada de la dosis y `tabular-nums`, sin valor inicial, `inputmode="decimal"`, rótulo para VoiceOver "Insulina rápida (unidades)". "La cuenta da…" con el formato de dosis de `src/domain/dose/` (regla 2); el texto en 15 `ink-soft` y el número en seminegrita `ink`.
+- Guardar: varios registros (`meals`: la comida sin dosis aplicada; cada insulina como solo insulina con su tipo) en una sola operación y con el mismo `eaten_at`; hoy `create_meal` hace un registro por llamada. Cómo (una función nueva que recibe la lista), lo decide el planner, con implementer, tester y reviewer (toca el guardado y la base). Tiene que ser compatible con la versión publicada.
+- La validación del número de cada insulina, la misma de la hoja de solo insulina de hoy; los errores al lado de su parte; al tocar "Guardar" el foco va al primero.
+
+#### UX-121 — La planilla (alternativa)
+
+- **Pantallas**: Hoy y la hoja; boceto [m18-v4-planilla.html](bocetos/m18-v4-planilla.html), pantallas 1 a 4.
+- **La propuesta**: Hoy con un solo botón ancho, **"Anotar"** (con un lápiz). La hoja "Anotar", con "Hoy, 15:19" debajo, tiene siempre: **"Qué comiste"** con el campo "Buscar alimento" (que abre el buscador a pantalla completa, como hoy) y el link "No sé cuántos hidratos tiene"; y debajo, separados por una línea, **dos casilleros lado a lado, "Rápida" y "Lenta"**, vacíos, cada uno con su marca encima. Al abrir no hay nada elegido ni teclado. Lo que se llena se guarda; lo vacío no. Debajo de la rápida, "La cuenta da…"; debajo de la lenta, "Última…". Un "Guardar". Sin nada lleno: "Escribí qué comiste o cuánta insulina te pusiste.".
+- **Por qué podría elegirse**: es la que se entiende sola, sin un solo botón para agregar; para alguien que la abre por primera vez, todo está a la vista.
+- **Por qué no la recomiendo**: un toque más en cada comida, y dos casilleros de insulina vecinos con apuro.
+- **Prioridad**: Uso diario. **Esfuerzo**: M. **Cambia**: #153 (un solo botón), #154, spec §6.6 y §6.11.
+
+**Para implementar.** Los dos casilleros en `grid-cols-2 gap-3`, cada uno de 56 px de alto como mínimo, con el rótulo visible arriba (16 seminegrita con la marca de 28 px); rótulos para VoiceOver "Insulina rápida (unidades)" e "Insulina lenta (unidades)". El guardado, igual que UX-120.
+
+#### UX-122 — La comida en curso (alternativa, no recomendada)
+
+- **Pantallas**: Hoy y la hoja; boceto [m18-v4-en-curso.html](bocetos/m18-v4-en-curso.html), pantallas 1 a 3.
+- **La propuesta**: la hoja de UX-120, con dos diferencias. Cada insulina sumada guarda **la hora en que la sumaste** (se ve al lado de su nombre, "13:10"), y la comida se guarda con la hora de "Guardar". Mientras hay una carga sin guardar, Hoy muestra encima de los botones una tarjeta **"Comida sin guardar · Desde 13:10 · Insulina rápida 4 unidades"** con "Abrir ›", como el reproductor chico de Música.
+- **Por qué no la recomiendo**: la insulina aplicada no queda anotada hasta guardar la comida. Si alguien la cierra y se olvida, o el teléfono borra la carga a medio hacer, la dosis no está en el historial. Y la tarjeta es una idea más para entender.
+- **Lo que vale tomar igual**: si con la opción 1 el uso real muestra que la gente deja la hoja abierta durante la comida, la tarjeta de Hoy puede sumarse después, sin la hora propia de cada insulina.
+- **Prioridad**: Uso diario. **Esfuerzo**: L. **Cambia**: lo de UX-120, más la regla de que todo se guarda con la hora de "Guardar" (§6.6).
+
+#### UX-123 — Corregir y borrar, cada cosa por su lado
+
+- **Pantallas**: el detalle de una comida y de una insulina (`docs/ux/revision-4.md`, M17, `28-comida-detalle.png` y `30-sin-conteo-detalle.png`) y el historial (`m18-v4/27-historial-hoy-ayer.png`).
+- **Qué se observa**: si comida e insulina son registros aparte, cada acción tiene que ser clara sobre qué toca. Y hoy una insulina mal tipeada no se puede corregir: solo borrar y volver a cargar (#150).
+- **Por qué importa**: lo que se ve es lo que se cambia (Nielsen, [heurísticas](https://www.nngroup.com/articles/ten-usability-heuristics/) 3, control y libertad, y 5, prevención de errores); sin vínculos escondidos que la persona tenga que adivinar.
+- **La propuesta**:
+  - **Historial**: lo que se guardó junto queda en renglones seguidos, a la misma hora, en el orden comida, rápida, lenta. Una comida sin insulina no dice "—" ni "Sin insulina anotada": dice solo sus HC (y, si contaste, "la cuenta daba 6,93" en gris).
+  - **Detalle de la comida**: el resumen oscuro muestra los HC grandes y "La cuenta daba **6,93** unidades"; si en la misma carga se guardó insulina, debajo del resumen una fila **"Anotada con esta comida: Insulina rápida · 7 unidades ›"**, que abre su detalle. Es un dato, no una acción.
+  - **Corregir una comida** abre la hoja solo con la comida; **corregir una insulina** (nuevo: "Corregir" en su detalle, encima de "Borrar insulina") abre la hoja solo con esa insulina, con su número. **Borrar** borra solo lo que estás mirando, con el texto de hoy.
+  - **Repetir una comida** carga solo los alimentos; nunca copia la insulina de aquella vez.
+- **Prioridad**: Seguridad. **Esfuerzo**: M. **Depende de**: UX-120 (o UX-121). **Cambia**: #150 (el "—" y "Corregir" solo para comidas contadas), spec §6.7. Reemplaza a UX-116 a UX-118.
+
+**Para implementar.** "Anotada con esta comida" necesita saber qué se guardó en la misma carga: con el mismo `eaten_at` exacto alcanza si la función de guardado lo pone igual para todos; si no, un identificador de carga. Lo decide el planner. El orden estable dentro de la misma hora (comida, rápida, lenta) también: hoy el historial desempata por `created_at`, que en una sola operación es igual para todos. Las comidas viejas con la insulina adentro se siguen mostrando con su "Te aplicaste" (lo que dice UX-118 sigue valiendo para ellas).
+
+#### UX-124 — Detalles de la pasada
+
+- **Hoja de insulina** (`11-insulina-sola.png`): el campo de las unidades es un recuadro alto y vacío sin rótulo arriba, con "unidades" abajo a la derecha, flotando; no se sabe qué va ahí hasta elegir. Debajo de "Guardar" queda casi un tercio de la hoja vacío. Con UX-120 esta pantalla se reemplaza por las dos opciones grandes; si no se hace, poner el rótulo "Unidades" arriba y bajar el alto del campo al de los demás.
+- **Hoy** (`44-glucosa.png`): los rótulos 170 y 80 de la franja van en otro tamaño y color que los del eje, y el 170 queda muy pegado al 200; el grupo "4" arriba a la derecha queda sobre la línea de "ahora" y el corchete se sale del área del gráfico. Son de M11, pero se ven en cada uso.
+- **Comida con alimentos** (`05-inicio-items.png`): el selector "Unidades | Gramos" aparece entre dos alimentos y corre la lista para abajo mientras se escribe; el nombre "Alfajor de chocolate" se parte en dos renglones por el ancho del campo. Con las partes de insulina al pie, cada renglón que se gana arriba acerca los botones "+".
+- **Buscador** (`03-inicio-buscador.png`): bien. Se lee de un vistazo, "Cancelar" está donde lo espera un usuario de iPhone y la línea gris dice de dónde viene cada alimento sin jerga.
+- **Prioridad**: Pulido. **Esfuerzo**: S.
+
+#### Flujos (con UX-120 y UX-123)
+
+| Tarea | Hoy | Con las propuestas |
+|---|---|---|
+| Comida con dos alimentos (gramos y unidades) y su rápida | 5 toques, la dosis de la cuenta ya escrita; con el número vacío, 8 en dos cargas | 6, una sola carga |
+| Alimento nuevo con la foto de la etiqueta | Sin cambios | Sin cambios |
+| Qué comiste ayer a la noche y cuánto te pusiste | Historial, "Ayer" abierto, la comida (2 toques) | Igual: la insulina está en el renglón de al lado y en el detalle ("Anotada con esta comida") |
+| Corregir una cantidad mal tipeada | Comida: "Corregir" (#150). Insulina: no se puede, hay que borrar y volver a cargar | Las dos con "Corregir" (3 toques desde el historial) |
+| Cambiar el ratio | Sin cambios | Sin cambios |
+
+#### A probar en el iPhone
+
+1. Que tocar "+ Insulina rápida" abra el teclado en el mismo toque. Si iOS no lo deja, se toca el número: un toque más, y la opción 1 iguala a la 2 en toques (seguiría recomendándola por los casilleros vecinos).
+2. Con dos o tres alimentos y el teclado abierto, que los botones "+" queden a un desplazamiento corto. Si se pierden debajo del teclado, que la hoja muestre siempre el pie con "+ Insulina rápida" y "Guardar" fijo abajo.
+3. Con letra agrandada, que "+ Insulina rápida" y "+ Insulina lenta" entren lado a lado; si no, uno debajo del otro.
+4. Darle la hoja a alguien de 10 años y a alguien de más de 50 con la consigna "anotá que comiste esto y te pusiste 4 de rápida", sin explicación.
+
+#### Fuentes (cuarta vuelta)
+
+- Uber, [Request a ride with multiple stops](https://help.uber.com/en/h/26f09874-91e9-4fe1-9537-ec680a47ecbe): "+" para agregar una parada; la ✕ al lado la saca.
+- Ministry of Justice Design System, [Add another](https://design-patterns.service.justice.gov.uk/components/add-another): botón secundario con el nombre de lo que agrega, "Quitar" en cada uno, para cargas cortas.
+- Nielsen Norman Group, [Progressive Disclosure](https://www.nngroup.com/articles/progressive-disclosure/): mostrar primero lo importante; el paso a lo secundario, obvio y rotulado.
+- Nielsen Norman Group, [Checkboxes vs. Radio Buttons](https://www.nngroup.com/articles/checkboxes-vs-radio-buttons/): las casillas cambian opciones, no son botones de acción.
+- Nielsen Norman Group, [10 Usability Heuristics](https://www.nngroup.com/articles/ten-usability-heuristics/) (3, control y libertad; 5, prevención de errores).
+- Apple, Human Interface Guidelines, [Live Activities](https://developer.apple.com/design/human-interface-guidelines/live-activities): para algo en curso, con principio y fin.
+- Laws of UX, [ley de Jakob](https://lawsofux.com/jakobs-law/) y [proximidad](https://lawsofux.com/law-of-proximity/).

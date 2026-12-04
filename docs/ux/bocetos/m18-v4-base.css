@@ -1,0 +1,73 @@
+/* Base compartida de los bocetos de la cuarta vuelta de M18 (revision-4.md, "Cuarta vuelta: opciones para anotar").
+   Colores: los tokens de src/index.css. Sin dependencias. */
+:root{
+  --paper:#faf6ef;--surface:#fff;--sunken:#f1ebe0;--ink:#221b1f;--ink-soft:#5f555a;
+  --line:#e4dccf;--line-strong:#857a80;--scrim:rgb(20 12 18 / .38);
+  --accent:#5b2a6e;--accent-soft:#efe4f2;--on-accent:#fff;
+  --danger:#a3242f;--glucose:#d7ece6;--band:#e3f1ec;
+  --font-display:ui-rounded,"SF Pro Rounded",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#ddd6cc;color:var(--ink);padding:24px;font-size:17px}
+h1{font-size:24px;margin-bottom:6px}
+.intro{max-width:980px;color:var(--ink-soft);font-size:15px;margin-bottom:20px;line-height:1.45}
+.intro b{color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}
+.col{width:393px}
+.cap{font-size:15px;font-weight:700;margin:0 0 4px}
+.capsub{font-size:13px;color:var(--ink-soft);margin:0 0 10px;min-height:54px;line-height:1.4}
+.phone{width:393px;height:740px;background:var(--paper);border-radius:28px;overflow:hidden;position:relative;box-shadow:0 8px 30px rgb(0 0 0 / .18)}
+.behind{position:absolute;inset:0 0 auto 0;height:140px;background:var(--glucose)}
+.behind .t{padding:30px 16px;font-weight:700;font-size:22px}
+.veil{position:absolute;inset:0;background:var(--scrim)}
+.sheet{position:absolute;left:0;right:0;top:96px;bottom:0;background:var(--paper);border-radius:20px 20px 0 0;padding:8px 16px 20px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.grab{width:36px;height:5px;border-radius:3px;background:var(--line-strong);opacity:.5;margin:0 auto 2px}
+.head{display:flex;justify-content:space-between;align-items:flex-start}
+.head h3{font-size:28px;font-weight:700;line-height:1.15}
+.when{font-size:15px;color:var(--ink-soft);margin-top:2px}
+.x{font-size:24px;color:var(--ink-soft);width:44px;height:44px;display:flex;align-items:center;justify-content:center}
+/* marcas del gráfico */
+.mk{width:28px;height:28px;border-radius:14px;border:1.5px solid var(--accent);background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;flex:none}
+.mk.fill{background:var(--accent);color:var(--on-accent)}
+.mk svg{width:16px;height:16px}
+/* ítems de comida */
+.item{display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:4px 0 10px}
+.item .nm{flex:1;font-weight:600;line-height:1.25}
+.item .nm small{display:block;font-weight:400;color:var(--ink-soft);font-size:14px}
+.qty{border:1.5px solid var(--line-strong);border-radius:12px;background:var(--surface);width:132px;height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-weight:700;font-variant-numeric:tabular-nums}
+.qty span{font-weight:400;color:var(--ink-soft);font-size:14px}
+.add{border:1.5px solid var(--line-strong);border-radius:12px;min-height:44px;display:flex;align-items:center;padding:0 14px;color:var(--ink-soft);font-size:16px}
+.res{font-size:15px;color:var(--ink-soft);display:flex;justify-content:space-between;align-items:baseline}
+.res b{font-family:var(--font-display);font-size:20px;color:var(--ink);font-variant-numeric:tabular-nums}
+/* campos de número */
+.f2{border:1.5px solid var(--line-strong);border-radius:12px;background:var(--surface);min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 14px}
+.f2.focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.f2 .n{font-family:var(--font-display);font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}
+.f2 .ph{color:var(--ink-soft);font-size:15px}
+.caret{display:inline-block;width:2px;height:30px;background:var(--accent)}
+.hint{font-size:15px;color:var(--ink-soft)}
+.hint b{color:var(--ink);font-variant-numeric:tabular-nums}
+.err{font-size:15px;color:var(--danger);font-weight:600}
+/* botones */
+.btn{min-height:52px;border-radius:14px;background:var(--accent);color:var(--on-accent);font-weight:600;font-size:18px;display:flex;align-items:center;justify-content:center}
+.ghost{min-height:44px;border-radius:12px;border:1.5px dashed var(--line-strong);color:var(--accent);font-weight:600;font-size:16px;display:flex;align-items:center;gap:10px;padding:0 12px;background:transparent}
+.push{margin-top:auto}
+.label{font-size:15px;font-weight:600;color:var(--ink-soft)}
+.soft{flex:1;min-height:52px;border-radius:14px;background:var(--accent-soft);color:var(--accent);font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px}
+/* Hoy */
+.hoy-top{background:var(--glucose);padding:26px 16px 16px;display:flex;align-items:baseline;gap:8px}
+.big{font-family:var(--font-display);font-size:64px;font-weight:800;line-height:1}
+.chart{position:absolute;left:16px;right:16px;top:130px;bottom:150px}
+.chart .band{position:absolute;left:0;right:0;top:120px;height:150px;background:var(--band);border-top:1.5px solid #2d8a74;border-bottom:1.5px solid #2d8a74}
+.chart svg.curve{position:absolute;inset:40px 0 0 0;width:100%;height:calc(100% - 40px)}
+.duo{position:absolute;left:16px;right:16px;bottom:78px;display:flex;gap:12px}
+.tabs{position:absolute;left:0;right:0;bottom:0;height:62px;border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;font-size:12px;color:var(--ink-soft);background:var(--paper)}
+.tabs b{color:var(--accent)}
+.toast{position:absolute;left:16px;right:16px;top:110px;background:var(--surface);border:1px solid var(--line);box-shadow:0 8px 24px rgb(0 0 0 / .12);border-radius:14px;padding:12px 16px;font-size:16px;line-height:1.35}
+.toast .ok{font-weight:700}
+.kbd{position:absolute;left:0;right:0;bottom:0;height:226px;background:#d1d3d9;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px}
+.kbd b{background:#fff;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:500;font-size:22px}
+table.cmp{border-collapse:collapse;background:var(--surface);font-size:14px;max-width:1240px;margin-top:10px}
+table.cmp th,table.cmp td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+table.cmp th{background:var(--sunken)}
+h2.sec{font-size:19px;margin:40px 0 6px}
