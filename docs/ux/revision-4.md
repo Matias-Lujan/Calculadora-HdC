@@ -757,6 +757,8 @@ Pedido del usuario, probando en el iPhone: si se anota la insulina sola y despu�
 
 ### En corto
 
+> **Descartado por el usuario (2026-12-04)**: UX-112 a UX-114 no se hacen. No quiere sumar preguntas ni tildes como "Es de esta comida": la app se vuelve un laberinto de caminos. Decidió que la comida ya no guarda la insulina aplicada y pidió un solo recorrido para anotar las dos. Ver "Segunda vuelta: la comida sin insulina", al final de esta sección.
+
 - **El problema es real, y es más que estético.** Si quedan partidas, el detalle de la comida dice "Sin insulina anotada." cuando sí hubo insulina, el gráfico muestra dos marcas (o un "2") y el día cuenta "1 sin conteo · 1 solo insulina". El caso más delicado es el de la comida contada: si la insulina ya se anotó sola y después se cuenta la comida, su campo "Insulina" arranca con la dosis calculada y queda anotada **dos veces**.
 - **El botón único no lo resuelve.** Las dos cosas quedan partidas porque pasan en dos momentos (primero la insulina, un rato después la comida, o al revés), no porque haya dos botones. Con un solo botón se siguen anotando en dos momentos y siguen quedando dos registros. Y le cobra un toque de más a la tarea de todos los días, la comida contada.
 - **Recomiendo juntarlas donde nace el problema**: cuando se anota la segunda cosa, la hoja muestra la primera ("Insulina rápida · 13:10 · 4 unidades") con un tilde **"Es de esta comida"**. Tildado, queda un solo registro (UX-112). Lo mismo para la comida contada, donde además evita anotar la insulina dos veces (UX-113). Y un arreglo para lo que ya quedó partido (UX-114).
@@ -788,7 +790,7 @@ Ejemplo: a las 13:10 te ponés 4 unidades de rápida antes de comer y lo anotás
 
 **Qué no cambia**: la lenta nunca se ofrece ni se junta (va sola, M18). La glucosa no entra en nada de esto (regla 7). No se cambia ningún número sin que la persona lo vea.
 
-### UX-112 — La comida sin conteo y la insulina se juntan en la hoja
+### UX-112 — La comida sin conteo y la insulina se juntan en la hoja (descartada por el usuario, 2026-12-04)
 
 - **Pantallas**: la hoja "Comida" con "Hidratos desconocidos" y la hoja "Insulina" (boceto, pantallas 1 a 3).
 - **Qué se observa**: anotar la insulina y la comida en dos momentos deja dos registros sueltos; la comida dice "Sin insulina anotada." aunque la hubo.
@@ -808,7 +810,7 @@ Ejemplo: a las 13:10 te ponés 4 unidades de rápida antes de comer y lo anotás
 - VoiceOver: el `checkbox` se llama "Es de esta comida" y tiene como descripción el dato de la tarjeta.
 - La advertencia de dosis alta sigue igual (la insulina ya se avisó al anotarla; al juntarla no se vuelve a pedir confirmación porque no cambia el número).
 
-### UX-113 — La comida contada muestra la rápida que ya anotaste
+### UX-113 — La comida contada muestra la rápida que ya anotaste (descartada por el usuario, 2026-12-04)
 
 - **Pantallas**: la hoja "Comida" con alimentos (`05-inicio-items.png`; boceto, pantalla 4).
 - **Qué se observa**: si una rápida se anotó sola un rato antes (por ejemplo, antes de empezar a comer), la comida contada no lo sabe: su campo "Insulina" arranca en la dosis calculada y, al guardar, el historial tiene la misma insulina dos veces. Peor: en el momento de mirar la dosis, nada recuerda que ya hubo una aplicación hace 20 minutos.
@@ -818,7 +820,7 @@ Ejemplo: a las 13:10 te ponés 4 unidades de rápida antes de comer y lo anotás
 
 **Para implementar.** Acá no alcanza con un `update`: hay que crear la comida contada (con sus ítems) y borrar la insulina sola en una misma operación, para que no quede una a medias. Lo más simple es una función de la base (migración), y eso lo decide el planner, con implementer, tester y reviewer (toca el guardado). El cálculo (`src/domain/dose/`) no cambia: el campo de dosis aplicada ya admite un valor distinto del calculado. Si se tilda, el valor inicial del campo pasa a las unidades anotadas, solo si la persona no lo había cambiado a mano; si ya lo cambió, no se pisa. La advertencia de dosis alta mira el valor del campo, como hoy.
 
-### UX-114 — Juntarlas después, desde el detalle
+### UX-114 — Juntarlas después, desde el detalle (descartada por el usuario, 2026-12-04)
 
 - **Pantallas**: detalle de solo insulina (boceto, pantalla 5).
 - **Qué se observa**: lo que ya quedó partido no se arregla: los registros que no son comidas contadas no tienen "Corregir" (#150).
@@ -871,3 +873,123 @@ Toques sin contar lo que se escribe.
 - Nielsen Norman Group, [10 Usability Heuristics](https://www.nngroup.com/articles/ten-usability-heuristics/) (2, coincidencia con el mundo real; 3, control y libertad; 5, prevención de errores; 6, reconocer antes que recordar).
 - Laws of UX, [Hick's Law](https://lawsofux.com/hicks-law/): "el tiempo para decidir crece con la cantidad y la complejidad de las opciones"; reducir opciones cuando el tiempo de respuesta importa.
 - mySugr, manual de [Add an entry](https://assets.mysugr.com/app_logbook/ios/3.8/manual/en/section_add_entry.html): un "+" abre una entrada con glucosa, comida e insulina juntas.
+
+### Segunda vuelta: la comida sin insulina (2026-12-04)
+
+Pedido del usuario después de descartar UX-112 a UX-114: **la comida ya no guarda la insulina que te aplicaste**. Una comida es lo que comiste y, si contaste, el conteo (los HC y la dosis calculada, como referencia); la insulina es siempre un registro aparte, rápida o lenta. Pero anotar las dos tiene que ser un solo recorrido, sin entrar a Comida, guardar, salir, entrar a Insulina y volver a tipear, y sin preguntas ni mensajes de más. Pidió además buscar patrones en cualquier tipo de app, no solo de diabetes, y comparar al menos cuatro conceptos bien distintos.
+
+Capturas: `scripts/ux-screens/out/m18-sin-insulina/` (la comida `05-inicio-items.png`, con alerta `37-inicio-alerta-dosis.png`, el aviso `10-hoy-comida-guardada.png`, la insulina sola `11-insulina-sola.png`, el historial `27-historial-hoy-ayer.png`, los detalles `28-comida-detalle.png` y `30-sin-conteo-detalle.png`). "Hidratos desconocidos" y "Lenta" no salieron en esta corrida; se revisaron con la spec (§6.6). Boceto: [bocetos/m18-comida-e-insulina.html](bocetos/m18-comida-e-insulina.html).
+
+#### En corto
+
+- **Recomiendo "una hoja, dos partes"** (concepto 1, UX-115): Hoy sigue con "Comida" e "Insulina". La hoja de la comida termina con su **insulina rápida**, en un bloque propio con la marca de la jeringa, y un solo "Guardar" anota las dos cosas. Para la persona, **es la misma pantalla y los mismos toques que hoy**; lo que cambia es que la insulina queda guardada como insulina.
+- **Después se ve como una sola cosa** (UX-116): la comida y la insulina que se anotaron juntas son un renglón en el historial, una marca en el gráfico y un detalle, como hoy. Y las comidas viejas, que tienen la insulina adentro, se ven exactamente igual (UX-118).
+- **Ni una pregunta nueva.** El número arranca en la dosis calculada, como hoy; si no te pusiste, se borra y se guarda solo la comida.
+
+#### Lo que se buscó afuera
+
+Ninguna app de diabetes resuelve esto sin agregar un paso o una decisión: mySugr pone comida e insulina en una entrada, pero con muchos campos; Gluroo y xDrip las anotan por separado; Loop y Omnipod encadenan la comida y la dosis en dos pantallas. Los mejores patrones para "cargar dos cosas relacionadas de una vez" están en otros rubros:
+
+| Patrón | Dónde | Qué resuelve | Qué se toma |
+|---|---|---|---|
+| La propina al pie del pedido | Uber Eats, PedidosYa, Rappi | Lo relacionado (la propina) va en la misma pantalla que lo principal, con un valor sugerido que se cambia de un toque, y un solo botón confirma todo | **Concepto 1**: la insulina al pie de la comida, con la calculada como valor sugerido |
+| Seguir a la pantalla siguiente | Loop ("Continue" → "Save Carbs & Deliver" o "Save without Bolusing"), pagos en pasos, GOV.UK "una cosa por página" | Cada pantalla pide una sola cosa; el botón final dice qué se guarda | **Concepto 2** |
+| El monto es el botón | Posnet de Square y de Mercado Pago (propinas como botones grandes), Robinhood con envío automático | Un toque confirma un valor ya armado | **Concepto 3** |
+| Una sola entrada para todo | El "+" de mySugr y de Gluroo, la entrada rápida de Things, "Agregar gasto" de Splitwise | Un solo lugar para empezar cualquier carga | **Concepto 4** |
+| Acción en el aviso | El "Deshacer" de Gmail y los avisos con botón | Ofrecer el paso siguiente después de guardar | Concepto 5 (descartado) |
+| Escribirlo en una línea | Todoist y Things entienden "mañana 9 h" y lo resaltan | Cargar varias cosas sin formulario | Descartado: si la app lee mal un número, el error es en la dosis |
+
+#### Cuatro conceptos (y dos descartados)
+
+| | Qué es | Qué gana | Qué arriesga |
+|---|---|---|---|
+| **1 · Una hoja, dos partes** (recomendado) | La hoja de la comida termina con un bloque "Insulina rápida" con la calculada escrita; un "Guardar" deja las dos | Los mismos toques que hoy; la persona ya la conoce; se ve el número antes de guardar | Que la persona no note que borrar el número es "sin insulina" (se ve "Sin insulina" en el campo) |
+| 2 · Dos pasos | "Seguir" lleva a la pantalla de la insulina, con "Rápida" elegida y la calculada escrita; el botón dice "Guardar comida e insulina" o "Guardar solo la comida" | Una sola pantalla de insulina en toda la app; cada paso pide una cosa | Un toque más en la tarea de todos los días; un botón que cambia de texto se toca sin leer; en pagos en pasos, la gente confunde la revisión con el final (Baymard) |
+| 3 · La dosis es el botón | Sin campo: el botón grande dice "Guardar con insulina rápida · 8,55 unidades", con "Otra cantidad" y "Guardar sin insulina" | Un toque si te pusiste justo eso | La lapicera marca de a media unidad: casi nunca te ponés lo exacto, así que el botón grande invita a anotar algo que no pasó; tres botones son una decisión en cada comida |
+| 4 · Un solo "Anotar" | Un botón en Hoy y una hoja con "Qué comiste" arriba e "Insulina" (rápida o lenta) abajo | Una sola entrada; el gráfico gana lugar | La hoja más cargada de la app; para la insulina sola hay que bajar el teclado del buscador (un toque más); la lenta queda al lado de la comida |
+| 5 · Desde el aviso (descartado) | Se guarda la comida y el aviso ofrece "Anotar 8,55 unidades" | Rápido | Es un mensaje que pide algo, lo que el usuario no quiere; si se cierra, la insulina no queda |
+| 6 · Desde la marca del gráfico (descartado) | Tocar la marca de la comida y "Agregar insulina" | Nada en la hoja | Es el "entrar y salir" que se quiere evitar |
+
+**Por qué el 1.** Es el que deja todo como la persona lo conoce y lo hace con los mismos toques: la propina de las apps de delivery prueba que una cosa relacionada con un valor sugerido, al pie de la misma pantalla, se confirma sin pensar. El 2 sigue la regla de GOV.UK de "una cosa por página", pero la misma guía dice que agrupar está bien cuando la persona repite la tarea seguido, que es justo este caso. El 3 es el más rápido en papel, pero premia anotar la calculada exacta, que no es lo que se aplica; el 4 ordena la entrada a costa de la carga más frecuente (ley de Hick: más opciones en el camino, más tiempo para decidir; ley de Tesler: la complejidad que no se puede sacar la tiene que absorber la app, no la persona).
+
+**Toques** (sin contar lo que se escribe), con una comida de dos alimentos:
+
+| Tarea | Hoy | Separar sin rediseñar ("Comida" y después "Insulina") | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|---|---|
+| Comida contada con la insulina de la cuenta | 5 | 8, y se vuelve a tipear el número | **5** | 6 | 5 | 5 |
+| Comida contada con otra cantidad (8,5) | 6 | 8 | **6** | 7 | 6 | 6 |
+| Comida contada sin insulina | 6 (borrar el número) | 5 | **6** | 7 | 5 | 5 |
+| Comida sin conteo con insulina | 5 | 8 | **5** | 6 | 5 | 5 |
+| Solo insulina (rápida o lenta) | 3 | 3 | **3** | 3 | 3 | 4 |
+
+#### UX-115 — La hoja de la comida anota también su insulina
+
+- **Pantallas**: la hoja "Comida" con alimentos (`05-inicio-items.png`, `37-inicio-alerta-dosis.png`) y con "Hidratos desconocidos"; boceto, concepto 1 (1a y 1b).
+- **Qué se observa**: hoy el campo "Insulina" de la comida es parte de la comida. Con la decisión nueva, la insulina tiene que quedar como insulina, pero sin agregar pasos.
+- **Por qué importa**: la tarea de todos los días no puede costar más por un cambio de cómo se guardan los datos (Nielsen, heurística 7, flexibilidad y eficiencia; Laws of UX, [ley de Tesler](https://lawsofux.com/teslers-law/)). Y el número se ve antes de guardar (heurística 1, visibilidad del estado).
+- **La propuesta**:
+  - Hoy no cambia: "Comida" e "Insulina", como en #153.
+  - En la hoja con alimentos, después de "Agregar alimento", un **bloque "Insulina rápida"** con la marca de la rápida (la jeringa en el círculo claro, la misma del gráfico y de la hoja de insulina sola), el número grande y debajo "Calculada con 128,3 g de HC · 1 unidad cada 15 g". El número arranca en la dosis calculada, como hoy (#46); si se cambió, "Calculada: 8,55 unidades" y "Volver a 8,55", como hoy. Vacío, el campo dice **"Sin insulina"** en gris (en lugar de quedar en blanco), así se lee qué se va a guardar.
+  - Con "Hidratos desconocidos": el mismo bloque "Insulina rápida", vacío, y debajo "Descripción (opcional)" (#158).
+  - **Un solo "Guardar"** (sigue diciendo "Guardar", #157). Guarda la comida y, si el número no está vacío, su insulina rápida, **a la misma hora** y juntas: o se guardan las dos o ninguna.
+  - **La alerta de dosis alta** va debajo del número, como hoy, y pide la confirmación antes de guardar; aplica solo a esa insulina rápida. Las alertas de los alimentos no cambian.
+  - **El aviso** al guardar no cambia: "Guardado · 128,3 g de HC · 8,5 unidades" (sin insulina, "Guardado · 128,3 g de HC").
+  - La lenta no se anota desde la comida: va por "Insulina", como hoy. Así el bloque no tiene que elegir tipo.
+- **Prioridad**: Uso diario. **Esfuerzo**: M (L si el guardado de las dos juntas necesita algo nuevo en la base). **Depende de**: nada. **Cambia**: spec §6.6 ("Con alimentos", "Hidratos desconocidos", "Al guardar") y §7 (lo decide el planner); es una decisión nueva.
+
+**Para implementar.** El bloque reemplaza a `mealForm/AppliedDoseField.tsx` (o lo envuelve): borde `line-strong` de 1,5 px, `rounded-card`, fondo `surface`, relleno 12/16; encabezado 16 seminegrita con la marca de `LaneMark` de 28 px; el número con la fuente redondeada de la dosis y `tabular-nums`, como hoy; el texto "Sin insulina" es el `placeholder` del campo, en `line-strong` (ojo: contraste 4,1:1 sobre `surface`; como es texto que informa, mejor `ink-soft`, 7,2:1). El rótulo para VoiceOver: "Insulina rápida de esta comida (unidades)". El cálculo (`src/domain/dose/`) no cambia. El guardado tiene que crear los dos registros en una sola operación (hoy `create_meal` hace una transacción por registro); cómo, lo decide el planner, con implementer, tester y reviewer. El borrador de la comida conserva el número como hoy.
+
+#### UX-116 — La comida y su insulina se ven como una sola cosa
+
+- **Pantallas**: historial (`27-historial-hoy-ayer.png`), detalle (`28-comida-detalle.png`, `30-sin-conteo-detalle.png`), marcas del gráfico; boceto 1c.
+- **Qué se observa**: si la insulina pasa a ser un registro aparte y se muestra aparte, cada comida se ve como dos renglones y dos marcas, y el día cuenta "solo insulina" de más.
+- **Por qué importa**: lo que la persona anotó de una vez se tiene que ver de una vez (Laws of UX, [región común](https://lawsofux.com/law-of-common-region/) y proximidad); el historial contesta "¿cuánto me puse con esto?" sin buscar (Nielsen, heurística 6).
+- **La propuesta**:
+  - **Historial**: la comida y la insulina guardadas juntas son **un renglón**, como hoy: los alimentos, los HC (y "calculada 6,62" si difiere) y las unidades a la derecha. Una comida sin insulina dice **"Sin insulina"** chico y en gris a la derecha (hoy, en las sin conteo, "—", que se puede leer como cero: pasa a "Sin insulina" también ahí).
+  - **El día**: "solo insulina" cuenta solo la insulina anotada por "Insulina", no la guardada con una comida.
+  - **Detalle**: igual que hoy: "Te aplicaste **8,5** unidades", "Calculada: 8,55 unidades"; sin insulina, "Sin insulina anotada.".
+  - **Gráfico**: **una marca** (los cubiertos) para la comida con su insulina; el globo dice "15:08 · Alfajor, Arroz, Banana · 8,5 unidades ›" y VoiceOver "Comida de las 15:08: Alfajor, Arroz, Banana. Insulina rápida, 8,5 unidades. Abrir.". Una insulina anotada por "Insulina" tiene su propia jeringa, aunque sea a la misma hora; si quedan cerca, se agrupan como hoy.
+- **Prioridad**: Uso diario. **Esfuerzo**: M. **Depende de**: UX-115. **Cambia**: spec §6.7, §6.10 (las marcas) y #150 (el "—").
+
+**Para implementar.** La app necesita saber qué insulina se guardó con qué comida (un vínculo); sin eso no puede juntarlas en la lista, el globo y el día. Cómo se guarda el vínculo lo decide el planner. La lista y el globo tienen que traer la insulina vinculada en la misma lectura, para no romper el tamaño de las páginas (#150).
+
+#### UX-117 — Corregir, repetir y borrar llevan la insulina con la comida
+
+- **Pantallas**: detalle de una comida, "Corregir", "Repetir" y "Borrar comida".
+- **Qué se observa**: con dos registros, cada acción sobre la comida tiene que decidir qué hace con su insulina. Si no lo hace, quedan insulinas sueltas que la persona nunca anotó como sueltas.
+- **Por qué importa**: lo que se anotó junto se corrige y se borra junto (Nielsen, heurística 4, consistencia; 5, prevención de errores).
+- **La propuesta**:
+  - **Corregir**: la hoja abre con los alimentos y el bloque "Insulina rápida" con lo que se guardó (no la calculada de nuevo). Guardar corrige las dos; borrar el número saca la insulina.
+  - **Repetir**: carga los alimentos y el bloque con la calculada de ahora, como hoy; nunca copia la insulina de aquella vez.
+  - **Borrar comida**: borra también su insulina, y lo dice: "¿Borrar la comida de hoy 15:08 y su insulina (8,5 unidades)? Deja de aparecer en el historial y no se puede deshacer.". Sin insulina, el texto de hoy.
+- **Prioridad**: Seguridad. **Esfuerzo**: M. **Depende de**: UX-115 y UX-116. **Cambia**: spec §6.6 ("Corregir una comida", "Repetir una comida") y §6.7 ("Borrar").
+
+#### UX-118 — Las comidas viejas con la insulina adentro se ven igual
+
+- **Qué se observa**: todas las comidas guardadas hasta hoy tienen la insulina adentro, y la versión publicada va a seguir guardándolas así un rato, mientras conviven las dos versiones.
+- **La propuesta**: para la persona **no hay diferencia**: una comida vieja con su insulina adentro se ve en el historial, el detalle, el día y el gráfico exactamente como una comida con su insulina guardada junto (UX-116). Corregirla la guarda ya de la forma nueva. Nada en pantalla menciona el cambio.
+- **Prioridad**: Seguridad. **Esfuerzo**: S (M si el planner decide pasarlas a la forma nueva). **Depende de**: UX-116. **Cambia**: nada visible.
+
+**Para implementar.** Si se mueven los datos viejos o la lectura acepta las dos formas, lo decide el planner. Mientras la versión publicada siga guardando la insulina adentro de la comida, la nueva tiene que mostrar esas comidas bien (y la vieja, las de la nueva, aunque no vea su insulina, sin romperse).
+
+#### A probar en el iPhone
+
+1. Con el teclado abierto en la cantidad del último alimento, que el bloque "Insulina rápida" y "Guardar" queden a un desplazamiento corto, sin que la hoja salte.
+2. Que "Sin insulina" en el campo vacío se lea al sol (si se pierde, pasarlo al gris oscuro).
+3. Con letra agrandada, que "Calculada con 128,3 g de HC · 1 unidad cada 15 g" y "Volver a 8,55" no se corten.
+
+#### Fuentes (segunda vuelta)
+
+- LoopDocs, [Carb Entry](https://loopkit.github.io/loopdocs/operation/features/carbs/): "Continue" lleva a la pantalla de la dosis; "Save Carbs & Deliver" o "Save without Bolusing".
+- mySugr, [Add an entry](https://assets.mysugr.com/app_logbook/ios/3.8/manual/en/section_add_entry.html) y [la calculadora](https://assets.mysugr.com/lib_boluscalculator/common/2.0/manual/en/chapter_calculation.html): comida e insulina en una entrada; al guardar queda la dosis confirmada.
+- Gluroo, [FAQ](https://gluroo.com/support/faqs/): "+ > Bolus" o un mensaje de texto, aparte de la comida.
+- Omnipod 5, [guía para iPhone](https://omnipod.com/sites/default/files/Omnipod-5_iPhone-User-Guide_US_English.pdf): carbohidratos, confirmar, iniciar el bolo.
+- Diabetes:M, [manual](https://www.manula.com/manuals/sirma-medical-systems/diabetes-m-user-guide/mobile/en/topic/main-menu): la calculadora guarda el resultado en el registro.
+- xDrip4iOS, [Treatments](https://xdrip4ios.readthedocs.io/en/latest/configure/treatments/): cada tratamiento con "+".
+- Uber Eats, [propinas](https://about.ubereats.com/gb/en/how-it-works/delivery-tipping): la propina se elige en el mismo pedido, antes de "Hacer pedido".
+- Robinhood, [Auto-send](https://robinhood.com/eu/en/support/articles/auto-send): saltear la revisión para enviar más rápido.
+- Baymard, [Review order](https://baymard.com/mcommerce-usability/benchmark/mobile-page-types/review-order): en un paso de revisión, parte de la gente cree que ya terminó.
+- Todoist, [fechas en la entrada rápida](https://todoist.com/help/articles/205325931): reconoce y resalta lo que entiende.
+- GOV.UK Design System, [Question pages](https://design-system.service.gov.uk/patterns/question-pages/): empezar con una cosa por página; agrupar cuando la persona repite la tarea seguido.
+- Nielsen Norman Group, [The Power of Defaults](https://www.nngroup.com/articles/the-power-of-defaults/): un valor inicial bien elegido orienta; uno interesado quita credibilidad.
+- Laws of UX, [Tesler](https://lawsofux.com/teslers-law/), [Hick](https://lawsofux.com/hicks-law/) y [región común](https://lawsofux.com/law-of-common-region/).
