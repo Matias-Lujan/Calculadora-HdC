@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M18 · Cómo se anota: comida e insulina juntas (bocetos)</title>
+<style>
+  :root{
+    --paper:#faf6ef;--surface:#fff;--sunken:#f1ebe0;--ink:#221b1f;--ink-soft:#5f555a;
+    --line:#e4dccf;--line-strong:#857a80;--scrim:rgb(20 12 18 / .38);
+    --accent:#5b2a6e;--accent-soft:#efe4f2;--on-accent:#fff;
+    --display:#2b1b33;--on-display:#fff6e0;--on-display-soft:#cdbfd3;
+    --glucose:#d7ece6;
+    --font-display:ui-rounded,system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0}
+  body{font-family:system-ui,-apple-system,sans-serif;background:#ddd6cc;color:var(--ink);padding:24px;font-size:17px}
+  h1{font-size:22px;margin-bottom:4px}
+  h2.sec{font-size:19px;margin:36px 0 6px}
+  .intro{max-width:900px;color:var(--ink-soft);font-size:15px;margin-bottom:20px;line-height:1.4}
+  .row{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}
+  .col{width:393px}
+  .cap{font-size:15px;font-weight:600;margin:0 0 4px}
+  .capsub{font-size:13px;color:var(--ink-soft);margin:0 0 10px;min-height:52px;line-height:1.35}
+  .phone{width:393px;height:659px;background:var(--paper);border-radius:28px;overflow:hidden;position:relative;box-shadow:0 8px 30px rgb(0 0 0 / .18)}
+  .behind{position:absolute;inset:0 0 auto 0;height:150px;background:var(--glucose)}
+  .behind .t{padding:30px 16px;font-weight:700;font-size:22px}
+  .veil{position:absolute;inset:0;background:var(--scrim)}
+  .sheet{position:absolute;left:0;right:0;top:150px;bottom:0;background:var(--paper);border-radius:20px 20px 0 0;padding:8px 16px 16px;display:flex;flex-direction:column;gap:16px}
+  .grab{width:36px;height:5px;border-radius:3px;background:var(--line-strong);opacity:.5;margin:0 auto -4px}
+  .head{display:flex;justify-content:space-between;align-items:center}
+  .head h3{font-size:28px;font-weight:700}
+  .x{font-size:26px;color:var(--ink-soft);width:44px;text-align:center}
+  .group{border:1.5px solid var(--line-strong);border-radius:12px;background:var(--surface);overflow:hidden}
+  .opt{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 16px;font-size:18px}
+  .opt+.opt{border-top:1px solid var(--line)}
+  .opt.on{font-weight:600}
+  .radio{width:24px;height:24px;border-radius:12px;border:2px solid var(--line-strong);display:flex;align-items:center;justify-content:center;flex:none}
+  .opt.on .radio{border-color:var(--accent)}
+  .opt.on .radio::after{content:"";width:12px;height:12px;border-radius:6px;background:var(--accent)}
+  .grow{flex:1}
+  .mk{width:28px;height:28px;border-radius:14px;border:1.5px solid var(--accent);background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:14px;flex:none}
+  .mk.fill{background:var(--accent);color:var(--on-accent)}
+  .field{border:1.5px solid var(--line-strong);border-radius:12px;background:var(--surface);min-height:64px;display:flex;align-items:baseline;gap:8px;padding:14px 16px}
+  .field .n{font-family:var(--font-display);font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+  .field .u{color:var(--ink-soft);font-size:17px}
+  .field.focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .label{font-size:15px;font-weight:600;margin-bottom:6px}
+  .hint{font-size:15px;color:var(--ink-soft);margin-top:6px}
+  .hint b{color:var(--ink);font-variant-numeric:tabular-nums}
+  .switch{display:flex;align-items:center;min-height:52px;gap:12px}
+  .sw{width:51px;height:31px;border-radius:16px;background:var(--accent);position:relative;flex:none}
+  .sw::after{content:"";position:absolute;right:2px;top:2px;width:27px;height:27px;border-radius:14px;background:#fff}
+  .sub{font-size:14px;color:var(--ink-soft)}
+  /* La tarjeta que ofrece juntar */
+  .join{border:1.5px dashed var(--line-strong);border-radius:12px;background:var(--sunken);padding:12px 16px;display:flex;flex-direction:column;gap:10px}
+  .join.on{border-style:solid;border-color:var(--accent);background:var(--accent-soft)}
+  .join .what{display:flex;gap:12px;align-items:center;font-size:16px}
+  .join .what b{font-variant-numeric:tabular-nums}
+  .check{display:flex;align-items:center;gap:12px;min-height:44px;font-size:17px;font-weight:600;color:var(--accent)}
+  .box{width:24px;height:24px;border-radius:6px;border:2px solid var(--accent);background:var(--surface);flex:none;display:flex;align-items:center;justify-content:center;color:var(--on-accent);font-size:16px}
+  .join.on .box{background:var(--accent)}
+  .btn{min-height:52px;border-radius:14px;background:var(--accent);color:var(--on-accent);font-weight:600;font-size:18px;display:flex;align-items:center;justify-content:center;margin-top:auto}
+  .desc{border:1.5px solid var(--line-strong);border-radius:12px;background:var(--surface);min-height:56px;padding:14px 16px;color:var(--ink-soft)}
+  /* Hoy */
+  .hoy-top{background:var(--glucose);padding:22px 16px 14px}
+  .big{font-family:var(--font-display);font-size:72px;font-weight:800;line-height:1}
+  .chart{height:300px;margin:12px 16px;border-bottom:1px solid var(--line);position:relative}
+  .lane{position:absolute;top:0;left:0;right:0;height:34px;display:flex;gap:6px;align-items:center}
+  .curve{position:absolute;inset:44px 0 0 0;background:linear-gradient(180deg,transparent 30%,#e8f3ef 30%,#e8f3ef 70%,transparent 70%)}
+  .duo{display:flex;gap:12px;padding:0 16px}
+  .soft{flex:1;min-height:52px;border-radius:14px;background:var(--accent-soft);color:var(--accent);font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px}
+  .tabs{position:absolute;left:0;right:0;bottom:0;height:62px;border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;font-size:12px;color:var(--ink-soft);background:var(--paper)}
+  .fab{position:absolute;right:16px;bottom:78px;height:56px;padding:0 22px;border-radius:28px;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:18px;display:flex;align-items:center;gap:8px;box-shadow:0 6px 18px rgb(43 27 51 / .35)}
+  .menu{position:absolute;right:16px;bottom:146px;width:230px;background:var(--surface);border-radius:14px;box-shadow:0 10px 30px rgb(0 0 0 / .25);overflow:hidden}
+  .menu div{min-height:52px;display:flex;align-items:center;gap:12px;padding:0 16px;font-size:17px}
+  .menu div+div{border-top:1px solid var(--line)}
+  /* Historial agrupado */
+  .hist{padding:16px}
+  .hist h3{font-size:28px;margin-bottom:12px}
+  .day{font-weight:600}
+  .moment{margin-top:12px;border-radius:14px;background:var(--surface);border:1px solid var(--line);padding:12px 16px}
+  .line{display:flex;gap:12px;align-items:baseline;min-height:30px}
+  .line .t{width:48px;font-weight:600;font-variant-numeric:tabular-nums}
+  .line .r{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}
+  /* Detalle */
+  .det{padding:16px;display:flex;flex-direction:column;gap:16px}
+  .back{color:var(--accent);font-size:17px}
+  .card{background:var(--display);color:var(--on-display);border-radius:20px;padding:18px}
+  .card .k{color:var(--on-display-soft);font-weight:600;display:flex;gap:10px;align-items:center}
+  .card .n{font-family:var(--font-display);font-size:40px;font-weight:800}
+  .link{min-height:52px;border-radius:14px;border:1.5px solid var(--accent);color:var(--accent);font-weight:600;display:flex;align-items:center;justify-content:center}
+  .toast{position:absolute;left:16px;right:16px;bottom:78px;background:var(--display);color:var(--on-display);border-radius:14px;padding:14px 16px;font-size:16px}
+</style>
+</head>
+<body>
+<h1>Comida e insulina, ¿una cosa o dos?</h1>
+<p class="intro">Bocetos de la "Revisión de cómo se anota (M18)" en <code>docs/ux/revision-4.md</code>. Caso de ejemplo: a las 13:10 te ponés 4 unidades de rápida y lo anotás con "Insulina"; a las 13:35 comés dos empanadas sin contar y lo anotás con "Comida". Hoy quedan dos registros. Arriba, lo recomendado (A: se juntan en la hoja). Abajo, las alternativas (B: un solo botón; C: el historial las agrupa solo).</p>
+
+<h2 class="sec">A · Recomendado: la hoja ofrece juntarlas (UX-112, UX-113, UX-114)</h2>
+<div class="row">
+
+  <div class="col">
+    <p class="cap">1 · Comida sin conteo, con una rápida reciente</p>
+    <p class="capsub">Al prender "Hidratos desconocidos", si hay una rápida sola de la última hora, aparece arriba del campo. Destildada: no se junta nada si no lo pedís.</p>
+    <div class="phone">
+      <div class="behind"><div class="t">135 →</div></div><div class="veil"></div>
+      <div class="sheet">
+        <div class="grab"></div>
+        <div class="head"><h3>Comida</h3><span class="x">✕</span></div>
+        <div class="switch"><span class="grow">Hidratos desconocidos<br><span class="sub">No se calcula la dosis</span></span><span class="sw"></span></div>
+        <div class="join">
+          <div class="what"><span class="mk"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 2 4 4M17 7l3-3M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5M9 11l4 4M5 19l-3 3M14 4l6 6"/></svg></span><span>Insulina rápida · 13:10 · <b>4 unidades</b></span></div>
+          <div class="check"><span class="box"></span>Es de esta comida</div>
+        </div>
+        <div><div class="label">Insulina</div><div class="field"><span class="n">&nbsp;</span><span class="u">unidades</span></div></div>
+        <div class="desc">Descripción (opcional)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col">
+    <p class="cap">2 · Tildada: la insulina pasa a ser de la comida</p>
+    <p class="capsub">El campo "Insulina" se va: no se puede escribir una segunda dosis encima. Guardar deja un solo registro, a las 13:10.</p>
+    <div class="phone">
+      <div class="behind"><div class="t">135 →</div></div><div class="veil"></div>
+      <div class="sheet">
+        <div class="grab"></div>
+        <div class="head"><h3>Comida</h3><span class="x">✕</span></div>
+        <div class="switch"><span class="grow">Hidratos desconocidos<br><span class="sub">No se calcula la dosis</span></span><span class="sw"></span></div>
+        <div class="join on">
+          <div class="what"><span class="mk"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 2 4 4M17 7l3-3M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5M9 11l4 4M5 19l-3 3M14 4l6 6"/></svg></span><span>Insulina rápida · 13:10 · <b>4 unidades</b></span></div>
+          <div class="check"><span class="box">✓</span>Es de esta comida</div>
+        </div>
+        <div class="desc" style="color:var(--ink)">Dos empanadas de carne</div>
+        <div class="btn">Guardar</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col">
+    <p class="cap">3 · Al revés: insulina después de comer</p>
+    <p class="capsub">Con "Rápida" elegida y una comida sin conteo sin insulina de la última hora, la oferta va debajo del número (no corre nada de arriba). La lenta nunca la ofrece.</p>
+    <div class="phone">
+      <div class="behind"><div class="t">135 →</div></div><div class="veil"></div>
+      <div class="sheet">
+        <div class="grab"></div>
+        <div class="head"><h3>Insulina</h3><span class="x">✕</span></div>
+        <div class="group">
+          <div class="opt on"><span class="radio"></span><span class="grow">Rápida</span><span class="mk"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 2 4 4M17 7l3-3M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5M9 11l4 4M5 19l-3 3M14 4l6 6"/></svg></span></div>
+          <div class="opt"><span class="radio"></span><span class="grow">Lenta</span><span class="mk fill"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 2 4 4M17 7l3-3M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5M9 11l4 4M5 19l-3 3M14 4l6 6"/></svg></span></div>
+        </div>
+        <div class="field focus"><span class="n">4</span><span class="u">unidades</span></div>
+        <div class="join">
+          <div class="what"><span class="mk"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg></span><span>Comida sin conteo · 13:35<br><span class="sub">Dos empanadas de carne</span></span></div>
+          <div class="check"><span class="box"></span>Es de esa comida</div>
+        </div>
+        <div class="btn">Guardar</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col">
+    <p class="cap">4 · Comida contada, con una rápida reciente (UX-113)</p>
+    <p class="capsub">Debajo de la dosis calculada, el dato. Tildada, el campo toma lo ya aplicado (4) y la calculada queda a la vista; si te aplicás más, se escribe el total.</p>
+    <div class="phone">
+      <div class="behind"><div class="t">135 →</div></div><div class="veil"></div>
+      <div class="sheet">
+        <div class="grab"></div>
+        <div class="head"><h3>Comida</h3><span class="x">✕</span></div>
+        <div class="sub" style="font-size:16px;color:var(--ink)">Arroz largo fino · 250 g cocidos<br>Banana · 120 g</div>
+        <div><div class="label">Insulina</div><div class="field"><span class="n">4</span><span class="u">unidades</span></div>
+          <p class="hint">Calculada: <b>6,62 unidades</b> · <span style="color:var(--accent);font-weight:600">Volver a 6,62</span></p></div>
+        <div class="join on">
+          <div class="what"><span class="mk"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 2 4 4M17 7l3-3M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5M9 11l4 4M5 19l-3 3M14 4l6 6"/></svg></span><span>Ya anotaste: insulina rápida · 13:10 · <b>4 unidades</b></span></div>
+          <div class="check"><span class="box">✓</span>Es de esta comida</div>
+        </div>
+        <div class="btn">Guardar</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col">
+    <p class="cap">5 · Para arreglarlo después (UX-114)</p>
+    <p class="capsub">Si quedaron dos, desde el detalle de la insulina sola: "Agregar qué comiste" la convierte en una comida sin conteo, con las mismas unidades y la misma hora.</p>
+    <div class="phone">
+      <div class="det">
+        <span class="back">‹ Historial</span>
+        <h3 style="font-size:28px">Hoy, 13:10</h3>
+        <div class="card"><div class="k"><span class="mk"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 2 4 4M17 7l3-3M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5M9 11l4 4M5 19l-3 3M14 4l6 6"/></svg></span>Insulina rápida</div><div class="n">4 <span style="font-size:18px;font-weight:400">unidades</span></div><div class="sub" style="color:var(--on-display-soft)">Sin comida.</div></div>
+        <div class="link">Agregar qué comiste</div>
+        <span style="color:#b42318;font-weight:600">Borrar insulina</span>
+      </div>
+      <div class="tabs"><span>Hoy</span><span>Historial</span><span>Alimentos</span></div>
+    </div>
+  </div>
+
+</div>
+
+<h2 class="sec">B · Alternativa: un solo botón (la idea del usuario)</h2>
+<div class="row">
+  <div class="col">
+    <p class="cap">B1 · "Anotar", abajo a la derecha</p>
+    <p class="capsub">El gráfico gana el lugar de los dos botones. Pero anotar cualquier cosa cuesta un toque más, y la comida contada (la tarea de todos los días) deja de abrir el teclado al primer toque.</p>
+    <div class="phone">
+      <div class="hoy-top"><span class="big">135</span> <span style="font-size:28px">→</span></div>
+      <div class="chart" style="height:380px"><div class="lane"><span class="mk"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg></span><span class="mk fill"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 2 4 4M17 7l3-3M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5M9 11l4 4M5 19l-3 3M14 4l6 6"/></svg></span></div><div class="curve"></div></div>
+      <div class="fab">＋ Anotar</div>
+      <div class="tabs"><span>Hoy</span><span>Historial</span><span>Alimentos</span></div>
+    </div>
+  </div>
+  <div class="col">
+    <p class="cap">B2 · El menú</p>
+    <p class="capsub">Tres opciones en vez de dos botones. Ninguna junta nada por sí sola: si la insulina y la comida se anotan en momentos distintos, siguen quedando dos.</p>
+    <div class="phone">
+      <div class="hoy-top"><span class="big">135</span> <span style="font-size:28px">→</span></div>
+      <div class="chart" style="height:380px"><div class="curve"></div></div>
+      <div class="veil" style="background:rgb(20 12 18 / .2)"></div>
+      <div class="menu"><div><span class="mk"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg></span>Comida</div><div><span class="mk"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 2 4 4M17 7l3-3M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5M9 11l4 4M5 19l-3 3M14 4l6 6"/></svg></span>Insulina rápida</div><div><span class="mk fill"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 2 4 4M17 7l3-3M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5M9 11l4 4M5 19l-3 3M14 4l6 6"/></svg></span>Insulina lenta</div></div>
+      <div class="fab">✕ Cerrar</div>
+      <div class="tabs"><span>Hoy</span><span>Historial</span><span>Alimentos</span></div>
+    </div>
+  </div>
+</div>
+
+<h2 class="sec">C · Alternativa: el historial las agrupa solo, sin preguntar</h2>
+<div class="row">
+  <div class="col">
+    <p class="cap">C · "Momentos" en el historial</p>
+    <p class="capsub">Lo que se anotó a menos de una hora se muestra junto, sin cambiar los registros. Se lee lindo, pero la app adivina una relación que nadie confirmó, y cada registro sigue diciendo por separado "Sin insulina anotada".</p>
+    <div class="phone">
+      <div class="hist">
+        <h3>Historial</h3>
+        <div class="day">Hoy</div>
+        <div class="moment">
+          <div class="line"><span class="t">13:35</span><span>Dos empanadas de carne</span></div>
+          <div class="line"><span class="t">13:10</span><span>Insulina rápida</span><span class="r">4</span></div>
+        </div>
+        <div class="moment">
+          <div class="line"><span class="t">08:30</span><span>Tostadas, café con leche</span><span class="r">3,5</span></div>
+        </div>
+      </div>
+      <div class="tabs"><span>Hoy</span><span>Historial</span><span>Alimentos</span></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
