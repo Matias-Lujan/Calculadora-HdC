@@ -28,10 +28,11 @@ const markArea =
 
 /**
  * A mark of the lane of meals (UX-57): the fork and knife in a circle,
- * the syringe for insulin alone (filled for a basal one, M18), that opens
- * its meal; the one of the meal of the detail does not (UX-56).
- * Several meals close together: the circle with how many they are, which
- * opens a bubble (#111) with a row for each.
+ * the syringe for insulin alone (filled for a basal one, M18); several
+ * meals close together, the circle with how many they are. A tap opens a
+ * bubble (#111) with a row for each meal, which opens it: also with one
+ * meal, so it says what it was before leaving the chart. The mark of the
+ * meal of the detail opens nothing (UX-56).
  */
 export function LaneMark({
   x,
@@ -47,16 +48,17 @@ export function LaneMark({
   const [only] = meals
   if (only === undefined) return null
 
-  if (meals.length === 1) {
-    // Insulin alone (M17): the syringe, as on its button on Hoy.
-    const Icon = only.kind === 'insulin_only' ? Syringe : Utensils
-    const icon = (
-      <span className={only.basal ? basalCircle : markCircle}>
-        <Icon aria-hidden="true" className="size-4" strokeWidth={2} />
-      </span>
-    )
-    // The meal already open: only the mark, nothing to open.
-    return only.id === currentMealId ? (
+  // One meal: its icon, the syringe for insulin alone (M17), as on its
+  // button on Hoy.
+  const Icon = only.kind === 'insulin_only' ? Syringe : Utensils
+  const icon = (
+    <span className={only.basal ? basalCircle : markCircle}>
+      <Icon aria-hidden="true" className="size-4" strokeWidth={2} />
+    </span>
+  )
+  // The meal already open: only the mark, nothing to open.
+  if (meals.length === 1 && only.id === currentMealId) {
+    return (
       <span
         aria-hidden="true"
         className={`${markArea} ${seen}`}
@@ -64,16 +66,6 @@ export function LaneMark({
       >
         {icon}
       </span>
-    ) : (
-      <Link
-        to={`/history/${only.id}`}
-        state={markState}
-        aria-label={mealMarkLabel(only.time, only.name, only.kind)}
-        className={`${markArea} ${press} ${seen}`}
-        style={{ left: x }}
-      >
-        {icon}
-      </Link>
     )
   }
 
@@ -82,18 +74,26 @@ export function LaneMark({
       <button
         ref={buttonRef}
         type="button"
-        aria-label={mealGroupLabel(meals.map((meal) => meal.time))}
+        aria-label={
+          meals.length === 1
+            ? mealMarkLabel(only.time, only.name, only.kind)
+            : mealGroupLabel(meals.map((meal) => meal.time))
+        }
         aria-expanded={open}
         aria-controls={id}
         popoverTarget={id}
         className={`${markArea} ${press} ${seen}`}
         style={{ left: x }}
       >
-        <span className={markCircle}>
-          <span className="text-xs font-semibold tabular-nums">
-            {meals.length}
+        {meals.length === 1 ? (
+          icon
+        ) : (
+          <span className={markCircle}>
+            <span className="text-xs font-semibold tabular-nums">
+              {meals.length}
+            </span>
           </span>
-        </span>
+        )}
       </button>
       <Bubble
         id={id}

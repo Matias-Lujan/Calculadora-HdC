@@ -39,6 +39,7 @@ Desde el cierre de la etapa 7 la app está publicada sobre `prod`. Lo que sigue 
 | M16 | App más minimalista: la glucosa de Comida solo se lee (no abre el gráfico) y Hoy sin el ⓘ (#144) | Pedido del usuario con capturas del iPhone (2026-11-29) | ✅ PR #61 |
 | M17 | Cargar todo fácil y rápido, desde el lugar del usuario: una comida, las unidades que se aplicó, solo la insulina sin comer, y una comida sin saber sus HC (comida comprada, sin pesar ni etiqueta) | Pedido del usuario (2026-11-29). Acordado: (1) un registro de solo insulina, con unidades y hora, sin alimentos; (2) "Comí" sin saber los HC: alcanza con anotar que comió y, si quiere, cuánto se aplicó; qué comió es opcional (sin foto, #145); la app no calcula dosis ni estima HC. Empieza con una revisión del `ux-designer` con bocetos | ✅ PR #62 |
 | M18 | Insulina rápida y lenta: al anotar solo insulina se elige cuál es, y Hoy con dos botones, "Comida" e "Insulina" | Pedido del usuario al cerrar M17 (2026-12-01) | En curso (`mejora-tipo-insulina`) |
+| M19 | Configuración: entre otras cosas, el nombre de cada insulina (por defecto "Insulina rápida" e "Insulina lenta"; por ejemplo, el de su marca), para que la app los use en todas las pantallas | Pedido del usuario al probar M18 (2026-12-04): se trabaja toda la configuración junta, en una sesión nueva | Pendiente |
 
 ### M11 — Repensar la app
 
@@ -91,7 +92,10 @@ Incluye:
 3. **Revisión del diseñador** (pedida por el usuario, 2026-12-03; `docs/ux/revision-4.md`, "Revisión de M18"): la hoja con los dos renglones queda (#154), y el usuario eligió UX-107 a UX-110: "Guardar insulina rápida/lenta" con la marca del gráfico en cada renglón, la última lenta a la vista al elegir "Lenta", el tipo arriba del número en el detalle y dos retoques (#155 y #156).
    - Estado: hecho, revisado por el reviewer sin hallazgos y verificado con capturas (`out/m18-ux/`). UX-111 (un grupo de marcas que incluye una lenta, dibujado lleno) queda afuera: el usuario no la eligió (2026-12-03).
 
-No incluye: nombres o marcas configurables, ni registrar la lenta como parte de una comida.
+4. **Una marca sola del gráfico abre el globo** (pedido del usuario al probar en el iPhone, 2026-12-04; #160): como las agrupadas, con una fila que dice qué fue y abre el detalle. Estado: hecho.
+5. **Un solo botón para anotar** (pedido del usuario, 2026-12-04): una comida sin conteo y una insulina anotadas por separado a la misma hora quedan como dos registros. El usuario propone un solo botón en Hoy que se divide en comida e insulina; lo revisa el `ux-designer` (`docs/ux/revision-4.md`, "Revisión de cómo se anota") y el usuario elige.
+
+No incluye: nombres o marcas configurables, ni registrar la lenta como parte de una comida. (Los nombres van en M19.)
 
 Terminada cuando:
 - [x] Se puede anotar insulina rápida y lenta, y cada una se ve con su nombre en el gráfico, el historial y el detalle.
