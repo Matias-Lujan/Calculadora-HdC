@@ -4,7 +4,7 @@ Este documento lleva las **mejoras** de la app, después del MVP descrito en [sp
 
 Lo ya hecho (los criterios y las etapas del MVP, y las subsecciones de las mejoras terminadas) está en [historia.md](historia.md), que se lee solo cuando hace falta ese detalle. Este archivo se lee en cada sesión: tiene que quedar corto.
 
-**Estado: MVP terminado y publicado sobre `prod`; se trabaja por mejoras (tabla de abajo). M11 (repensar la app) en curso en `mejora-repensar-app`: las cinco tandas hechas y verificadas con capturas (la 1, en `prod`), más el gráfico como primera pantalla con el período "Día"; faltan probar en el iPhone las tandas 2 a 5 y eso último. M17 (cargar fácil) terminada (PR #62). M18 (insulina rápida y lenta) en curso en `mejora-tipo-insulina`: el punto 5, un solo botón "Anotar", está implementado, revisado y con la migración `create_entry` en `dev` y en `prod` (PR #68); falta probarlo en el iPhone. M20 (glucosa al instante) en curso en `mejora-glucosa-instante`: hecha y revisada, con `glucose-latest` en `dev` y en `prod`; falta probarla en el iPhone. M21 (identidad) en curso en `mejora-identidad`: las cuatro tandas hechas y verificadas con capturas; falta probarla en el iPhone. M10 en `prod`; falta confirmar 24 h sin huecos. M9 es imprescindible antes de abrir el registro.** Última actualización: 2026-12-05.
+**Estado: MVP terminado y publicado sobre `prod`; se trabaja por mejoras (tabla de abajo). M11 (repensar la app) en curso en `mejora-repensar-app`: las cinco tandas hechas y verificadas con capturas (la 1, en `prod`), más el gráfico como primera pantalla con el período "Día"; faltan probar en el iPhone las tandas 2 a 5 y eso último. M17 (cargar fácil) terminada (PR #62). M18 (insulina rápida y lenta) en curso en `mejora-tipo-insulina`: el punto 5, un solo botón "Anotar", está implementado, revisado y con la migración `create_entry` en `dev` y en `prod` (PR #68); falta probarlo en el iPhone. M20 (glucosa al instante) en curso en `mejora-glucosa-instante`: hecha y revisada, con `glucose-latest` en `dev` y en `prod`; falta probarla en el iPhone. M21 (identidad) en curso en `mejora-identidad`: las cuatro tandas hechas y verificadas con capturas; falta probarla en el iPhone. M22 (ejercicio) en curso en `mejora-ejercicio`: alcance acordado; próxima, la tanda 1 (probar el atajo en el iPhone). M10 en `prod`; falta confirmar 24 h sin huecos. M9 es imprescindible antes de abrir el registro.** Última actualización: 2026-12-05.
 
 ---
 
@@ -42,6 +42,27 @@ Desde el cierre de la etapa 7 la app está publicada sobre `prod`. Lo que sigue 
 | M19 | Configuración: entre otras cosas, el nombre de cada insulina (por defecto "Insulina rápida" e "Insulina lenta"; por ejemplo, el de su marca), para que la app los use en todas las pantallas | Pedido del usuario al probar M18 (2026-12-04): se trabaja toda la configuración junta, en una sesión nueva | Pendiente |
 | M20 | Glucosa al instante: al volver a la app, el número nuevo llega rápido, la lectura vieja no se ve como actual y el gráfico queda completo sin hueco | Pedido del usuario con capturas del iPhone (2026-12-04) | En curso (`mejora-glucosa-instante`) |
 | M21 | Identidad: que la app se vea robusta y confiable, no caricaturesca ni vieja, y un poco amigable | Pedido del usuario (2026-12-05); revisión 5 de UX | En curso (`mejora-identidad`) |
+| M22 | Ejercicio: cada entrenamiento del Apple Watch (app Fitness) anotado solo, con un atajo del iPhone, y visto en el gráfico de Hoy; no cambia la dosis | Pedido del usuario (2026-12-05) | En curso (`mejora-ejercicio`) |
+
+### M22 — Ejercicio
+
+Rama: `mejora-ejercicio`. Alcance acordado con el usuario el 2026-12-05.
+
+**Objetivo**: que cada entrenamiento del Apple Watch quede anotado solo en la app y se vea en el gráfico de Hoy, junto a la glucosa. Es solo para ver: no entra al cálculo ni cambia la dosis (#171).
+
+Cómo llega: la app es web y Safari no lee Salud ni Fitness, así que el ejercicio lo manda un atajo de la app Atajos del iPhone, con la automatización que se dispara al terminar un entrenamiento en el reloj. No se anota a mano.
+
+Incluye, en tandas (cada una en una sesión nueva):
+1. **Prueba en el iPhone**: armar el atajo a mano y ver qué datos devuelve Atajos de cada entrenamiento (tipo, inicio y fin, duración, calorías; si da más, como la distancia, se decide) y si la automatización corre sin pedir confirmación. Si no sirve, se replantea antes de escribir código. El resultado va a `docs/notas/`.
+2. **Recibir y guardar**: una tabla nueva con RLS y una Edge Function que recibe lo que manda el atajo, con una clave por usuario que se genera en Configuración. Sin duplicados si el atajo manda dos veces el mismo entrenamiento.
+3. **Verlo en el gráfico**: el `ux-designer` propone cómo se ve el ejercicio en el gráfico de Hoy (en cualquier día), el usuario elige y se implementa.
+4. **Instrucciones**: los pasos para configurar el atajo, en Configuración.
+
+Terminada cuando:
+- [ ] Un entrenamiento terminado en el Apple Watch aparece solo en el gráfico de Hoy, en `prod`, sin abrir el atajo a mano.
+- [ ] Otro usuario no ve ni puede mandar ejercicios de otro (`scripts/rls-check/`).
+- [ ] El cálculo de la dosis no cambia.
+- [ ] Las instrucciones del atajo están en Configuración y se probaron siguiéndolas en el iPhone.
 
 ### M21 — Identidad
 
