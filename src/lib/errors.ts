@@ -6,7 +6,6 @@ import {
   withUnitsWord,
   type CarbsPer100gError,
   type ItemErrorCode,
-  type NonNegativeNumberError,
   type PositiveNumberError,
   type QuantityMode,
   type TypedNumberNotice,
@@ -133,22 +132,12 @@ export function quantityErrorMessage(
     : 'Poné cuántos gramos comiste.'
 }
 
-/** The error of the applied dose of a meal (spec §6.6), which can be 0. */
-export function appliedDoseErrorMessage(code: NonNegativeNumberError): string {
-  return code === 'REQUIRED'
-    ? 'Poné cuánto te aplicaste. Puede ser 0.'
-    : positiveNumberErrorMessage(code)
-}
-
 /** The error of the units of a dose of insulin alone (M17, spec §6.6), greater than 0. */
 export function insulinUnitsErrorMessage(code: PositiveNumberError): string {
   return code === 'REQUIRED'
     ? 'Falta la cantidad de unidades.'
     : positiveNumberErrorMessage(code)
 }
-
-/** Insulin alone saved without choosing "Rápida" or "Lenta" (M18, spec §6.6). */
-export const INSULIN_TYPE_REQUIRED_MESSAGE = 'Elegí si es rápida o lenta.'
 
 /** The error of the ratio in Configuración (spec §6.8). */
 export function ratioErrorMessage(code: PositiveNumberError): string {
@@ -255,8 +244,8 @@ export function mealItemErrorMessage(code: MealItemFoodError): string {
 /**
  * A warning of a meal (spec §8.5), shown in sight as soon as it appears and
  * asked for again before saving, with its values already formatted
- * (src/features/meals/mealDraft.ts: itemWarnings, doseWarning and
- * saveWarnings). Declared here, and not in the feature, because lib does
+ * (src/features/meals/mealDraft.ts: itemWarnings and entryWarnings).
+ * Declared here, and not in the feature, because lib does
  * not import features.
  */
 export type MealSaveWarning =
@@ -272,9 +261,7 @@ export type MealSaveWarning =
       /** How much 100 g raw yield, formatted; null if it cannot be shown. */
       cookedGrams: string | null
     }
-  | { code: 'DOSE_ABOVE_THRESHOLD'; dose: string; threshold: string }
-  // The dose typed without a calculation (insulin alone, or a meal not
-  // counted; M17).
+  // The rapid insulin typed (M18: the calculated dose no longer warns).
   | { code: 'APPLIED_DOSE_ABOVE_THRESHOLD'; dose: string; threshold: string }
 
 /**
@@ -314,12 +301,6 @@ export function mealSaveWarningMessage(
             strong: `${warning.cookedGrams} g`,
             after: ' cocidos, y lo habitual es entre 100 y 400 g.',
           }
-    case 'DOSE_ABOVE_THRESHOLD':
-      return {
-        before: 'La dosis calculada da ',
-        strong: withUnitsWord(warning.dose),
-        after: `. Tu alerta es de ${withUnitsWord(warning.threshold)}.`,
-      }
     case 'APPLIED_DOSE_ABOVE_THRESHOLD':
       return {
         before: 'La dosis es de ',
@@ -342,7 +323,6 @@ export function mealLiveWarningMessage(warning: MealSaveWarning): string {
       return warning.cookedGrams === null
         ? 'Lo que rinde al cocinarlo está muy lejos de lo habitual.'
         : `100 g crudos rinden ${warning.cookedGrams} g cocidos, y lo habitual es entre 100 y 400 g.`
-    case 'DOSE_ABOVE_THRESHOLD':
     case 'APPLIED_DOSE_ABOVE_THRESHOLD':
       return `Más que tu alerta de ${withUnitsWord(warning.threshold)}.`
   }
@@ -404,23 +384,36 @@ export const PHOTO_OPEN_ERROR_MESSAGE =
   'No se pudo abrir la foto. Probá con otra.'
 export const PHOTO_LOAD_ERROR_MESSAGE = 'No se pudo cargar la foto.'
 
-// "Guardar" on a meal whose only problem is the total or the dose
-// (shown under "Insulina"), with no field to go to.
+// "Guardar" in "Anotar" (M18) with nothing written: no field to go to.
+export const NOTHING_TO_SAVE_MESSAGE =
+  'Escribí qué comiste o cuánta insulina te pusiste.'
+
+// "Guardar" on a meal whose only problem is the total or the dose (shown
+// under "Rápida"), with no field to go to.
 export const MEAL_BLOCKED_MESSAGE =
   'Corregí los datos marcados para poder guardar.'
 
 /**
  * The first thing to fix when "Guardar" finds errors (spec §6.6), in
  * the order of the screen (src/features/meals/mealDraft.ts,
- * firstMealProblem). Declared here, and not in the feature, because lib
+ * entryToSave). Declared here, and not in the feature, because lib
  * does not import features.
  */
 export type MealProblem =
   | { code: 'QUANTITY'; foodName: string; error: PositiveNumberError }
   | { code: 'FOOD'; foodName: string }
-  | { code: 'APPLIED_DOSE'; error: NonNegativeNumberError }
-  | { code: 'EATEN_AT'; empty: boolean }
   | { code: 'MEAL' }
+  // "Anotar" (M18): a row of insulin with something typed that is not a
+  // number greater than 0 (empty is not an error: it is not saved).
+  | {
+      code: 'INSULIN'
+      insulinType: 'rapid' | 'basal'
+      error: PositiveNumberError
+    }
+  // "Anotar" (M18): nothing to save, neither what was eaten nor insulin.
+  | { code: 'NOTHING' }
+  // Correcting an insulin (M18): its row, the only one, emptied.
+  | { code: 'NO_UNITS'; insulinType: 'rapid' | 'basal' }
 
 /**
  * The message next to "Guardar" that names the first problem: what
@@ -435,16 +428,16 @@ export function mealProblemMessage(problem: MealProblem): string {
         : `Revisá la cantidad de ${problem.foodName}.`
     case 'FOOD':
       return `Revisá ${problem.foodName}.`
-    case 'APPLIED_DOSE':
-      return problem.error === 'REQUIRED'
-        ? 'Falta cuánto te aplicaste.'
-        : 'Revisá cuánto te aplicaste.'
-    case 'EATEN_AT':
-      return problem.empty
-        ? 'Falta la fecha y la hora.'
-        : 'Revisá la fecha y la hora.'
     case 'MEAL':
       return MEAL_BLOCKED_MESSAGE
+    case 'INSULIN':
+      return problem.insulinType === 'basal'
+        ? 'Revisá la insulina lenta.'
+        : 'Revisá la insulina rápida.'
+    case 'NOTHING':
+      return NOTHING_TO_SAVE_MESSAGE
+    case 'NO_UNITS':
+      return 'Escribí cuántas unidades te pusiste.'
   }
 }
 

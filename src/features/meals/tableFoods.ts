@@ -5,7 +5,7 @@ import type { MealFood, NewTableFood, ReferenceFood } from './types.ts'
 
 // The reference table in the meal screen (spec §6.2, §6.6, §14 #51): its
 // foods are picked directly, and copied to the catalog only when the meal
-// is saved (createMeal).
+// is saved (saveEntry).
 
 /**
  * A reference table food as a food of the meal, not copied yet (`id`
@@ -58,7 +58,7 @@ export function pickerResults(
 }
 
 /**
- * The copy of a reference table food that createMeal looks for or inserts
+ * The copy of a reference table food that saveEntry looks for or inserts
  * (spec §6.2): named as in the table, without brand.
  */
 export function tableFoodCopy(food: MealFood): NewTableFood {

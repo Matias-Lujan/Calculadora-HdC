@@ -1,12 +1,18 @@
 import type { MealProblem } from '../../../../lib/errors.ts'
+import type { InsulinType } from '../../types.ts'
 
-export const APPLIED_DOSE_ID = 'meal-applied-dose'
-// The group of "Insulina", with the line of the calculated dose: where a
-// problem of the meal itself (the total or the dose) takes the user.
-export const APPLIED_DOSE_GROUP_ID = 'meal-applied-dose-group'
+// The fields of the rows of insulin, "Rápida" and "Lenta" (M18).
+export const INSULIN_ROW_IDS: Record<InsulinType, string> = {
+  rapid: 'entry-rapid-units',
+  basal: 'entry-basal-units',
+}
+// The line of the meal under "Rápida" (what the count gives, or why there
+// is none): where a problem of the meal itself (the total or the dose)
+// takes the user, without opening the keyboard.
+export const MEAL_LINE_ID = 'entry-meal-line'
 // What opens the search: "+ Agregar alimento" (with items) and the search
-// field of an empty Comida. The focus goes back to them when it closes, and
-// to them when no card is left after a removed one.
+// field of a sheet without foods. The focus goes back to them when it
+// closes, and to them when no card is left after a removed one.
 export const ADD_FOOD_BUTTON_ID = 'meal-add-food'
 export const SEARCH_FIELD_ID = 'meal-food-search-open'
 // The notices of a saved meal just loaded ("Repetir"), which get the focus.
@@ -24,15 +30,15 @@ export function problemElementId(
       return `meal-item-${itemKey}-quantity`
     case 'FOOD':
       return `meal-item-${itemKey}`
-    case 'APPLIED_DOSE':
-      return APPLIED_DOSE_ID
-    case 'EATEN_AT':
-      // The time is not on screen (M17): it is the one of saving, or the
-      // one of the corrected meal.
-      return null
     case 'MEAL':
-      // The total and the dose: the line under "Insulina".
-      return APPLIED_DOSE_GROUP_ID
+      return MEAL_LINE_ID
+    case 'INSULIN':
+    case 'NO_UNITS':
+      return INSULIN_ROW_IDS[problem.insulinType]
+    case 'NOTHING':
+      // Nothing written: the message goes next to "Guardar", and the focus
+      // does not move.
+      return null
   }
 }
 

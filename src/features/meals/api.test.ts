@@ -4,7 +4,6 @@ import { GlucoseError, UnauthorizedError } from '../../lib/errors.ts'
 import {
   MEALS_PAGE_SIZE,
   RECENT_MEALS_LIMIT,
-  createMeal,
   deleteMeal,
   fetchDayMealMarks,
   fetchMealGlucose,
@@ -15,16 +14,16 @@ import {
   fetchMeal,
   fetchMealsPage,
   fetchRecentMeals,
+  fetchEntryInsulins,
   fetchReferenceFoods,
-  saveMeal,
+  saveEntry,
 } from './api.ts'
 import type {
-  CreateMealPayload,
-  InsulinRecord,
+  CreateEntryPayload,
+  EntryToSave,
   NewMealItem,
   NewMealRecord,
   NewTableFood,
-  UncountedMealRecord,
 } from './types.ts'
 
 // A fake Supabase client. Each from() starts a chain that records its table
@@ -58,6 +57,7 @@ const fake = vi.hoisted(() => {
       'order',
       'range',
       'limit',
+      'neq',
     ]) {
       b[method] = (...args: unknown[]) => {
         chain.calls.push({ method, args })
@@ -143,7 +143,7 @@ const record: NewMealRecord = {
 const MEAL_ID = '00000000-0000-4000-8000-0000000000aa'
 const CLIENT_KEY = '00000000-0000-4000-8000-0000000000cc'
 
-/** The payload items createMeal sends for items of the catalog. */
+/** The payload items saveEntry sends for items of the catalog. */
 function catalogRows(items: NewMealItem[]) {
   return items.map(({ food, ...row }) => {
     if (!('id' in food)) throw new Error('not a catalog item')
@@ -159,10 +159,12 @@ function argsOf(index: number, method: string): unknown[] | undefined {
   return fake.state.chains[index]?.calls.find((c) => c.method === method)?.args
 }
 
-/** The payload of the create_meal call of chain `index`. */
-function payloadOf(index: number): CreateMealPayload {
-  const args = argsOf(index, 'rpc')?.[1] as { payload: CreateMealPayload }
-  return args.payload
+/** The first record of the create_entry call of chain `index`. */
+function payloadOf(index: number): CreateEntryPayload['records'][number] {
+  const args = argsOf(index, 'rpc')?.[1] as { payload: CreateEntryPayload }
+  const [first] = args.payload.records
+  if (first === undefined) throw new Error('no record')
+  return first
 }
 
 beforeEach(() => {
@@ -170,161 +172,6 @@ beforeEach(() => {
   fake.state.results = []
   fake.state.invokeCalls = []
   fake.state.invokeResult = { data: null, error: null }
-})
-
-describe('createMeal', () => {
-  it('calls create_meal once with the meal and its items, and returns the id', async () => {
-    fake.state.results = [{ data: MEAL_ID, error: null }]
-    await expect(createMeal(record, CLIENT_KEY)).resolves.toBe(MEAL_ID)
-
-    expect(fake.state.chains).toHaveLength(1)
-    expect(fake.state.chains[0]?.table).toBe('rpc:create_meal')
-    expect(methods(0)).toEqual(['rpc'])
-    expect(argsOf(0, 'rpc')).toEqual([
-      'create_meal',
-      {
-        payload: {
-          meal: { ...record.meal, kind: 'counted', client_key: CLIENT_KEY },
-          items: catalogRows(record.items),
-        },
-      },
-    ])
-  })
-
-  it('the payload has only the keys create_meal reads', async () => {
-    fake.state.results = [{ data: MEAL_ID, error: null }]
-    await createMeal(record, CLIENT_KEY)
-    const payload = payloadOf(0)
-    expect(Object.keys(payload).sort()).toEqual(['items', 'meal'])
-    expect(Object.keys(payload.meal).sort()).toEqual([
-      'applied_dose_units',
-      'calc_version',
-      'calculated_dose_units',
-      'carb_ratio_g_per_unit',
-      'client_key',
-      'eaten_at',
-      'kind',
-      'total_carbs_g',
-    ])
-    for (const item of payload.items) {
-      expect(Object.keys(item).sort()).toEqual([
-        'carbs_g',
-        'carbs_per_100g',
-        'cooking_factor',
-        'effective_carbs_per_100g',
-        'food_brand',
-        'food_id',
-        'food_name',
-        'food_source',
-        'food_state',
-        'grams',
-        'position',
-        'quantity_mode',
-        'unit_weight_g',
-        'units',
-      ])
-    }
-  })
-
-  it('the payload survives JSON as is (the exact values, nulls included)', async () => {
-    fake.state.results = [{ data: MEAL_ID, error: null }]
-    const exact: NewMealRecord = {
-      ...record,
-      meal: {
-        ...record.meal,
-        total_carbs_g: 128.2,
-        calculated_dose_units: 128.2 / 15,
-        applied_dose_units: 0,
-      },
-    }
-    await createMeal(exact, CLIENT_KEY)
-    const payload = payloadOf(0)
-    expect(JSON.parse(JSON.stringify(payload))).toEqual(payload)
-    if (payload.meal.kind !== 'counted') throw new Error('not counted')
-    expect(payload.meal.calculated_dose_units).toBe(128.2 / 15)
-    expect(payload.meal.applied_dose_units).toBe(0)
-  })
-
-  it('does not modify the record', async () => {
-    fake.state.results = [{ data: MEAL_ID, error: null }]
-    const before = structuredClone(record)
-    await createMeal(record, CLIENT_KEY)
-    expect(record).toEqual(before)
-  })
-
-  it('a meal with one item sends an array of one item', async () => {
-    fake.state.results = [{ data: MEAL_ID, error: null }]
-    const one: NewMealRecord = { ...record, items: record.items.slice(0, 1) }
-    await expect(createMeal(one, CLIENT_KEY)).resolves.toBe(MEAL_ID)
-    expect(payloadOf(0).items).toEqual(catalogRows(record.items.slice(0, 1)))
-  })
-
-  it('a meal with many items is still a single call, in order', async () => {
-    fake.state.results = [{ data: MEAL_ID, error: null }]
-    const first = record.items[0]
-    if (first === undefined) throw new Error('no item')
-    const many: NewMealRecord = {
-      ...record,
-      items: Array.from({ length: 60 }, (_, position) => ({
-        ...first,
-        position,
-      })),
-    }
-    await createMeal(many, CLIENT_KEY)
-    expect(fake.state.chains.map((chain) => chain.table)).toEqual([
-      'rpc:create_meal',
-    ])
-    expect(payloadOf(0).items.map((item) => item.position)).toEqual(
-      Array.from({ length: 60 }, (_, position) => position),
-    )
-  })
-
-  it('never writes the tables directly', async () => {
-    fake.state.results = [{ data: MEAL_ID, error: null }]
-    await createMeal(record, CLIENT_KEY)
-    expect(fake.state.chains.map((chain) => chain.table)).not.toContain('meals')
-    expect(fake.state.chains.map((chain) => chain.table)).not.toContain(
-      'meal_items',
-    )
-  })
-
-  it('throws the error create_meal returned as is', async () => {
-    // A PostgrestError-like plain object, not an Error: it is thrown as is,
-    // so the 401 handling can read its fields.
-    const error = { message: 'x', code: 'P0001', details: '', hint: '' }
-    fake.state.results = [{ data: null, error }]
-    await expect(createMeal(record, CLIENT_KEY)).rejects.toBe(error)
-    expect(fake.state.chains).toHaveLength(1)
-
-    const expired = { message: 'JWT expired', code: 'PGRST301' }
-    fake.state.chains = []
-    fake.state.results = [{ data: null, error: expired }]
-    await expect(createMeal(record, CLIENT_KEY)).rejects.toBe(expired)
-  })
-
-  it('if the call rejects, createMeal rejects with that error', async () => {
-    const network = new Error('network')
-    fake.state.results = [network]
-    await expect(createMeal(record, CLIENT_KEY)).rejects.toBe(network)
-    expect(fake.state.chains).toHaveLength(1)
-  })
-
-  it.each([
-    ['null', null],
-    ['a number', 42],
-    ['an object', { id: MEAL_ID }],
-    ['a string that is not a UUID', 'abc'],
-  ])('an answer without a valid id (%s) throws', async (_, data) => {
-    fake.state.results = [{ data, error: null }]
-    await expect(createMeal(record, CLIENT_KEY)).rejects.toThrow()
-    expect(fake.state.chains).toHaveLength(1)
-  })
-
-  it('returns the id create_meal returned', async () => {
-    const otherId = '00000000-0000-4000-8000-0000000000bb'
-    fake.state.results = [{ data: otherId, error: null }]
-    await expect(createMeal(record, CLIENT_KEY)).resolves.toBe(otherId)
-  })
 })
 
 // --- The history (spec §6.7, §14 #47) ---
@@ -370,6 +217,7 @@ describe('fetchMealsPage', () => {
       'or',
       'order',
       'order',
+      'order',
       'range',
     ])
     const columns = argsOf(0, 'select')?.[0] as string
@@ -382,6 +230,8 @@ describe('fetchMealsPage', () => {
     expect(callsOf(0, 'order')).toEqual([
       ['eaten_at', { ascending: false }],
       ['created_at', { ascending: false }],
+      // The records of an entry can share eaten_at and created_at.
+      ['id', { ascending: false }],
     ])
   })
 
@@ -801,7 +651,22 @@ describe('fetchReferenceFoods', () => {
   })
 })
 
-describe('createMeal with foods of the reference table', () => {
+describe('saveEntry with foods of the reference table', () => {
+  // One counted meal saved with saveEntry: the id it gets.
+  async function createMeal(
+    meal: NewMealRecord,
+    clientKey: string,
+  ): Promise<string | undefined> {
+    const { eaten_at: eatenAt, applied_dose_units: _dose, ...calc } = meal.meal
+    const saved = await saveEntry({
+      records: [{ meal: calc, items: meal.items }],
+      eatenAt,
+      replaces: null,
+      clientKey,
+    })
+    return saved.ids[0]
+  }
+
   const COPY_ID = '00000000-0000-4000-8000-0000000000c1'
   const NEW_COPY_ID = '00000000-0000-4000-8000-0000000000c2'
   const CATALOG_ID = '00000000-0000-4000-8000-000000000002'
@@ -860,13 +725,13 @@ describe('createMeal with foods of the reference table', () => {
   it('finds the existing copy: one select, no insert in foods', async () => {
     fake.state.results = [
       { data: { id: COPY_ID }, error: null },
-      { data: MEAL_ID, error: null },
+      { data: [MEAL_ID], error: null },
     ]
     await expect(
       createMeal(withItems([tableItem(0)]), CLIENT_KEY),
     ).resolves.toBe(MEAL_ID)
 
-    expect(tables()).toEqual(['foods', 'rpc:create_meal'])
+    expect(tables()).toEqual(['foods', 'rpc:create_entry'])
     expect(methods(0)).toEqual([
       'select',
       'eq',
@@ -901,13 +766,13 @@ describe('createMeal with foods of the reference table', () => {
     fake.state.results = [
       { data: null, error: null },
       { data: { id: NEW_COPY_ID }, error: null },
-      { data: MEAL_ID, error: null },
+      { data: [MEAL_ID], error: null },
     ]
     await expect(
       createMeal(withItems([tableItem(0)]), CLIENT_KEY),
     ).resolves.toBe(MEAL_ID)
 
-    expect(tables()).toEqual(['foods', 'foods', 'rpc:create_meal'])
+    expect(tables()).toEqual(['foods', 'foods', 'rpc:create_entry'])
     expect(methods(1)).toEqual(['insert', 'select', 'single'])
     const inserted = argsOf(1, 'insert')?.[0] as Record<string, unknown>
     expect(inserted).toEqual(copy)
@@ -921,13 +786,13 @@ describe('createMeal with foods of the reference table', () => {
   it('the same entry twice is resolved once', async () => {
     fake.state.results = [
       { data: { id: COPY_ID }, error: null },
-      { data: MEAL_ID, error: null },
+      { data: [MEAL_ID], error: null },
     ]
     await createMeal(
       withItems([tableItem(0, 120), tableItem(1, 80)]),
       CLIENT_KEY,
     )
-    expect(tables()).toEqual(['foods', 'rpc:create_meal'])
+    expect(tables()).toEqual(['foods', 'rpc:create_entry'])
     const rows = payloadOf(1).items
     expect(rows.map((r) => r.food_id)).toEqual([COPY_ID, COPY_ID])
     expect(rows.map((r) => r.grams)).toEqual([120, 80])
@@ -944,13 +809,13 @@ describe('createMeal with foods of the reference table', () => {
       { data: { id: COPY_ID }, error: null },
       { data: null, error: null },
       { data: { id: NEW_COPY_ID }, error: null },
-      { data: MEAL_ID, error: null },
+      { data: [MEAL_ID], error: null },
     ]
     await createMeal(
       withItems([tableItem(0), { ...catalogItem, position: 1 }, rice]),
       CLIENT_KEY,
     )
-    expect(tables()).toEqual(['foods', 'foods', 'foods', 'rpc:create_meal'])
+    expect(tables()).toEqual(['foods', 'foods', 'foods', 'rpc:create_entry'])
     expect(fake.state.chains[1]?.calls).toContainEqual({
       method: 'eq',
       args: ['reference_code', '900002'],
@@ -965,9 +830,9 @@ describe('createMeal with foods of the reference table', () => {
   })
 
   it('a meal only of catalog foods never touches foods', async () => {
-    fake.state.results = [{ data: MEAL_ID, error: null }]
+    fake.state.results = [{ data: [MEAL_ID], error: null }]
     await createMeal(withItems([catalogItem]), CLIENT_KEY)
-    expect(tables()).toEqual(['rpc:create_meal'])
+    expect(tables()).toEqual(['rpc:create_entry'])
   })
 
   it('if looking for the copy fails, throws and does not insert the meal', async () => {
@@ -1041,7 +906,7 @@ describe('createMeal with foods of the reference table', () => {
   it('does not modify the record', async () => {
     fake.state.results = [
       { data: { id: COPY_ID }, error: null },
-      { data: MEAL_ID, error: null },
+      { data: [MEAL_ID], error: null },
     ]
     const twice = withItems([tableItem(0), tableItem(1)])
     const before = structuredClone(twice)
@@ -1057,13 +922,13 @@ describe('createMeal with foods of the reference table', () => {
     fake.state.results = [
       { data: { id: COPY_ID }, error: null },
       { data: { id: NEW_COPY_ID }, error: null },
-      { data: MEAL_ID, error: null },
+      { data: [MEAL_ID], error: null },
     ]
     await createMeal(
       withItems([tableItem(0), rice, tableItem(2, 50)]),
       CLIENT_KEY,
     )
-    expect(tables()).toEqual(['foods', 'foods', 'rpc:create_meal'])
+    expect(tables()).toEqual(['foods', 'foods', 'rpc:create_entry'])
     const codeOf = (i: number) =>
       fake.state.chains[i]?.calls.find(
         (c) => c.method === 'eq' && c.args[0] === 'reference_code',
@@ -1085,10 +950,10 @@ describe('createMeal with foods of the reference table', () => {
     }
     fake.state.results = [
       { data: { id: COPY_ID }, error: null },
-      { data: MEAL_ID, error: null },
+      { data: [MEAL_ID], error: null },
     ]
     await createMeal(withItems([tableItem(0), copyItem]), CLIENT_KEY)
-    expect(tables()).toEqual(['foods', 'rpc:create_meal'])
+    expect(tables()).toEqual(['foods', 'rpc:create_entry'])
     const rows = payloadOf(1).items
     expect(rows.map((r) => r.food_id)).toEqual([COPY_ID, COPY_ID])
     expect(rows.map((r) => r.carbs_per_100g)).toEqual([copy.carbs_per_100g, 25])
@@ -1097,7 +962,7 @@ describe('createMeal with foods of the reference table', () => {
   it('the saved row keeps the values shown, whatever the copy found has (tester)', async () => {
     fake.state.results = [
       { data: { id: COPY_ID }, error: null },
-      { data: MEAL_ID, error: null },
+      { data: [MEAL_ID], error: null },
     ]
     const item = tableItem(0, 133)
     await createMeal(withItems([item]), CLIENT_KEY)
@@ -1119,7 +984,7 @@ describe('createMeal with foods of the reference table', () => {
       { data: { id: NEW_COPY_ID }, error: null },
       { data: null, error: null },
       { data: { id: COPY_ID }, error: null },
-      { data: MEAL_ID, error: null },
+      { data: [MEAL_ID], error: null },
     ]
     await createMeal(withItems([tableItem(0), rice]), CLIENT_KEY)
     expect(tables()).toEqual([
@@ -1127,7 +992,7 @@ describe('createMeal with foods of the reference table', () => {
       'foods',
       'foods',
       'foods',
-      'rpc:create_meal',
+      'rpc:create_entry',
     ])
   })
 })
@@ -1237,222 +1102,6 @@ describe('fetchLastBasal', () => {
     const error = { message: 'JWT expired', code: 'PGRST301' }
     fake.state.results = [{ data: null, error }]
     await expect(fetchLastBasal()).rejects.toBe(error)
-  })
-})
-
-describe('saveMeal', () => {
-  const NEW_ID = '00000000-0000-4000-8000-0000000000bb'
-
-  it('a new meal: only createMeal', async () => {
-    fake.state.results = [{ data: NEW_ID, error: null }]
-    await expect(
-      saveMeal({ record, replaces: null, clientKey: CLIENT_KEY }),
-    ).resolves.toEqual({
-      id: NEW_ID,
-      replacedDeleted: null,
-    })
-    expect(fake.state.chains.map((chain) => chain.table)).toEqual([
-      'rpc:create_meal',
-    ])
-  })
-
-  it('a correction: first creates the new meal, then deletes the corrected one', async () => {
-    fake.state.results = [
-      { data: NEW_ID, error: null },
-      { data: { id: MEAL_ID }, error: null },
-    ]
-    const before = Date.now()
-    await expect(
-      saveMeal({ record, replaces: MEAL_ID, clientKey: CLIENT_KEY }),
-    ).resolves.toEqual({
-      id: NEW_ID,
-      replacedDeleted: true,
-    })
-    const after = Date.now()
-
-    expect(fake.state.chains.map((chain) => chain.table)).toEqual([
-      'rpc:create_meal',
-      'meals',
-    ])
-    expect(payloadOf(0).items).toEqual(catalogRows(record.items))
-    expect(methods(1)).toEqual(['update', 'eq', 'select', 'single'])
-    const payload = argsOf(1, 'update')?.[0] as Record<string, unknown>
-    expect(Object.keys(payload)).toEqual(['deleted_at'])
-    const sent = Date.parse(payload.deleted_at as string)
-    expect(sent).toBeGreaterThanOrEqual(before)
-    expect(sent).toBeLessThanOrEqual(after)
-    expect(argsOf(1, 'eq')).toEqual(['id', MEAL_ID])
-  })
-
-  it('if creating fails, its error is thrown and nothing is deleted', async () => {
-    const error = { message: 'x', code: '23514' }
-    fake.state.results = [{ data: null, error }]
-    await expect(
-      saveMeal({ record, replaces: MEAL_ID, clientKey: CLIENT_KEY }),
-    ).rejects.toBe(error)
-    expect(fake.state.chains.map((chain) => chain.table)).toEqual([
-      'rpc:create_meal',
-    ])
-  })
-
-  it('if creating rejects (the network), nothing is deleted', async () => {
-    const network = new Error('network')
-    fake.state.results = [network]
-    await expect(
-      saveMeal({ record, replaces: MEAL_ID, clientKey: CLIENT_KEY }),
-    ).rejects.toBe(network)
-    expect(fake.state.chains).toHaveLength(1)
-  })
-
-  it.each([
-    [
-      'no row updated (gone, or another user\x27s)',
-      { data: null, error: { message: 'x', code: 'PGRST116' } },
-    ],
-    ['a Supabase error', { data: null, error: { message: 'x', code: '500' } }],
-    ['the network', new Error('network')],
-  ])(
-    'if deleting the corrected meal fails (%s), the new meal stays saved',
-    async (_, deleteResult) => {
-      fake.state.results = [{ data: NEW_ID, error: null }, deleteResult]
-      await expect(
-        saveMeal({ record, replaces: MEAL_ID, clientKey: CLIENT_KEY }),
-      ).resolves.toEqual({
-        id: NEW_ID,
-        replacedDeleted: false,
-      })
-      expect(fake.state.chains).toHaveLength(2)
-    },
-  )
-
-  it('sends the key of the meal in progress, in a new meal and in a correction', async () => {
-    fake.state.results = [
-      { data: NEW_ID, error: null },
-      { data: NEW_ID, error: null },
-      { data: { id: MEAL_ID }, error: null },
-    ]
-    await saveMeal({ record, replaces: null, clientKey: CLIENT_KEY })
-    await saveMeal({ record, replaces: MEAL_ID, clientKey: CLIENT_KEY })
-    expect(payloadOf(0).meal.client_key).toBe(CLIENT_KEY)
-    expect(payloadOf(1).meal.client_key).toBe(CLIENT_KEY)
-  })
-
-  it('a retry of a correction (same key) ends well: create_meal gives the meal already created and the corrected one, already deleted, is deleted again', async () => {
-    // The first attempt saved both, but its answer was lost. The retry gets
-    // the same id, and deleting the corrected one is not filtered by
-    // deleted_at, so the row comes back.
-    fake.state.results = [
-      { data: NEW_ID, error: null },
-      { data: { id: MEAL_ID }, error: null },
-    ]
-    await expect(
-      saveMeal({ record, replaces: MEAL_ID, clientKey: CLIENT_KEY }),
-    ).resolves.toEqual({ id: NEW_ID, replacedDeleted: true })
-    expect(fake.state.chains[1]?.calls.map((c) => c.method)).not.toContain('is')
-  })
-})
-
-describe('createMeal: the key of the meal', () => {
-  it('goes in meal.client_key, as given, without touching the record', async () => {
-    fake.state.results = [{ data: MEAL_ID, error: null }]
-    const before = structuredClone(record)
-    await createMeal(record, CLIENT_KEY)
-    expect(payloadOf(0).meal).toEqual({
-      ...record.meal,
-      kind: 'counted',
-      client_key: CLIENT_KEY,
-    })
-    expect(record).toEqual(before)
-  })
-})
-
-describe('createMeal: records of another kind', () => {
-  const insulin: InsulinRecord = {
-    kind: 'insulin_only',
-    eaten_at: '2026-11-14T16:05:00.000Z',
-    applied_dose_units: 2,
-    insulin_type: 'basal',
-  }
-
-  it('a counted meal is sent with kind counted', async () => {
-    fake.state.results = [{ data: MEAL_ID, error: null }]
-    await createMeal(record, CLIENT_KEY)
-    expect(payloadOf(0).meal.kind).toBe('counted')
-  })
-
-  it('insulin only: the exact payload, without calculation values nor items', async () => {
-    fake.state.results = [{ data: MEAL_ID, error: null }]
-    await expect(createMeal(insulin, CLIENT_KEY)).resolves.toBe(MEAL_ID)
-    // Only the call to create_meal: no copy of the table is looked for.
-    expect(fake.state.chains.map((chain) => chain.table)).toEqual([
-      'rpc:create_meal',
-    ])
-    expect(payloadOf(0)).toEqual({
-      meal: {
-        kind: 'insulin_only',
-        eaten_at: '2026-11-14T16:05:00.000Z',
-        applied_dose_units: 2,
-        insulin_type: 'basal',
-        client_key: CLIENT_KEY,
-      },
-      items: [],
-    })
-  })
-
-  it('eaten without counting: notes and a missing dose travel as null', async () => {
-    fake.state.results = [{ data: MEAL_ID, error: null }]
-    const uncounted: UncountedMealRecord = {
-      kind: 'unknown_carbs',
-      eaten_at: '2026-11-14T16:05:00.000Z',
-      applied_dose_units: null,
-      notes: null,
-    }
-    await createMeal(uncounted, CLIENT_KEY)
-    const payload = payloadOf(0)
-    expect(JSON.parse(JSON.stringify(payload))).toEqual({
-      meal: {
-        kind: 'unknown_carbs',
-        eaten_at: '2026-11-14T16:05:00.000Z',
-        applied_dose_units: null,
-        notes: null,
-        client_key: CLIENT_KEY,
-      },
-      items: [],
-    })
-  })
-
-  it('eaten without counting: the description and the dose, as given', async () => {
-    fake.state.results = [{ data: MEAL_ID, error: null }]
-    await createMeal(
-      {
-        kind: 'unknown_carbs',
-        eaten_at: '2026-11-14T16:05:00.000Z',
-        applied_dose_units: 3.5,
-        notes: 'Empanadas de prueba',
-      },
-      CLIENT_KEY,
-    )
-    expect(payloadOf(0).meal).toMatchObject({
-      applied_dose_units: 3.5,
-      notes: 'Empanadas de prueba',
-    })
-  })
-
-  it('saveMeal with an insulin record that corrects another: creates, then deletes', async () => {
-    const NEW_ID = '00000000-0000-4000-8000-0000000000bb'
-    fake.state.results = [
-      { data: NEW_ID, error: null },
-      { data: { id: MEAL_ID }, error: null },
-    ]
-    await expect(
-      saveMeal({ record: insulin, replaces: MEAL_ID, clientKey: CLIENT_KEY }),
-    ).resolves.toEqual({ id: NEW_ID, replacedDeleted: true })
-    expect(fake.state.chains.map((chain) => chain.table)).toEqual([
-      'rpc:create_meal',
-      'meals',
-    ])
-    expect(payloadOf(0).meal.kind).toBe('insulin_only')
-    expect(argsOf(1, 'eq')).toEqual(['id', MEAL_ID])
   })
 })
 
@@ -1808,5 +1457,213 @@ describe('the reads of the chart of a meal', () => {
       expect(argsOf(0, 'lte')).toEqual(['eaten_at', END])
       expect(argsOf(0, 'order')).toEqual(['eaten_at', { ascending: true }])
     })
+  })
+})
+
+describe('saveEntry', () => {
+  const EATEN_AT = '2026-11-14T16:05:00.123Z'
+  const IDS = [
+    '00000000-0000-4000-8000-0000000000b1',
+    '00000000-0000-4000-8000-0000000000b2',
+    '00000000-0000-4000-8000-0000000000b3',
+  ]
+  const COPY_ID = '00000000-0000-4000-8000-0000000000c1'
+  const copy: NewTableFood = {
+    name: 'Banana',
+    brand: null,
+    source: 'reference',
+    state: 'as_eaten',
+    carbs_per_100g: 20.229999999999997,
+    reference_db: 'usda_fdc',
+    reference_code: '900001',
+    reference_description: 'Invented banana, raw',
+  }
+  const [rice, banana] = record.items as [NewMealItem, NewMealItem]
+  const { eaten_at: _eatenAt, applied_dose_units: _dose, ...calc } = record.meal
+  const counted = {
+    meal: calc,
+    items: [
+      rice,
+      { ...banana, food: { copy } },
+      { ...banana, position: 2, food: { copy } },
+    ],
+  }
+  const entry: EntryToSave = {
+    records: [
+      counted,
+      { kind: 'insulin_only', applied_dose_units: 7, insulin_type: 'rapid' },
+      { kind: 'insulin_only', applied_dose_units: 18, insulin_type: 'basal' },
+    ],
+    eatenAt: EATEN_AT,
+    replaces: null,
+    clientKey: CLIENT_KEY,
+  }
+
+  function entryPayloadOf(index: number): CreateEntryPayload {
+    const args = argsOf(index, 'rpc')?.[1] as { payload: CreateEntryPayload }
+    return args.payload
+  }
+
+  it('one call with the records in order, eaten_at and client_key on top, one copy per code', async () => {
+    fake.state.results = [
+      { data: { id: COPY_ID }, error: null },
+      { data: IDS, error: null },
+    ]
+    await expect(saveEntry(entry)).resolves.toEqual({
+      ids: IDS,
+      replacedDeleted: null,
+    })
+    expect(fake.state.chains.map((chain) => chain.table)).toEqual([
+      'foods',
+      'rpc:create_entry',
+    ])
+    expect(entryPayloadOf(1)).toEqual({
+      eaten_at: EATEN_AT,
+      client_key: CLIENT_KEY,
+      records: [
+        {
+          meal: { ...calc, kind: 'counted' },
+          items: [
+            { ...catalogRows([rice])[0] },
+            { ...catalogRows([{ ...banana, food: { id: COPY_ID } }])[0] },
+            {
+              ...catalogRows([
+                { ...banana, position: 2, food: { id: COPY_ID } },
+              ])[0],
+            },
+          ],
+        },
+        {
+          meal: {
+            kind: 'insulin_only',
+            applied_dose_units: 7,
+            insulin_type: 'rapid',
+          },
+          items: [],
+        },
+        {
+          meal: {
+            kind: 'insulin_only',
+            applied_dose_units: 18,
+            insulin_type: 'basal',
+          },
+          items: [],
+        },
+      ],
+    })
+    // No record carries a dose for the meal, eaten_at nor client_key.
+    for (const { meal } of entryPayloadOf(1).records) {
+      expect(meal).not.toHaveProperty('eaten_at')
+      expect(meal).not.toHaveProperty('client_key')
+    }
+    expect(entryPayloadOf(1).records[0]?.meal).not.toHaveProperty(
+      'applied_dose_units',
+    )
+  })
+
+  it('only a meal not counted: no lookups, an empty list of items', async () => {
+    fake.state.results = [{ data: [IDS[0]], error: null }]
+    await saveEntry({
+      ...entry,
+      records: [{ kind: 'unknown_carbs', notes: 'Empanadas' }],
+    })
+    expect(fake.state.chains.map((chain) => chain.table)).toEqual([
+      'rpc:create_entry',
+    ])
+    expect(entryPayloadOf(0).records).toEqual([
+      { meal: { kind: 'unknown_carbs', notes: 'Empanadas' }, items: [] },
+    ])
+  })
+
+  it('a correction deletes the corrected record only after creating', async () => {
+    fake.state.results = [
+      { data: { id: COPY_ID }, error: null },
+      { data: IDS, error: null },
+      { data: { id: MEAL_ID }, error: null },
+    ]
+    await expect(saveEntry({ ...entry, replaces: MEAL_ID })).resolves.toEqual({
+      ids: IDS,
+      replacedDeleted: true,
+    })
+    expect(fake.state.chains.map((chain) => chain.table)).toEqual([
+      'foods',
+      'rpc:create_entry',
+      'meals',
+    ])
+    expect(methods(2)).toEqual(['update', 'eq', 'select', 'single'])
+    expect(argsOf(2, 'eq')).toEqual(['id', MEAL_ID])
+  })
+
+  it('if creating fails, its error is thrown and nothing is deleted', async () => {
+    const error = { message: 'x', code: 'P0001' }
+    fake.state.results = [
+      { data: { id: COPY_ID }, error: null },
+      { data: null, error },
+    ]
+    await expect(saveEntry({ ...entry, replaces: MEAL_ID })).rejects.toBe(error)
+    expect(fake.state.chains.map((chain) => chain.table)).toEqual([
+      'foods',
+      'rpc:create_entry',
+    ])
+  })
+
+  it('if deleting the corrected one fails, the entry stays saved', async () => {
+    fake.state.results = [
+      { data: { id: COPY_ID }, error: null },
+      { data: IDS, error: null },
+      { data: null, error: { message: 'x', code: 'PGRST116' } },
+    ]
+    await expect(saveEntry({ ...entry, replaces: MEAL_ID })).resolves.toEqual({
+      ids: IDS,
+      replacedDeleted: false,
+    })
+  })
+
+  it('an answer that is not one id per record throws', async () => {
+    fake.state.results = [{ data: [IDS[0], 'x'], error: null }]
+    await expect(
+      saveEntry({ ...entry, records: entry.records.slice(1) }),
+    ).rejects.toThrow()
+    fake.state.results = [{ data: [IDS[0]], error: null }]
+    await expect(
+      saveEntry({ ...entry, records: entry.records.slice(1) }),
+    ).rejects.toThrow()
+  })
+})
+
+describe('fetchEntryInsulins', () => {
+  const EATEN_AT = '2026-11-14T16:05:00.123+00:00'
+
+  it('the insulins alone with exactly that eaten_at, not deleted, but the meal', async () => {
+    const rows = [
+      {
+        id: '00000000-0000-4000-8000-0000000000b2',
+        insulin_type: 'rapid',
+        applied_dose_units: 7,
+      },
+    ]
+    fake.state.results = [{ data: rows, error: null }]
+    await expect(fetchEntryInsulins(MEAL_ID, EATEN_AT)).resolves.toEqual(rows)
+    expect(fake.state.chains[0]?.table).toBe('meals')
+    expect(argsOf(0, 'select')).toEqual([
+      'id, insulin_type, applied_dose_units',
+    ])
+    expect(callsOf(0, 'eq')).toEqual([
+      ['kind', 'insulin_only'],
+      ['eaten_at', EATEN_AT],
+    ])
+    expect(argsOf(0, 'is')).toEqual(['deleted_at', null])
+    expect(argsOf(0, 'neq')).toEqual(['id', MEAL_ID])
+    expect(argsOf(0, 'order')).toEqual(['insulin_type', { ascending: false }])
+  })
+
+  it('a row with a dose of 0 or an unknown type throws', async () => {
+    fake.state.results = [
+      {
+        data: [{ id: 'a', insulin_type: 'rapid', applied_dose_units: 0 }],
+        error: null,
+      },
+    ]
+    await expect(fetchEntryInsulins(MEAL_ID, EATEN_AT)).rejects.toThrow()
   })
 })

@@ -149,8 +149,8 @@ src/
   lib/               # supabase.ts, database.types.ts, queryClient.ts, errors.ts,
                      # y lo que comparten varios features: foods.ts, settings.ts, search.ts,
                      # foodText.ts (textos de un alimento sin Supabase, para que los tests no lo carguen),
-                     # mealDraftStorage.ts (la comida en curso en sessionStorage; la borra también el cierre de sesión)
-                     # mealHandoff.ts (el alimento que vuelve de la foto o del alta manual a Comida, por el estado de navegación)
+                     # mealDraftStorage.ts (lo que se está anotando en la hoja "Anotar", en sessionStorage; la borra también el cierre de sesión)
+                     # mealHandoff.ts (el alimento que vuelve de la foto o del alta manual a la hoja "Anotar", por el estado de navegación)
                      # y appTabs.ts (qué pestaña de la barra queda marcada en cada pantalla)
   components/        # UI reutilizable, sin lógica de negocio
   features/

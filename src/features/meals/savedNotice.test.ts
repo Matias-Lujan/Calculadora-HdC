@@ -1,274 +1,19 @@
 import { describe, expect, it } from 'vitest'
+import { CALC_VERSION } from '../../domain/dose/index.ts'
 import {
-  deleteOfReplacedFailed,
-  otherSavedText,
+  entryDeleteOfReplacedFailed,
+  entryNoticePartText,
+  entrySavedNoticeFromState,
+  entrySavedNoticeOf,
+  entrySavedNoticeState,
+  entrySavedTitle,
   savedElsewhereText,
-  savedNoticeOf,
-  savedNoticeFromState,
-  savedNoticeState,
-  type SavedNotice,
 } from './savedNotice.ts'
 
 // Invented data.
 
-const notice: SavedNotice = {
-  kind: 'counted',
-  id: '00000000-0000-4000-8000-000000000001',
-  // Monday 16/11/2026, 13:05 in Buenos Aires.
-  eatenAt: '2026-11-16T16:05:00.000Z',
-  totalCarbsG: 128.25,
-  appliedDoseUnits: 8.55,
-  replaced: null,
-  replacedDeleted: null,
-}
-
-describe('the notice in the navigation state (UX-59)', () => {
-  it('is read back as it was, also after a reload', () => {
-    const state = JSON.parse(
-      JSON.stringify(savedNoticeState(notice)),
-    ) as unknown
-    expect(savedNoticeFromState(state)).toEqual(notice)
-    const corrected = {
-      ...notice,
-      replaced: '00000000-0000-4000-8000-000000000002',
-      replacedDeleted: false,
-    }
-    expect(savedNoticeFromState(savedNoticeState(corrected))).toEqual(corrected)
-  })
-
-  it('a notice of before the other kinds is of a counted meal', () => {
-    const { kind: _, ...old } = notice
-    expect(savedNoticeFromState({ savedMeal: old })).toEqual(notice)
-  })
-
-  it('reads back the other kinds (M17)', () => {
-    const others: SavedNotice[] = [
-      {
-        kind: 'insulin_only',
-        id: 'a',
-        eatenAt: notice.eatenAt,
-        appliedDoseUnits: 4,
-        insulinType: 'basal',
-      },
-      {
-        kind: 'unknown_carbs',
-        id: 'b',
-        eatenAt: notice.eatenAt,
-        appliedDoseUnits: null,
-      },
-      {
-        kind: 'unknown_carbs',
-        id: 'c',
-        eatenAt: notice.eatenAt,
-        appliedDoseUnits: 0,
-      },
-    ]
-    for (const other of others) {
-      const state = JSON.parse(
-        JSON.stringify(savedNoticeState(other)),
-      ) as unknown
-      expect(savedNoticeFromState(state)).toEqual(other)
-    }
-    expect(
-      savedNoticeFromState({
-        savedMeal: {
-          kind: 'insulin_only',
-          id: 'a',
-          eatenAt: notice.eatenAt,
-          appliedDoseUnits: 0,
-        },
-      }),
-    ).toBeNull()
-    expect(
-      savedNoticeFromState({
-        savedMeal: {
-          kind: 'other',
-          id: 'a',
-          eatenAt: notice.eatenAt,
-          appliedDoseUnits: 1,
-        },
-      }),
-    ).toBeNull()
-  })
-
-  it('anything else is not one', () => {
-    for (const state of [
-      null,
-      undefined,
-      { fromHistory: true },
-      { savedMeal: null },
-      { savedMeal: { ...notice, eatenAt: 'hoy' } },
-      { savedMeal: { ...notice, totalCarbsG: -1 } },
-      { savedMeal: { ...notice, appliedDoseUnits: '8,55' } },
-      { savedMeal: { ...notice, replacedDeleted: undefined } },
-    ]) {
-      expect(savedNoticeFromState(state)).toBeNull()
-    }
-  })
-})
-
-describe('savedNoticeOf', () => {
-  const result = { id: 'saved', replacedDeleted: null }
-
-  it('a counted meal: its total, its dose and what it corrected', () => {
-    expect(
-      savedNoticeOf(
-        {
-          record: {
-            meal: {
-              eaten_at: notice.eatenAt,
-              carb_ratio_g_per_unit: 10,
-              total_carbs_g: 128.25,
-              calculated_dose_units: 12.825,
-              applied_dose_units: 8.55,
-              calc_version: 'test',
-            },
-            items: [],
-          },
-          replaces: 'old',
-          clientKey: 'k',
-        },
-        { id: 'saved', replacedDeleted: true },
-      ),
-    ).toEqual({
-      ...notice,
-      id: 'saved',
-      replaced: 'old',
-      replacedDeleted: true,
-    })
-  })
-
-  it('insulin alone and a meal not counted: the dose and the time', () => {
-    expect(
-      savedNoticeOf(
-        {
-          record: {
-            kind: 'insulin_only',
-            eaten_at: notice.eatenAt,
-            applied_dose_units: 4,
-            insulin_type: 'basal',
-          },
-          replaces: null,
-          clientKey: 'k',
-        },
-        result,
-      ),
-    ).toEqual({
-      kind: 'insulin_only',
-      id: 'saved',
-      eatenAt: notice.eatenAt,
-      appliedDoseUnits: 4,
-      insulinType: 'basal',
-    })
-    expect(
-      savedNoticeOf(
-        {
-          record: {
-            kind: 'unknown_carbs',
-            eaten_at: notice.eatenAt,
-            applied_dose_units: null,
-            notes: 'Empanadas de prueba',
-          },
-          replaces: null,
-          clientKey: 'k',
-        },
-        result,
-      ),
-    ).toEqual({
-      kind: 'unknown_carbs',
-      id: 'saved',
-      eatenAt: notice.eatenAt,
-      appliedDoseUnits: null,
-    })
-  })
-})
-
-describe('otherSavedText', () => {
-  const base = { id: 'a', eatenAt: notice.eatenAt }
-
-  it('insulin alone: the units, without trailing zeros', () => {
-    expect(
-      otherSavedText({
-        ...base,
-        kind: 'insulin_only',
-        appliedDoseUnits: 4,
-        insulinType: 'rapid',
-      }),
-    ).toBe('Guardado · Insulina rápida · 4\u00a0unidades')
-    expect(
-      otherSavedText({
-        ...base,
-        kind: 'insulin_only',
-        appliedDoseUnits: 1,
-        insulinType: 'rapid',
-      }),
-    ).toBe('Guardado · Insulina rápida · 1\u00a0unidad')
-    expect(
-      otherSavedText({
-        ...base,
-        kind: 'insulin_only',
-        appliedDoseUnits: 2.5,
-        insulinType: 'rapid',
-      }),
-    ).toBe('Guardado · Insulina rápida · 2,5\u00a0unidades')
-  })
-
-  it('basal insulin alone (M18)', () => {
-    expect(
-      otherSavedText({
-        ...base,
-        kind: 'insulin_only',
-        appliedDoseUnits: 20,
-        insulinType: 'basal',
-      }),
-    ).toBe('Guardado · Insulina lenta · 20 unidades')
-  })
-
-  it('a notice of insulin alone from before M18 reads back as rapid', () => {
-    const old = {
-      kind: 'insulin_only',
-      id: 'a',
-      eatenAt: notice.eatenAt,
-      appliedDoseUnits: 4,
-    }
-    expect(savedNoticeFromState({ savedMeal: old })).toEqual({
-      ...old,
-      insulinType: 'rapid',
-    })
-    expect(
-      savedNoticeFromState({ savedMeal: { ...old, insulinType: 'other' } }),
-    ).toBeNull()
-  })
-
-  it('a meal not counted, with or without a dose (0 is a dose)', () => {
-    expect(
-      otherSavedText({
-        ...base,
-        kind: 'unknown_carbs',
-        appliedDoseUnits: null,
-      }),
-    ).toBe('Guardado · Comida sin conteo')
-    expect(
-      otherSavedText({ ...base, kind: 'unknown_carbs', appliedDoseUnits: 4 }),
-    ).toBe('Guardado · Comida sin conteo · 4\u00a0unidades')
-    expect(
-      otherSavedText({ ...base, kind: 'unknown_carbs', appliedDoseUnits: 0 }),
-    ).toBe('Guardado · Comida sin conteo · 0\u00a0unidades')
-  })
-})
-
-describe('deleteOfReplacedFailed', () => {
-  it('only a correction whose corrected meal was not deleted', () => {
-    expect(deleteOfReplacedFailed(notice)).toBe(false)
-    const correction = { ...notice, replaced: 'x' }
-    expect(
-      deleteOfReplacedFailed({ ...correction, replacedDeleted: true }),
-    ).toBe(false)
-    expect(
-      deleteOfReplacedFailed({ ...correction, replacedDeleted: false }),
-    ).toBe(true)
-  })
-})
+// Monday 16/11/2026, 13:05 in Buenos Aires.
+const notice = { eatenAt: '2026-11-16T16:05:00.000Z' }
 
 describe('savedElsewhereText', () => {
   it('a meal of today is in "Comidas de hoy": nothing', () => {
@@ -289,5 +34,110 @@ describe('savedElsewhereText', () => {
         now,
       ),
     ).toBe('Está en el historial, el viernes 20/11.')
+  })
+})
+
+describe('the notice of "Anotar" (M18)', () => {
+  const ids = [
+    '00000000-0000-4000-8000-000000000011',
+    '00000000-0000-4000-8000-000000000012',
+    '00000000-0000-4000-8000-000000000013',
+  ]
+  const saved = {
+    records: [
+      {
+        meal: {
+          carb_ratio_g_per_unit: 15,
+          total_carbs_g: 104,
+          calculated_dose_units: 6.9333,
+          calc_version: CALC_VERSION,
+        },
+        items: [],
+      },
+      {
+        kind: 'insulin_only' as const,
+        applied_dose_units: 7,
+        insulin_type: 'rapid' as const,
+      },
+      {
+        kind: 'insulin_only' as const,
+        applied_dose_units: 18,
+        insulin_type: 'basal' as const,
+      },
+    ],
+    // Monday 16/11/2026, 13:05 in Buenos Aires.
+    eatenAt: '2026-11-16T16:05:00.123Z',
+    replaces: null,
+    clientKey: '00000000-0000-4000-8000-0000000000aa',
+  }
+
+  it('says each part in order: the meal, the rapid and the basal', () => {
+    const notice = entrySavedNoticeOf(saved, { ids, replacedDeleted: null })
+    expect(entrySavedTitle(notice)).toBe('Guardado')
+    expect(notice.ids).toEqual(ids)
+    expect(notice.parts.map(entryNoticePartText)).toEqual([
+      { before: '104,0 g de HC', strong: '', after: '' },
+      { before: 'Insulina rápida ', strong: '7', after: '\u00a0unidades' },
+      { before: 'Insulina lenta ', strong: '18', after: '\u00a0unidades' },
+    ])
+    expect(entryDeleteOfReplacedFailed(notice)).toBe(false)
+  })
+
+  it('a meal not counted, and one unit', () => {
+    const notice = entrySavedNoticeOf(
+      {
+        ...saved,
+        records: [
+          { kind: 'unknown_carbs', notes: null },
+          {
+            kind: 'insulin_only',
+            applied_dose_units: 1,
+            insulin_type: 'rapid',
+          },
+        ],
+      },
+      { ids: ids.slice(0, 2), replacedDeleted: null },
+    )
+    expect(notice.parts.map(entryNoticePartText)).toEqual([
+      { before: 'Comida sin conteo', strong: '', after: '' },
+      { before: 'Insulina rápida ', strong: '1', after: '\u00a0unidad' },
+    ])
+  })
+
+  it('a correction says "Corregido", and warns if the old one stayed', () => {
+    const replaces = '00000000-0000-4000-8000-0000000000bb'
+    const notice = entrySavedNoticeOf(
+      { ...saved, replaces },
+      { ids, replacedDeleted: false },
+    )
+    expect(entrySavedTitle(notice)).toBe('Corregido')
+    expect(notice.replaced).toBe(replaces)
+    expect(entryDeleteOfReplacedFailed(notice)).toBe(true)
+    expect(
+      entryDeleteOfReplacedFailed({ ...notice, replacedDeleted: true }),
+    ).toBe(false)
+  })
+
+  it('travels in the navigation state, also after a reload', () => {
+    const notice = entrySavedNoticeOf(saved, { ids, replacedDeleted: null })
+    const state = JSON.parse(
+      JSON.stringify(entrySavedNoticeState(notice)),
+    ) as unknown
+    expect(entrySavedNoticeFromState(state)).toEqual(notice)
+    expect(entrySavedNoticeFromState(null)).toBeNull()
+    expect(entrySavedNoticeFromState({ savedMeal: notice })).toBeNull()
+    expect(
+      entrySavedNoticeFromState({ savedEntry: { ...notice, parts: [] } }),
+    ).toBeNull()
+  })
+
+  it('says where it is when it is not of today', () => {
+    const notice = entrySavedNoticeOf(saved, { ids, replacedDeleted: null })
+    expect(
+      savedElsewhereText(notice, new Date('2026-11-16T20:00:00Z')),
+    ).toBeNull()
+    expect(savedElsewhereText(notice, new Date('2026-11-18T20:00:00Z'))).toBe(
+      'Está en el historial, el lunes 16/11.',
+    )
   })
 })

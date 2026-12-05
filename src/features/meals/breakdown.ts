@@ -3,13 +3,14 @@ import {
   foodUnitsWord,
   formatCarbs,
   formatDose,
-  formatDoseCompact,
   formatGrams,
   formatUserNumber,
+  unitsWord,
   withUnitsWord,
   type ItemSuccess,
   type MealItemInput,
 } from '../../domain/dose/index.ts'
+import type { EmphasizedMessage } from '../../lib/errors.ts'
 import type { Food } from '../../lib/foods.ts'
 import { cookedPer100gText } from '../../lib/foodText.ts'
 import type { SavedMealItem } from './types.ts'
@@ -27,29 +28,6 @@ import type { SavedMealItem } from './types.ts'
 /** The carbs of a valid item, in sight: "75,0 g de HC". */
 export function itemCarbsText(carbsG: number): string {
   return `${formatCarbs(carbsG)} g de HC`
-}
-
-/**
- * The first line of the notice after saving a meal, on Hoy (UX-23, UX-59):
- * "Guardado" or, for a correction, "Corregido" (impersonal, M17, UX-104).
- */
-export function savedMealTitle(corrected: boolean): string {
-  return corrected ? 'Corregido' : 'Guardado'
-}
-
-/**
- * The second line of that notice, in its two groups, each one kept on one
- * line: "128,3 g de HC" and "8,5 unidades" (after "te aplicaste"; the
- * applied dose without trailing zeros, as it is marked on the pen).
- */
-export function savedMealDetail(
-  totalCarbsG: number,
-  appliedDoseUnits: number,
-): { carbs: string; applied: string } {
-  return {
-    carbs: itemCarbsText(totalCarbsG),
-    applied: withUnitsWord(formatDoseCompact(appliedDoseUnits)),
-  }
 }
 
 /** The meal total, in sight: "HC total 128,2 g". */
@@ -76,22 +54,21 @@ export function ratioText(carbRatioGPerUnit: number): string {
 }
 
 /**
- * Under "Insulina" while it follows the calculated dose (M17): "Calculada
- * con 63,0 g de HC · 1 unidad cada 15 g", with the ratio exact.
+ * Under "Rápida" in the sheet, with a valid meal (M18, UX-125): "104,0 g
+ * de HC · la cuenta da **6,93** unidades", as a reference: the number is
+ * never written in the field.
  */
-export function calculatedFromText(
+export function countedDoseLine(
   totalCarbsG: number,
-  carbRatioGPerUnit: number,
-): string {
-  return `Calculada con ${itemCarbsText(totalCarbsG)} · 1 unidad cada ${formatUserNumber(carbRatioGPerUnit)} g`
-}
-
-/**
- * Under "Insulina" once the user changed it (M17): "Calculada: 4,2
- * unidades", the calculated dose as the field shows it.
- */
-export function calculatedDoseText(doseUnits: number): string {
-  return `Calculada: ${withUnitsWord(formatDoseCompact(doseUnits))}`
+  doseUnits: number,
+): EmphasizedMessage {
+  const dose = formatDose(doseUnits)
+  return {
+    before: `${itemCarbsText(totalCarbsG)} · la cuenta da `,
+    strong: dose,
+    // The space before the word does not break, as in withUnitsWord.
+    after: ` ${unitsWord(dose)}`,
+  }
 }
 
 /**

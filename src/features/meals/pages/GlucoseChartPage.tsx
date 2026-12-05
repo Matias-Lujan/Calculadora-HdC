@@ -1,4 +1,4 @@
-import { Syringe, Utensils } from 'lucide-react'
+import { Pencil } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { LoadingShapes } from '../../../components/LoadingShapes.tsx'
@@ -9,7 +9,6 @@ import { useFoods } from '../../../lib/foods.ts'
 import { hasMealDraft } from '../../../lib/mealDraftStorage.ts'
 import { rememberSheetOpener } from '../../../lib/mealSheetHistory.ts'
 import { useSettings } from '../../../lib/settings.ts'
-import { FOOD_SEARCH_INPUT_ID } from '../components/FoodSearchSheet.tsx'
 import { GlucoseChart } from '../components/GlucoseChart.tsx'
 import { LatestGlucose } from '../components/LatestGlucose.tsx'
 import { SavedMealNotice } from '../components/SavedMealNotice.tsx'
@@ -27,8 +26,6 @@ import {
   withLatest,
   type ChartPeriod,
 } from '../glucoseChart.ts'
-import { FOOD_SEARCH_STATE } from '../foodSearchState.ts'
-import { INSULIN_SHEET_STATE } from '../mealSheetState.ts'
 import {
   useGlucoseDay,
   useLatestGlucose,
@@ -36,14 +33,17 @@ import {
   useRecentMeals,
   useReferenceFoods,
 } from '../queries.ts'
-import { savedNoticeFromState, type SavedNotice } from '../savedNotice.ts'
+import {
+  entrySavedNoticeFromState,
+  type EntrySavedNotice,
+} from '../savedNotice.ts'
 import { useNow } from '../useNow.ts'
 
 /**
  * The glucose of the last hours (spec §6.10): Hoy (`/`), the first tab and
  * the screen the app opens on (#139), with Configuración on top and the
- * notice of a meal just saved; and `/glucose`. At the bottom of both, the
- * bar to note a meal or insulin, which opens the sheet over Hoy (M17).
+ * notice of a meal just saved; and `/glucose`. At the bottom of both,
+ * "Anotar", which opens the sheet over Hoy (M17, M18).
  * Only a reference: it never goes into the calculation (CLAUDE.md, rule
  * 7). On top, the current value (as on Hoy); then the period (6, 12 or 24
  * hours, or the day since 00:00, always starting at 24) and the chart: the
@@ -60,9 +60,9 @@ export function GlucoseChartPage() {
   const now = useNow()
   const location = useLocation()
   const navigate = useNavigate()
-  // What the sheet of the meal needs, loaded before it opens: "Buscar
-  // alimento" opens the search with the keyboard in the same tap, and the
-  // search is there only once they are (#44).
+  // What the sheet needs, loaded before it opens: its "Buscar alimento"
+  // opens the search with the keyboard in the same tap, and the search is
+  // there only once they are (#44).
   useFoods()
   useReferenceFoods()
   useSettings()
@@ -70,31 +70,18 @@ export function GlucoseChartPage() {
   // Read on every render: the sheet stores the meal while it is entered.
   const mealInProgress = hasMealDraft()
 
-  // "Comida": the sheet opens over Hoy with the search open and
-  // the focus in its field inside the tap (iOS opens the keyboard only that
-  // way, #44), so the route renders right away (flushSync). With a meal
-  // half entered, the sheet opens with it, without the search.
-  function openMeal() {
+  // "Anotar" (M18, UX-125): the sheet over Hoy, as it was left; opening it
+  // focuses nothing and opens no keyboard.
+  function openSheet() {
     rememberSheetOpener()
-    void navigate('/meal', {
-      flushSync: true,
-      state: mealInProgress ? null : FOOD_SEARCH_STATE,
-    })
-    if (!mealInProgress) document.getElementById(FOOD_SEARCH_INPUT_ID)?.focus()
-  }
-
-  // "Insulina": the sheet of insulin alone, without the keyboard: first
-  // "Rápida" or "Lenta", and choosing opens it (#154).
-  function openInsulin() {
-    rememberSheetOpener()
-    void navigate('/meal', { flushSync: true, state: INSULIN_SHEET_STATE })
+    void navigate('/meal')
   }
 
   // The notice of a meal just saved (UX-59), read once: the state that
   // carried it is taken out right away, so leaving and coming back, or a
   // reload, do not show it again.
-  const [saved, setSaved] = useState<SavedNotice | null>(() =>
-    savedNoticeFromState(location.state),
+  const [saved, setSaved] = useState<EntrySavedNotice | null>(() =>
+    entrySavedNoticeFromState(location.state),
   )
   // Read once: closing the notice must not take the state out again.
   const [hadNotice] = useState(saved !== null)
@@ -229,45 +216,29 @@ export function GlucoseChartPage() {
       )}
       {body}
       {/* The bar to note (M17): from edge to edge, on surface like the
-          panel of the chart, right over the tab bar. Two buttons of the same
-          size, "Comida" and "Insulina" (M18): two equal ways to note. */}
-      <div className="-mx-4 flex items-center gap-2 bg-surface px-4 py-3">
+          panel of the chart, right over the tab bar. One button, "Anotar"
+          (M18, UX-125), for a meal, insulin or both. */}
+      <div className="-mx-4 flex items-center bg-surface px-4 py-3">
         <button
           type="button"
           aria-haspopup="dialog"
           className={`${button.soft} min-w-0 flex-1`}
-          onClick={openMeal}
+          onClick={openSheet}
         >
-          {mealInProgress ? (
-            <>
-              {/* The fork and knife with a dot on its corner, like the badge
-                  of an iPhone app (UX-110). */}
-              <span className="relative shrink-0">
-                <Utensils aria-hidden="true" />
-                <span
-                  aria-hidden="true"
-                  className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full border-2 border-accent-soft bg-accent"
-                />
-              </span>
-              {/* Only the dot says it is not saved; VoiceOver hears it
-                  (#159). */}
-              Comida<span className="sr-only"> sin guardar</span>
-            </>
-          ) : (
-            <>
-              <Utensils aria-hidden="true" className="shrink-0" />
-              Comida
-            </>
-          )}
-        </button>
-        <button
-          type="button"
-          aria-haspopup="dialog"
-          className={`${button.soft} min-w-0 flex-1`}
-          onClick={openInsulin}
-        >
-          <Syringe aria-hidden="true" className="shrink-0" />
-          Insulina
+          {/* The pencil with a dot on its corner while something is half
+              entered, like the badge of an iPhone app (UX-110, #159). */}
+          <span className="relative shrink-0">
+            <Pencil aria-hidden="true" />
+            {mealInProgress && (
+              <span
+                aria-hidden="true"
+                className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full border-2 border-accent-soft bg-accent"
+              />
+            )}
+          </span>
+          {/* Only the dot says it is not saved; VoiceOver hears it. */}
+          Anotar
+          {mealInProgress && <span className="sr-only"> sin guardar</span>}
         </button>
       </div>
     </section>

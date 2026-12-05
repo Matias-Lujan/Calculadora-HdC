@@ -3,14 +3,14 @@ import { Notice } from '../../../../components/Notice.tsx'
 import { button } from '../../../../components/styles.ts'
 import { mealCopySkipMessage } from '../../../../lib/errors.ts'
 import { ofMealMoment } from '../../eatenAt.ts'
-import type { InitialMealForm } from '../../storedDraft.ts'
+import type { InitialEntryForm } from '../../storedDraft.ts'
 import { COPY_NOTICE_ID } from './formIds.ts'
 
 type Props = {
   /** The alert of the maximum dose is not set up yet. */
   doseAlertMissing: boolean
-  copyNotice: InitialMealForm['copyNotice']
-  notUsableFood: InitialMealForm['notUsableFood']
+  copyNotice: InitialEntryForm['copyNotice']
+  notUsableFood: InitialEntryForm['notUsableFood']
   now: Date
 }
 

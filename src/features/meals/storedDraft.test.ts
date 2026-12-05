@@ -4,14 +4,17 @@ import { addToMealState, foodToAddToMeal } from '../../lib/mealHandoff.ts'
 import type { MealCopyRequest } from './mealCopy.ts'
 import {
   copiedMealForm,
-  initialMealForm,
-  mealChanged,
+  emptyEntryDraft,
+  entryChanged,
+  initialEntryForm,
   newClientKey,
   nextItemKey,
-  parseStoredMealDraft,
-  type StoredMealDraft,
+  parseStoredEntryDraft,
+  type StoredEntryDraft,
 } from './storedDraft.ts'
 import { tableFoodAsMealFood } from './tableFoods.ts'
+
+type CountedRequest = Extract<MealCopyRequest, { kind: 'counted' }>
 
 vi.mock('../../lib/supabase.ts', () => ({ supabase: {} }))
 
@@ -69,118 +72,23 @@ const tableApple = tableFoodAsMealFood({
   carbs_per_100g: 11.4,
 })
 
-const draft: StoredMealDraft = {
+const draft: StoredEntryDraft = {
   items: [
     { key: 0, food: alfajor, quantityMode: 'units', quantityText: '0,5' },
     { key: 3, food: rice, quantityMode: 'grams', quantityText: '250' },
     { key: 4, food: tableApple, quantityMode: 'grams', quantityText: '1,' },
   ],
-  appliedDoseText: '8',
-  eatenAtText: '2026-11-16T13:30',
   correcting: null,
   clientKey: '00000000-0000-4000-8000-0000000000dd',
   uncounted: null,
+  rapidText: '8',
+  basalText: '',
 }
 
 /** What sessionStorage gives back: the draft as JSON, parsed. */
 function roundTrip(value: unknown): unknown {
   return JSON.parse(JSON.stringify(value))
 }
-
-describe('parseStoredMealDraft', () => {
-  it('reads back a stored draft as it was', () => {
-    expect(parseStoredMealDraft(roundTrip(draft))).toEqual(draft)
-  })
-
-  it('keeps the applied dose following the calculated one and "Ahora"', () => {
-    const following = { ...draft, appliedDoseText: null, eatenAtText: null }
-    expect(parseStoredMealDraft(roundTrip(following))).toEqual(following)
-  })
-
-  it('keeps the quantity as typed, even empty or incomplete', () => {
-    const typed = {
-      ...draft,
-      items: [{ ...draft.items[1], quantityText: '' }],
-    }
-    expect(parseStoredMealDraft(roundTrip(typed))).toEqual(typed)
-  })
-
-  it('gives null without a draft or with something that is not one', () => {
-    expect(parseStoredMealDraft(null)).toBeNull()
-    expect(parseStoredMealDraft('meal')).toBeNull()
-    expect(parseStoredMealDraft({})).toBeNull()
-    expect(parseStoredMealDraft([])).toBeNull()
-  })
-
-  it('gives null without items', () => {
-    expect(parseStoredMealDraft({ ...draft, items: [] })).toBeNull()
-  })
-
-  it('gives null if a field is missing or of another type', () => {
-    const [first] = draft.items
-    const withItem = (item: unknown) => ({ ...draft, items: [item] })
-    expect(parseStoredMealDraft({ items: draft.items })).toBeNull()
-    expect(parseStoredMealDraft({ ...draft, appliedDoseText: 8 })).toBeNull()
-    expect(parseStoredMealDraft(withItem({ ...first, key: '0' }))).toBeNull()
-    expect(parseStoredMealDraft(withItem({ ...first, key: -1 }))).toBeNull()
-    expect(parseStoredMealDraft(withItem({ ...first, key: 0.5 }))).toBeNull()
-    expect(
-      parseStoredMealDraft(withItem({ ...first, quantityText: 0.5 })),
-    ).toBeNull()
-    expect(
-      parseStoredMealDraft(withItem({ ...first, quantityMode: 'cups' })),
-    ).toBeNull()
-    expect(
-      parseStoredMealDraft(
-        withItem({ ...first, food: { ...alfajor, carbs_per_100g: '58' } }),
-      ),
-    ).toBeNull()
-    expect(
-      parseStoredMealDraft(
-        withItem({ ...first, food: { ...alfajor, state: 'cooked' } }),
-      ),
-    ).toBeNull()
-  })
-
-  it('gives null if two items share a key', () => {
-    const [first, second] = draft.items
-    expect(
-      parseStoredMealDraft({
-        ...draft,
-        items: [first, { ...second, key: first?.key }],
-      }),
-    ).toBeNull()
-  })
-
-  it('gives null for units where the form does not offer them', () => {
-    const units = { quantityMode: 'units', quantityText: '1' }
-    expect(
-      parseStoredMealDraft({
-        ...draft,
-        items: [{ key: 0, food: banana, ...units }],
-      }),
-    ).toBeNull()
-    expect(
-      parseStoredMealDraft({
-        ...draft,
-        items: [
-          { key: 0, food: { ...alfajor, state: 'raw_cooked' }, ...units },
-        ],
-      }),
-    ).toBeNull()
-  })
-
-  it('gives null for a food without id that is not from the table', () => {
-    const item = { key: 0, quantityMode: 'grams', quantityText: '100' }
-    const notCopied = (food: unknown) =>
-      parseStoredMealDraft({ ...draft, items: [{ ...item, food }] })
-    expect(notCopied({ ...banana, id: null })).toBeNull()
-    expect(notCopied({ ...tableApple, reference_code: null })).toBeNull()
-    expect(notCopied({ ...tableApple, reference_db: 'argenfoods' })).toBeNull()
-    expect(notCopied({ ...tableApple, state: 'raw_cooked' })).toBeNull()
-    expect(notCopied(tableApple)).not.toBeNull()
-  })
-})
 
 describe('nextItemKey', () => {
   it('is one more than the biggest key, or 0 without items', () => {
@@ -189,15 +97,15 @@ describe('nextItemKey', () => {
   })
 })
 
-describe('initialMealForm', () => {
+describe('initialEntryForm', () => {
   it('starts empty without a draft', () => {
-    expect(initialMealForm(null, null)).toEqual({
+    expect(initialEntryForm(null, null)).toEqual({
       items: [],
-      appliedDoseText: null,
-      eatenAtText: null,
       correcting: null,
       clientKey: expect.stringMatching(UUID) as string,
       uncounted: null,
+      rapidText: '',
+      basalText: '',
       nextKey: 0,
       focusKey: null,
       notUsableFood: null,
@@ -206,7 +114,7 @@ describe('initialMealForm', () => {
   })
 
   it('restores the stored draft as it was', () => {
-    expect(initialMealForm(draft, null)).toEqual({
+    expect(initialEntryForm(draft, null)).toEqual({
       ...draft,
       nextKey: 5,
       focusKey: null,
@@ -216,7 +124,7 @@ describe('initialMealForm', () => {
   })
 
   it('adds the food from the photo at the end, with the focus on it', () => {
-    const form = initialMealForm(draft, alfajor)
+    const form = initialEntryForm(draft, alfajor)
     expect(form.items.slice(0, 3)).toEqual(draft.items)
     expect(form.items[3]).toEqual({
       key: 5,
@@ -226,13 +134,12 @@ describe('initialMealForm', () => {
     })
     expect(form.focusKey).toBe(5)
     expect(form.nextKey).toBe(6)
-    expect(form.appliedDoseText).toBe('8')
-    expect(form.eatenAtText).toBe('2026-11-16T13:30')
+    expect(form.rapidText).toBe('8')
     expect(form.notUsableFood).toBeNull()
   })
 
   it('adds the food from the photo to an empty meal', () => {
-    const form = initialMealForm(null, banana)
+    const form = initialEntryForm(null, banana)
     expect(form.items).toEqual([
       { key: 0, food: banana, quantityMode: 'grams', quantityText: '' },
     ])
@@ -241,7 +148,7 @@ describe('initialMealForm', () => {
   })
 
   it('adds a food already in the meal as a second item', () => {
-    const form = initialMealForm(draft, rice)
+    const form = initialEntryForm(draft, rice)
     expect(form.items.filter((item) => item.food.id === rice.id)).toHaveLength(
       2,
     )
@@ -249,7 +156,7 @@ describe('initialMealForm', () => {
 
   it('does not add a cooked food without how much it yields', () => {
     const noFactor = { ...rice, cooking_factor: null }
-    expect(initialMealForm(draft, noFactor)).toEqual({
+    expect(initialEntryForm(draft, noFactor)).toEqual({
       ...draft,
       nextKey: 5,
       focusKey: null,
@@ -262,7 +169,7 @@ describe('initialMealForm', () => {
   // same navigation state as the photo, which survives a reload.
   it('"Usar en una comida": the food at the end, with the focus on it', () => {
     const state: unknown = JSON.parse(JSON.stringify(addToMealState(alfajor)))
-    const form = initialMealForm(draft, foodToAddToMeal(state))
+    const form = initialEntryForm(draft, foodToAddToMeal(state))
     expect(form.items).toHaveLength(4)
     expect(form.items[3]).toEqual({
       key: 5,
@@ -276,50 +183,9 @@ describe('initialMealForm', () => {
 })
 
 // The meal being corrected (spec §6.7, "Corregir"), kept with the meal.
-describe('parseStoredMealDraft: the correction', () => {
-  const correcting = {
-    mealId: '00000000-0000-4000-8000-0000000000aa',
-    eatenAt: '2026-11-15T00:00:00.123+00:00',
-    eatenAtText: '2026-11-14T21:00',
-    appliedDose: { text: '8,55', value: 8.546666666666667 },
-    skipped: [{ foodName: 'Archivado de prueba', reason: 'NOT_IN_CATALOG' }],
-  }
-
-  it('reads it back as it was, also without dose or items not brought', () => {
-    const plain = {
-      ...draft,
-      correcting: { ...correcting, appliedDose: null, skipped: [] },
-    }
-    expect(parseStoredMealDraft(roundTrip(plain))).toEqual(plain)
-    const correction = { ...draft, correcting }
-    expect(parseStoredMealDraft(roundTrip(correction))).toEqual(correction)
-  })
-
-  it('a meal kept without it (before corrections existed) is not one', () => {
-    const old: Record<string, unknown> = { ...draft }
-    delete old.correcting
-    expect(parseStoredMealDraft(roundTrip(old))).toEqual(draft)
-  })
-
-  it.each([
-    { ...correcting, mealId: 'abc' },
-    { ...correcting, mealId: null },
-    { ...correcting, eatenAt: '2026-11-15' },
-    { ...correcting, eatenAt: 1 },
-    { mealId: correcting.mealId },
-    { ...correcting, eatenAtText: null },
-    { ...correcting, appliedDose: { text: '8,55' } },
-    { ...correcting, appliedDose: { text: '8,55', value: -1 } },
-    { ...correcting, skipped: [{ foodName: 'X', reason: 'GONE' }] },
-    { ...correcting, skipped: undefined },
-    'aa',
-  ])('gives null for a correction that is not valid: %j', (value) => {
-    expect(parseStoredMealDraft({ ...draft, correcting: value })).toBeNull()
-  })
-})
-
 describe('copiedMealForm', () => {
-  const request: MealCopyRequest = {
+  const request: CountedRequest = {
+    kind: 'counted',
     mode: 'repeat',
     mealId: '00000000-0000-4000-8000-0000000000aa',
     eatenAt: '2026-11-15T11:30:00+00:00',
@@ -349,11 +215,12 @@ describe('copiedMealForm', () => {
       items: [
         { key: 0, food: rice, quantityMode: 'grams', quantityText: '250' },
       ],
-      appliedDoseText: null,
-      eatenAtText: null,
       correcting: null,
       clientKey: expect.stringMatching(UUID) as string,
       uncounted: null,
+      // "Repetir" never brings a dose (M18): the rows start empty.
+      rapidText: '',
+      basalText: '',
       nextKey: 1,
       focusKey: null,
       notUsableFood: null,
@@ -371,14 +238,108 @@ describe('copiedMealForm', () => {
     expect(form.correcting).toEqual({
       mealId: request.mealId,
       eatenAt: request.eatenAt,
-      eatenAtText: '2026-11-15T08:30',
       appliedDose: { text: '7', value: 7 },
       // Kept in the notice of the correction, not in the passing notices.
       skipped: [{ foodName: 'Archivado de prueba', reason: 'NOT_IN_CATALOG' }],
     })
-    expect(form.eatenAtText).toBe('2026-11-15T08:30')
-    expect(form.appliedDoseText).toBe('7')
+    // An old meal with its dose inside brings it to "Rápida" (M18).
+    expect(form.rapidText).toBe('7')
+    expect(form.basalText).toBe('')
     expect(form.copyNotice).toBeNull()
+  })
+
+  it('correcting a meal without a dose, or with 0, leaves "Rápida" empty', () => {
+    for (const appliedDoseUnits of [null, 0]) {
+      const form = copiedMealForm(
+        null,
+        { ...request, mode: 'correct', appliedDoseUnits },
+        [rice],
+      )
+      expect(form.rapidText).toBe('')
+    }
+  })
+
+  it('correcting a meal not counted: the box on with its description, replacing what was in progress', () => {
+    const form = copiedMealForm(
+      draft,
+      {
+        kind: 'unknown_carbs',
+        mode: 'correct',
+        mealId: request.mealId,
+        eatenAt: request.eatenAt,
+        appliedDoseUnits: 3,
+        notes: 'Empanadas de prueba',
+      },
+      [],
+    )
+    expect(form).toEqual({
+      items: [],
+      correcting: {
+        mealId: request.mealId,
+        eatenAt: request.eatenAt,
+        appliedDose: { text: '3', value: 3 },
+        skipped: [],
+      },
+      clientKey: expect.stringMatching(UUID) as string,
+      uncounted: { notesText: 'Empanadas de prueba' },
+      rapidText: '3',
+      basalText: '',
+      nextKey: 0,
+      focusKey: null,
+      notUsableFood: null,
+      copyNotice: null,
+    })
+    expect(form.clientKey).not.toBe(draft.clientKey)
+    // What it loads is kept and read back as it was.
+    const { items, correcting, clientKey, uncounted, rapidText, basalText } =
+      form
+    const stored = {
+      items,
+      correcting,
+      clientKey,
+      uncounted,
+      rapidText,
+      basalText,
+    }
+    expect(parseStoredEntryDraft(roundTrip(stored))).toEqual(stored)
+  })
+
+  it('correcting an insulin: only its row, replacing what was in progress', () => {
+    const form = copiedMealForm(
+      draft,
+      {
+        kind: 'insulin_only',
+        mode: 'correct',
+        mealId: request.mealId,
+        eatenAt: request.eatenAt,
+        insulinType: 'basal',
+        appliedDoseUnits: 18.5,
+      },
+      [rice],
+    )
+    expect(form.items).toEqual([])
+    expect(form.uncounted).toBeNull()
+    expect(form.rapidText).toBe('')
+    expect(form.basalText).toBe('18,5')
+    expect(form.correcting).toEqual({
+      kind: 'insulin',
+      mealId: request.mealId,
+      eatenAt: request.eatenAt,
+      insulinType: 'basal',
+      loaded: { text: '18,5', value: 18.5 },
+    })
+    expect(form.copyNotice).toBeNull()
+    const { items, correcting, clientKey, uncounted, rapidText, basalText } =
+      form
+    const stored = {
+      items,
+      correcting,
+      clientKey,
+      uncounted,
+      rapidText,
+      basalText,
+    }
+    expect(parseStoredEntryDraft(roundTrip(stored))).toEqual(stored)
   })
 
   it('if nothing could be brought, the meal in progress stays and only the notices show', () => {
@@ -411,27 +372,42 @@ describe('copiedMealForm', () => {
 // saving again after leaving Inicio does not create a second meal.
 describe('the key of the meal in progress', () => {
   it('is kept and read back as it was', () => {
-    expect(parseStoredMealDraft(roundTrip(draft))?.clientKey).toBe(
+    expect(parseStoredEntryDraft(roundTrip(draft))?.clientKey).toBe(
       draft.clientKey,
     )
-    expect(initialMealForm(draft, null).clientKey).toBe(draft.clientKey)
+    expect(initialEntryForm(draft, null).clientKey).toBe(draft.clientKey)
   })
 
   it('a food that comes back from the photo is a change: a new key', () => {
-    const key = initialMealForm(draft, banana).clientKey
+    const key = initialEntryForm(draft, banana).clientKey
     expect(key).toMatch(UUID)
     expect(key).not.toBe(draft.clientKey)
   })
 
+  it('correcting an insulin, a food from the photo is not added', () => {
+    const correcting = {
+      kind: 'insulin' as const,
+      mealId: '00000000-0000-4000-8000-0000000000bb',
+      eatenAt: '2026-11-16T16:05:00.123Z',
+      insulinType: 'rapid' as const,
+      loaded: { text: '7', value: 7 },
+    }
+    const stored = { ...emptyEntryDraft(), correcting, rapidText: '7' }
+    const form = initialEntryForm(stored, banana)
+    expect(form.items).toEqual([])
+    expect(form.focusKey).toBeNull()
+    expect(form.clientKey).toBe(stored.clientKey)
+  })
+
   it('a food from the photo that is not added keeps the key', () => {
     const noFactor = { ...rice, cooking_factor: null }
-    expect(initialMealForm(draft, noFactor).clientKey).toBe(draft.clientKey)
+    expect(initialEntryForm(draft, noFactor).clientKey).toBe(draft.clientKey)
   })
 
   it('a meal kept before the key existed gets a new one', () => {
     const old: Record<string, unknown> = { ...draft }
     delete old.clientKey
-    const parsed = parseStoredMealDraft(roundTrip(old))
+    const parsed = parseStoredEntryDraft(roundTrip(old))
     expect(parsed?.clientKey).toMatch(UUID)
     expect(parsed?.items).toEqual(draft.items)
   })
@@ -439,13 +415,13 @@ describe('the key of the meal in progress', () => {
   it.each([null, 'abc', 1, ''])(
     'gives null for a key that is not a uuid: %j',
     (value) => {
-      expect(parseStoredMealDraft({ ...draft, clientKey: value })).toBeNull()
+      expect(parseStoredEntryDraft({ ...draft, clientKey: value })).toBeNull()
     },
   )
 
   it('each new meal gets a different one', () => {
-    const first = initialMealForm(null, null).clientKey
-    const second = initialMealForm(null, banana).clientKey
+    const first = initialEntryForm(null, null).clientKey
+    const second = initialEntryForm(null, banana).clientKey
     expect(first).toMatch(UUID)
     expect(second).toMatch(UUID)
     expect(first).not.toBe(second)
@@ -453,7 +429,8 @@ describe('the key of the meal in progress', () => {
   })
 
   it('a saved meal loaded (repeat or correct) is a new meal, with a new key', () => {
-    const request: MealCopyRequest = {
+    const request: CountedRequest = {
+      kind: 'counted',
       mode: 'repeat',
       mealId: '00000000-0000-4000-8000-0000000000aa',
       eatenAt: '2026-11-15T11:30:00+00:00',
@@ -477,7 +454,8 @@ describe('the key of the meal in progress', () => {
   })
 
   it('if nothing could be brought, the meal in progress keeps its key', () => {
-    const request: MealCopyRequest = {
+    const request: CountedRequest = {
+      kind: 'counted',
       mode: 'repeat',
       mealId: '00000000-0000-4000-8000-0000000000aa',
       eatenAt: '2026-11-15T11:30:00+00:00',
@@ -497,94 +475,147 @@ describe('the key of the meal in progress', () => {
   })
 })
 
-describe('mealChanged', () => {
-  const entered = {
-    items: draft.items,
-    appliedDoseText: draft.appliedDoseText,
-    eatenAtText: draft.eatenAtText,
+describe('the draft of "Anotar" (M18)', () => {
+  const KEY = '00000000-0000-4000-8000-0000000000aa'
+  const item = {
+    key: 0,
+    food: banana,
+    quantityMode: 'grams' as const,
+    quantityText: '120',
+  }
+  const full: StoredEntryDraft = {
+    items: [item],
+    correcting: null,
+    clientKey: KEY,
     uncounted: null,
+    rapidText: '7',
+    basalText: '18',
   }
-
-  it('the same entered meal is not a change (a retry keeps the key)', () => {
-    expect(mealChanged(entered, { ...entered })).toBe(false)
-  })
-
-  it.each([
-    [
-      'the items (a quantity, an item added or removed)',
-      { items: [...draft.items] },
-    ],
-    ['the applied dose', { appliedDoseText: '9' }],
-    [
-      'the dose back to following the calculated one',
-      { appliedDoseText: null },
-    ],
-    ['the date', { eatenAtText: '2026-11-16T13:31' }],
-    ['the date back to "Ahora"', { eatenAtText: null }],
-    [
-      '"Hidratos desconocidos" (turned on, or what it has typed)',
-      { uncounted: { notesText: '', appliedDoseText: '' } },
-    ],
-  ])('a change of %s is a change', (_, change) => {
-    expect(mealChanged(entered, { ...entered, ...change })).toBe(true)
-  })
-})
-
-describe('parseStoredMealDraft: "Hidratos desconocidos" (M17)', () => {
-  const uncounted: StoredMealDraft = {
-    ...draft,
-    items: [],
-    appliedDoseText: null,
-    eatenAtText: null,
-    uncounted: { notesText: 'Empanadas de prueba', appliedDoseText: '4' },
+  const insulinCorrection = {
+    kind: 'insulin' as const,
+    mealId: '00000000-0000-4000-8000-0000000000bb',
+    eatenAt: '2026-11-16T16:05:00.123Z',
+    insulinType: 'basal' as const,
+    loaded: { text: '18,5', value: 18.4999 },
   }
+  const parse = (value: unknown) =>
+    parseStoredEntryDraft(JSON.parse(JSON.stringify(value)) as unknown)
 
-  it('reads it back without foods, with what was typed', () => {
-    expect(parseStoredMealDraft(roundTrip(uncounted))).toEqual(uncounted)
-    const empty = {
-      ...uncounted,
-      uncounted: { notesText: '', appliedDoseText: '' },
-    }
-    expect(parseStoredMealDraft(roundTrip(empty))).toEqual(empty)
+  it('is read back as it was stored', () => {
+    expect(parse(full)).toEqual(full)
+    const corrected = { ...emptyEntryDraft(), correcting: insulinCorrection }
+    expect(parse({ ...corrected, basalText: '18,5' })).toEqual({
+      ...corrected,
+      basalText: '18,5',
+    })
   })
 
-  it('a draft kept before it existed is a meal with foods', () => {
-    const { uncounted: _, ...old } = draft
-    expect(parseStoredMealDraft(roundTrip(old))).toEqual(draft)
-  })
-
-  it('gives null with foods, as a correction, or with a wrong shape', () => {
+  it('a draft of before M18 loses only its typed dose', () => {
     expect(
-      parseStoredMealDraft(roundTrip({ ...uncounted, items: draft.items })),
-    ).toBeNull()
-    expect(
-      parseStoredMealDraft(
-        roundTrip({
-          ...uncounted,
-          correcting: {
-            mealId: '00000000-0000-4000-8000-0000000000aa',
-            eatenAt: '2026-11-16T16:30:00.000Z',
-            eatenAtText: '2026-11-16T13:30',
-            appliedDose: null,
-            skipped: [],
-          },
-        }),
-      ),
-    ).toBeNull()
-    expect(
-      parseStoredMealDraft({ ...uncounted, uncounted: { notesText: 'x' } }),
-    ).toBeNull()
-    expect(
-      parseStoredMealDraft({
-        ...uncounted,
-        uncounted: { notesText: 'x'.repeat(501), appliedDoseText: '' },
+      parse({
+        items: [item],
+        appliedDoseText: '7',
+        correcting: null,
+        clientKey: KEY,
+        uncounted: null,
       }),
-    ).toBeNull()
+    ).toEqual({ ...full, rapidText: '', basalText: '' })
+    expect(
+      parse({
+        items: [],
+        appliedDoseText: null,
+        correcting: null,
+        clientKey: KEY,
+        uncounted: { notesText: 'Empanadas', appliedDoseText: '4' },
+      }),
+    ).toEqual({
+      ...full,
+      items: [],
+      uncounted: { notesText: 'Empanadas' },
+      rapidText: '',
+      basalText: '',
+    })
   })
 
-  it('a food sent back from the photo turns it off', () => {
-    const form = initialMealForm(uncounted, rice)
-    expect(form.uncounted).toBeNull()
-    expect(form.items).toHaveLength(1)
+  it('a draft of before M18 correcting a meal keeps its dose in "Rápida"', () => {
+    const meal = {
+      mealId: '00000000-0000-4000-8000-0000000000cc',
+      eatenAt: '2026-11-16T16:05:00.000Z',
+      appliedDose: { text: '7', value: 7.0001 },
+      skipped: [],
+    }
+    const old = {
+      items: [item],
+      appliedDoseText: '7',
+      correcting: meal,
+      clientKey: KEY,
+      uncounted: null,
+    }
+    expect(parse(old)).toEqual({
+      ...full,
+      correcting: meal,
+      rapidText: '7',
+      basalText: '',
+    })
+    // Without a dose, or with 0, "Rápida" stays empty.
+    for (const appliedDose of [null, { text: '0', value: 0 }]) {
+      expect(
+        parse({ ...old, correcting: { ...meal, appliedDose } })?.rapidText,
+      ).toBe('')
+    }
+    // A draft of after M18 keeps its row as it was, also empty.
+    expect(parse({ ...old, rapidText: '', basalText: '' })?.rapidText).toBe('')
+  })
+
+  it('a correction without kind is a meal', () => {
+    const meal = {
+      mealId: '00000000-0000-4000-8000-0000000000cc',
+      eatenAt: '2026-11-16T16:05:00.000Z',
+      appliedDose: { text: '7', value: 7 },
+      skipped: [],
+    }
+    expect(parse({ ...full, correcting: meal })?.correcting).toEqual(meal)
+    // Kept before M18, with the date as it was loaded: read without it.
+    expect(
+      parse({
+        ...full,
+        correcting: { ...meal, eatenAtText: '2026-11-16T13:05' },
+      })?.correcting,
+    ).toEqual(meal)
+  })
+
+  it('needs something: an item, the box on or a row of insulin', () => {
+    const empty = emptyEntryDraft()
+    expect(parse(empty)).toBeNull()
+    expect(parse({ ...empty, rapidText: '  ', basalText: '' })).toBeNull()
+    expect(parse({ ...empty, rapidText: '7' })).not.toBeNull()
+    expect(parse({ ...empty, basalText: '18' })).not.toBeNull()
+    expect(parse({ ...empty, uncounted: { notesText: '' } })).not.toBeNull()
+  })
+
+  it('the box only without items', () => {
+    expect(parse({ ...full, uncounted: { notesText: '' } })).toBeNull()
+  })
+
+  it('correcting an insulin, without items nor the box', () => {
+    const corrected = {
+      ...emptyEntryDraft(),
+      correcting: insulinCorrection,
+      basalText: '18,5',
+    }
+    expect(parse(corrected)).not.toBeNull()
+    expect(parse({ ...corrected, items: [item] })).toBeNull()
+    expect(parse({ ...corrected, uncounted: { notesText: '' } })).toBeNull()
+  })
+
+  it('entryChanged follows the items, the box and the rows', () => {
+    const now = { ...full }
+    expect(entryChanged(full, now)).toBe(false)
+    expect(entryChanged(full, { ...now, items: [item] })).toBe(true)
+    expect(entryChanged(full, { ...now, uncounted: { notesText: '' } })).toBe(
+      true,
+    )
+    expect(entryChanged(full, { ...now, rapidText: '8' })).toBe(true)
+    expect(entryChanged(full, { ...now, basalText: '' })).toBe(true)
   })
 })

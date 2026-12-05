@@ -17,15 +17,17 @@ import {
   type SavedGlucoseReading,
   referenceFoodSchema,
   savedMealSchema,
-  type CreateMealPayload,
-  type MealToSave,
+  type CreateEntryPayload,
+  entryInsulinSchema,
+  type EntryInsulin,
+  type EntryToSave,
+  type NewMealItem,
+  type SavedEntryResult,
   type MealsPage,
-  type RecordToSave,
   type NewTableFood,
   type RecentMeal,
   type ReferenceFood,
   type SavedMeal,
-  type SavedMealResult,
 } from './types.ts'
 
 // RLS lets each user insert and read only their own meals (spec §7.3).
@@ -83,35 +85,16 @@ export async function findOrCreateTableFood(
 }
 
 /**
- * Saves a record and returns its id. A record of another kind than a
- * counted meal (insulin only, or eaten without counting, spec §6.6) has no
- * items: it goes straight to create_meal, with an empty list.
- *
- * For a counted meal, first, each reference table food of the meal (one per
- * code, in order) is resolved to its copy in the catalog, with
- * findOrCreateTableFood. If one fails, its error is thrown and the meal is not saved; the copies already
+ * Resolves each reference table food of the items (one per code, in order)
+ * to its copy in the catalog, with findOrCreateTableFood: the id of each
+ * copy, by code. If one fails, its error is thrown; the copies already
  * created stay, and a retry finds them (spec §14 #51).
- *
- * Then the meal and all its items are saved in a single call to the
- * create_meal function (spec §7.2), which inserts them in one transaction:
- * all or nothing. Its error is thrown as is. It carries the key of the meal
- * (`clientKey`): if that user already saved a meal with that key (a retry
- * after a lost answer, or saving again after coming back to Inicio), the
- * function inserts nothing and returns the id of that meal.
  */
-export async function createMeal(
-  record: RecordToSave,
-  clientKey: string,
-): Promise<string> {
-  if ('kind' in record) {
-    // Without food: no items and nothing to resolve.
-    return callCreateMeal({
-      meal: { ...record, client_key: clientKey },
-      items: [],
-    })
-  }
+async function resolveTableFoods(
+  items: NewMealItem[],
+): Promise<Map<string, string>> {
   const copies = new Map<string, string>()
-  for (const { food } of record.items) {
+  for (const { food } of items) {
     if ('copy' in food && !copies.has(food.copy.reference_code)) {
       copies.set(
         food.copy.reference_code,
@@ -119,23 +102,19 @@ export async function createMeal(
       )
     }
   }
-  const payload: CreateMealPayload = {
-    meal: { ...record.meal, kind: 'counted', client_key: clientKey },
-    items: record.items.map(({ food, ...row }) => {
-      const foodId =
-        'id' in food ? food.id : copies.get(food.copy.reference_code)
-      if (foodId === undefined) throw new Error('A table food was not resolved')
-      return { ...row, food_id: foodId }
-    }),
-  }
-  return callCreateMeal(payload)
+  return copies
 }
 
-/** One call to create_meal; returns the id of the meal. */
-async function callCreateMeal(payload: CreateMealPayload): Promise<string> {
-  const { data, error } = await supabase.rpc('create_meal', { payload })
-  if (error) throw error
-  return z.guid().parse(data as unknown)
+/** The items, with each food turned into its food_id. */
+function withFoodIds(
+  items: NewMealItem[],
+  copies: Map<string, string>,
+): (Omit<NewMealItem, 'food'> & { food_id: string })[] {
+  return items.map(({ food, ...row }) => {
+    const foodId = 'id' in food ? food.id : copies.get(food.copy.reference_code)
+    if (foodId === undefined) throw new Error('A table food was not resolved')
+    return { ...row, food_id: foodId }
+  })
 }
 
 // The history (spec §6.7, §14 #47): records of every kind (M17, #145).
@@ -153,8 +132,10 @@ export const MEALS_PAGE_SIZE = 50
 /**
  * A page of the history list, most recent first, from `offset` (0-based).
  * It asks for one row more than the page: the extra row only says whether
- * there is a next page, and is not returned. created_at breaks ties between
- * meals eaten at the same instant, so the order is stable between pages.
+ * there is a next page, and is not returned. created_at, and then id, break
+ * ties between records eaten at the same instant (the records of an entry
+ * share eaten_at and can share created_at), so the order is stable between
+ * pages. The list then puts each entry in its order (inEntryOrder).
  */
 export async function fetchMealsPage(offset: number): Promise<MealsPage> {
   const { data, error } = await supabase
@@ -166,6 +147,7 @@ export async function fetchMealsPage(offset: number): Promise<MealsPage> {
     .or(WITH_ITEMS_IF_COUNTED)
     .order('eaten_at', { ascending: false })
     .order('created_at', { ascending: false })
+    .order('id', { ascending: false })
     .range(offset, offset + MEALS_PAGE_SIZE)
   if (error) throw error
   // The items come in any order: the list sorts the names by position.
@@ -261,23 +243,18 @@ export async function fetchLastBasal(): Promise<LastBasal | null> {
 }
 
 /**
- * Saves a meal from Inicio (spec §6.6). A correction (spec §6.7, "Corregir")
- * is two requests, without a function in the base: first the new meal is
- * created, all or nothing, with createMeal (if it fails, its error is
- * thrown and nothing is deleted); then the corrected one is soft-deleted.
- * That second step is not filtered by deleted_at (like deleteMeal): a retry
- * with the same key gets the meal already created and finds the corrected
- * one already deleted by the first attempt, and that ends well too (spec
- * §14 #85). If it fails (the network, or the meal no longer exists), the new
- * meal stays saved and `replacedDeleted` is false.
+ * The second step of a correction (spec §6.7, "Corregir"), after the new
+ * records are created: soft-deletes the corrected record. It is not
+ * filtered by deleted_at (like deleteMeal): a retry with the same key gets
+ * the records already created and finds the corrected one already deleted
+ * by the first attempt, and that ends well too (spec §14 #85). Null without
+ * one, true if it was deleted and false if that failed (the network, or the
+ * record no longer exists): the new records stay saved.
  */
-export async function saveMeal({
-  record,
-  replaces,
-  clientKey,
-}: MealToSave): Promise<SavedMealResult> {
-  const id = await createMeal(record, clientKey)
-  if (replaces === null) return { id, replacedDeleted: null }
+async function deleteReplaced(
+  replaces: string | null,
+): Promise<boolean | null> {
+  if (replaces === null) return null
   try {
     const { error } = await supabase
       .from('meals')
@@ -286,10 +263,72 @@ export async function saveMeal({
       .select('id')
       .single()
     if (error) throw error
-    return { id, replacedDeleted: true }
+    return true
   } catch {
-    return { id, replacedDeleted: false }
+    return false
   }
+}
+
+/**
+ * Saves an entry of the "Anotar" sheet (M18, spec §6.6): its records (the
+ * meal, the rapid insulin, the basal insulin) in a single call to the
+ * create_entry function (spec §7.2), all or nothing, and returns their ids
+ * in the order of `records`. First, the reference table foods of a counted
+ * meal are resolved to their copy in the catalog (resolveTableFoods). The base derives the key of each
+ * record from `clientKey`: a retry of the same entry returns the same ids
+ * and creates nothing new. A correction then soft-deletes the corrected
+ * record (deleteReplaced): only after creating, never if creating failed.
+ */
+export async function saveEntry({
+  records,
+  eatenAt,
+  replaces,
+  clientKey,
+}: EntryToSave): Promise<SavedEntryResult> {
+  const payload: CreateEntryPayload = {
+    eaten_at: eatenAt,
+    client_key: clientKey,
+    records: [],
+  }
+  for (const record of records) {
+    if ('kind' in record) {
+      payload.records.push({ meal: record, items: [] })
+    } else {
+      const copies = await resolveTableFoods(record.items)
+      payload.records.push({
+        meal: { ...record.meal, kind: 'counted' },
+        items: withFoodIds(record.items, copies),
+      })
+    }
+  }
+  const { data, error } = await supabase.rpc('create_entry', { payload })
+  if (error) throw error
+  const ids = z
+    .array(z.guid())
+    .length(records.length)
+    .parse(data as unknown)
+  return { ids, replacedDeleted: await deleteReplaced(replaces) }
+}
+
+/**
+ * The insulins saved with a meal (M18, "Anotada con esta comida"): the
+ * records of only insulin, not deleted, with exactly its eaten_at, other
+ * than the meal itself. Rapid before basal (insulin_type, descending).
+ */
+export async function fetchEntryInsulins(
+  mealId: string,
+  eatenAt: string,
+): Promise<EntryInsulin[]> {
+  const { data, error } = await supabase
+    .from('meals')
+    .select('id, insulin_type, applied_dose_units')
+    .eq('kind', 'insulin_only')
+    .eq('eaten_at', eatenAt)
+    .is('deleted_at', null)
+    .neq('id', mealId)
+    .order('insulin_type', { ascending: false })
+  if (error) throw error
+  return z.array(entryInsulinSchema).parse(data as unknown)
 }
 
 /**

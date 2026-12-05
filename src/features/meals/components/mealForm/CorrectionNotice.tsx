@@ -2,12 +2,15 @@ import { InfoTip } from '../../../../components/InfoTip.tsx'
 import { Notice } from '../../../../components/Notice.tsx'
 import { button } from '../../../../components/styles.ts'
 import { ofMealMoment } from '../../eatenAt.ts'
-import type { CorrectedMeal } from '../../mealCopy.ts'
+import type { CorrectedEntry } from '../../mealCopy.ts'
 import { CORRECTION_NOTICE_ID } from './formIds.ts'
 
-// The ⓘ of the notice of a correction (UX-63).
+// The ⓘ of the notice of a correction (UX-63), of a meal or an insulin
+// (M18).
 const CORRECTION_INFO =
   'Al guardar, la comida anterior se borra y queda esta. Se usan los valores de hoy de cada alimento.'
+const INSULIN_CORRECTION_INFO =
+  'Al guardar, la insulina anterior se borra y queda esta.'
 
 /**
  * The notice of a correction (UX-63): "Reemplaza a la de hoy 00:17", split
@@ -21,7 +24,7 @@ function correctionNoticeText(eatenAt: string, now: Date) {
 }
 
 type Props = {
-  correcting: CorrectedMeal
+  correcting: CorrectedEntry
   now: Date
   onCancel: () => void
 }
@@ -31,6 +34,8 @@ type Props = {
  * "Cancelar", and under it, in amber, the items not brought.
  */
 export function CorrectionNotice({ correcting, now, onCancel }: Props) {
+  const insulin = 'kind' in correcting
+  const skipped = insulin ? [] : correcting.skipped
   return (
     <div
       id={CORRECTION_NOTICE_ID}
@@ -43,7 +48,9 @@ export function CorrectionNotice({ correcting, now, onCancel }: Props) {
           {correctionNoticeText(correcting.eatenAt, now).lead}
           <span className="whitespace-nowrap">
             {correctionNoticeText(correcting.eatenAt, now).last}{' '}
-            <InfoTip text={CORRECTION_INFO} />
+            <InfoTip
+              text={insulin ? INSULIN_CORRECTION_INFO : CORRECTION_INFO}
+            />
           </span>
         </div>
         <button
@@ -55,10 +62,10 @@ export function CorrectionNotice({ correcting, now, onCancel }: Props) {
           Cancelar
         </button>
       </div>
-      {correcting.skipped.length > 0 && (
+      {skipped.length > 0 && (
         <Notice tone="warning">
           <p>
-            {`Al guardar, la comida nueva no va a tener: ${correcting.skipped.map((item) => `“${item.foodName}”`).join(', ')}.`}
+            {`Al guardar, la comida nueva no va a tener: ${skipped.map((item) => `“${item.foodName}”`).join(', ')}.`}
           </p>
         </Notice>
       )}

@@ -54,7 +54,7 @@ export type MealItemDraft = {
 }
 
 /**
- * The copy of a reference table food that createMeal looks for in the
+ * The copy of a reference table food that saveEntry looks for in the
  * catalog, or inserts if there is none (spec §6.2). Without user_id (column
  * default, auth.uid()).
  */
@@ -78,7 +78,7 @@ export type NewTableFood = Required<
 
 /**
  * The food an item points to: a food of the catalog (its id), or the copy
- * of a reference table food that createMeal resolves before the meal.
+ * of a reference table food that saveEntry resolves before the meal.
  */
 export type MealItemFood = { id: string } | { copy: NewTableFood }
 
@@ -105,7 +105,7 @@ export type NewMeal = {
 /**
  * An item of a meal to insert: a copy of the food values used and the
  * result of its calculation (spec §6.7), and the food it points to.
- * createMeal turns `food` into food_id (resolving the copy of a reference
+ * saveEntry turns `food` into food_id (resolving the copy of a reference
  * table food first); create_meal sets meal_id, and id and user_id come from
  * the column defaults.
  */
@@ -113,7 +113,7 @@ export type NewMealItem = Required<
   Omit<TablesInsert<'meal_items'>, 'id' | 'user_id' | 'meal_id' | 'food_id'>
 > & { food: MealItemFood }
 
-/** What createMeal inserts: the meal and its items, in order. */
+/** A counted meal and its items, in order, with its dose (toNewMealRecord). */
 export type NewMealRecord = {
   meal: NewMeal
   items: NewMealItem[]
@@ -128,67 +128,78 @@ export const INSULIN_TYPES = ['rapid', 'basal'] as const
 
 export type InsulinType = (typeof INSULIN_TYPES)[number]
 
+// "Anotar" (M18, spec §6.6, §7.2): what was eaten and the insulin, saved
+// together with create_entry, each part as its own record. The meal never
+// carries a dose (its insulin is the rapid record), and no record carries
+// eaten_at nor client_key: the entry has them, and the base sets them on
+// every record.
+
+/** A counted meal of an entry: the calculation, without a dose. */
+export type EntryCountedRecord = {
+  meal: Omit<NewMeal, 'eaten_at' | 'applied_dose_units'>
+  items: NewMealItem[]
+}
+
+/** Something eaten without counting it, with its optional description. */
+export type EntryUncountedRecord = {
+  kind: 'unknown_carbs'
+  notes: string | null
+}
+
 /**
- * A record of only an insulin dose, without food (spec §6.6): kind
- * insulin_only, with the applied dose (greater than 0), which insulin it is
- * and nothing of the calculation.
+ * An insulin of an entry, without food (spec §6.6): kind insulin_only, with
+ * how many units (greater than 0), which insulin it is and nothing of the
+ * calculation.
  */
-export type InsulinRecord = {
+export type EntryInsulinRecord = {
   kind: 'insulin_only'
-  eaten_at: string
   applied_dose_units: number
   insulin_type: InsulinType
 }
 
-/**
- * Something eaten without counting it (spec §6.6): kind unknown_carbs, with
- * an optional dose and an optional description (notes, 1 to 500
- * characters), and nothing of the calculation.
- */
-export type UncountedMealRecord = {
-  kind: 'unknown_carbs'
-  eaten_at: string
-  applied_dose_units: number | null
-  notes: string | null
-}
-
-/** Any record createMeal saves: a counted meal (without kind) or another kind. */
-export type RecordToSave = NewMealRecord | InsulinRecord | UncountedMealRecord
+/** One part of an entry: the meal (counted or not) or an insulin. */
+export type EntryRecord =
+  EntryCountedRecord | EntryUncountedRecord | EntryInsulinRecord
 
 /**
- * What saving a meal from Inicio sends: the meal, the id of the saved meal
- * it corrects ("Corregir", spec §6.7) or null for a new one, and the key of
- * the meal in progress (spec §7.2).
+ * What saving from the "Anotar" sheet sends: its records in order (the
+ * meal, the rapid insulin, the basal insulin, each one optional), the
+ * instant they share, the id of the record it corrects ("Corregir") or null,
+ * and the key of the entry in progress (spec §7.2).
  */
-export type MealToSave = {
-  record: RecordToSave
+export type EntryToSave = {
+  records: EntryRecord[]
+  eatenAt: string
   replaces: string | null
   clientKey: string
 }
 
 /**
- * The id of the saved meal and, when it corrects another one, whether that
- * one was deleted (null for a new meal).
+ * The ids of the saved records, in the order of `records`, and, when it
+ * corrects another one, whether that one was deleted (null for a new one).
  */
-export type SavedMealResult = { id: string; replacedDeleted: boolean | null }
+export type SavedEntryResult = {
+  ids: string[]
+  replacedDeleted: boolean | null
+}
 
 /**
- * The payload of the create_meal function (spec §7.2): the record, with
- * each item's food already resolved to its food_id, and the key of the meal
- * (client_key: if that user already saved a meal with it, the function
- * returns that one's id and inserts nothing). Only a counted meal has
- * items; the other kinds send an empty list. The function reads only these
- * keys; user_id, meal_id and id come from the column defaults.
+ * The payload of the create_entry function (spec §7.2): the instant and the
+ * key of the entry, and each record as create_meal reads it (the foods of a
+ * counted meal already resolved to their food_id; the other kinds with an
+ * empty list of items).
  */
-export type CreateMealPayload =
-  | {
-      meal: NewMeal & { kind: 'counted'; client_key: string }
-      items: (Omit<NewMealItem, 'food'> & { food_id: string })[]
-    }
-  | {
-      meal: (InsulinRecord | UncountedMealRecord) & { client_key: string }
-      items: []
-    }
+export type CreateEntryPayload = {
+  eaten_at: string
+  client_key: string
+  records: (
+    | {
+        meal: EntryCountedRecord['meal'] & { kind: 'counted' }
+        items: (Omit<NewMealItem, 'food'> & { food_id: string })[]
+      }
+    | { meal: EntryUncountedRecord | EntryInsulinRecord; items: [] }
+  )[]
+}
 
 // Saved records, as the history reads them (spec §6.7). The rows enter as
 // `unknown` and are validated here. `eaten_at` comes from PostgREST with an
@@ -385,6 +396,18 @@ export const lastBasalSchema = z.object({
 })
 
 export type LastBasal = z.infer<typeof lastBasalSchema>
+
+/**
+ * An insulin saved with a meal (M18, "Anotada con esta comida"): a record
+ * of only insulin with the same eaten_at as the meal.
+ */
+export const entryInsulinSchema = z.object({
+  id: z.string(),
+  insulin_type: z.enum(INSULIN_TYPES),
+  applied_dose_units: z.number().positive(),
+})
+
+export type EntryInsulin = z.infer<typeof entryInsulinSchema>
 
 /**
  * The last reading of the sensor, as glucose-latest answers it (spec §9.8).

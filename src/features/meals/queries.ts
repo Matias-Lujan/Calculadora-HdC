@@ -15,6 +15,7 @@ import { clearMealDraftOf } from '../../lib/mealDraftStorage.ts'
 import {
   deleteMeal,
   fetchDayMealMarks,
+  fetchEntryInsulins,
   fetchGlucoseDay,
   fetchLastBasal,
   fetchMeal,
@@ -24,11 +25,11 @@ import {
   fetchMealsPage,
   fetchRecentMeals,
   fetchReferenceFoods,
-  saveMeal,
+  saveEntry,
 } from './api.ts'
 import { mealWindow } from './glucoseChart.ts'
 import { nextMealsOffset, withoutMeal } from './history.ts'
-import type { MealToSave, MealsPage, SavedMealResult } from './types.ts'
+import type { EntryToSave, MealsPage, SavedEntryResult } from './types.ts'
 
 export const mealsKeys = {
   all: ['meals'] as const,
@@ -47,6 +48,11 @@ export const mealsKeys = {
   // The last basal insulin, for the sheet of only insulin (UX-109): saving
   // any insulin reads it again.
   lastBasal: ['meals', 'last-basal'] as const,
+  // The insulins saved with a meal ("Anotada con esta comida", M18), by the
+  // meal and its eaten_at. Saving or deleting a record reads them again.
+  entryInsulins: ['meals', 'entry-insulins'] as const,
+  entryInsulinsOf: (mealId: string, eatenAt: string) =>
+    ['meals', 'entry-insulins', mealId, eatenAt] as const,
 }
 
 // Outside mealsKeys.all on purpose: saving a meal invalidates that prefix,
@@ -68,21 +74,24 @@ export function useReferenceFoods() {
 }
 
 // No optimistic updates (CLAUDE.md): "Guardado" is shown only when
-// the server confirms. A 401 is handled by the global MutationCache. Saving
-// can copy reference table foods to the catalog (spec §6.2), so the catalog
-// list is read again too. The meal kept while the app is open is cleared
-// here, and not only by the form: this runs even if the user left Comida
-// while saving, so a saved meal is never restored (spec §6.6, §14 #61).
-// It also saves a correction (saveMeal): the corrected meal leaves the
-// history and the shortcuts of Comida with the same invalidation.
-// Its key lets a Comida opened while a save of its meal is in progress
-// find it (useOtherMealSave).
-export function useCreateMeal() {
+// the server confirms. A 401 is handled by the global MutationCache.
+
+/**
+ * Saves an entry of the "Anotar" sheet (M18, saveEntry). Saving can copy
+ * reference table foods to the catalog (spec §6.2), so the catalog list is
+ * read again too, with every reading of meals (the last basal insulin
+ * included). The entry kept while the app is open is cleared here, and not
+ * only by the form, if it is still this one (one loaded meanwhile stays):
+ * this runs even if the user left the sheet while saving, so a saved entry
+ * is never restored (spec §6.6, §14 #61). A correction leaves the history
+ * with the same invalidation. Its key lets a sheet opened while a save of
+ * its entry is in progress find it (useOtherMealSave).
+ */
+export function useSaveEntry() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationKey: saveMealKey,
-    mutationFn: saveMeal,
-    // Only if the kept draft is still this meal: one loaded meanwhile stays.
+    mutationFn: saveEntry,
     onSuccess: (_, { clientKey }) => {
       clearMealDraftOf(clientKey)
       return Promise.all([
@@ -131,6 +140,14 @@ export function useLastBasal() {
   return useQuery({ queryKey: mealsKeys.lastBasal, queryFn: fetchLastBasal })
 }
 
+/** The insulins saved with a meal ("Anotada con esta comida", M18). */
+export function useEntryInsulins(mealId: string, eatenAt: string) {
+  return useQuery({
+    queryKey: mealsKeys.entryInsulinsOf(mealId, eatenAt),
+    queryFn: () => fetchEntryInsulins(mealId, eatenAt),
+  })
+}
+
 export function useMeal(id: string) {
   return useQuery({
     queryKey: mealsKeys.detail(id),
@@ -143,8 +160,8 @@ export function useMeal(id: string) {
 // too (otherwise, going back would show it until the list is read again),
 // and the list is read again. The detail being shown is not invalidated: it
 // would show "No encontramos esta comida." before navigating to the list.
-// The shortcuts of Comida, the marks of the glucose chart and the last
-// basal insulin are read again too.
+// The shortcuts of Comida, the marks of the glucose chart, the last basal
+// insulin and the insulins saved with a meal are read again too.
 export function useDeleteMeal() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -159,17 +176,18 @@ export function useDeleteMeal() {
         queryClient.invalidateQueries({ queryKey: mealsKeys.recent }),
         queryClient.invalidateQueries({ queryKey: mealsKeys.glucoseMarks }),
         queryClient.invalidateQueries({ queryKey: mealsKeys.lastBasal }),
+        queryClient.invalidateQueries({ queryKey: mealsKeys.entryInsulins }),
       ])
     },
   })
 }
 
-/** The key of the saves of a meal (useCreateMeal). */
+/** The key of the saves of the sheet (useSaveEntry). */
 export const saveMealKey = ['save-meal'] as const
 
 /** What is read of each save of a meal in the mutation cache. */
 export type MealSaveSnapshot = Pick<
-  MutationState<SavedMealResult, unknown, MealToSave>,
+  MutationState<SavedEntryResult, unknown, EntryToSave>,
   'status' | 'variables' | 'data' | 'submittedAt'
 >
 
@@ -179,7 +197,7 @@ export type MealSaveSnapshot = Pick<
  */
 export type OtherMealSave =
   | { status: 'pending' }
-  | { status: 'success'; saved: MealToSave; result: SavedMealResult }
+  | { status: 'success'; saved: EntryToSave; result: SavedEntryResult }
   | null
 
 /**
@@ -227,9 +245,9 @@ export function useOtherMealSave(
       const { status, variables, data, submittedAt } = mutation.state
       return {
         status,
-        // Only useCreateMeal uses this key, with saveMeal.
-        variables: variables as MealToSave | undefined,
-        data: data as SavedMealResult | undefined,
+        // Only useSaveEntry (saveEntry) uses this key.
+        variables: variables as EntryToSave | undefined,
+        data: data as SavedEntryResult | undefined,
         submittedAt,
       }
     },

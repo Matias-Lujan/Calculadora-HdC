@@ -382,6 +382,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      create_entry: { Args: { payload: Json }; Returns: string[] }
       create_meal: { Args: { payload: Json }; Returns: string }
       prune_glucose_readings: {
         Args: { cutoff: string; target_user: string }

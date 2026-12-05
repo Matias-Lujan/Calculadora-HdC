@@ -1,5 +1,5 @@
 import { Search } from 'lucide-react'
-import { useId, useMemo, useState, type ReactNode } from 'react'
+import { useId, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { MissingFactorBadge } from '../../../components/MissingFactorBadge.tsx'
 import { PhotoPickerButton } from '../../../components/PhotoPickerButton.tsx'
@@ -28,8 +28,6 @@ type Props = {
   onPick: (food: MealFood) => void
   /** "Cancelar" or Escape: closes without picking. */
   onClose: () => void
-  /** Shown under the foods of always, while nothing is written. */
-  children?: ReactNode
 }
 
 /**
@@ -53,7 +51,6 @@ export function FoodSearchSheet({
   recents,
   onPick,
   onClose,
-  children,
 }: Props) {
   const titleId = useId()
   const newFoodId = useId()
@@ -122,10 +119,7 @@ export function FoodSearchSheet({
 
         <div className="flex flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-4 pt-1 pb-[calc(24px+env(safe-area-inset-bottom))]">
           {trimmed === '' ? (
-            <>
-              <RecentFoods foods={recents} onPick={onPick} />
-              {children}
-            </>
+            <RecentFoods foods={recents} onPick={onPick} />
           ) : (
             <>
               {noResults ? (

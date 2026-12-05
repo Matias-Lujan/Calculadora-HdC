@@ -1328,3 +1328,51 @@ Para comparar sin contar toques, se miraron cuatro cosas en cada opción, pensan
 - Nielsen Norman Group, [10 Usability Heuristics](https://www.nngroup.com/articles/ten-usability-heuristics/) (4, 5 y 6) y [Progressive Disclosure](https://www.nngroup.com/articles/progressive-disclosure/).
 - Laws of UX, [región común](https://lawsofux.com/law-of-common-region/) y [ley de Jakob](https://lawsofux.com/jakobs-law/).
 - UX-107 (esta revisión): "Guardar insulina rápida/lenta", el botón que dice qué guarda.
+
+#### Consulta: una casilla en lugar de "No sé cuántos hidratos tiene" (2026-12-04)
+
+El usuario propone cambiar el link por una casilla en "Qué comiste". Tiene razón en lo de fondo: **un texto que funciona como botón no se reconoce como algo que se toca**, y el que no lo ve no sabe que puede anotar una comida sin la cuenta. Hay dos lecturas posibles de la casilla, y dan resultados opuestos.
+
+**Lectura 1: la casilla muestra los alimentos** ("Cargar los alimentos"; sin tildar, la comida queda sin cuenta). No la recomiendo, por tres cosas:
+- **Sin tildar quiere decir dos cosas distintas**: "no comí" (solo vengo a anotar la lenta) y "comí sin contar". Una casilla tiene dos posiciones y la comida tiene tres situaciones (nada, sin contar, contada). La app tendría que adivinar cuál es, o guardar una comida sin contar cada vez que alguien anota solo insulina.
+- **Acá sí aplica lo que pasaba con las casillas de antes**: si alguien carga dos alimentos y después destilda, los alimentos desaparecen de la vista y no queda claro si se guardan. El tilde y lo cargado pueden decir cosas distintas.
+- **El caso de todos los días queda detrás de un paso que no explica nada**: el campo "Buscar alimento" ya dice qué hacer; tildar antes de buscar no le cuenta nada nuevo a la persona.
+
+**Lectura 2, la que recomiendo: la casilla dice "No sé cuántos hidratos tiene".** Es la misma idea del usuario dada vuelta, y así funciona bien:
+- Debajo de "Buscar alimento", una casilla con ese texto. **Tildarla cambia, en el mismo lugar, el buscador por un solo campo**: "Qué comiste (opcional)". No se abre otra pantalla, no aparece el teclado y no se mueve nada más de la hoja. Destildarla vuelve a mostrar el buscador.
+- **Acá no aplica el problema de las casillas de antes**: la casilla dice algo que ningún otro campo dice. El texto es opcional, así que el tilde es la única forma de decir "comí, pero no sé cuánto". Antes, el tilde repetía lo que ya decía el número escrito.
+- Es el uso que la guía de formularios del gobierno británico aprueba: una casilla que, al tildarla, muestra **una pregunta simple** debajo (un solo campo de texto).
+- Las tres situaciones quedan claras y a la vista: sin alimentos y sin tilde, no se anota comida; con el tilde, comida sin contar (con o sin descripción); con alimentos, comida contada.
+- Dos reglas para que el tilde y lo cargado nunca se contradigan: **la casilla se ve solo mientras la comida no tiene alimentos** (si ya agregaste uno, la comida tiene cuenta y la casilla no tiene sentido); y **lo que no se ve no se guarda**: si destildás, lo que escribiste en "Qué comiste" no se guarda, pero queda ahí por si volvés a tildar.
+- El botón lo confirma, como el resto de la planilla: "Guardar comida sin contar" (o "Guardar comida sin contar e insulina rápida").
+
+Así se ve (sin tildar / tildada):
+
+```
+Qué comiste                      Qué comiste
+┌──────────────────────────┐     ☑ No sé cuántos hidratos tiene
+│ 🔍 Buscar alimento        │     ┌──────────────────────────┐
+└──────────────────────────┘     │ Qué comiste (opcional)    │
+☐ No sé cuántos hidratos tiene   └──────────────────────────┘
+```
+
+Tildada, el buscador se oculta y el campo aparece debajo de la casilla, como en la guía británica: lo que se muestra queda siempre debajo de lo que la persona tocó.
+
+**Para implementar.** Casilla nativa con su rótulo en un `label` de 44 px de alto como mínimo (todo el renglón la tilda), caja de 24 px, borde `line-strong`, tildada en `accent`; texto 17 `ink`. El campo que aparece, con el estilo de campo de `styles.ts` y `aria-controls`/`aria-expanded` en la casilla. Al tildar no se enfoca el campo. La casilla no se renderiza si el borrador tiene ítems. Cambia la pantalla "Hidratos desconocidos" de UX-125: deja de ser una pantalla aparte y pasa a vivir en la hoja.
+
+#### Seguimiento: el botón dice siempre "Guardar" (2026-12-04)
+
+Boceto: [m18-v6-casilla.html](bocetos/m18-v6-casilla.html) (al abrir; tildada, con "Qué comiste" y la rápida; con alimentos, sin la casilla).
+
+El usuario siente que un botón que cambia de texto según el camino ("Guardar comida sin contar", "Guardar comida e insulina rápida"…) es un laberinto. Tiene razón: el botón cambiaba mientras la persona escribía, y repetía en otras palabras lo que la hoja ya muestra. **Cambio en UX-125 (y en la consulta de arriba, que proponía "Guardar comida sin contar"): el botón dice siempre "Guardar"**, no cambia de texto, de lugar ni de tamaño. Deja sin efecto el punto 2 de "A probar" de UX-125 (el texto más largo del botón).
+
+¿Hace falta otra forma de evitar errores? No, y no se suma ningún mensaje ni pregunta:
+- **La hoja es el resumen**: arriba del botón se ven los alimentos (o el tilde) y cada número con su nombre al lado; lo vacío se ve vacío.
+- **La rápida y la lenta no se confunden por los renglones**, no por el botón: el nombre al lado del número, la rápida arriba con "la cuenta da 6,93" pegada, y la lenta abajo con "Última: ayer, 22:00 · 18".
+- **El aviso de "Guardado" nombra cada cosa**, como ya decía UX-125 ("Guardado · Comida sin contar · Insulina rápida 4 unidades"), y lo que quedó mal se corrige desde el Historial (UX-123). La alerta de dosis alta y el mensaje cuando no hay nada escrito siguen como estaban.
+
+**Para implementar.** Se borra la función que armaba el texto de "Guardar"; el texto del aviso de guardado sigue armándose a partir de lo guardado.
+
+#### Lo que decidió el usuario (2026-12-04)
+
+Se hace **UX-125 con UX-123**, con los dos cambios de arriba: la casilla "No sé cuántos hidratos tiene" (lectura 2) y el botón que dice siempre "Guardar". El número de insulina arranca vacío. La comida ya no guarda la insulina: cada insulina es su propio registro.
