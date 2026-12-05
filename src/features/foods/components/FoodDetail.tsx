@@ -46,7 +46,7 @@ export function FoodDetail({ food }: Props) {
         )}
       </header>
 
-      <dl className="flex flex-col divide-y divide-line rounded-card border border-line bg-surface px-4 shadow-level-1">
+      <dl className="flex flex-col divide-y divide-line rounded-card border border-line bg-surface px-4">
         {foodDetailRows(food).map((row) => (
           <div
             key={row.label}

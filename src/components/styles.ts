@@ -21,7 +21,7 @@ export const enter = 'motion-safe:animate-enter'
 export const button = {
   /** The main action: one per screen. */
   primary: `flex min-h-13 items-center justify-center gap-2 rounded-control bg-accent px-4 text-base font-semibold text-on-accent disabled:opacity-60 ${press}`,
-  secondary: `flex min-h-12 items-center justify-center gap-2 rounded-control border-[1.5px] border-accent px-4 text-base font-medium text-accent disabled:opacity-60 ${press}`,
+  secondary: `flex min-h-12 items-center justify-center gap-2 rounded-control border border-line-strong px-4 text-base font-medium text-ink disabled:opacity-60 ${press}`,
   /** To add something. */
   soft: `flex min-h-12 items-center justify-center gap-2 rounded-control bg-accent-soft px-4 text-base font-medium text-accent disabled:opacity-60 ${press}`,
   /** Only underlined text, with a 44 px tap area. */
@@ -49,50 +49,50 @@ export const disclosure =
  * border.
  */
 export const field =
-  'min-h-12 w-full rounded-control border-[1.5px] border-line-strong bg-surface px-3 text-base text-ink shadow-level-1 placeholder:text-ink-soft focus:border-accent focus:outline-2 focus:outline-offset-2 focus:outline-accent aria-invalid:border-2 aria-invalid:border-danger'
+  'min-h-12 w-full rounded-control border border-line-strong bg-surface px-3 text-base text-ink placeholder:text-ink-soft focus:border-accent focus:outline-2 focus:outline-offset-2 focus:outline-accent aria-invalid:border-2 aria-invalid:border-danger'
 
 /**
  * A shortcut to tap (docs/ux/revision-1.md §2.10): 44 px, white with the
  * border of a field (sunken alone is 1.1:1 on paper; the border is 3:1 or
- * more in both modes); the chosen one (aria-pressed), accent.
+ * more in both modes), corners of 10 (UX-127); the chosen one
+ * (aria-pressed), filled with accent.
  */
-export const chip = `inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border-[1.5px] border-line-strong bg-surface px-4 font-display text-base font-semibold text-ink tabular-nums aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-on-accent disabled:opacity-60 ${press}`
+export const chip = `inline-flex min-h-11 min-w-11 items-center justify-center rounded-control border border-line-strong bg-surface px-4 font-display text-base font-medium text-ink tabular-nums aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-on-accent disabled:opacity-60 ${press}`
 
 /**
- * The 28 px circle of a mark of the glucose chart (revision 3, §2.10), also
+ * The 28 px square of a mark of the glucose chart (revision 3, §2.10), also
  * next to "Rápida" in the sheet of only insulin (UX-107).
  */
 export const markCircle =
-  'flex size-7 shrink-0 items-center justify-center rounded-full border-[1.5px] border-accent bg-accent-soft text-accent'
+  'flex size-7 shrink-0 items-center justify-center rounded-md border border-accent bg-accent-soft text-accent'
 
 /**
- * The mark of basal insulin alone (M18, #152): the same circle, filled, so
+ * The mark of basal insulin alone (M18, #152): the same square, filled, so
  * it does not look like a rapid one; also next to "Lenta" (UX-107).
  */
 export const basalCircle =
-  'flex size-7 shrink-0 items-center justify-center rounded-full border-[1.5px] border-accent bg-accent text-on-accent'
+  'flex size-7 shrink-0 items-center justify-center rounded-md border border-accent bg-accent text-on-accent'
 
 /** The label above a field. */
 export const fieldLabel = 'text-sm font-medium text-ink-soft'
 
-export const card =
-  'rounded-card border border-line bg-surface p-4 shadow-level-1'
+export const card = 'rounded-card border border-line bg-surface p-4'
 
 /** The title of a card or a section (§2.4). */
 export const cardTitle = 'font-display text-xl font-semibold'
 
 /** The title of a screen. */
-export const pageTitle = 'font-display text-title font-bold'
+export const pageTitle = 'font-display text-title font-bold tracking-tight'
 
 /**
  * Two options side by side (Gramos/Unidades, Sí/No): a sunken pill with the
- * chosen one in white. The chosen one also has an accent border: white on the
- * pill alone does not reach the 3:1 contrast a state needs, and Gramos or
+ * chosen one in white. The chosen one also has a thin gray border (3.8:1 on
+ * surface, UX-127): white on the pill alone does not reach the 3:1 contrast a state needs, and Gramos or
  * Unidades has to be seen at a glance.
  */
 export const segmented = {
   group: 'flex gap-1 rounded-control bg-sunken p-1',
-  option: `flex min-h-11 flex-1 items-center justify-center rounded-lg border-[1.5px] border-transparent px-3 text-center text-base text-ink ${press}`,
+  option: `flex min-h-11 flex-1 items-center justify-center rounded-lg border border-transparent px-3 text-center text-base text-ink ${press}`,
   /**
    * The selector inside the header of Hoy (UX-79): no tray, four options
    * of 44 px; the color of the ones not chosen goes with each use.
@@ -101,8 +101,8 @@ export const segmented = {
   bareOption: `flex min-h-11 items-center justify-center rounded-lg border-2 border-transparent px-1 text-center text-base font-medium ${press}`,
   /** The chosen option, in a group of buttons with aria-pressed. */
   pressed:
-    'aria-pressed:border-accent aria-pressed:bg-surface aria-pressed:font-semibold aria-pressed:text-ink aria-pressed:shadow-level-1',
+    'aria-pressed:border-line-strong aria-pressed:bg-surface aria-pressed:font-semibold aria-pressed:text-ink',
   /** The chosen option, in a group of labels that hold a radio. */
   checked:
-    'cursor-pointer has-checked:border-accent has-checked:bg-surface has-checked:font-semibold has-checked:text-ink has-checked:shadow-level-1 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent',
+    'cursor-pointer has-checked:border-line-strong has-checked:bg-surface has-checked:font-semibold has-checked:text-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent',
 } as const

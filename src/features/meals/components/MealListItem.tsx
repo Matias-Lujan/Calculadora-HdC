@@ -47,7 +47,7 @@ export function MealListItem({ meal, className = '' }: Props) {
           since M18, UX-123), the right column stays empty. */}
       {applied !== null && (
         <span className="flex shrink-0 flex-col items-end">
-          <span className="font-display text-xl leading-6 font-bold tabular-nums">
+          <span className="font-display text-xl leading-6 font-semibold tabular-nums">
             {applied.number}
           </span>
           <span className="text-xs text-ink-soft">{applied.word}</span>

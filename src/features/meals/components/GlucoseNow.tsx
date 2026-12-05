@@ -45,7 +45,7 @@ export function GlucoseNow({ reading, now, updating, soft, corner }: Props) {
         <p className="sr-only">{glucoseHeaderLabel(reading, now, updating)}</p>
         <span
           aria-hidden="true"
-          className={`font-display text-hero leading-none font-bold tracking-tight tabular-nums ${stale ? 'text-ink-soft' : ''}`}
+          className={`font-display text-hero leading-none font-semibold tracking-[-0.03em] tabular-nums ${stale ? 'text-ink-soft' : ''}`}
         >
           {reading.mgdl}
         </span>

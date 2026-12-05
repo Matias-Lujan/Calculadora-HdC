@@ -269,7 +269,7 @@ export function LabelFoodForm({
         // The portion and the carbs, together and above the rest, to compare
         // them with the photo: the only real safeguard against a misread
         // (spec §6.1).
-        <section className="flex flex-col gap-3 rounded-card border-2 border-ink bg-surface p-4 shadow-level-1">
+        <section className="flex flex-col gap-3 rounded-card border-2 border-ink bg-surface p-4">
           <h2 className="font-display text-xl font-semibold">
             Compará con la foto de la etiqueta
           </h2>

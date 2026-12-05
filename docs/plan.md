@@ -4,7 +4,7 @@ Este documento lleva las **mejoras** de la app, después del MVP descrito en [sp
 
 Lo ya hecho (los criterios y las etapas del MVP, y las subsecciones de las mejoras terminadas) está en [historia.md](historia.md), que se lee solo cuando hace falta ese detalle. Este archivo se lee en cada sesión: tiene que quedar corto.
 
-**Estado: MVP terminado y publicado sobre `prod`; se trabaja por mejoras (tabla de abajo). M11 (repensar la app) en curso en `mejora-repensar-app`: las cinco tandas hechas y verificadas con capturas (la 1, en `prod`), más el gráfico como primera pantalla con el período "Día"; faltan probar en el iPhone las tandas 2 a 5 y eso último. M17 (cargar fácil) terminada (PR #62). M18 (insulina rápida y lenta) en curso en `mejora-tipo-insulina`: el punto 5, un solo botón "Anotar", está implementado, revisado y con la migración `create_entry` en `dev` y en `prod` (PR #68); falta probarlo en el iPhone. M20 (glucosa al instante) en curso en `mejora-glucosa-instante`: hecha y revisada, con `glucose-latest` en `dev` y en `prod`; falta probarla en el iPhone. M10 en `prod`; falta confirmar 24 h sin huecos. M9 es imprescindible antes de abrir el registro.** Última actualización: 2026-12-04.
+**Estado: MVP terminado y publicado sobre `prod`; se trabaja por mejoras (tabla de abajo). M11 (repensar la app) en curso en `mejora-repensar-app`: las cinco tandas hechas y verificadas con capturas (la 1, en `prod`), más el gráfico como primera pantalla con el período "Día"; faltan probar en el iPhone las tandas 2 a 5 y eso último. M17 (cargar fácil) terminada (PR #62). M18 (insulina rápida y lenta) en curso en `mejora-tipo-insulina`: el punto 5, un solo botón "Anotar", está implementado, revisado y con la migración `create_entry` en `dev` y en `prod` (PR #68); falta probarlo en el iPhone. M20 (glucosa al instante) en curso en `mejora-glucosa-instante`: hecha y revisada, con `glucose-latest` en `dev` y en `prod`; falta probarla en el iPhone. M21 (identidad) en curso en `mejora-identidad`: la tanda 1 (la piel) hecha; siguen las tandas 2 a 4, cada una en una sesión nueva. M10 en `prod`; falta confirmar 24 h sin huecos. M9 es imprescindible antes de abrir el registro.** Última actualización: 2026-12-05.
 
 ---
 
@@ -52,7 +52,7 @@ Rama: `mejora-identidad`. Alcance acordado con el usuario el 2026-12-05.
 Hecho: la revisión 5 de UX ([docs/ux/revision-5.md](ux/revision-5.md)), con bocetos. El usuario eligió el concepto D (azul tinta) y el ícono del plato medido (#170).
 
 Incluye, en tandas (cada una en una sesión nueva, con el ciclo de textos y pantallas; al final de cada una, el `ux-designer` verifica con capturas):
-1. **La piel**: UX-126 (letra), UX-127 (bordes) y UX-128 (azul tinta, claro y oscuro).
+1. **La piel**: UX-126 (letra), UX-127 (bordes) y UX-128 (azul tinta, claro y oscuro). **Hecha** (2026-12-05): paleta del concepto D en `src/index.css`, la letra común con los números grandes en seminegrita, bordes finos y esquinas de 10, 12 y 14, sin sombra en campos, tarjetas y lo elegido, chips con esquinas, el botón secundario gris, las marcas en cuadradito, y `theme-color` y el manifest al día. El ícono sigue violeta hasta la tanda 4.
 2. **Hoy y la barra**: UX-129, UX-130 y UX-131.
 3. **La hoja Anotar y el gráfico**: UX-132, UX-133 y UX-134.
 4. **Ícono y detalles**: UX-135 (el plato medido), UX-136 y UX-137.

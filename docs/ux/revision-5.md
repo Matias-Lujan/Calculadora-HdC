@@ -441,3 +441,47 @@ La identidad no cambia ningún recorrido. Lo que cambia en cada tarea:
 - [Telerik, Font strategies for fintech](https://www.telerik.com/blogs/font-strategies-fintech-websites-apps); [Eleken, Trusted fintech UI examples](https://www.eleken.co/blog-posts/trusted-fintech-ui-examples).
 - ISMP, [List of Error-Prone Abbreviations, Symbols, and Dose Designations](https://www.ismp.org/recommendations/error-prone-abbreviations-list).
 - Adam Wathan y Steve Schoger, *Refactoring UI* (color con intención, menos bordes y sombras).
+
+## Verificación de la tanda 1 (2026-12-05)
+
+Capturas de antes: `scripts/ux-screens/out/rev5-claro/` y `rev5-oscuro/`. De después: `scripts/ux-screens/out/m21-t1-claro/` y `m21-t1-oscuro/` (71 estados en cada modo; fallaron `04-inicio-falta-rinde` y `36-inicio-alerta-dosis`, que tampoco están en las de antes, así que no son de esta tanda).
+
+### Cómo quedó cada propuesta
+
+| Propuesta | Resultado | Dónde se ve |
+|---|---|---|
+| UX-126 · La letra | **Cumplida, con un detalle** (arreglo 2). Títulos en la letra común, negrita y apenas cerrados; el número de la glucosa y la dosis en seminegrita; el número de la insulina en la hoja, del tamaño de la escala. En Windows la diferencia con la redondeada no se ve: se confirma en el iPhone. | `43-glucosa.png`, `27-comida-detalle-full.png`, `12-insulina-lenta.png` |
+| UX-127 · Bordes y esquinas | **Cumplida, con un detalle** (arreglo 1). Campos, botones secundarios y atajos con borde fino; esquinas más contenidas; tarjetas y listas sin sombra; lo elegido de Unidades/Gramos, blanco con borde gris; las marcas del gráfico y las de Rápida y Lenta, en cuadraditos. | `05-inicio-items.png`, `14-alimentos.png`, `32-configuracion-full.png`, `12-insulina-lenta.png`, `43-glucosa.png` |
+| UX-128 · Azul tinta | **Cumplida, con dos detalles** (arreglos 1 y 3). El violeta desapareció de botones, links, lo elegido, la curva y el visor, en claro y en oscuro. La curva azul se distingue bien de los bordes verde agua de la franja en las dos versiones. | `43-glucosa.png` y `27-comida-detalle.png` en los dos modos, `01-login.png`, `17-alimento-tabla.png` |
+
+Lo que quedó bien, mirado como lo vería la persona: la app dejó de verse "de juguete". Los números grandes se leen igual de firmes y más prolijos; la pantalla de Alimentos y la de Configuración se ven ordenadas, sin el contorno grueso que las hacía parecer calcomanías; en oscuro, el azul claro de los botones y la curva es sereno y no encandila. Los avisos (error en rojo, alerta de gramos en ámbar, "Guardado" en verde) siguen intactos y se distinguen sin esfuerzo (`07-inicio-error-cantidad.png`, `08-inicio-advertencias.png`, `58-hoy-guardada-glucosa.png`).
+
+### Arreglos (solo de esta tanda)
+
+1. **El visor de la comida guardada, en oscuro, tiene un borde azul claro, y en claro, una sombra.** El borde azul lo hace parecer un campo elegido o con el foco, y §2.9 pedía el visor sin borde de color; la sombra contradice §2.6 (sombra solo para lo que flota). Pero en oscuro el visor (azul noche) casi no se separa del fondo sin borde, así que el borde se queda, en gris.
+   - *Para implementar*: `src/features/meals/components/MealDetail.tsx`, línea del visor (`rounded-display … bg-display`): `dark:border-accent` → `dark:border-line-raised`, y sacar `shadow-level-2`. Se ve en `m21-t1-oscuro/27-comida-detalle.png` y `m21-t1-claro/27-comida-detalle-full.png`.
+2. **Un número en negrita que quedó afuera.** La hora o el total de la fila de una comida sigue en negrita en la letra de los números; el resto de los números grandes ya va en seminegrita.
+   - *Para implementar*: `src/features/meals/components/MealListItem.tsx`, el `span` con `font-display text-xl leading-6 font-bold tabular-nums` → `font-semibold`.
+3. **Un color viejo en el modo oscuro.** El texto sobre el botón rojo (el de confirmar un borrado) usa todavía la tinta de antes, con tinte berenjena. No se nota a simple vista, pero es el último resto de la paleta anterior.
+   - *Para implementar*: `src/index.css`, bloque oscuro: `--color-on-danger: #221b1f` → `#0f1a2b` (el mismo de `on-accent`; sobre `#ffb3a8` da más de 10:1).
+
+### No es de esta tanda, pero se nota más ahora
+
+- **El ícono de la app sigue violeta** (`01-login.png` y la pantalla de inicio del iPhone): es lo único violeta que queda, y al lado del botón azul de "Entrar" se nota. Se resuelve en la tanda 4 (UX-135); conviene no publicar la tanda 1 sola por mucho tiempo.
+- La pastilla de la pestaña elegida y el botón "Anotar" suave siguen como antes: son de la tanda 2.
+
+### Contrastes de lo nuevo (fórmula de WCAG 2.2)
+
+- Borde de los campos y del botón secundario (`line-strong` `#82868e`): 3,7:1 sobre blanco y 3,3:1 sobre el fondo; alcanza los 3:1 de un control. En oscuro (`#858c96` sobre `#1a1e24`), 5:1.
+- Lo elegido de Unidades/Gramos: borde gris de 3,7:1 sobre blanco, más el cambio de fondo y la seminegrita.
+- Botón principal: blanco sobre `#1d3d6e`, 10,8:1; en oscuro, `#0f1a2b` sobre `#9dbbeb`, 8,7:1.
+- Toques: no cambió ningún tamaño; los atajos siguen en 44 como mínimo.
+
+### A probar en el iPhone (tanda 1)
+
+1. La letra común en títulos y en la dosis ("8,55" con el brazo estirado). Si la seminegrita se ve débil, subir solo la dosis a negrita.
+2. Los campos vacíos al sol, con el borde fino: que se sigan viendo como campos. Si no, volver al borde de un grosor y medio solo en los campos.
+3. La curva azul contra los bordes verde agua de la franja, de día y de noche.
+4. El visor de la comida en oscuro, después del arreglo 1: que el borde gris alcance para separarlo del fondo.
+
+**Arreglos hechos** (2026-12-05): los tres (el visor sin sombra y con borde `line-raised` en oscuro, el número del historial en seminegrita y `on-danger` oscuro en `#0f1a2b`).
