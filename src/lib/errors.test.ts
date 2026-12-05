@@ -31,8 +31,6 @@ import {
   mealItemErrorMessage,
   mealLiveWarningMessage,
   mealProblemMessage,
-  mealSaveWarningMessage,
-  type EmphasizedMessage,
   type FoodFieldError,
   type MealProblem,
   type MealSaveWarning,
@@ -482,92 +480,6 @@ const ALL_WARNINGS: MealSaveWarning[] = [
   { code: 'COOKING_FACTOR_UNUSUAL', foodName: 'A', cookedGrams: null },
   { code: 'APPLIED_DOSE_ABOVE_THRESHOLD', dose: '1', threshold: '1' },
 ]
-
-function joined(message: EmphasizedMessage): string {
-  return `${message.before}${message.strong}${message.after}`
-}
-
-describe('mealSaveWarningMessage (the confirmation before saving)', () => {
-  it('a food above the grams threshold, with its grams in bold', () => {
-    expect(
-      mealSaveWarningMessage({
-        code: 'ITEM_GRAMS_ABOVE_THRESHOLD',
-        foodName: 'Arroz largo fino',
-        grams: '650',
-        threshold: '500',
-      }),
-    ).toEqual({
-      before: 'Arroz largo fino: ',
-      strong: '650 g',
-      after: '. Tu alerta es de 500 g por alimento.',
-    })
-  })
-
-  it('an unusual cooking factor, said as how much 100 g raw yield', () => {
-    const message = mealSaveWarningMessage({
-      code: 'COOKING_FACTOR_UNUSUAL',
-      foodName: 'Arroz de prueba',
-      cookedGrams: '450',
-    })
-    expect(message.strong).toBe('450 g')
-    expect(joined(message)).toBe(
-      'Arroz de prueba: 100 g crudos rinden 450 g cocidos, y lo habitual es entre 100 y 400 g.',
-    )
-  })
-
-  it('an unusual cooking factor whose yield cannot be shown: nothing in bold', () => {
-    expect(
-      mealSaveWarningMessage({
-        code: 'COOKING_FACTOR_UNUSUAL',
-        foodName: 'Arroz de prueba',
-        cookedGrams: null,
-      }),
-    ).toEqual({
-      before:
-        'Arroz de prueba: lo que rinde al cocinarlo está muy lejos de lo habitual.',
-      strong: '',
-      after: '',
-    })
-  })
-
-  it('a dose above the threshold, with "unidades" and the dose in bold', () => {
-    expect(
-      mealSaveWarningMessage({
-        code: 'APPLIED_DOSE_ABOVE_THRESHOLD',
-        dose: '16,55',
-        threshold: '15',
-      }),
-    ).toEqual({
-      before: 'La dosis es de ',
-      strong: `16,55${NBSP}unidades`,
-      after: `. Tu alerta es de 15${NBSP}unidades.`,
-    })
-  })
-
-  it('a threshold of 1 is in singular; a dose of "1,00", in plural', () => {
-    expect(
-      joined(
-        mealSaveWarningMessage({
-          code: 'APPLIED_DOSE_ABOVE_THRESHOLD',
-          dose: '1,00',
-          threshold: '1',
-        }),
-      ),
-    ).toBe(
-      `La dosis es de 1,00${NBSP}unidades. Tu alerta es de 1${NBSP}unidad.`,
-    )
-  })
-
-  it.each(ALL_WARNINGS)(
-    'never shows a code nor "U", and ends with a period (%o)',
-    (warning) => {
-      const text = joined(mealSaveWarningMessage(warning))
-      expect(text).not.toMatch(/[A-Z_]{4,}/)
-      expect(text).not.toMatch(/\bU\b/)
-      expect(text.endsWith('.')).toBe(true)
-    },
-  )
-})
 
 describe('mealLiveWarningMessage (in sight, without waiting for "Guardar")', () => {
   it('a food above the grams threshold, under its quantity', () => {

@@ -26,7 +26,6 @@ import { mealCopyRequest } from '../mealCopy.ts'
 import {
   appliedDoseWarning,
   entryToSave,
-  entryWarnings,
   insulinUnits,
   insulinUnitsError,
   loadedInsulin,
@@ -164,12 +163,6 @@ export function MealForm({
   const [rapidText, setRapidText] = useState(initial.rapidText)
   const [basalText, setBasalText] = useState(initial.basalText)
   const [rowErrors, setRowErrors] = useState(NO_ROW_ERRORS)
-  // The warnings confirmation is open (spec §8.5). It takes the place of
-  // "Guardar": the focus goes to "Revisar" when it opens (Confirmation) and
-  // back to "Guardar" when "Revisar" closes it.
-  const [confirming, setConfirming] = useState(false)
-  const reviewButtonRef = useRef<HTMLButtonElement>(null)
-  const saveButtonRef = useRef<HTMLButtonElement>(null)
   // The first problem the last "Guardar" found, named next to it.
   const [blockedProblem, setBlockedProblem] = useState<MealProblem | null>(null)
   // The item just removed, while "Deshacer" is offered (not kept in
@@ -373,10 +366,9 @@ export function MealForm({
     correcting,
   }
 
-  // Any change closes the confirmation and the notices of the last
-  // "Guardar". The error of a failed save stays until the next one.
+  // Any change closes the notices of the last "Guardar". The error of a
+  // failed save stays until the next one.
   function touch() {
-    setConfirming(false)
     setBlockedProblem(null)
     setSaved(null)
     setNotUsableFood(null)
@@ -530,7 +522,6 @@ export function MealForm({
     const built = entryToSave(entryInput, settings, clientKey, tapMoment())
     if ('problem' in built) return
     const { entry } = built
-    setConfirming(false)
     savingRef.current = true
     saveEntry.mutate(entry, {
       onSuccess: (savedEntry) => reset(entrySavedNoticeOf(entry, savedEntry)),
@@ -541,8 +532,7 @@ export function MealForm({
   }
 
   function handleSave() {
-    // A tap on "Guardar" right after "Guardar igual" must not reopen the
-    // confirmation while it is being saved.
+    // A second tap on "Guardar" while it is being saved does nothing.
     if (savingRef.current || otherSaving) return
     const built = entryToSave(entryInput, settings, clientKey, tapMoment())
     const problem = 'problem' in built ? built : null
@@ -573,10 +563,8 @@ export function MealForm({
       if (id !== null) revealAndFocus(document.getElementById(id))
       return
     }
-    if (entryWarnings(entryInput, settings).length > 0) {
-      setConfirming(true)
-      return
-    }
+    // The warnings (spec §8.5) are already in sight: they do not ask for a
+    // confirmation (decisiones #169).
     save()
   }
 
@@ -601,12 +589,6 @@ export function MealForm({
     }
   }
 
-  function review() {
-    flushSync(() => setConfirming(false))
-    saveButtonRef.current?.focus()
-  }
-
-  const warnings = confirming ? entryWarnings(entryInput, settings) : []
   // The warning of the rapid dose typed, in sight as soon as it appears
   // (spec §8.5); the calculated dose no longer warns (M18).
   const rapidUnits = insulinUnits(rapidText, loadedInsulin(correcting, 'rapid'))
@@ -756,11 +738,6 @@ export function MealForm({
 
         <div className="flex flex-col gap-4">
           <SaveSection
-            warnings={warnings}
-            reviewButtonRef={reviewButtonRef}
-            saveButtonRef={saveButtonRef}
-            onReview={review}
-            onSaveAnyway={save}
             blockedProblem={blockedProblem}
             saveFailed={saveEntry.isError}
             saving={saving}

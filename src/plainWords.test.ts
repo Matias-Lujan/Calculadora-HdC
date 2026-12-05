@@ -234,12 +234,6 @@ describe('plain words on the screen', () => {
       { code: 'COOKING_FACTOR_UNUSUAL', foodName: 'Arroz', cookedGrams: null },
       { code: 'APPLIED_DOSE_ABOVE_THRESHOLD', dose: '8,55', threshold: '8' },
     ]
-    expectPlain(
-      warnings.map((warning) => {
-        const { before, strong, after } = errors.mealSaveWarningMessage(warning)
-        return `${before}${strong}${after}`
-      }),
-    )
     expectPlain(warnings.map(errors.mealLiveWarningMessage))
   })
 
