@@ -11,7 +11,6 @@ import type { Settings } from '../../lib/settings.ts'
 import {
   canUseUnits,
   entryToSave,
-  entryWarnings,
   insulinUnits,
   type EntryInput,
   foodErrors,
@@ -1910,44 +1909,6 @@ describe('"Anotar" (M18)', () => {
       })
       expect(result.entry.replaces).toBe(correcting.mealId)
       expect(result.entry.eatenAt).toBe(correcting.eatenAt)
-    })
-  })
-
-  describe('entryWarnings', () => {
-    it('the rapid typed above the alert warns', () => {
-      expect(entryWarnings(input([], { rapidText: '12' }), row)).toEqual([
-        { code: 'APPLIED_DOSE_ABOVE_THRESHOLD', dose: '12', threshold: '10' },
-      ])
-    })
-
-    it('the basal never warns', () => {
-      expect(entryWarnings(input([], { basalText: '50' }), row)).toEqual([])
-    })
-
-    it('the calculated dose above the alert, with the rapid empty: none', () => {
-      const lowRatio: Settings = { ...row, carb_ratio_g_per_unit: 5 }
-      const entryInput = input([draft(base, '400')], {}, lowRatio)
-      expect(
-        entryInput.result.ok && entryInput.result.doseUnits,
-      ).toBeGreaterThan(10)
-      expect(entryWarnings(entryInput, lowRatio)).toEqual([])
-    })
-
-    it('without an alert, none', () => {
-      expect(
-        entryWarnings(input([], { rapidText: '50' }), noDoseThreshold),
-      ).toEqual([])
-    })
-
-    it('the items first, then the rapid', () => {
-      const warnings = entryWarnings(
-        input([draft(base, '600')], { rapidText: '12' }),
-        row,
-      )
-      expect(warnings.map((warning) => warning.code)).toEqual([
-        'ITEM_GRAMS_ABOVE_THRESHOLD',
-        'APPLIED_DOSE_ABOVE_THRESHOLD',
-      ])
     })
   })
 })

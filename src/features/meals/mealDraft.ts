@@ -504,25 +504,3 @@ export function entryToSave(
     },
   }
 }
-
-/**
- * The warnings to confirm before saving in "Anotar" (spec §8.5), with their
- * values formatted: the items' ones in the order of the items, then the one
- * of the rapid insulin typed above the alert. The calculated dose no longer
- * warns (M18), and the basal one never does.
- */
-export function entryWarnings(
-  input: EntryInput,
-  settings: Settings,
-): MealSaveWarning[] {
-  const warnings = input.items.flatMap((item, index) =>
-    itemWarnings(item, input.result.items[index], settings),
-  )
-  const rapid = insulinUnits(
-    input.rapidText,
-    loadedInsulin(input.correcting, 'rapid'),
-  )
-  const dose =
-    'error' in rapid ? null : appliedDoseWarning(rapid.value, settings)
-  return dose === null ? warnings : [...warnings, dose]
-}

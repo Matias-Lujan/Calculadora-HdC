@@ -1067,19 +1067,18 @@ function buildStates(
     {
       name: 'inicio-advertencias',
       description:
-        'Inicio después de tocar «Guardar» con un alimento por encima de la alerta de gramos: el aviso en vivo debajo de su cantidad y el recuadro «Revisá antes de guardar», en lugar de «Guardar», con «Revisar» (principal) y «Guardar igual».',
+        'Anotar con un alimento por encima de la alerta de gramos: el aviso en vivo debajo de su cantidad. Ya no pide confirmación al guardar (decisiones #169).',
       run: async (page) => {
         // More grams than the alert, so at least that warning shows up.
         await buildMeal(
           page,
           String(Math.ceil(settings.max_item_grams_warning) + 150),
         )
-        await saveButton(page).click()
-        const box = page
-          .getByRole('alert')
-          .filter({ hasText: 'Revisá antes de guardar' })
-        await box.waitFor()
-        await center(box)
+        const warning = page.getByText(
+          /^Más que tu alerta de .* g por alimento.$/,
+        )
+        await warning.first().waitFor()
+        await center(warning.first())
       },
     },
     {
@@ -1102,9 +1101,6 @@ function buildStates(
         await buildMeal(page)
         await saveButton(page).click()
         const saved = page.getByText('Guardado', { exact: true })
-        const anyway = page.getByRole('button', { name: 'Guardar igual' })
-        await saved.or(anyway).first().waitFor()
-        if (await anyway.isVisible()) await anyway.click()
         await saved.waitFor({ timeout: 30_000 })
         await saved.scrollIntoViewIfNeeded()
       },
@@ -1723,9 +1719,6 @@ function buildStates(
         await buildMeal(page)
         await saveButton(page).click()
         const saved = page.getByText('Guardado', { exact: true })
-        const anyway = page.getByRole('button', { name: 'Guardar igual' })
-        await saved.or(anyway).first().waitFor()
-        if (await anyway.isVisible()) await anyway.click()
         await saved.waitFor({ timeout: 30_000 })
         await page
           .getByRole('slider', { name: 'Lecturas de glucosa' })

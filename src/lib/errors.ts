@@ -242,9 +242,9 @@ export function mealItemErrorMessage(code: MealItemFoodError): string {
 }
 
 /**
- * A warning of a meal (spec §8.5), shown in sight as soon as it appears and
- * asked for again before saving, with its values already formatted
- * (src/features/meals/mealDraft.ts: itemWarnings and entryWarnings).
+ * A warning of a meal (spec §8.5), shown in sight as soon as it appears,
+ * with its values already formatted (src/features/meals/mealDraft.ts:
+ * itemWarnings and appliedDoseWarning).
  * Declared here, and not in the feature, because lib does
  * not import features.
  */
@@ -272,42 +272,6 @@ export type EmphasizedMessage = {
   before: string
   strong: string
   after: string
-}
-
-/**
- * A warning in the confirmation before saving a meal (spec §8.5), with the
- * number to check in bold: "Arroz: **650 g**. Tu alerta es de 500 g por
- * alimento.".
- */
-export function mealSaveWarningMessage(
-  warning: MealSaveWarning,
-): EmphasizedMessage {
-  switch (warning.code) {
-    case 'ITEM_GRAMS_ABOVE_THRESHOLD':
-      return {
-        before: `${warning.foodName}: `,
-        strong: `${warning.grams} g`,
-        after: `. Tu alerta es de ${warning.threshold} g por alimento.`,
-      }
-    case 'COOKING_FACTOR_UNUSUAL':
-      return warning.cookedGrams === null
-        ? {
-            before: `${warning.foodName}: lo que rinde al cocinarlo está muy lejos de lo habitual.`,
-            strong: '',
-            after: '',
-          }
-        : {
-            before: `${warning.foodName}: 100 g crudos rinden `,
-            strong: `${warning.cookedGrams} g`,
-            after: ' cocidos, y lo habitual es entre 100 y 400 g.',
-          }
-    case 'APPLIED_DOSE_ABOVE_THRESHOLD':
-      return {
-        before: 'La dosis es de ',
-        strong: withUnitsWord(warning.dose),
-        after: `. Tu alerta es de ${withUnitsWord(warning.threshold)}.`,
-      }
-  }
 }
 
 /**
