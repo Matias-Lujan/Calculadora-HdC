@@ -14,17 +14,19 @@ Bocetos, en `docs/ux/bocetos/` (abrilos en el navegador; en un Mac o en el iPhon
 | [identidad-a.html](bocetos/identidad-a.html) | A · Serena (la segura) |
 | [identidad-b.html](bocetos/identidad-b.html) | B · Instrumento (la audaz, **recomendada**) |
 | [identidad-c.html](bocetos/identidad-c.html) | C · Cuaderno (la que rompe) |
+| [identidad-d.html](bocetos/identidad-d.html) | D · Azul tinta (segunda vuelta, **recomendada**; autocontenido, se abre en el iPhone y tiene modo oscuro) |
+| [identidad-iconos.html](bocetos/identidad-iconos.html) | Tres íconos nuevos, en grande y en la pantalla de inicio (autocontenido) |
 
 Cada boceto muestra Hoy, la hoja Anotar y las piezas sueltas (ícono, botones, atajos, campo, aviso y el visor de la dosis). Usan `identidad-base.css` e `identidad-base.js`. No pude abrirlos en un navegador desde acá: si algo se ve corrido, es del boceto, no de la idea.
 
 ## 1. Resumen
 
 1. **UX-126 · La letra común del iPhone en títulos y números**: sin la variante redondeada, que es la principal causa del aire de juguete. Los números se ven más precisos y la coma de la dosis se distingue mejor.
-2. **UX-128 · Tinta en lugar de lila (concepto B)**: los botones y lo que se toca pasan a un casi negro con un dejo de berenjena; el color queda solo para lo que significa algo (la glucosa y los avisos). Es el lenguaje de las apps de bancos y pagos serias.
+2. **UX-128 · Azul tinta en lugar de violeta (concepto D)**: un color propio, profundo y sereno, el de una lapicera o un banco, en los botones, los links, la curva y el ícono; el violeta desaparece. El fondo sigue cálido y la dosis sigue en crema.
 3. **UX-127 · Bordes finos y esquinas más contenidas**: los campos y botones dejan de parecer calcomanías.
 4. **UX-129 · "Anotar", el botón firme de Hoy**: lleno y oscuro, en lugar de una pastilla lila. Se encuentra al instante y transmite "acá se hace lo importante".
 5. **UX-132 y UX-134 · La hoja Anotar y el gráfico, más sobrios**: títulos de sección chicos, los alimentos en una lista agrupada como Configuración del iPhone, la curva más fina y las marcas sin burbujas.
-6. **UX-135 · Un ícono nuevo**: la gota con una raya de nivel, como una probeta: medir, no adivinar.
+6. **UX-135 · Un ícono nuevo**: el plato medido, un plato visto desde arriba con la porción contada, que dice comida y cuenta en una sola forma (la gota de la primera vuelta quedó descartada: decía insulina, no comida).
 7. **UX-128 (oscuro) · Un modo oscuro sin rosa**: hoy el lila claro de la curva, los bordes y los botones es lo más "caramelo" de toda la app.
 
 Lo que **no** hay que tocar: los textos (voseo claro, sin exclamaciones ni emojis), el orden de cada pantalla, los avisos con ícono y texto, el visor oscuro de la dosis con sus números crema y los colores de la glucosa en su lugar.
@@ -83,9 +85,22 @@ Un cuaderno de cocina bien hecho, como un libro de recetas cuidado. Títulos con
 - **Gana**: la más cálida y la más distinta de cualquier app de salud; muy "propia".
 - **Arriesga**: la serifa puede leerse como "vieja", justo lo que el usuario no quiere. Sin tarjetas, en pantallas largas cuesta más ver dónde termina cada cosa. Y en Windows y Android se vería con otra letra (no es problema hoy: la app es de iPhone).
 
-#### Recomendación: B, Instrumento
+#### Primera recomendación (reemplazada): B, Instrumento
 
-Es la única que cambia la sensación de raíz sin tocar la estructura. A arregla los síntomas pero deja el lila como identidad; C cambia la personalidad hacia algo cálido, no hacia algo confiable. B suma una ventaja de seguridad: con todo lo demás en tinta, la glucosa y los avisos son lo único de color, y por eso se ven antes. Si después de probarla el usuario la siente fría, el paso intermedio es B con la berenjena profunda de A como color de los botones (un solo valor de diferencia en la paleta).
+La primera vuelta recomendaba B. Al verla, el usuario preguntó por qué seguía el violeta y no le quedó claro qué color cambiaba. Tenía razón: B escondía la berenjena en tres lugares (un dejo en la tinta, la curva y el punto del ícono), así que no tenía un color propio claro, y "casi todo negro" se acerca más a lo frío que a lo "un poco amigable". Ver D.
+
+#### D · Azul tinta (segunda vuelta, 2026-12-05, recomendada) — [boceto](bocetos/identidad-d.html)
+
+B con un color propio de verdad: un **azul tinta profundo**, el de una lapicera o un banco, no el celeste de un hospital. Ese azul va en los botones, los links, lo elegido, la curva de la glucosa y el ícono. **El violeta desaparece del todo.** El fondo sigue blanco cálido y los números de la dosis siguen en crema, sobre un visor azul noche. Todo lo demás de B queda igual (letra común, bordes finos, listas agrupadas, títulos de sección chicos).
+
+- **Por qué azul tinta y no otro color**: rojo, ámbar y verde ya significan error, advertencia y guardado; el verde agua es la franja de la glucosa, y el petróleo que proponía la revisión 1 se confundiría con ella. El violeta es justo lo que se quiere dejar. Queda el azul, y la diferencia la hace el tono: el celeste con blanco frío es "hospital"; el azul muy oscuro con blanco cálido y crema es "banco, lapicera, documento firmado". Es el color con el que la gente ya asocia la confianza en el dinero, y en el iPhone el azul ya significa "esto se toca", así que los links se reconocen sin depender del subrayado.
+- **De dónde sale**: los bancos de siempre y las apps de pagos (azul oscuro como color de marca); Wise y Monzo muestran que un color propio y fuerte, usado con poco, da identidad sin restar seriedad (fuentes en §6). Del visor de la dosis, la crema sobre oscuro.
+- **Gana**: responde punto por punto al pedido: robusta (oscuro, firme), confiable (el azul de la confianza), no vieja (la letra común, bordes finos, mucho aire) y un poco amigable (blanco cálido, crema, el voseo). Tiene color propio sin violeta y el usuario ve claramente qué cambió. Se implementa igual que B: cambiando los valores de los colores que ya existen.
+- **Arriesga**: el azul es el color más usado por las apps de salud. Lo que la separa es la profundidad del tono, el blanco cálido en lugar del blanco frío y la crema de los números; si se aclarara el azul, se perdería. Otro riesgo: la curva azul cerca de los bordes verde agua de la franja; en el boceto se distinguen por el grosor y el tono, y conviene mirarlo en el teléfono.
+
+#### Recomendación: D, Azul tinta
+
+Mantiene todo lo que hacía buena a B (la estructura no se toca y la glucosa sigue siendo lo único de color fuerte arriba) y le suma un color propio, claro y sin violeta. A deja el violeta y C se va a lo cálido; B se quedaba sin color. Donde las propuestas de §3 dicen "tinta" para botones, links, lo elegido, las marcas y el ícono, con D vale el azul tinta (el token `accent`); el texto sigue en `ink`.
 
 ### 2.3 Personalidad: precisa, serena, cercana
 
@@ -95,7 +110,48 @@ Es la única que cambia la sensación de raíz sin tocar la estructura. A arregl
 
 Cambia la personalidad de la revisión 1 (*casera, precisa, al grano*): lo "casero" sale, lo "al grano" sigue.
 
-### 2.4 Paleta (concepto B)
+### 2.4 Paleta (concepto D, recomendado)
+
+Los nombres de los colores no cambian, cambian los valores. Los avisos (`danger`, `warning`, `success`) y los fondos de nivel de la glucosa (`glucose-level-*`) y la franja (`glucose-range*`, `glucose-low`) quedan igual. `glucose-line` sigue al color de la app, como hasta ahora (antes era la berenjena de `accent`).
+
+**Modo claro**
+
+| Token | Hoy | D | Contraste |
+|---|---|---|---|
+| `paper` | `#faf6ef` | `#f5f4f1` | — |
+| `surface` | `#ffffff` | `#ffffff` | — |
+| `sunken` | `#f1ebe0` | `#eae9e5` | — |
+| `ink` | `#221b1f` | `#161a20` | 16,9:1 sobre `paper` |
+| `ink-soft` | `#5f555a` | `#535862` | 6,5:1 sobre `paper`; 7,1:1 sobre `surface` |
+| `line` / `line-raised` | `#e4dccf` | `#e2e1dc` | decorativa |
+| `line-strong` | `#857a80` | `#82868e` | 3,7:1 sobre `surface`; 3,3:1 sobre `paper` |
+| `scrim` | `rgb(20 12 18 / .38)` | `rgb(12 18 28 / .4)` | — |
+| `accent` | `#5b2a6e` | `#1d3d6e` (azul tinta) | 9,8:1 sobre `paper`; blanco encima, 10,8:1; 8,8:1 sobre el verde agua de nivel |
+| `accent-soft` | `#efe4f2` | `#e7edf6` | `accent` encima, 9,1:1 |
+| `display` | `#2b1b33` | `#14233a` (azul noche) | — |
+| `on-display` | `#fff6e0` | `#fff8ec` | 15:1 sobre `display` |
+| `on-display-soft` | `#cdbfd3` | `#c3cad6` | 9,6:1 sobre `display` |
+| `glucose-line` | `#5b2a6e` | `#1d3d6e` | 10,8:1 sobre `surface` |
+
+**Modo oscuro**
+
+| Token | Hoy | D | Contraste |
+|---|---|---|---|
+| `paper` | `#171216` | `#101317` | — |
+| `surface` | `#221b21` | `#1a1e24` | — |
+| `sunken` | `#120e11` | `#0b0d10` | — |
+| `ink` | `#f4ede4` | `#eef1f5` | 16:1 sobre `paper` |
+| `ink-soft` | `#b9adb3` | `#aab1bb` | 8,6:1 sobre `paper` |
+| `line` | `#3a3037` | `#2f343b` | decorativa |
+| `line-strong` | `#8c8087` | `#858c96` | 5:1 sobre `surface` |
+| `line-raised` | `#6b6066` | `#646b75` | 3,1:1 sobre `surface` |
+| `accent` | `#d9a8e8` | `#9dbbeb` | 9,5:1 sobre `paper` |
+| `accent-soft` | `#3a2542` | `#1e2c42` | — |
+| `on-accent` | `#221b1f` | `#0f1a2b` | 8,7:1 sobre `accent` |
+| `display` | `#2f2038` | `#17243a` | `on-display` encima, 14:1 |
+| `glucose-line` | `#d9a8e8` | `#9dbbeb` | 8,6:1 sobre `surface` |
+
+### 2.4 bis Paleta del concepto B (primera vuelta, reemplazada por D)
 
 Los nombres de los colores no cambian: cambian sus valores en `src/index.css`. La familia de la glucosa (`glucose-*`) y los avisos (`danger`, `warning`, `success`) quedan igual en modo claro. Contrastes calculados con la fórmula de WCAG 2.2 (texto, 4,5:1 como mínimo; bordes y estados de los controles, 3:1; [WCAG 2.2](https://www.w3.org/TR/WCAG22/), 1.4.3 y 1.4.11). Conviene volver a medirlos al implementar.
 
@@ -159,7 +215,7 @@ El mismo set, con el trazo un poco más fino (1,75 en lugar de 2). Sin íconos d
 
 Sin cambios: las reglas de la revisión 1 (§2.8) ya son sobrias. Los dígitos de la dosis nunca se animan.
 
-### 2.9 Componentes base (concepto B)
+### 2.9 Componentes base (concepto B; con D, donde dice "tinta" en botones, links, chips y lo elegido, va el azul tinta de `accent`, y en oscuro, el azul claro)
 
 | Componente | Cómo se ve |
 |---|---|
@@ -214,20 +270,20 @@ Agrupadas en cuatro tandas chicas. La tanda 1 sola ya cambia la sensación de to
 - Hoja (`MealSheet.tsx`): `rounded-t-[20px]` → `rounded-t-[14px]`.
 - Contraste a cuidar: el borde de un campo es lo que lo hace reconocible (1.4.11): `line-strong` nuevo da 3,8:1 sobre `surface`. Con un borde más fino conviene mirarlo al sol (sección 5).
 
-#### UX-128 — Tinta en lugar de lila (claro y oscuro)
+#### UX-128 — Azul tinta en lugar de violeta (claro y oscuro)
 
 - **Pantallas**: todas. Más visible en `43-glucosa.png` (Anotar y la barra), `14-alimentos.png` ("A mano"), `rev5-oscuro/43-glucosa.png` y `rev5-oscuro/27-comida-detalle.png`.
 - **Qué se observa**: berenjena saturada y lavanda en cinco lugares por pantalla; en oscuro, rosa lila claro en la curva, los bordes y los botones.
 - **Por qué importa**: §2.1, puntos 2 y 7. El color usado en todas partes no significa nada; usado poco, señala.
-- **Propuesta**: la paleta de §2.4, claro y oscuro. La berenjena se queda en la curva de la glucosa y en el ícono.
-- **Prioridad**: Identidad. **Esfuerzo**: S (solo valores de colores). **Depende de**: nada. **Cambia**: la paleta de la revisión 1, §2.3 (UX-18 y UX-21), y la alternativa "petróleo" que proponía esa revisión queda descartada. No cambia la regla de los colores de la glucosa ni la de rojo, ámbar y verde.
+- **Propuesta**: la paleta del concepto D (§2.4), clara y oscura. El violeta desaparece del todo: botones, links, lo elegido, la curva de la glucosa, el visor y el ícono pasan al azul tinta (el visor, a azul noche).
+- **Prioridad**: Identidad. **Esfuerzo**: S (solo valores de colores). **Depende de**: nada. **Cambia**: la paleta de la revisión 1, §2.3 (UX-18 y UX-21); la alternativa "petróleo" de esa revisión queda descartada, porque se confunde con la franja verde agua. No cambia la regla de los colores de la glucosa ni la de rojo, ámbar y verde: `glucose-line` sigue siendo el color de la app, como hoy.
 
 ##### Para implementar
 
-- `src/index.css`: los valores de las tablas de §2.4 en `@theme` y en el bloque oscuro. `glucose-line` claro sin cambio; `glucose-line` oscuro → `#c6a3d3`.
-- `--shadow-level-1` y `--shadow-level-2`: el color de la sombra pasa a `rgb(24 21 26 / …)` con los mismos porcentajes.
-- `index.html` y `manifest`: `theme-color` y `background_color`, si usan la crema o la berenjena, a `#f4f3f1` (y `#121013` en oscuro, si hay `media`).
-- Revisar que nada quede ilegible con `accent` casi negro: el indicador de foco (`outline` de `accent`) sigue con 15:1. Los links que hoy se distinguen solo por el color pasan a depender del subrayado (UX-136).
+- `src/index.css`: los valores de las tablas de §2.4 (concepto D) en `@theme` y en el bloque oscuro, `glucose-line` incluido. Actualizar el comentario de `glucose-line` ("the same aubergine as accent" → "the same ink blue as accent").
+- `--shadow-level-1` y `--shadow-level-2`: el color de la sombra pasa a `rgb(22 26 32 / …)` con los mismos porcentajes.
+- `index.html` y el manifest: `theme-color` y `background_color`, si usan la crema o la berenjena, a `#f5f4f1` (y `#101317` en oscuro, si hay `media`).
+- La curva (`#1d3d6e`) junto a los bordes de la franja (`#2e7d73`): se distinguen por grosor y tono; confirmarlo en el iPhone (sección 5).
 
 ### Tanda 2 · Hoy y la barra
 
@@ -236,7 +292,7 @@ Agrupadas en cuatro tandas chicas. La tanda 1 sola ya cambia la sensación de to
 - **Pantallas**: `43-glucosa.png`, `10-hoy-comida-guardada.png`.
 - **Qué se observa**: la acción principal de la app es una pastilla lavanda, el botón suave que en el resto de la app se usa para "agregar".
 - **Por qué importa**: es la única acción de la pantalla; un botón lleno se encuentra sin buscarlo (un solo botón principal por pantalla, revisión 1, §2.10). Oscuro y lleno transmite "acá se hace lo importante".
-- **Propuesta**: botón principal (lleno de tinta, letra blanca). El lápiz y su punto de "sin guardar" se mantienen (UX-110, decisiones #159); el punto pasa a blanco con borde tinta.
+- **Propuesta**: botón principal (lleno de azul tinta, letra blanca). El lápiz y su punto de "sin guardar" se mantienen (UX-110, decisiones #159); el punto pasa a blanco con borde azul.
 - **Prioridad**: Uso diario. **Esfuerzo**: S. **Depende de**: UX-128. **Cambia**: nada registrado.
 
 ##### Para implementar
@@ -248,23 +304,23 @@ Agrupadas en cuatro tandas chicas. La tanda 1 sola ya cambia la sensación de to
 - **Pantallas**: todas con la barra.
 - **Qué se observa**: la pestaña elegida tiene una pastilla lila detrás del ícono.
 - **Por qué importa**: es otra burbuja de color. Las barras del iPhone marcan la elegida con el color y el peso, sin fondo.
-- **Propuesta**: la elegida en tinta y seminegrita (ícono y texto); las otras, en gris.
+- **Propuesta**: la elegida en azul tinta y seminegrita (ícono y texto); las otras, en gris.
 - **Prioridad**: Pulido. **Esfuerzo**: S. **Depende de**: UX-128.
 
 ##### Para implementar
 
-- `AppLayout.tsx`: sacar `bg-accent-soft` de la pastilla; elegida `text-ink font-semibold`, ícono `text-ink`; las otras `text-ink-soft`. Se puede dejar el `span` de 32 × 56 sin fondo, para no mover nada.
+- `AppLayout.tsx`: sacar `bg-accent-soft` de la pastilla; elegida `text-accent font-semibold`, ícono `text-accent`; las otras `text-ink-soft`. Se puede dejar el `span` de 32 × 56 sin fondo, para no mover nada.
 
 #### UX-131 — El período elegido, lleno
 
 - **Pantallas**: `43-glucosa.png` a `46-glucosa-muy-alta.png`.
 - **Qué se observa**: "24 h" elegido es una pastilla blanca con contorno berenjena sobre el verde agua: parece una calcomanía.
-- **Propuesta**: el elegido, lleno de tinta con letra blanca (14,7:1 sobre el verde agua); sobre el rojo de una baja, lleno de blanco con letra tinta. Es como marcan el período Acciones de Apple y las apps de inversión.
+- **Propuesta**: el elegido, lleno de azul tinta con letra blanca (el azul, 8,8:1 sobre el verde agua); sobre el rojo de una baja, lleno de blanco con letra roja. Es como marcan el período Acciones de Apple y las apps de inversión.
 - **Prioridad**: Identidad. **Esfuerzo**: S. **Depende de**: UX-128.
 
 ##### Para implementar
 
-- `styles.ts`, nuevo `segmented.filled`: `aria-pressed:bg-ink aria-pressed:text-paper aria-pressed:font-semibold` (sin borde ni sombra); `LatestGlucose.tsx` lo usa en lugar de `segmented.pressed`, y en la baja `aria-pressed:bg-on-glucose-level-low aria-pressed:text-glucose-level-low`. En oscuro, `bg-ink` es casi blanco y `text-paper` casi negro: sigue funcionando sobre los fondos oscuros de nivel.
+- `styles.ts`, nuevo `segmented.filled`: `aria-pressed:bg-accent aria-pressed:text-on-accent aria-pressed:font-semibold` (sin borde ni sombra); `LatestGlucose.tsx` lo usa en lugar de `segmented.pressed`, y en la baja `aria-pressed:bg-on-glucose-level-low aria-pressed:text-glucose-level-low`. En oscuro, `accent` es azul claro con letra oscura: funciona sobre los fondos oscuros de nivel.
 
 ### Tanda 3 · La hoja Anotar y el gráfico
 
@@ -296,7 +352,7 @@ Agrupadas en cuatro tandas chicas. La tanda 1 sola ya cambia la sensación de to
 
 - **Pantallas**: `43-glucosa.png`, `48-glucosa-dia.png`, `50-glucosa-toque.png`.
 - **Qué se observa**: la curva es gruesa; las marcas de las comidas y la insulina son burbujas lila con un número.
-- **Propuesta**: curva más fina; las marcas, cuadraditos blancos de esquinas suaves con borde fino tinta y el número en tinta (las de la lenta, llenos). Las líneas punteadas de cada marca, un poco más claras.
+- **Propuesta**: curva más fina; las marcas, cuadraditos blancos de esquinas suaves con borde fino azul y el número en azul (las de la lenta, llenos). Las líneas punteadas de cada marca, un poco más claras.
 - **Prioridad**: Identidad. **Esfuerzo**: S. **Depende de**: UX-127 (`markCircle`).
 
 ##### Para implementar
@@ -310,19 +366,25 @@ Agrupadas en cuatro tandas chicas. La tanda 1 sola ya cambia la sensación de to
 
 - **Pantallas**: `public/icon.svg`, `01-login.png`.
 - **Qué se observa**: una gota crema ancha y redonda sobre berenjena; a la distancia de la pantalla de inicio se lee como un emoji.
-- **Propuesta**: fondo casi negro, una gota más fina y alta, cortada por una raya horizontal (una marca de nivel, como una probeta): medir, no adivinar. Un punto berenjena arriba a la derecha guarda el color de la app (si no convence, va sin punto). Boceto en [identidad-b.html](bocetos/identidad-b.html), "Piezas". En la entrada, el ícono sin sombra.
-- **Prioridad**: Identidad. **Esfuerzo**: S. **Depende de**: nada.
+- **Por qué cambia**: una gota (la de hoy o la de la primera vuelta) dice insulina o glucosa, no lo central de la app, que es la comida y contar sus hidratos (lo marcó el usuario, 2026-12-05).
+- **Propuesta** (boceto en [identidad-iconos.html](bocetos/identidad-iconos.html), con cada ícono en grande, en el tamaño real de la pantalla de inicio y entre íconos genéricos, en fondo claro y oscuro):
+  1. **El plato medido (recomendado)**: un plato visto desde arriba con una porción marcada, crema sobre azul tinta. Comida y cuenta en una sola forma; también se lee como un indicador. Geométrico: se reconoce en chico y no parece un emoji.
+  2. **La balanza**: la balanza de cocina con su visor, la idea original de la app. Se entiende al instante; tiene más detalle, que se pierde en chico, y puede confundirse con una app de pesarse.
+  3. **La espiga con regla**: una espiga (los hidratos) junto a las marcas de una regla. La más "de comida"; puede leerse como agro o panadería.
+  La insulina no aparece: la app se reconoce por lo que se hace todos los días.
+- En la entrada, el ícono sin sombra.
+- **Prioridad**: Identidad. **Esfuerzo**: S. **Depende de**: UX-128 (el azul).
 
 ##### Para implementar
 
-- `public/icon.svg`: `rect` `#1C1720`; gota `M256 100C256 100 158 224 158 306a98 98 0 0 0 196 0C354 224 256 100 256 100Z` `#FFF8EC`; raya `rect x=150 y=300 w=212 h=16` `#1C1720`; punto `circle cx=388 cy=124 r=22` `#B98AD0`. Después, `node scripts/pwa/generate-icons.ts`.
+- `public/icon.svg` (plato medido): `<rect width="512" height="512" fill="#1D3D6E"/>`, `<circle cx="256" cy="256" r="150" fill="none" stroke="#FFF8EC" stroke-width="26"/>`, `<path d="M256 256 L256 150 A106 106 0 0 1 356.8 288.8 Z" fill="#FFF8EC"/>`. Después, `node scripts/pwa/generate-icons.ts`.
 - `LoginPage.tsx`: el `img` sin `shadow-level-1`.
 
 #### UX-136 — Botones de texto más finos
 
 - **Pantallas**: `17-alimento-tabla.png` ("Archivar alimento"), `27-comida-detalle-full.png` ("Borrar comida").
 - **Qué se observa**: subrayado grueso y pegado al texto, en rojo: se ve como un link de una página web vieja.
-- **Propuesta**: subrayado fino y separado del texto, en un tono más suave que la letra. Se mantiene el subrayado: con la tinta como color de acción, es lo que dice "esto se toca".
+- **Propuesta**: subrayado fino y separado del texto, en un tono más suave que la letra. Con el azul ya se reconoce que se toca, pero el subrayado fino se mantiene: no cuesta nada y ayuda a quien no distingue bien los colores.
 - **Prioridad**: Pulido. **Esfuerzo**: S. **Depende de**: UX-128.
 
 ##### Para implementar
@@ -366,6 +428,8 @@ La identidad no cambia ningún recorrido. Lo que cambia en cada tarea:
 4. **El ícono en la pantalla de inicio**, entre otras apps, y con el fondo de pantalla del usuario.
 5. **El encabezado de la glucosa** en una app casi sin color: que el verde agua y el amarillo se sigan viendo como "información" y no como un adorno.
 6. **La coma de la dosis**: leer "8,55" y "0,5" con el brazo estirado.
+7. **Concepto D**: abrir `identidad-d.html` en el iPhone, en claro y en oscuro. Que la curva azul se distinga de los bordes verde agua de la franja; si no, subirle un poco el grosor a la curva. Que el azul no se sienta "de hospital"; si se siente, oscurecerlo hacia `#17325a`, sin aclararlo nunca.
+8. **Los íconos**: abrir `identidad-iconos.html` en el iPhone y elegir mirando el tamaño chico, entre las otras apps.
 
 ## 6. Fuentes consultadas
 

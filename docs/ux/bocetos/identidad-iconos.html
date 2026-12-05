@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Identidad · íconos</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:-apple-system,system-ui,"Segoe UI",sans-serif;background:#f2f1ee;color:#161a20;padding:20px 16px 40px;-webkit-font-smoothing:antialiased}
+h1{font-size:24px;margin-bottom:6px}
+.lead{font-size:15px;color:#535862;line-height:1.45;max-width:720px;margin-bottom:20px}
+h2{font-size:19px;margin:28px 0 4px}
+.why{font-size:15px;color:#535862;line-height:1.45;max-width:720px;margin-bottom:12px}
+.big{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-end}
+.big svg{width:180px;height:180px;border-radius:40px;box-shadow:0 6px 20px rgb(0 0 0 / .18)}
+.big .sm svg{width:60px;height:60px;border-radius:13.5px;box-shadow:0 2px 6px rgb(0 0 0 / .18)}
+.big .xs svg{width:40px;height:40px;border-radius:9px}
+.cap{font-size:12px;color:#535862;text-align:center;margin-top:6px}
+/* pantalla de inicio simulada */
+.homes{display:flex;gap:16px;flex-wrap:wrap}
+.home{width:330px;border-radius:30px;padding:28px 20px;display:grid;grid-template-columns:repeat(4,60px);justify-content:space-between;row-gap:18px}
+.home.light{background:linear-gradient(160deg,#c9d6e8,#e9d9c8)}
+.home.dark{background:linear-gradient(160deg,#1b2433,#3a2c2a)}
+.app{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;color:#fff;text-shadow:0 1px 2px rgb(0 0 0 / .4)}
+.app svg{width:60px;height:60px;border-radius:13.5px;display:block}
+.app.me span{font-weight:600}
+</style></head><body>
+<h1>Íconos: comida y cuenta</h1>
+<p class="lead">Tres ideas para que el ícono diga lo central de la app (qué comés y cuánto cuenta), no la insulina. Las tres en azul tinta y crema, la paleta recomendada (identidad-d.html). Cada una en grande, en el tamaño real de la pantalla de inicio y al lado de íconos genéricos de otras apps, sobre fondo claro y oscuro. Mirala en el iPhone: el tamaño de 60 es el de verdad.</p>
+<div id="out"></div>
+<script>
+const C='#FFF8EC', B='#1D3D6E'
+const icons={
+ plato:{t:'1 · El plato medido (recomendado)',w:'Un plato visto desde arriba, con una porción marcada: comida y cuenta en una sola forma. También se lee como un indicador o un reloj: medir. Es geométrico, se reconoce a 40 de ancho y no se parece a ningún emoji.',
+  s:`<rect width="512" height="512" fill="${B}"/><circle cx="256" cy="256" r="150" fill="none" stroke="${C}" stroke-width="26"/><path d="M256 256 L256 150 A106 106 0 0 1 356.8 288.8 Z" fill="${C}"/>`},
+ balanza:{t:'2 · La balanza',w:'La balanza de cocina con su visor: es la idea de la app desde el principio ("la balanza que además calcula"). Se entiende enseguida; arriesga parecerse a una app de pesarse, y tiene más detalle, que se pierde en chico.',
+  s:`<rect width="512" height="512" fill="${B}"/><rect x="146" y="132" width="220" height="22" rx="11" fill="${C}"/><rect x="244" y="150" width="24" height="40" fill="${C}"/><rect x="112" y="186" width="288" height="196" rx="40" fill="${C}"/><rect x="164" y="232" width="184" height="78" rx="14" fill="${B}"/><rect x="188" y="262" width="34" height="18" rx="4" fill="${C}"/><rect x="232" y="262" width="34" height="18" rx="4" fill="${C}"/><rect x="290" y="262" width="34" height="18" rx="4" fill="${C}" opacity=".45"/>`},
+ espiga:{t:'3 · La espiga con regla',w:'Una espiga (los hidratos, el pan, los cereales) junto a las marcas de una regla: contar lo que tiene la comida. Es la más "de comida"; arriesga leerse como una app de agro o de panadería.',
+  s:`<rect width="512" height="512" fill="${B}"/><path d="M214 408V132" stroke="${C}" stroke-width="18" stroke-linecap="round"/>${[170,234,298].map(y=>`<ellipse cx="180" cy="${y}" rx="24" ry="46" transform="rotate(-38 180 ${y})" fill="${C}"/><ellipse cx="248" cy="${y}" rx="24" ry="46" transform="rotate(38 248 ${y})" fill="${C}"/>`).join('')}<ellipse cx="214" cy="118" rx="22" ry="40" fill="${C}"/>${[140,190,240,290,340,390].map((y,i)=>`<rect x="${i%2?334:310}" y="${y-7}" width="${i%2?56:80}" height="14" rx="7" fill="${C}" opacity="${i%2?.55:1}"/>`).join('')}`},
+}
+const others=[['#e8eaee','Notas','<rect x="140" y="150" width="232" height="22" rx="11" fill="#9aa0a8"/><rect x="140" y="220" width="232" height="22" rx="11" fill="#9aa0a8"/><rect x="140" y="290" width="150" height="22" rx="11" fill="#9aa0a8"/>'],['#3b82c4','Clima','<circle cx="220" cy="220" r="80" fill="#ffd25a"/><rect x="190" y="260" width="200" height="90" rx="45" fill="#fff"/>'],['#2f9e6a','Banco','<rect x="130" y="170" width="252" height="170" rx="24" fill="#fff"/><rect x="130" y="210" width="252" height="30" fill="#2f9e6a"/>'],['#e2574c','Música','<circle cx="210" cy="330" r="48" fill="#fff"/><rect x="246" y="150" width="20" height="185" fill="#fff"/><path d="M256 150h90v50h-90z" fill="#fff"/>'],['#f4a63a','Fotos','<circle cx="256" cy="256" r="110" fill="#fff"/><circle cx="256" cy="256" r="50" fill="#f4a63a"/>'],['#111','Cámara','<rect x="120" y="180" width="272" height="180" rx="30" fill="#ddd"/><circle cx="256" cy="270" r="60" fill="#111"/>'],['#6b4fc8','Podcasts','<circle cx="256" cy="230" r="60" fill="#fff"/><rect x="240" y="280" width="32" height="110" rx="16" fill="#fff"/>']]
+const svg=s=>`<svg viewBox="0 0 512 512" aria-hidden="true">${s}</svg>`
+const home=(k,cls)=>{const a=others.map(o=>`<div class="app">${svg(`<rect width="512" height="512" fill="${o[0]}"/>${o[2]}`)}<span>${o[1]}</span></div>`);a.splice(5,0,`<div class="app me">${svg(icons[k].s)}<span>HdC</span></div>`);return `<div class="home ${cls}">${a.join('')}</div>`}
+document.getElementById('out').innerHTML=Object.keys(icons).map(k=>`<h2>${icons[k].t}</h2><p class="why">${icons[k].w}</p>
+<div class="big"><div>${svg(icons[k].s)}<p class="cap">grande</p></div><div class="sm">${svg(icons[k].s)}<p class="cap">pantalla de inicio</p></div><div class="xs">${svg(icons[k].s)}<p class="cap">Configuración / búsqueda</p></div></div>
+<div class="homes" style="margin-top:14px">${home(k,'light')}${home(k,'dark')}</div>`).join('')
+</script></body></html>
