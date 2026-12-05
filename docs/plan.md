@@ -4,7 +4,7 @@ Este documento lleva las **mejoras** de la app, después del MVP descrito en [sp
 
 Lo ya hecho (los criterios y las etapas del MVP, y las subsecciones de las mejoras terminadas) está en [historia.md](historia.md), que se lee solo cuando hace falta ese detalle. Este archivo se lee en cada sesión: tiene que quedar corto.
 
-**Estado: MVP terminado y publicado sobre `prod`; se trabaja por mejoras (tabla de abajo). M11 (repensar la app) en curso en `mejora-repensar-app`: las cinco tandas hechas y verificadas con capturas (la 1, en `prod`), más el gráfico como primera pantalla con el período "Día"; faltan probar en el iPhone las tandas 2 a 5 y eso último. M17 (cargar fácil) terminada (PR #62). M18 (insulina rápida y lenta) en curso en `mejora-tipo-insulina`: el punto 5, un solo botón "Anotar", está implementado y con la migración `create_entry` en `dev`; falta cerrar la revisión, llevarla a `prod` y probarlo en el iPhone. M10 en `prod`; falta confirmar 24 h sin huecos. M9 es imprescindible antes de abrir el registro.** Última actualización: 2026-12-04.
+**Estado: MVP terminado y publicado sobre `prod`; se trabaja por mejoras (tabla de abajo). M11 (repensar la app) en curso en `mejora-repensar-app`: las cinco tandas hechas y verificadas con capturas (la 1, en `prod`), más el gráfico como primera pantalla con el período "Día"; faltan probar en el iPhone las tandas 2 a 5 y eso último. M17 (cargar fácil) terminada (PR #62). M18 (insulina rápida y lenta) en curso en `mejora-tipo-insulina`: el punto 5, un solo botón "Anotar", está implementado, revisado y con la migración `create_entry` en `dev` y en `prod` (PR #68); falta probarlo en el iPhone. M10 en `prod`; falta confirmar 24 h sin huecos. M9 es imprescindible antes de abrir el registro.** Última actualización: 2026-12-04.
 
 ---
 
@@ -96,7 +96,7 @@ Incluye:
 5. **Un solo botón para anotar** (pedido del usuario, 2026-12-04): una comida sin conteo y una insulina anotadas por separado a la misma hora quedan como dos registros. El usuario propone un solo botón en Hoy que se divide en comida e insulina; lo revisa el `ux-designer` (`docs/ux/revision-4.md`, "Revisión de cómo se anota" y sus vueltas) y el usuario elige **UX-125 con UX-123**, con la casilla "No sé cuántos hidratos tiene" y el botón que dice siempre "Guardar" (#161 a #165):
    - Hoy con un solo botón, "Anotar", que abre una hoja con "Qué comiste" e "Insulina que te pusiste" (rápida y lenta, vacías). Cada parte se guarda como su propio registro, en una sola operación (función nueva `create_entry`, migración `20261204225216_create_entry.sql`), todo o nada. La comida ya no guarda dosis aplicada.
    - Historial y detalle según UX-123: la comida sin "—", "la cuenta daba…", "Anotada con esta comida" en el detalle, "Corregir" también en la insulina y en la comida sin conteo, "Repetir" sin la insulina.
-   - Estado: implementado (partes 1 a 7 del plan), con tests y `rls-check`; migración aplicada en `dev` (2026-12-04) con `database.types.ts` regenerado; spec y decisiones al día. Falta cerrar la revisión del reviewer, aplicar la migración en `prod` (con `rls-check`) y probarlo en el iPhone.
+   - Estado: implementado (partes 1 a 7 del plan), con tests y `rls-check`; migración aplicada en `dev` (2026-12-04) con `database.types.ts` regenerado; spec y decisiones al día. Revisado por el reviewer (un hallazgo importante y dos menores, arreglados) y verificado con capturas (`out/m18-anotar/`, con dos retoques). Migración en `prod` (2026-12-04). Falta probarlo en el iPhone.
 
 No incluye: nombres o marcas configurables (van en M19), ni juntar una comida y su insulina en un solo registro: van separados, vinculados por la hora exacta.
 
@@ -106,7 +106,7 @@ Terminada cuando:
 - [x] Hoy tiene los dos botones. (Reemplazado por el punto 5: un solo botón, "Anotar".)
 - [ ] Desde "Anotar" se anota todo en una hoja (comida contada o sin conteo, rápida y lenta), y se guarda todo o nada.
 - [ ] Historial y detalle según UX-123 ("Anotada con esta comida", "Corregir" en la insulina, la comida sin "—").
-- [ ] Migración `create_entry` en `dev` (hecho, 2026-12-04) y en `prod` antes de mergear, con `rls-check`.
+- [x] Migración `create_entry` en `dev` y en `prod` (2026-12-04) antes de mergear, con `rls-check` en `dev` (no crea tablas ni cambia RLS).
 - [ ] Probado en el iPhone con los "A probar" de UX-125 (sin el punto 2, que quedó sin efecto).
 - [x] Migración en `dev` y en `prod` antes de mergear, con `rls-check` y tests al día.
 - [ ] Verificado con capturas (2026-12-03); falta probarlo en el iPhone.
