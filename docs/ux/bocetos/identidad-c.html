@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Identidad · C · Cuaderno (la que rompe)</title>
+<link rel="stylesheet" href="identidad-base.css">
+<style>
+/* C: un cuaderno de cocina bien hecho. Títulos con la letra con serifa del
+   iPhone (New York, ui-serif en Safari, 0 KB); números en la letra común;
+   sin tarjetas: renglones y líneas finas sobre papel. En Windows se ve
+   Georgia en lugar de New York, que es más moderna. */
+body.c-c{
+  --paper:#f8f5ef;--surface:#fffdf9;--sunken:#efebe3;--ink:#1e1a1c;--ink-soft:#5d5659;--line:#dfd9cf;--line-strong:#887f84;
+  --accent:#4a2358;--accent-soft:#efe9f0;--on-accent:#fff;--display:#2a1f2e;--on-display:#fff6e6;--on-display-soft:#cfc3d2;
+  --level-in:#d7ece6;--glucose-line:#5b2a6e;--range:#ddefeb;--range-line:#2e7d73;
+  --font-title:ui-serif,"New York",Georgia,serif;--w-title:600;--track-title:-.01em;
+  --font-num:-apple-system,"SF Pro Display",system-ui,"Segoe UI",sans-serif;--w-num:600;
+  --r-control:8px;--r-card:0px;--r-display:12px;--r-sheet:14px;--bw:1px;--curve:2px;
+  --period-on-bg:transparent;--period-on-ink:#1e1a1c;--period-on-line:transparent;
+  --cta-bg:#4a2358;--cta-ink:#fff;--tabs-bg:#f8f5ef;--tab-on:#4a2358;--tab-pill:transparent;
+  --mk-bw:0px;--mk-line:#4a2358;--mk-bg:transparent;--mk-ink:#4a2358;--mark-line:#b9b1aa;
+  --sec-icon-display:none;--sec-size:20px;
+  --b2-line:#887f84;--b2-ink:#1e1a1c;--b2-bw:1px;--chip-r:8px;
+}
+.c-c .sec{font-family:ui-serif,"New York",Georgia,serif;font-weight:600;border-bottom:1px solid #1e1a1c;padding-bottom:6px;margin:20px 0 0}
+.c-c .periods span{border-radius:0}
+.c-c .periods span.on{box-shadow:inset 0 -2px 0 #1e1a1c}
+.c-c .ins{background:transparent;border:0;border-radius:0;padding:0}
+.c-c .mk{font-weight:700}
+.c-c .mk.fill{background:transparent;color:#4a2358}
+.c-c .gh .big{letter-spacing:-.03em}
+.c-c .tabs a.on{text-decoration:underline;text-underline-offset:3px}
+.c-c .add{background:transparent;border-style:dashed}
+.c-c .pieces .visor .n{font-family:-apple-system,"SF Pro Display",system-ui,sans-serif}
+</style></head>
+<body class="c-c"><div id="app"></div>
+<script>window.IDENT={name:'C · Cuaderno (la que rompe)',sub:'Un cuaderno de cocina bien hecho, como una revista o un libro de recetas cuidado: títulos con una letra con serifa (la del iPhone, sin descargar nada), sin tarjetas ni cajas alrededor de cada cosa, solo renglones y líneas finas sobre papel. Los números siguen en la letra común, para que la dosis se lea igual que hoy. Es la más cálida de las tres, y la que más se aleja de una app de salud.',stroke:1.75,arrowW:2,tension:6,markDash:'1 3',
+icon:'<svg viewBox="0 0 512 512"><rect width="512" height="512" fill="#F8F5EF"/><path d="M256 100C256 100 158 224 158 306a98 98 0 0 0 196 0C354 224 256 100 256 100Z" fill="#4A2358"/></svg>',
+iconText:'La gota berenjena sobre papel: el negativo del ícono de hoy.'}</script>
+<script src="identidad-base.js"></script></body></html>
