@@ -72,7 +72,7 @@ export function GlucoseLine({
                   })),
                 )}
                 fill="none"
-                strokeWidth={3}
+                strokeWidth={2.25}
                 strokeLinejoin="round"
                 strokeLinecap="round"
                 className={

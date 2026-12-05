@@ -97,7 +97,7 @@ export function MealSheet({ onClose, children }: Props) {
           <button
             type="button"
             aria-label="Cerrar"
-            className={`absolute top-1 right-2 flex size-11 items-center justify-center rounded-full bg-paper text-ink-soft ${press}`}
+            className={`absolute top-1 right-2 flex size-11 items-center justify-center text-ink-soft ${press}`}
             onClick={onClose}
           >
             <X aria-hidden="true" className="size-6" />

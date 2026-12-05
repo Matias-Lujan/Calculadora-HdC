@@ -67,7 +67,7 @@ export function MealDetail({ meal }: Props) {
             <p className="flex items-center gap-2 text-[15px] font-semibold text-on-display-soft">
               <span
                 aria-hidden="true"
-                className={`flex size-6 shrink-0 items-center justify-center rounded-full border-[1.5px] ${
+                className={`flex size-6 shrink-0 items-center justify-center rounded-md border ${
                   meal.insulin_type === 'basal'
                     ? 'border-on-display bg-on-display text-display'
                     : 'border-on-display-soft text-on-display'
@@ -116,7 +116,7 @@ export function MealDetail({ meal }: Props) {
 /** The dark summary of the detail, with the look of the dose display. */
 function Summary({ children }: { children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-2 rounded-display border border-transparent bg-display p-4 text-on-display shadow-level-2 dark:border-accent">
+    <div className="flex flex-col gap-2 rounded-display border border-transparent bg-display p-4 text-on-display dark:border-line-raised">
       {children}
     </div>
   )
@@ -136,7 +136,7 @@ function CalculatedDose({ units, ratio }: { units: number; ratio: number }) {
     <>
       <p className="text-base tabular-nums">
         La cuenta daba{' '}
-        <strong className="font-display text-2xl font-bold">{dose}</strong>
+        <strong className="font-display text-2xl font-semibold">{dose}</strong>
         {` ${unitsWord(dose)}`}
       </p>
       <SummaryNote>{ratioText(ratio)}</SummaryNote>
@@ -166,7 +166,7 @@ function EntryInsulins({
     kind: meal.kind,
   }
   return (
-    <ul className="flex flex-col divide-y divide-line rounded-card border border-line bg-surface shadow-level-1">
+    <ul className="flex flex-col divide-y divide-line rounded-card border border-line bg-surface">
       {insulins.data.map((insulin) => (
         <li key={insulin.id}>
           <Link
@@ -198,7 +198,7 @@ function DoseFigure({ units }: { units: number }) {
   if (applied === null) return null
   return (
     <p className="text-base">
-      <strong className="font-display text-4xl font-bold tabular-nums">
+      <strong className="font-display text-4xl font-semibold tabular-nums">
         {applied.number}
       </strong>
       {` ${applied.word}`}
@@ -231,7 +231,7 @@ function CountedMealBody({ meal }: { meal: SavedCountedMeal }) {
           <p className="flex flex-wrap items-baseline gap-x-2 text-base">
             Te aplicaste
             <span className="whitespace-nowrap">
-              <strong className="font-display text-4xl font-bold tabular-nums">
+              <strong className="font-display text-4xl font-semibold tabular-nums">
                 {applied.number}
               </strong>
               {` ${applied.word}`}
@@ -253,7 +253,7 @@ function CountedMealBody({ meal }: { meal: SavedCountedMeal }) {
 
       <MealGlucose meal={meal} />
 
-      <ul className="flex flex-col divide-y divide-line rounded-card border border-line bg-surface px-4 shadow-level-1">
+      <ul className="flex flex-col divide-y divide-line rounded-card border border-line bg-surface px-4">
         {meal.meal_items.map((item) => (
           <li key={item.position} className="flex flex-col py-3">
             <span className="font-semibold">{item.food_name}</span>

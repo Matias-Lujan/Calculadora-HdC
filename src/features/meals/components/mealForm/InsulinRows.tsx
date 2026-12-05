@@ -86,7 +86,7 @@ export function InsulinRows({
   const rows = { rapid, basal }
 
   return (
-    <div className="flex flex-col rounded-card border-[1.5px] border-line bg-surface px-4 shadow-level-1">
+    <div className="flex flex-col rounded-card border border-line bg-surface px-4">
       {ROWS.filter(({ type }) => shown.includes(type)).map(
         ({ type, name, circle }, index) => {
           const row = rows[type]
@@ -145,9 +145,9 @@ export function InsulinRows({
                     describedBy={describedBy === '' ? undefined : describedBy}
                     suffix="unidades"
                     boxClassName="w-37"
-                    // `!`: the shared field sets its background and its
-                    // letter, which otherwise win (UX-103).
-                    className="h-12 bg-paper! font-display text-[26px]! font-extrabold focus:bg-surface!"
+                    // `!`: the shared field sets its letter, which otherwise
+                    // wins (UX-103). White like any field (UX-133).
+                    className="h-12 font-display text-2xl! font-semibold"
                   />
                 </div>
               </div>

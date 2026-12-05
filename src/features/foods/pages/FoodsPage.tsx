@@ -117,7 +117,7 @@ export function FoodsPage() {
 
 function FoodList({ foods }: { foods: Food[] }) {
   return (
-    <ul className="flex flex-col divide-y divide-line rounded-card border border-line bg-surface px-4 shadow-level-1">
+    <ul className="flex flex-col divide-y divide-line rounded-card border border-line bg-surface px-4">
       {foods.map((food) => (
         <li key={food.id}>
           <FoodListItem food={food} />

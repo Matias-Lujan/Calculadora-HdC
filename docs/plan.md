@@ -4,7 +4,7 @@ Este documento lleva las **mejoras** de la app, después del MVP descrito en [sp
 
 Lo ya hecho (los criterios y las etapas del MVP, y las subsecciones de las mejoras terminadas) está en [historia.md](historia.md), que se lee solo cuando hace falta ese detalle. Este archivo se lee en cada sesión: tiene que quedar corto.
 
-**Estado: MVP terminado y publicado sobre `prod`; se trabaja por mejoras (tabla de abajo). M11 (repensar la app) en curso en `mejora-repensar-app`: las cinco tandas hechas y verificadas con capturas (la 1, en `prod`), más el gráfico como primera pantalla con el período "Día"; faltan probar en el iPhone las tandas 2 a 5 y eso último. M17 (cargar fácil) terminada (PR #62). M18 (insulina rápida y lenta) en curso en `mejora-tipo-insulina`: el punto 5, un solo botón "Anotar", está implementado, revisado y con la migración `create_entry` en `dev` y en `prod` (PR #68); falta probarlo en el iPhone. M20 (glucosa al instante) en curso en `mejora-glucosa-instante`: hecha y revisada, con `glucose-latest` en `dev` y en `prod`; falta probarla en el iPhone. M10 en `prod`; falta confirmar 24 h sin huecos. M9 es imprescindible antes de abrir el registro.** Última actualización: 2026-12-04.
+**Estado: MVP terminado y publicado sobre `prod`; se trabaja por mejoras (tabla de abajo). M11 (repensar la app) en curso en `mejora-repensar-app`: las cinco tandas hechas y verificadas con capturas (la 1, en `prod`), más el gráfico como primera pantalla con el período "Día"; faltan probar en el iPhone las tandas 2 a 5 y eso último. M17 (cargar fácil) terminada (PR #62). M18 (insulina rápida y lenta) en curso en `mejora-tipo-insulina`: el punto 5, un solo botón "Anotar", está implementado, revisado y con la migración `create_entry` en `dev` y en `prod` (PR #68); falta probarlo en el iPhone. M20 (glucosa al instante) en curso en `mejora-glucosa-instante`: hecha y revisada, con `glucose-latest` en `dev` y en `prod`; falta probarla en el iPhone. M21 (identidad) en curso en `mejora-identidad`: las cuatro tandas hechas y verificadas con capturas; falta probarla en el iPhone. M10 en `prod`; falta confirmar 24 h sin huecos. M9 es imprescindible antes de abrir el registro.** Última actualización: 2026-12-05.
 
 ---
 
@@ -41,6 +41,26 @@ Desde el cierre de la etapa 7 la app está publicada sobre `prod`. Lo que sigue 
 | M18 | Insulina rápida y lenta: cada insulina se anota como rápida o lenta, y Hoy con un solo botón, "Anotar", para la comida y la insulina | Pedido del usuario al cerrar M17 (2026-12-01) | En curso (`mejora-tipo-insulina`) |
 | M19 | Configuración: entre otras cosas, el nombre de cada insulina (por defecto "Insulina rápida" e "Insulina lenta"; por ejemplo, el de su marca), para que la app los use en todas las pantallas | Pedido del usuario al probar M18 (2026-12-04): se trabaja toda la configuración junta, en una sesión nueva | Pendiente |
 | M20 | Glucosa al instante: al volver a la app, el número nuevo llega rápido, la lectura vieja no se ve como actual y el gráfico queda completo sin hueco | Pedido del usuario con capturas del iPhone (2026-12-04) | En curso (`mejora-glucosa-instante`) |
+| M21 | Identidad: que la app se vea robusta y confiable, no caricaturesca ni vieja, y un poco amigable | Pedido del usuario (2026-12-05); revisión 5 de UX | En curso (`mejora-identidad`) |
+
+### M21 — Identidad
+
+Rama: `mejora-identidad`. Alcance acordado con el usuario el 2026-12-05.
+
+**Objetivo**: que la app se vea robusta y confiable, no caricaturesca ni vieja, y un poco amigable. Cambia cómo se ve, no la estructura ni los textos.
+
+Hecho: la revisión 5 de UX ([docs/ux/revision-5.md](ux/revision-5.md)), con bocetos. El usuario eligió el concepto D (azul tinta) y el ícono del plato medido (#170).
+
+Incluye, en tandas (cada una en una sesión nueva, con el ciclo de textos y pantallas; al final de cada una, el `ux-designer` verifica con capturas):
+1. **La piel**: UX-126 (letra), UX-127 (bordes) y UX-128 (azul tinta, claro y oscuro). **Hecha** (2026-12-05): paleta del concepto D en `src/index.css`, la letra común con los números grandes en seminegrita, bordes finos y esquinas de 10, 12 y 14, sin sombra en campos, tarjetas y lo elegido, chips con esquinas, el botón secundario gris, las marcas en cuadradito, y `theme-color` y el manifest al día. El ícono sigue violeta hasta la tanda 4.
+2. **Hoy y la barra**: UX-129, UX-130 y UX-131. **Hecha** (2026-12-05): "Anotar" como botón principal (el punto de sin guardar, blanco con borde azul), la barra sin pastilla (la elegida en azul y seminegrita) y el período elegido lleno de azul (con la glucosa baja, blanco con letra roja; `segmented.filled`). Verificada con capturas, sin arreglos (`out/m21-t2-*`; revisión 5, "Verificación de la tanda 2").
+3. **La hoja Anotar y el gráfico**: UX-132, UX-133 y UX-134. **Hecha** (2026-12-05): en la hoja, títulos de sección chicos, en mayúsculas y gris, sin ícono; los alimentos en una lista agrupada blanca y "Agregar alimento" con borde de trazos; Rápida y Lenta con fondo blanco; en el gráfico, la curva más fina, las marcas en cuadradito blanco con borde azul (`markCircle`, también al lado de "Rápida") y las líneas de las otras comidas más claras. Verificada con capturas, sin arreglos obligatorios (`out/m21-t3-*`; revisión 5, "Verificación de la tanda 3", con dos opcionales y tres cosas que no son de la tanda).
+4. **Ícono y detalles**: UX-135 (el plato medido), UX-136 y UX-137. Suma, por pedido del usuario (2026-12-05), que la cantidad larga no se corte en su campo ("1.250,5" pierde la última cifra contra "g cocidos"; revisión 5, "Verificación de la tanda 3"). **Hecha** (2026-12-05): el plato medido en `public/icon.svg` y los PNG, la entrada sin sombra en el ícono, los botones de texto con subrayado fino y separado, la cruz de la hoja sin círculo, el trazo de los íconos en 1,75 (desde el `LucideProvider`) y la cantidad con letra más chica cuando es larga (7 caracteres, `text-lg`; 8 o más, `text-base`). El visor de la dosis en oscuro ya tenía el borde gris. Verificada con capturas, sin arreglos obligatorios (`out/m21-t4-*`; revisión 5, "Verificación de la tanda 4").
+
+Terminada cuando:
+- [x] Las cuatro tandas hechas y verificadas con capturas.
+- [ ] Probada en el iPhone (sección 5 de la revisión).
+- [ ] `docs/ux/revision-1.md` §2 y `docs/decisiones.md` al día.
 
 ### M11 — Repensar la app
 

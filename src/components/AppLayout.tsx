@@ -52,15 +52,15 @@ export function AppLayout() {
               <Link
                 to={to}
                 aria-current={marked(to) ? 'page' : undefined}
-                className={`flex min-h-16 flex-col items-center justify-center gap-0.5 px-1 text-2xs font-medium ${
-                  marked(to) ? 'text-ink' : 'text-ink-soft'
+                className={`flex min-h-16 flex-col items-center justify-center gap-0.5 px-1 text-2xs ${
+                  marked(to)
+                    ? 'font-semibold text-accent'
+                    : 'font-medium text-ink-soft'
                 }`}
               >
-                <span
-                  className={`relative flex h-8 w-14 items-center justify-center rounded-full motion-safe:transition-colors motion-safe:duration-200 ${
-                    marked(to) ? 'bg-accent-soft text-accent' : ''
-                  }`}
-                >
+                {/* The chosen one goes by color and weight, without a pill
+                    behind the icon (UX-130); the box keeps its size. */}
+                <span className="relative flex h-8 w-14 items-center justify-center">
                   <Icon aria-hidden="true" className="size-6" />
                 </span>
                 <span className="max-w-full truncate">{label}</span>

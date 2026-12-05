@@ -81,7 +81,7 @@ export function ChartDots({
           cx={x(nowPoint.time)}
           cy={y(nowPoint.mgdl)}
           r={6}
-          strokeWidth={2.5}
+          strokeWidth={2}
           className={
             lastStale
               ? 'fill-surface stroke-ink-soft'

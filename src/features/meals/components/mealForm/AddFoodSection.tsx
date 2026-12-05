@@ -19,7 +19,8 @@ export function AddFoodSection({ hasItems, onOpenSearch }: Props) {
       id={ADD_FOOD_BUTTON_ID}
       type="button"
       aria-haspopup="dialog"
-      className={`${field} flex items-center gap-2 text-left`}
+      // Dashed, to read as a place to add one more (UX-132).
+      className={`${field} flex items-center gap-2 border-dashed text-left`}
       onClick={() => onOpenSearch(ADD_FOOD_BUTTON_ID)}
     >
       <Plus aria-hidden="true" className="shrink-0 text-ink-soft" />

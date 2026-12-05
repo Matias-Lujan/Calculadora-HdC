@@ -227,7 +227,7 @@ export function GlucoseChartPage() {
         <button
           type="button"
           aria-haspopup="dialog"
-          className={`${button.soft} min-w-0 flex-1`}
+          className={`${button.primary} min-w-0 flex-1`}
           onClick={openSheet}
         >
           {/* The pencil with a dot on its corner while something is half
@@ -237,7 +237,7 @@ export function GlucoseChartPage() {
             {mealInProgress && (
               <span
                 aria-hidden="true"
-                className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full border-2 border-accent-soft bg-accent"
+                className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full border-2 border-accent bg-on-accent"
               />
             )}
           </span>

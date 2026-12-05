@@ -17,26 +17,26 @@
 @theme {
   --color-*: initial;
 
-  /* Light mode (§2.3). */
-  --color-paper: #faf6ef;
+  /* Light mode (§2.3; ink blue since revision 5, UX-128). */
+  --color-paper: #f5f4f1;
   --color-surface: #ffffff;
-  --color-sunken: #f1ebe0;
-  --color-ink: #221b1f;
-  --color-ink-soft: #5f555a;
-  --color-line: #e4dccf;
-  --color-line-strong: #857a80;
+  --color-sunken: #eae9e5;
+  --color-ink: #161a20;
+  --color-ink-soft: #535862;
+  --color-line: #e2e1dc;
+  --color-line-strong: #82868e;
   /* The border of what floats (the ⓘ bubble): in dark, a shadow does not
      separate it, so it is lighter than line (UX-42). */
-  --color-line-raised: #e4dccf;
+  --color-line-raised: #e2e1dc;
   /* The veil over the screen under a sheet (M17): it also hides the band
      of the glucose next to the dose (UX-80). */
-  --color-scrim: rgb(20 12 18 / 0.38);
-  --color-accent: #5b2a6e;
-  --color-accent-soft: #efe4f2;
+  --color-scrim: rgb(12 18 28 / 0.4);
+  --color-accent: #1d3d6e;
+  --color-accent-soft: #e7edf6;
   --color-on-accent: #ffffff;
-  --color-display: #2b1b33;
-  --color-on-display: #fff6e0;
-  --color-on-display-soft: #cdbfd3;
+  --color-display: #14233a;
+  --color-on-display: #fff8ec;
+  --color-on-display-soft: #c3cad6;
   --color-danger: #b3261e;
   --color-danger-soft: #fcedea;
   --color-on-danger: #ffffff;
@@ -47,14 +47,14 @@
   --color-success: #1e6b3c;
   --color-success-soft: #e5f3e8;
   /* The family of the glucose (revision 3, §2.3, UX-58), only in the
-     charts of the glucose. glucose-line, the curve and its points: today
-     the same aubergine as accent, with a name of its own. glucose-range,
+     charts of the glucose. glucose-line, the curve and its points: the same
+     ink blue as accent, with a name of its own. glucose-range,
      the fill of the band from 80 to 170 mg/dL (#119), light (1.2:1 on
      surface); glucose-range-line, its edges, what defines it in the sun
      (4.9:1 on surface): teal, so it is not the green of "guardado".
      glucose-low, the line and points under 70 mg/dL (like LibreLink): the
      only red that is not an error (5:1 on surface). */
-  --color-glucose-line: #5b2a6e;
+  --color-glucose-line: #1d3d6e;
   --color-glucose-range: #ddefeb;
   --color-glucose-range-line: #2e7d73;
   --color-glucose-low: #d32f2f;
@@ -67,8 +67,9 @@
   --color-glucose-level-in: #d7ece6;
   --color-glucose-level-very-high: #f8c79a;
 
-  /* Titles and numbers: the rounded variant of the system font (§2.4). */
-  --font-display: ui-rounded, system-ui, sans-serif;
+  /* Titles and numbers: the plain system font, without the rounded
+     variant (revision 5, UX-126). The token keeps its name. */
+  --font-display: system-ui, -apple-system, sans-serif;
 
   /* The closed scale of revision 3, §2.4 (UX-72), relative to the root
      letter (17 px by default): 13, 15, 17, 18, 20, 24, 36 and 48 px,
@@ -104,14 +105,14 @@
   --spacing: 4px;
   --container-md: 448px;
 
-  /* §2.5: fields and buttons, cards, the dose display. */
-  --radius-control: 12px;
-  --radius-card: 16px;
-  --radius-display: 20px;
+  /* Fields and buttons, cards, the dose display (revision 5, UX-127). */
+  --radius-control: 10px;
+  --radius-card: 12px;
+  --radius-display: 14px;
 
   /* §2.7: level 1 (cards and fields) and level 2 (what floats). */
-  --shadow-level-1: 0 1px 2px rgb(34 27 31 / 0.06);
-  --shadow-level-2: 0 8px 24px rgb(34 27 31 / 0.16);
+  --shadow-level-1: 0 1px 2px rgb(22 26 32 / 0.06);
+  --shadow-level-2: 0 8px 24px rgb(22 26 32 / 0.16);
 
   /* §2.8 (UX-22), used only inside `motion-safe:`. A new card comes in;
      the background of the dose flashes when it changes (never its digits);
@@ -206,22 +207,22 @@
      iPhone, without a switch of its own (§2.9). */
   @media (prefers-color-scheme: dark) {
     :root {
-      --color-paper: #171216;
-      --color-surface: #221b21;
-      --color-sunken: #120e11;
-      --color-ink: #f4ede4;
-      --color-ink-soft: #b9adb3;
-      --color-line: #3a3037;
-      --color-line-strong: #8c8087;
-      --color-line-raised: #6b6066;
+      --color-paper: #101317;
+      --color-surface: #1a1e24;
+      --color-sunken: #0b0d10;
+      --color-ink: #eef1f5;
+      --color-ink-soft: #aab1bb;
+      --color-line: #2f343b;
+      --color-line-strong: #858c96;
+      --color-line-raised: #646b75;
       --color-scrim: rgb(0 0 0 / 0.55);
-      --color-accent: #d9a8e8;
-      --color-accent-soft: #3a2542;
-      --color-on-accent: #221b1f;
-      --color-display: #2f2038;
+      --color-accent: #9dbbeb;
+      --color-accent-soft: #1e2c42;
+      --color-on-accent: #0f1a2b;
+      --color-display: #17243a;
       --color-danger: #ffb3a8;
       --color-danger-soft: #3d1512;
-      --color-on-danger: #221b1f;
+      --color-on-danger: #0f1a2b;
       --color-warning: #ffd27a;
       --color-warning-soft: #3a2a00;
       --color-warning-line: #c99a3a;
@@ -229,7 +230,7 @@
       --color-success-soft: #12301c;
       /* On surface: glucose-line 8.6:1, glucose-range 1.25:1,
          glucose-range-line 8.1:1 and glucose-low 6.1:1. */
-      --color-glucose-line: #d9a8e8;
+      --color-glucose-line: #9dbbeb;
       --color-glucose-range: #18332f;
       --color-glucose-range-line: #6cc3b4;
       --color-glucose-low: #ff6b6b;

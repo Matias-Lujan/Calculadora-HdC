@@ -86,7 +86,7 @@ export function MealLines({
             y2={TOP + plotH}
             strokeWidth={1}
             strokeDasharray="3 3"
-            className="stroke-line-strong"
+            className="stroke-line-strong/60"
           />
         ),
       )}

@@ -40,6 +40,8 @@ Las ocho propuestas que más cambiarían la experiencia:
 
 ## 2. Identidad y sistema visual
 
+> **Actualizado por la revisión 5 (M21, decisiones #170).** Desde la tanda 1 de M21, los valores de la paleta (§2.3, claro y oscuro), la letra de títulos y números (§2.4: la común del iPhone, sin la redondeada; números grandes en seminegrita), las esquinas (§2.5: 10, 12 y 14), los bordes (un solo grosor fino) y las sombras (§2.7: solo lo que flota) son los de [revision-5.md](revision-5.md) §2.4 a §2.6 y §2.9. Los nombres de los tokens no cambian. Lo demás de esta sección sigue valiendo.
+
 Un "sistema visual" es el conjunto de reglas (colores, letras, espacios, formas) que hace que todas las pantallas parezcan de la misma app. Hoy la app usa los grises azulados que trae Tailwind por defecto (`slate`), sin colores ni letra propios: se ve prolija, pero como una plantilla, y parecida a cualquier app clínica.
 
 ### 2.1 Personalidad: casera, precisa, al grano

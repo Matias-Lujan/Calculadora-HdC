@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Identidad · D · Azul tinta (recomendada)</title>
+<style>
+/* Base compartida de los bocetos de identidad (revision-5.md).
+   Cada página define sus variables en body.c-xxx. Sin dependencias.
+   La letra del iPhone (San Francisco, y su variante redondeada) solo se ve
+   en un Mac o en el iPhone; en Windows se ve Segoe UI. */
+:root{--bw:1px;--curve:2px}
+*{box-sizing:border-box;margin:0}
+body{font-family:-apple-system,"SF Pro Text",system-ui,"Segoe UI",sans-serif;background:#d9d6d2;color:#1d1a1c;padding:24px;font-size:17px;-webkit-font-smoothing:antialiased}
+.intro{max-width:1240px;margin-bottom:20px}
+.intro h1{font-size:24px;margin-bottom:6px}
+.intro p{color:#4e4a4d;font-size:15px;line-height:1.45;max-width:900px}
+.row{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}
+.col{width:393px}
+.cap{font-size:15px;font-weight:700;margin:0 0 8px}
+
+/* ---------- teléfono ---------- */
+.phone{width:393px;height:780px;background:var(--paper);border-radius:32px;overflow:hidden;position:relative;box-shadow:0 10px 34px rgb(0 0 0 / .2);color:var(--ink)}
+.status{height:47px}
+.num{font-family:var(--font-num);font-weight:var(--w-num);font-variant-numeric:tabular-nums;letter-spacing:var(--track-num,0)}
+.title{font-family:var(--font-title);font-weight:var(--w-title);letter-spacing:var(--track-title,0)}
+
+/* encabezado de Hoy (glucosa en rango) */
+.gh{background:var(--level-in);padding:8px 16px 12px;margin-top:-47px;padding-top:55px}
+.gh.low{background:#c62f2a;color:#fff}
+.gh .top{display:flex;align-items:flex-end;gap:10px;position:relative;min-height:72px}
+.gh .big{font-size:72px;line-height:.9}
+.gh .side{display:flex;flex-direction:column;justify-content:space-between;align-self:stretch;padding:4px 0 6px}
+.gh .side svg{width:30px;height:30px}
+.gh .unit{font-size:13px;font-weight:500;color:var(--ink-soft)}
+.gh .ago{margin-left:auto;font-size:15px;color:var(--ink-soft);padding-bottom:6px}
+.gh .gear{position:absolute;right:-8px;top:-4px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--ink-soft)}
+.gh .gear svg{width:24px;height:24px}
+.periods{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:16px}
+.periods span{min-height:40px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:500;color:var(--ink-soft);border-radius:var(--r-control);border:var(--period-bw,0) solid transparent}
+.periods span.on{background:var(--period-on-bg);color:var(--period-on-ink);border-color:var(--period-on-line);font-weight:600;box-shadow:var(--period-shadow,none)}
+
+/* gráfico */
+.chart{padding:8px 0 0 0}
+.chart svg{display:block}
+.axis{font-size:11px;fill:var(--ink-soft);font-family:-apple-system,system-ui,"Segoe UI",sans-serif}
+
+/* botón Anotar */
+.cta{margin:8px 16px 0;min-height:52px;border-radius:var(--r-control);display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;font-weight:600;background:var(--cta-bg);color:var(--cta-ink);border:var(--cta-border,0)}
+.cta svg{width:20px;height:20px}
+
+/* barra de abajo */
+.tabs{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--tabs-bg);border-top:1px solid var(--line);display:flex;padding-top:6px}
+.tabs a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:500;color:var(--ink-soft);text-decoration:none}
+.tabs a .ic{height:32px;width:56px;display:flex;align-items:center;justify-content:center;border-radius:16px}
+.tabs a svg{width:24px;height:24px}
+.tabs a.on{color:var(--tab-on);font-weight:600}
+.tabs a.on .ic{background:var(--tab-pill,transparent)}
+
+/* hoja Anotar */
+.veil{position:absolute;inset:0;background:rgb(20 14 18 / .4)}
+.sheet{position:absolute;left:0;right:0;top:96px;bottom:0;background:var(--paper);border-radius:var(--r-sheet) var(--r-sheet) 0 0;padding:8px 16px 0;display:flex;flex-direction:column}
+.grab{width:36px;height:5px;border-radius:3px;background:var(--line-strong);opacity:.45;margin:0 auto 6px}
+.shead{display:flex;justify-content:space-between;align-items:flex-start}
+.shead h2{font-size:28px;line-height:1.15}
+.shead .when{font-size:15px;color:var(--ink-soft);margin-top:2px}
+.x{width:44px;height:44px;margin:-6px -10px 0 0;display:flex;align-items:center;justify-content:center;color:var(--ink-soft)}
+.x svg{width:22px;height:22px}
+.sec{display:flex;align-items:center;gap:8px;font-size:var(--sec-size,17px);font-weight:600;margin:18px 0 8px;color:var(--sec-ink,var(--ink));text-transform:var(--sec-case,none);letter-spacing:var(--sec-track,0)}
+.sec svg{width:20px;height:20px;color:var(--sec-icon,var(--accent));display:var(--sec-icon-display,block)}
+.items{background:var(--items-bg,transparent);border-radius:var(--r-card);border:var(--items-border,0);padding:var(--items-pad,0)}
+.item{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.item .nm{flex:1;font-weight:600;line-height:1.25;font-size:17px}
+.item .nm small{display:block;font-weight:400;color:var(--ink-soft);font-size:15px;margin-top:2px}
+.item .nm small b{font-weight:500;color:var(--ink-soft)}
+.qty{border:var(--bw) solid var(--line-strong);border-radius:var(--r-control);background:var(--surface);width:146px;height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-size:20px;box-shadow:var(--field-shadow,none)}
+.qty span{font-family:-apple-system,system-ui,"Segoe UI",sans-serif;font-weight:400;color:var(--ink-soft);font-size:15px;letter-spacing:0}
+.rm{width:28px;color:var(--ink-soft);display:flex;justify-content:center}
+.rm svg{width:20px;height:20px}
+.add{margin-top:10px;border:var(--bw) solid var(--line-strong);border-radius:var(--r-control);min-height:48px;display:flex;align-items:center;gap:8px;padding:0 14px;color:var(--ink-soft);font-size:17px;background:var(--surface)}
+.add svg{width:20px;height:20px}
+.ins{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:4px 16px;box-shadow:var(--card-shadow,none)}
+.ins .r{display:flex;align-items:center;gap:12px;padding:10px 0}
+.ins .r + .r{border-top:1px solid var(--line)}
+.ins .lbl{flex:1;font-weight:600;display:flex;align-items:center;gap:10px}
+.mk{width:28px;height:28px;border-radius:var(--mk-r,14px);border:var(--mk-bw,1.5px) solid var(--mk-line);background:var(--mk-bg);color:var(--mk-ink);display:var(--mk-display,flex);align-items:center;justify-content:center;flex:none}
+.mk svg{width:15px;height:15px}
+.mk.fill{background:var(--mk-line);color:var(--on-accent)}
+.ins .qty{width:132px;background:var(--ins-field-bg,var(--surface))}
+.hint{font-size:15px;color:var(--ink-soft);padding:0 0 10px}
+.hint b{color:var(--ink);font-weight:600}
+.save{position:absolute;left:0;right:0;bottom:0;padding:12px 16px 34px;background:var(--save-bg,var(--paper));border-top:1px solid var(--line)}
+.save .total{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;color:var(--ink-soft);margin-bottom:10px}
+.save .total b{font-size:20px;color:var(--ink)}
+.btn{min-height:52px;border-radius:var(--r-control);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600;background:var(--accent);color:var(--on-accent)}
+
+/* piezas */
+.pieces{width:393px;background:var(--paper);border-radius:24px;padding:20px 16px;display:flex;flex-direction:column;gap:14px;box-shadow:0 10px 34px rgb(0 0 0 / .2);color:var(--ink)}
+.pieces h3{font-size:13px;font-weight:600;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em}
+.iconrow{display:flex;gap:16px;align-items:center}
+.iconrow svg{width:76px;height:76px;border-radius:17px;box-shadow:0 2px 6px rgb(0 0 0 / .15)}
+.iconrow p{font-size:15px;color:var(--ink-soft);line-height:1.4}
+.b2{min-height:48px;border-radius:var(--r-control);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:var(--b2-w,500);border:var(--b2-bw,1.5px) solid var(--b2-line);color:var(--b2-ink);background:var(--b2-bg,transparent)}
+.chips{display:flex;gap:8px}
+.chip{min-height:44px;min-width:56px;padding:0 16px;display:flex;align-items:center;justify-content:center;border-radius:var(--chip-r,22px);border:var(--bw) solid var(--line-strong);background:var(--surface);font-size:17px}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.warn{background:#fff0c2;border:1px solid #b87400;border-radius:var(--r-control);padding:12px;color:#6b4200;font-size:15px;display:flex;gap:8px;align-items:flex-start}
+.warn svg{width:20px;height:20px;flex:none;color:#b87400}
+.visor{background:var(--display);color:var(--on-display);border-radius:var(--r-display);padding:16px}
+.visor .l{font-size:15px;color:var(--on-display-soft)}
+.visor .d{display:flex;align-items:baseline;gap:8px;margin-top:2px}
+.visor .d .n{font-size:48px;line-height:1}
+.visor .d .u{font-size:20px}
+.visor .s{font-size:13px;color:var(--on-display-soft);margin-top:6px}
+/* D: un color propio, azul tinta profundo (el de una lapicera o un banco,
+   no el celeste de un hospital), sobre blanco cálido. Sin violeta. */
+body.c-d{
+  --paper:#f5f4f1;--surface:#fff;--sunken:#eae9e5;--ink:#161a20;--ink-soft:#535862;--line:#e2e1dc;--line-strong:#82868e;
+  --accent:#1d3d6e;--accent-soft:#e7edf6;--on-accent:#fff;--display:#14233a;--on-display:#fff8ec;--on-display-soft:#c3cad6;
+  --level-in:#d7ece6;--glucose-line:#1d3d6e;--range:#ddefeb;--range-line:#2e7d73;
+  --font-title:-apple-system,"SF Pro Display",system-ui,"Segoe UI",sans-serif;--w-title:700;--track-title:-.015em;
+  --font-num:-apple-system,"SF Pro Display",system-ui,"Segoe UI",sans-serif;--w-num:600;--track-num:-.01em;
+  --r-control:10px;--r-card:12px;--r-display:14px;--r-sheet:14px;--bw:1px;--curve:2.25px;
+  --period-on-bg:#1d3d6e;--period-on-ink:#fff;--period-on-line:#1d3d6e;--period-bw:0px;
+  --cta-bg:#1d3d6e;--cta-ink:#fff;--tabs-bg:rgb(255 255 255 / .96);--tab-on:#1d3d6e;--tab-pill:transparent;
+  --mk-r:5px;--mk-bw:1px;--mk-line:#1d3d6e;--mk-bg:#fff;--mk-ink:#1d3d6e;--mark-line:#b0b4ba;
+  --sec-size:13px;--sec-case:uppercase;--sec-track:.04em;--sec-ink:#535862;--sec-icon-display:none;
+  --items-bg:#fff;--items-border:1px solid #e2e1dc;--items-pad:0 16px;
+  --b2-line:#82868e;--b2-ink:#1d3d6e;--b2-bw:1px;--chip-r:10px;
+}
+.c-d .gh .big{letter-spacing:-.035em}
+.c-d .sec{margin:22px 0 6px}
+.c-d .add{border-style:dashed;color:#1d3d6e}
+.c-d .save{background:#fff}
+/* modo oscuro, para mirar en el iPhone con el modo oscuro activado */
+@media (prefers-color-scheme:dark){
+  body.c-d{background:#000;
+  --paper:#101317;--surface:#1a1e24;--sunken:#0b0d10;--ink:#eef1f5;--ink-soft:#aab1bb;--line:#2f343b;--line-strong:#858c96;
+  --accent:#9dbbeb;--accent-soft:#1e2c42;--on-accent:#0f1a2b;--display:#17243a;--on-display:#fff8ec;--on-display-soft:#c3cad6;
+  --level-in:#183a34;--glucose-line:#9dbbeb;--range:#18332f;--range-line:#6cc3b4;
+  --period-on-bg:#9dbbeb;--period-on-ink:#0f1a2b;--period-on-line:#9dbbeb;--cta-bg:#9dbbeb;--cta-ink:#0f1a2b;
+  --tabs-bg:#1a1e24;--tab-on:#9dbbeb;--mk-line:#9dbbeb;--mk-bg:#1a1e24;--mk-ink:#9dbbeb;--mark-line:#4a5058;
+  --sec-ink:#aab1bb;--items-bg:#1a1e24;--items-border:1px solid #2f343b;--b2-ink:#9dbbeb}
+  body.c-d .intro h1{color:#eef1f5} body.c-d .intro p{color:#aab1bb}
+  .c-d .add{color:#9dbbeb} .c-d .save{background:#1a1e24}
+  .c-d .warn{background:#3a2a00;border-color:#c99a3a;color:#ffd27a}
+}
+</style></head>
+<body class="c-d"><div id="app"></div>
+<script>window.IDENT={name:'D · Azul tinta (recomendada)',sub:'Un color propio que dice "confiable" sin decir "hospital": un azul tinta profundo, el de una lapicera o un banco, sobre un blanco cálido. Sin violeta en ningún lado: botones, links, la curva de la glucosa y el ícono pasan a azul tinta. Los números de la dosis siguen en crema sobre un visor azul noche. Letra común del iPhone, bordes finos, listas agrupadas. Con el iPhone en modo oscuro se ve la versión oscura.',stroke:1.75,arrowW:2,tension:6,markDash:'2 3',
+icon:'<svg viewBox="0 0 512 512"><rect width="512" height="512" fill="#1D3D6E"/><circle cx="256" cy="256" r="150" fill="none" stroke="#FFF8EC" stroke-width="26"/><path d="M256 256 L256 150 A106 106 0 0 1 356.8 288.8 Z" fill="#FFF8EC"/></svg>',
+iconText:'El plato medido: un plato visto desde arriba con la porción contada. Comida y cuenta en una sola forma (ver identidad-iconos.html).'}</script>
+<script>
+// Base de los bocetos de identidad (revision-5.md): arma Hoy, la hoja
+// Anotar y las piezas sueltas con las variables de cada concepto.
+// Uso: window.IDENT = { name, sub, icon, iconText, arrowW }; luego este script.
+;(function () {
+  const P = {
+    gear: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+    arrow: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+    history: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+    apple: '<path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"/><path d="M10 2c1 .5 2 2 2 5"/>',
+    pencil: '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
+    plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+    x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+    utensils: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+    syringe: '<path d="m18 2 4 4"/><path d="m17 7 3-3"/><path d="M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5"/><path d="m9 11 4 4"/><path d="m5 19-3 3"/><path d="m14 4 6 6"/>',
+    alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  }
+  const I = window.IDENT
+  const sw = I.stroke || 2
+  const ic = (n, w) =>
+    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w || sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`
+
+  // ---- gráfico: 361 x 250, de 40 a 300 mg/dL ----
+  const W = 361, H = 250, L = 40, R = 6
+  const y = (v) => 8 + ((300 - v) * 214) / 260
+  const vals = [170, 182, 160, 120, 82, 74, 92, 108, 96, 120, 175, 197, 185, 178, 190, 150, 95, null, 110, 86, 98, 150, 188, 176, 168, 186, 172, 135]
+  const step = (W - L - R) / (vals.length - 1)
+  const pts = vals.map((v, i) => (v === null ? null : [L + i * step, y(v)]))
+  function path(seg) {
+    let d = `M${seg[0][0].toFixed(1)},${seg[0][1].toFixed(1)}`
+    for (let i = 0; i < seg.length - 1; i++) {
+      const p0 = seg[i - 1] || seg[i], p1 = seg[i], p2 = seg[i + 1], p3 = seg[i + 2] || p2
+      const t = I.tension ?? 6
+      d += ` C${(p1[0] + (p2[0] - p0[0]) / t).toFixed(1)},${(p1[1] + (p2[1] - p0[1]) / t).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / t).toFixed(1)},${(p2[1] - (p3[1] - p1[1]) / t).toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`
+    }
+    return d
+  }
+  const segs = [[]]
+  pts.forEach((p) => (p === null ? segs.push([]) : segs[segs.length - 1].push(p)))
+  const curve = segs.filter((s) => s.length > 1).map((s) => `<path d="${path(s)}" fill="none" stroke="var(--glucose-line)" stroke-width="var(--curve)" stroke-linecap="round" stroke-linejoin="round"/>`).join('')
+  const last = pts[pts.length - 1]
+  const grid = [300, 250, 200]
+    .map((v) => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text class="axis" x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`)
+    .join('')
+  const band = `<rect x="${L}" y="${y(170)}" width="${W - L - R}" height="${y(80) - y(170)}" fill="var(--range)"/>
+    <line x1="${L}" x2="${W - R}" y1="${y(170)}" y2="${y(170)}" stroke="var(--range-line)" stroke-width="1.5"/>
+    <line x1="${L}" x2="${W - R}" y1="${y(80)}" y2="${y(80)}" stroke="var(--range-line)" stroke-width="1.5"/>
+    <text class="axis" x="${L - 8}" y="${y(170) + 4}" text-anchor="end">170</text>
+    <text class="axis" x="${L - 8}" y="${y(80) + 4}" text-anchor="end">80</text>`
+  const xs = [['06 h', 0.2], ['12 h', 0.45], ['18 h', 0.7], ['13:10', 1]]
+    .map(([t, f]) => `<text class="axis" x="${L + f * (W - L - R)}" y="${H - 4}" text-anchor="${f === 1 ? 'end' : 'middle'}">${t}</text>`)
+    .join('')
+  const marks = [[0.42, '2'], [0.5, '4'], [0.84, '4'], [0.96, '2']]
+    .map(([f, n]) => {
+      const x = L + f * (W - L - R)
+      return `<line x1="${x}" x2="${x}" y1="26" y2="${H - 22}" stroke="var(--mark-line)" stroke-width="1" stroke-dasharray="${I.markDash || '3 3'}"/>
+      <foreignObject x="${x - 14}" y="-2" width="28" height="28"><div class="mk num" style="font-size:14px">${n}</div></foreignObject>`
+    })
+    .join('')
+  const chart = `<svg width="${W + 16}" height="${H}" viewBox="-16 -2 ${W + 16} ${H + 2}">${grid}${band}${marks}${curve}
+    <line x1="${L}" x2="${W - R}" y1="${H - 20}" y2="${H - 20}" stroke="var(--line-strong)" stroke-width="1"/>
+    <circle cx="${last[0]}" cy="${last[1]}" r="5" fill="var(--glucose-line)" stroke="var(--paper)" stroke-width="2"/>${xs}</svg>`
+
+  const tabs = (on) => `<nav class="tabs">${[['sun', 'Hoy'], ['history', 'Historial'], ['apple', 'Alimentos']]
+    .map(([n, t]) => `<a class="${t === on ? 'on' : ''}"><span class="ic">${ic(n)}</span>${t}</a>`)
+    .join('')}</nav>`
+
+  const header = `<header class="gh"><div class="top">
+      <span class="big num">135</span>
+      <span class="side"><span style="display:${I.arrowShow === false ? 'none' : 'block'}">${ic('arrow', I.arrowW || 2.5)}</span><span class="unit">mg/dL</span></span>
+      <span class="ago">hace 3 min</span>
+      <span class="gear">${ic('gear')}</span></div>
+      <div class="periods"><span>6 h</span><span>12 h</span><span class="on">24 h</span><span>Día</span></div></header>`
+
+  const hoy = `<div class="phone"><div class="status"></div>${header}
+    <div class="chart">${chart}</div>
+    <div class="cta">${ic(I.ctaIcon || 'pencil')}${I.ctaText || 'Anotar'}</div>
+    ${tabs('Hoy')}</div>`
+
+  const anotar = `<div class="phone"><div class="status"></div>${header}<div class="veil"></div>
+    <div class="sheet"><div class="grab"></div>
+      <div class="shead"><div><h2 class="title">Anotar</h2><div class="when">Hoy, 13:10</div></div><span class="x">${ic('x')}</span></div>
+      <div class="sec">${ic('utensils')}Qué comiste</div>
+      <div class="items">
+        <div class="item"><div class="nm">Arroz largo fino<small>75,0 g de HC</small></div><div class="qty num">250<span>g cocidos</span></div><span class="rm">${ic('x')}</span></div>
+        <div class="item"><div class="nm">Banana<small>24,3 g de HC</small></div><div class="qty num">120<span>g</span></div><span class="rm">${ic('x')}</span></div>
+      </div>
+      <div class="add">${ic('plus')}Agregar alimento</div>
+      <div class="sec">${ic('syringe')}Insulina que te pusiste</div>
+      <div class="ins">
+        <div class="r"><span class="lbl"><span class="mk">${ic('syringe', 2)}</span>Rápida</span><div class="qty num">7<span>unidades</span></div></div>
+        <div class="hint">99,3 g de HC · la cuenta da <b class="num">6,62</b> unidades</div>
+        <div class="r"><span class="lbl"><span class="mk fill">${ic('syringe', 2)}</span>Lenta</span><div class="qty num">&nbsp;<span>unidades</span></div></div>
+      </div>
+      <div class="save"><div class="btn">Guardar</div></div>
+    </div></div>`
+
+  const pieces = `<div class="pieces">
+      <h3>Ícono</h3><div class="iconrow">${I.icon}<p>${I.iconText}</p></div>
+      <h3>Botones</h3><div class="btn">Guardar</div><div class="b2">Corregir</div>
+      <h3>Atajos y campo</h3><div class="chips"><span class="chip num">1</span><span class="chip num on">2</span><span class="chip num">3</span></div>
+      <div class="qty num" style="width:100%">500<span>g</span></div>
+      <h3>Aviso</h3><div class="warn">${ic('alert')}Más que tu alerta de 500 g por alimento.</div>
+      <h3>Visor de la dosis (detalle de una comida)</h3>
+      <div class="visor"><div class="l">128,3 g de HC · la cuenta daba</div><div class="d"><span class="n num">8,55</span><span class="u">unidades</span></div><div class="s">1 unidad cada 15 g de HC</div></div>
+    </div>`
+
+  document.getElementById('app').innerHTML = `<div class="intro"><h1>${I.name}</h1><p>${I.sub}</p></div>
+    <div class="row"><div class="col"><p class="cap">Hoy</p>${hoy}</div><div class="col"><p class="cap">La hoja Anotar</p>${anotar}</div><div class="col"><p class="cap">Piezas</p>${pieces}</div></div>`
+})()
+</script></body></html>
