@@ -100,9 +100,35 @@ export function chartPoints(
 }
 
 /**
+ * Whether the saved readings reach the live one of the sensor (M20): the
+ * newest saved one is at most CHART_GAP_MS before it (exactly CHART_GAP_MS
+ * reaches it, as it does not cut the line). Also true without a live
+ * reading, or with one that is not newer or is outside the 24 hours: there
+ * is nothing to reach. Without saved readings, false. While false, the app
+ * reads the saved ones again: the function saves after it answers.
+ */
+export function savedReachLatest(
+  saved: readonly ChartReading[],
+  latest: ChartReading | null | undefined,
+  now: number,
+): boolean {
+  if (latest === null || latest === undefined) return true
+  const time = Date.parse(latest.measured_at)
+  if (!inChartWindow(time, now, CHART_WINDOW_MS)) return true
+  if (saved.length === 0) return false
+  const newest = Math.max(
+    ...saved.map((reading) => Date.parse(reading.measured_at)),
+  )
+  return time - newest <= CHART_GAP_MS
+}
+
+/**
  * The saved readings plus the live one of the sensor, only if it is newer than
  * the last saved one and inside the 24 hours: the saved ones come every
- * ~15 min, the live one fills the end of the line.
+ * ~15 min, the live one fills the end of the line. Not while the saved ones
+ * do not reach it (savedReachLatest, M20): it would only draw the gap up
+ * to it, so the line ends at the last saved one until they arrive. Without
+ * saved readings it is added: there is no gap to draw.
  */
 export function withLatest(
   saved: readonly ChartReading[],
@@ -112,11 +138,13 @@ export function withLatest(
   if (latest === null || latest === undefined) return [...saved]
   const time = Date.parse(latest.measured_at)
   if (!inChartWindow(time, now, CHART_WINDOW_MS)) return [...saved]
+  if (saved.length === 0) return [latest]
   const newest = Math.max(
     ...saved.map((reading) => Date.parse(reading.measured_at)),
   )
-  // Math.max of nothing is -Infinity: without saved ones it is added.
-  return time > newest ? [...saved, latest] : [...saved]
+  return time > newest && savedReachLatest(saved, latest, now)
+    ? [...saved, latest]
+    : [...saved]
 }
 
 /**

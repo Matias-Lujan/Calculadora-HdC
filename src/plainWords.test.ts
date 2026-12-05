@@ -547,6 +547,7 @@ describe('plain words: every code, exhaustively', () => {
       errors.glucoseErrorMessage('GLUCOSE_NOT_SHARED'),
       errors.glucoseErrorMessage('GLUCOSE_UNAVAILABLE'),
       glucoseStaleLine(22),
+      glucoseStaleLine(22, true),
       GLUCOSE_NOT_CONNECTED_TEXT,
       GLUCOSE_STALE_TEXT,
       ...[0, 5, 90].map(glucoseAgoText),

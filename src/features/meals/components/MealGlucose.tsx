@@ -27,9 +27,11 @@ import {
   type ChartPoint,
 } from '../glucoseChart.ts'
 import {
+  glucoseKeys,
   useLatestGlucose,
   useMealGlucose,
   useMealMarksAround,
+  useSavedCatchUp,
 } from '../queries.ts'
 import type { SavedMeal } from '../types.ts'
 import { useNow } from '../useNow.ts'
@@ -59,6 +61,14 @@ export function MealGlucose({ meal }: Props) {
   const latest = useLatestGlucose({ live: timing !== 'complete' })
   const saved = useMealGlucose(meal.eaten_at)
   const marks = useMealMarksAround(meal.eaten_at)
+  // While the meal is recent, its readings catch up with the live one (M20).
+  useSavedCatchUp(
+    glucoseKeys.meal(meal.eaten_at),
+    saved.data,
+    latest.data,
+    now,
+    timing === 'recent',
+  )
   const titleId = useId()
   // Insulin alone speaks of a dose, not a meal (#150).
   const insulin = meal.kind === 'insulin_only'

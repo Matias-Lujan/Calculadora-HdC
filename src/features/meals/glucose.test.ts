@@ -212,6 +212,18 @@ describe('the header of the glucose on Hoy', () => {
     expect(glucoseStaleLine(22)).toBe('Hace 22 min · puede no ser la actual')
   })
 
+  it('while a new one is asked for, an old one says it is updating (M20)', () => {
+    const old = AT + (GLUCOSE_STALE_MINUTES + 5) * 60_000
+    expect(glucoseHeaderLabel(reading, old, true)).toBe(
+      'Glucosa del sensor: 135 mg/dL, hace 20 minutos, actualizando. No cambia la dosis.',
+    )
+    expect(glucoseStaleLine(22, true)).toBe('Actualizando…')
+    // A recent one says the same while updating: there is nothing to warn.
+    expect(glucoseHeaderLabel(reading, AT + 60_000, true)).toBe(
+      glucoseHeaderLabel(reading, AT + 60_000),
+    )
+  })
+
   it('an old reading never gets the color of its level (UX-81)', () => {
     const low = { ...reading, mgdl: 62 }
     const at = (minutes: number) => AT + minutes * 60_000

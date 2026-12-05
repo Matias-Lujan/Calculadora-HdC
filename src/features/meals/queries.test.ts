@@ -21,6 +21,7 @@ import {
   saveEntry,
 } from './api.ts'
 import {
+  CATCH_UP_DELAYS_MS,
   GLUCOSE_DAY_REFETCH_MS,
   GLUCOSE_REFETCH_MS,
   glucoseKeys,
@@ -32,6 +33,7 @@ import {
   referenceFoodsKey,
   saveMealKey,
   referenceFoodsOptions,
+  scheduleCatchUp,
   useDeleteMeal,
   useGlucoseDay,
   useLatestGlucose,
@@ -380,6 +382,59 @@ describe('useGlucoseDay', () => {
       refetchInterval: GLUCOSE_DAY_REFETCH_MS,
       refetchIntervalInBackground: false,
     })
+  })
+})
+
+// The saved readings catch up with the live one (M20): read again at 2, 5,
+// 10 and 20 s, until they reach it.
+describe('scheduleCatchUp', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('reads again at 2, 5, 10 and 20 seconds while they do not reach it, and then stops', () => {
+    expect(CATCH_UP_DELAYS_MS).toEqual([2_000, 5_000, 10_000, 20_000])
+    const refetch = vi.fn()
+    scheduleCatchUp(refetch, () => false)
+    vi.advanceTimersByTime(1_999)
+    expect(refetch).toHaveBeenCalledTimes(0)
+    vi.advanceTimersByTime(1)
+    expect(refetch).toHaveBeenCalledTimes(1)
+    vi.advanceTimersByTime(3_000)
+    expect(refetch).toHaveBeenCalledTimes(2)
+    vi.advanceTimersByTime(5_000)
+    expect(refetch).toHaveBeenCalledTimes(3)
+    vi.advanceTimersByTime(10_000)
+    expect(refetch).toHaveBeenCalledTimes(4)
+    vi.advanceTimersByTime(60_000)
+    expect(refetch).toHaveBeenCalledTimes(4)
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it('stops as soon as they reach it', () => {
+    const refetch = vi.fn()
+    let reached = false
+    scheduleCatchUp(refetch, () => reached)
+    vi.advanceTimersByTime(2_000)
+    expect(refetch).toHaveBeenCalledTimes(1)
+    reached = true
+    vi.advanceTimersByTime(60_000)
+    expect(refetch).toHaveBeenCalledTimes(1)
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it('cancelling leaves nothing pending', () => {
+    const refetch = vi.fn()
+    const cancel = scheduleCatchUp(refetch, () => false)
+    vi.advanceTimersByTime(2_000)
+    cancel()
+    vi.advanceTimersByTime(60_000)
+    expect(refetch).toHaveBeenCalledTimes(1)
+    expect(vi.getTimerCount()).toBe(0)
   })
 })
 

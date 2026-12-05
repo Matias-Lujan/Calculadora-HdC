@@ -13,6 +13,8 @@ type Props = {
   reading: GlucoseReading
   /** The time now, in ms, for "hace 3 min". */
   now: number
+  /** An old reading is being updated: "Actualizando…" (M20). */
+  updating: boolean
   /** The text of "mg/dL" and the time: ink-soft, or white on the low. */
   soft: string
   /** Configuración, on the top right. */
@@ -24,10 +26,11 @@ type Props = {
  * UX-79): the number in 72 px, the arrow over "mg/dL" beside it, and when
  * it was measured on the bottom right; VoiceOver hears it in one sentence.
  * A reading of more than 15 minutes goes in gray, without arrow nor time,
- * with a line that says it may not be the current one (UX-81). Only a
- * reference: it never goes into the calculation.
+ * with a line that says it may not be the current one (UX-81), or
+ * "Actualizando…" while a new one is asked for (M20). Only a reference: it
+ * never goes into the calculation.
  */
-export function GlucoseNow({ reading, now, soft, corner }: Props) {
+export function GlucoseNow({ reading, now, updating, soft, corner }: Props) {
   const minutes = minutesSince(reading.measured_at, now)
   const stale = isStaleReading(minutes)
   const Arrow =
@@ -39,7 +42,7 @@ export function GlucoseNow({ reading, now, soft, corner }: Props) {
       {/* The icons go absolute, on the top right, so the time can go down
           under the number when it does not fit (big letter). */}
       <div className="relative flex min-h-18 flex-wrap items-end gap-x-2.5">
-        <p className="sr-only">{glucoseHeaderLabel(reading, now)}</p>
+        <p className="sr-only">{glucoseHeaderLabel(reading, now, updating)}</p>
         <span
           aria-hidden="true"
           className={`font-display text-hero leading-none font-bold tracking-tight tabular-nums ${stale ? 'text-ink-soft' : ''}`}
@@ -69,7 +72,7 @@ export function GlucoseNow({ reading, now, soft, corner }: Props) {
       </div>
       {stale ? (
         <p className="mt-2 text-sm text-ink-soft">
-          {glucoseStaleLine(minutes)}
+          {glucoseStaleLine(minutes, updating)}
         </p>
       ) : null}
     </>

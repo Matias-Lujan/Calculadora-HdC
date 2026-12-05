@@ -4,7 +4,7 @@ Este documento lleva las **mejoras** de la app, después del MVP descrito en [sp
 
 Lo ya hecho (los criterios y las etapas del MVP, y las subsecciones de las mejoras terminadas) está en [historia.md](historia.md), que se lee solo cuando hace falta ese detalle. Este archivo se lee en cada sesión: tiene que quedar corto.
 
-**Estado: MVP terminado y publicado sobre `prod`; se trabaja por mejoras (tabla de abajo). M11 (repensar la app) en curso en `mejora-repensar-app`: las cinco tandas hechas y verificadas con capturas (la 1, en `prod`), más el gráfico como primera pantalla con el período "Día"; faltan probar en el iPhone las tandas 2 a 5 y eso último. M17 (cargar fácil) terminada (PR #62). M18 (insulina rápida y lenta) en curso en `mejora-tipo-insulina`: el punto 5, un solo botón "Anotar", está implementado, revisado y con la migración `create_entry` en `dev` y en `prod` (PR #68); falta probarlo en el iPhone. M10 en `prod`; falta confirmar 24 h sin huecos. M9 es imprescindible antes de abrir el registro.** Última actualización: 2026-12-04.
+**Estado: MVP terminado y publicado sobre `prod`; se trabaja por mejoras (tabla de abajo). M11 (repensar la app) en curso en `mejora-repensar-app`: las cinco tandas hechas y verificadas con capturas (la 1, en `prod`), más el gráfico como primera pantalla con el período "Día"; faltan probar en el iPhone las tandas 2 a 5 y eso último. M17 (cargar fácil) terminada (PR #62). M18 (insulina rápida y lenta) en curso en `mejora-tipo-insulina`: el punto 5, un solo botón "Anotar", está implementado, revisado y con la migración `create_entry` en `dev` y en `prod` (PR #68); falta probarlo en el iPhone. M20 (glucosa al instante) en curso en `mejora-glucosa-instante`: hecha y revisada, con `glucose-latest` en `dev` y en `prod`; falta probarla en el iPhone. M10 en `prod`; falta confirmar 24 h sin huecos. M9 es imprescindible antes de abrir el registro.** Última actualización: 2026-12-04.
 
 ---
 
@@ -40,6 +40,7 @@ Desde el cierre de la etapa 7 la app está publicada sobre `prod`. Lo que sigue 
 | M17 | Cargar todo fácil y rápido, desde el lugar del usuario: una comida, las unidades que se aplicó, solo la insulina sin comer, y una comida sin saber sus HC (comida comprada, sin pesar ni etiqueta) | Pedido del usuario (2026-11-29). Acordado: (1) un registro de solo insulina, con unidades y hora, sin alimentos; (2) "Comí" sin saber los HC: alcanza con anotar que comió y, si quiere, cuánto se aplicó; qué comió es opcional (sin foto, #145); la app no calcula dosis ni estima HC. Empieza con una revisión del `ux-designer` con bocetos | ✅ PR #62 |
 | M18 | Insulina rápida y lenta: cada insulina se anota como rápida o lenta, y Hoy con un solo botón, "Anotar", para la comida y la insulina | Pedido del usuario al cerrar M17 (2026-12-01) | En curso (`mejora-tipo-insulina`) |
 | M19 | Configuración: entre otras cosas, el nombre de cada insulina (por defecto "Insulina rápida" e "Insulina lenta"; por ejemplo, el de su marca), para que la app los use en todas las pantallas | Pedido del usuario al probar M18 (2026-12-04): se trabaja toda la configuración junta, en una sesión nueva | Pendiente |
+| M20 | Glucosa al instante: al volver a la app, el número nuevo llega rápido, la lectura vieja no se ve como actual y el gráfico queda completo sin hueco | Pedido del usuario con capturas del iPhone (2026-12-04) | En curso (`mejora-glucosa-instante`) |
 
 ### M11 — Repensar la app
 
@@ -111,3 +112,25 @@ Terminada cuando:
 - [x] Migración en `dev` y en `prod` antes de mergear, con `rls-check` y tests al día.
 - [ ] Verificado con capturas (2026-12-03); falta probarlo en el iPhone.
 - [x] Spec y `docs/decisiones.md` al día.
+
+### M20 — Glucosa al instante
+
+Rama: `mejora-glucosa-instante`. Alcance acordado con el usuario el 2026-12-04.
+
+**Objetivo**: que al volver a la app (que iOS deja suspendida) no se vea una glucosa vieja como si fuera la actual, que la nueva llegue rápido y que el gráfico quede completo, sin el puente punteado hasta el punto en vivo.
+
+Causa: `glucose-latest` guarda el gráfico (otra llamada a LibreLinkUp y varias operaciones de base) y la lectura en vivo **antes** de contestar, y al volver después de más de 15 min el gráfico siempre está vencido. Además, las lecturas guardadas se vuelven a pedir al mismo tiempo que la glucosa y llegan antes de que la función las guarde: el gráfico queda con lo de la tarea programada (cada 3 h) más el punto en vivo, unidos por el puente.
+
+Estado: los tres puntos implementados (#166 a #168), revisados por el reviewer sin hallazgos; `glucose-latest` en `dev` y en `prod` (2026-12-04). Falta probarlo en el iPhone.
+
+Incluye (implementer y reviewer):
+1. **La función contesta apenas tiene la lectura**: en el modo de la app, el guardado del gráfico y de la lectura en vivo sigue después de la respuesta (`EdgeRuntime.waitUntil`). La tarea programada sigue esperando todo. El guardado de la sesión de Libre después de un login sigue antes de la respuesta.
+2. **"Actualizando…"** en Hoy y `/glucose`: mientras se actualiza una lectura de más de 15 min, el número apagado con "Actualizando…" en lugar de "Hace N min · puede no ser la actual". Si falla, vuelve el texto de siempre.
+3. **El gráfico se completa solo**: cuando llega una lectura en vivo que las lecturas guardadas no alcanzan, la app las vuelve a pedir unas pocas veces en los segundos siguientes, hasta que llegan; mientras tanto no dibuja el puente hasta el punto en vivo.
+
+Terminada cuando:
+- [ ] Al volver a la app no se ve una glucosa vieja como actual, y el número nuevo llega bastante más rápido que hoy.
+- [ ] El gráfico queda completo, sin hueco y sin cambiar de pestaña.
+- [x] Chequeos pasando; spec y decisiones al día.
+- [x] `glucose-latest` en `dev` y en `prod` antes de mergear (2026-12-04).
+- [ ] Probado en el iPhone.

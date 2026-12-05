@@ -13,6 +13,8 @@ import {
   chartPeriodText,
   glucoseRetryText,
   headerLevel,
+  isStaleReading,
+  minutesSince,
   type GlucoseLevel,
 } from '../glucose.ts'
 import { CHART_PERIODS, type ChartPeriod } from '../glucoseChart.ts'
@@ -23,6 +25,8 @@ type Props = {
   /** The last reading: undefined while it never loaded, null if none. */
   reading: GlucoseReading | null | undefined
   error: Error | null
+  /** A new reading is being asked for (M20). */
+  updating: boolean
   now: number
   /** Where the focus goes when the notice of a saved meal closes. */
   focusId?: string
@@ -47,11 +51,13 @@ const LEVEL_BACKGROUNDS: Record<GlucoseLevel, string> = {
  * readings or when the sensor is not set up (UX-81, UX-84); then, the
  * title "Glucosa" and, if the sensor fails, its message. With a reading,
  * "No se pudo actualizar." under it when the sensor fails, and when it
- * tries again. Only a reference: it never goes into the calculation.
+ * tries again; not while an old one is being updated (M20), which says
+ * "Actualizando…". Only a reference: it never goes into the calculation.
  */
 export function LatestGlucose({
   reading,
   error,
+  updating,
   now,
   focusId,
   period,
@@ -63,6 +69,12 @@ export function LatestGlucose({
   const value = notConfigured || reading === undefined ? null : reading
   const loading = reading === undefined && error === null
   const level = value === null ? null : headerLevel(value, now)
+  // An old reading while a new one is asked for (M20): "Actualizando…",
+  // without the error of the last try.
+  const updatingOld =
+    updating &&
+    value !== null &&
+    isStaleReading(minutesSince(value.measured_at, now))
   const low = level === 'low'
   const text = low ? 'text-on-glucose-level-low' : 'text-ink'
   const soft = low ? 'text-on-glucose-level-low' : 'text-ink-soft'
@@ -134,8 +146,14 @@ export function LatestGlucose({
     content = (
       <>
         <h1 className="sr-only">{GLUCOSE_CHART_TITLE}</h1>
-        <GlucoseNow reading={value} now={now} soft={soft} corner={corner} />
-        {error !== null ? (
+        <GlucoseNow
+          reading={value}
+          now={now}
+          updating={updatingOld}
+          soft={soft}
+          corner={corner}
+        />
+        {error !== null && !updatingOld ? (
           <p className={`mt-2 text-sm ${soft}`}>
             {retryText !== null
               ? `${GLUCOSE_UPDATE_ERROR_MESSAGE} · ${retryText}`
