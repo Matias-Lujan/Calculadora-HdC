@@ -64,10 +64,17 @@ describe('mealDraftStorage', () => {
     expect(hasMealDraft()).toBe(false)
     writeMealDraft({ items: [{ key: 0 }] })
     expect(hasMealDraft()).toBe(true)
-    // "Hidratos desconocidos" on, without foods (M17).
+    // "No sé cuántos hidratos tiene" checked, without foods (M18).
     writeMealDraft({ items: [], uncounted: { notesText: '' } })
     expect(hasMealDraft()).toBe(true)
+    // A row of insulin typed (M18).
+    writeMealDraft({ items: [], uncounted: null, rapidText: '7' })
+    expect(hasMealDraft()).toBe(true)
+    writeMealDraft({ items: [], rapidText: '', basalText: ' 18 ' })
+    expect(hasMealDraft()).toBe(true)
     for (const draft of [
+      { items: [], rapidText: '  ', basalText: '' },
+      { items: [], rapidText: 7 },
       { items: [] },
       { items: [], uncounted: null },
       { items: 'x' },

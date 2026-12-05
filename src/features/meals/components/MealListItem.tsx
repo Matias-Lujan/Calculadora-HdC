@@ -18,7 +18,8 @@ type Props = {
  * A record in a day of the history list (UX-11), in three columns: the time;
  * the names of its foods and, under them, its carbs and the calculated dose
  * (for the other kinds, #150: "Insulina" alone, or the description and
- * "Sin conteo"); and the applied dose, big, at the right ("—" without one). VoiceOver reads
+ * "Sin conteo"); and the applied dose, big, at the right (nothing without
+ * one). VoiceOver reads
  * the whole row at once (mealRowLabel). The state tells the detail it was
  * opened from the list (isFromHistoryList).
  */
@@ -42,14 +43,16 @@ export function MealListItem({ meal, className = '' }: Props) {
           <span className="text-sm text-ink-soft tabular-nums">{subtitle}</span>
         )}
       </span>
-      <span className="flex shrink-0 flex-col items-end">
-        <span className="font-display text-xl leading-6 font-bold tabular-nums">
-          {applied === null ? '—' : applied.number}
-        </span>
-        {applied !== null && (
+      {/* Without an applied dose (a meal, whose insulin is its own record
+          since M18, UX-123), the right column stays empty. */}
+      {applied !== null && (
+        <span className="flex shrink-0 flex-col items-end">
+          <span className="font-display text-xl leading-6 font-bold tabular-nums">
+            {applied.number}
+          </span>
           <span className="text-xs text-ink-soft">{applied.word}</span>
-        )}
-      </span>
+        </span>
+      )}
     </Link>
   )
 }

@@ -20,7 +20,6 @@ import {
   LOAD_ERROR_MESSAGE,
   SAVE_ERROR_MESSAGE,
   SIGN_OUT_ERROR_MESSAGE,
-  appliedDoseErrorMessage,
   authErrorMessage,
   cookingFactorUnusualMessage,
   foodFieldErrorMessage,
@@ -481,7 +480,7 @@ const ALL_WARNINGS: MealSaveWarning[] = [
   },
   { code: 'COOKING_FACTOR_UNUSUAL', foodName: 'A', cookedGrams: '1' },
   { code: 'COOKING_FACTOR_UNUSUAL', foodName: 'A', cookedGrams: null },
-  { code: 'DOSE_ABOVE_THRESHOLD', dose: '1', threshold: '1' },
+  { code: 'APPLIED_DOSE_ABOVE_THRESHOLD', dose: '1', threshold: '1' },
 ]
 
 function joined(message: EmphasizedMessage): string {
@@ -534,12 +533,12 @@ describe('mealSaveWarningMessage (the confirmation before saving)', () => {
   it('a dose above the threshold, with "unidades" and the dose in bold', () => {
     expect(
       mealSaveWarningMessage({
-        code: 'DOSE_ABOVE_THRESHOLD',
+        code: 'APPLIED_DOSE_ABOVE_THRESHOLD',
         dose: '16,55',
         threshold: '15',
       }),
     ).toEqual({
-      before: 'La dosis calculada da ',
+      before: 'La dosis es de ',
       strong: `16,55${NBSP}unidades`,
       after: `. Tu alerta es de 15${NBSP}unidades.`,
     })
@@ -549,13 +548,13 @@ describe('mealSaveWarningMessage (the confirmation before saving)', () => {
     expect(
       joined(
         mealSaveWarningMessage({
-          code: 'DOSE_ABOVE_THRESHOLD',
+          code: 'APPLIED_DOSE_ABOVE_THRESHOLD',
           dose: '1,00',
           threshold: '1',
         }),
       ),
     ).toBe(
-      `La dosis calculada da 1,00${NBSP}unidades. Tu alerta es de 1${NBSP}unidad.`,
+      `La dosis es de 1,00${NBSP}unidades. Tu alerta es de 1${NBSP}unidad.`,
     )
   })
 
@@ -607,14 +606,14 @@ describe('mealLiveWarningMessage (in sight, without waiting for "Guardar")', () 
   it('the dose, in the dose display', () => {
     expect(
       mealLiveWarningMessage({
-        code: 'DOSE_ABOVE_THRESHOLD',
+        code: 'APPLIED_DOSE_ABOVE_THRESHOLD',
         dose: '16,55',
         threshold: '15',
       }),
     ).toBe(`Más que tu alerta de 15${NBSP}unidades.`)
     expect(
       mealLiveWarningMessage({
-        code: 'DOSE_ABOVE_THRESHOLD',
+        code: 'APPLIED_DOSE_ABOVE_THRESHOLD',
         dose: '2,00',
         threshold: '1',
       }),
@@ -661,15 +660,6 @@ describe('the error of each field, said with its own words', () => {
       )
     },
   )
-
-  it('the applied dose: empty says it can be 0', () => {
-    expect(appliedDoseErrorMessage('REQUIRED')).toBe(
-      'Poné cuánto te aplicaste. Puede ser 0.',
-    )
-    expect(appliedDoseErrorMessage('INVALID_NUMBER')).toBe(
-      positiveNumberErrorMessage('INVALID_NUMBER'),
-    )
-  })
 
   it('the ratio', () => {
     expect(ratioErrorMessage('REQUIRED')).toBe('Poné tu ratio.')
@@ -734,14 +724,20 @@ describe('mealProblemMessage', () => {
       'Revisá la cantidad de Banana.',
     ],
     [{ code: 'FOOD', foodName: 'Fideos' }, 'Revisá Fideos.'],
-    [{ code: 'APPLIED_DOSE', error: 'REQUIRED' }, 'Falta cuánto te aplicaste.'],
-    [
-      { code: 'APPLIED_DOSE', error: 'INVALID_NUMBER' },
-      'Revisá cuánto te aplicaste.',
-    ],
-    [{ code: 'EATEN_AT', empty: true }, 'Falta la fecha y la hora.'],
-    [{ code: 'EATEN_AT', empty: false }, 'Revisá la fecha y la hora.'],
     [{ code: 'MEAL' }, 'Corregí los datos marcados para poder guardar.'],
+    [
+      { code: 'INSULIN', insulinType: 'rapid', error: 'NOT_POSITIVE' },
+      'Revisá la insulina rápida.',
+    ],
+    [
+      { code: 'INSULIN', insulinType: 'basal', error: 'INVALID_NUMBER' },
+      'Revisá la insulina lenta.',
+    ],
+    [{ code: 'NOTHING' }, 'Escribí qué comiste o cuánta insulina te pusiste.'],
+    [
+      { code: 'NO_UNITS', insulinType: 'basal' },
+      'Escribí cuántas unidades te pusiste.',
+    ],
   ])('%o → %s', (problem, message) => {
     expect(mealProblemMessage(problem)).toBe(message)
   })

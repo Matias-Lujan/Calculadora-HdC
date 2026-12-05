@@ -11,6 +11,7 @@ import {
   daySummaryText,
   detailBackFromState,
   groupMealsByDay,
+  inEntryOrder,
   isFromHistoryList,
   isPlainLeftClick,
   lastBasalText,
@@ -600,8 +601,24 @@ describe('mealRowDetailText', () => {
     ).toBe('30,0 g de HC · calculada 8,54')
   })
 
-  it('without an applied dose, the calculated one shows', () => {
+  it('without an applied dose (M18): what the calculation gave', () => {
     expect(mealRowDetailText(meal(0, { applied_dose_units: null }))).toBe(
+      '30,0 g de HC · la cuenta daba 2,00',
+    )
+    // Even when it gave 0, never a dash.
+    expect(
+      mealRowDetailText(
+        meal(0, {
+          total_carbs_g: 0,
+          calculated_dose_units: 0,
+          applied_dose_units: null,
+        }),
+      ),
+    ).toBe('0,0 g de HC · la cuenta daba 0,00')
+  })
+
+  it('an old meal with an applied dose keeps "calculada"', () => {
+    expect(mealRowDetailText(meal(0, { applied_dose_units: 3 }))).toBe(
       '30,0 g de HC · calculada 2,00',
     )
   })
@@ -645,9 +662,9 @@ describe('mealRowLabel', () => {
     )
   })
 
-  it('without an applied dose', () => {
+  it('without an applied dose (M18): what the calculation gave', () => {
     expect(mealRowLabel(meal(0, { applied_dose_units: null }))).toBe(
-      '13:05. Arroz de prueba. 30,0 g de HC. No anotaste cuánto te aplicaste. Calculada: 2,00 unidades.',
+      '13:05. Arroz de prueba. 30,0 g de HC. La cuenta daba 2,00 unidades.',
     )
   })
 
@@ -1114,18 +1131,16 @@ describe('the three kinds of record in the list (M17)', () => {
         uncounted(2),
         meal(3, { total_carbs_g: 40 }),
       ]),
-    ).toBe('2 comidas · 120,0 g de HC · 1 sin conteo · 1 solo insulina')
+    ).toBe('2 comidas · 120,0 g de HC · 1 sin conteo · 1 dosis')
   })
 
   it('leaves out the kinds a day does not have', () => {
-    expect(summary([insulin(0)])).toBe('1 solo insulina')
-    expect(summary([insulin(0), insulin(1)])).toBe('2 solo insulina')
+    expect(summary([insulin(0)])).toBe('1 dosis')
+    expect(summary([insulin(0), insulin(1)])).toBe('2 dosis')
     expect(summary([uncounted(0), uncounted(1)])).toBe('2 sin conteo')
-    expect(summary([uncounted(0), insulin(1)])).toBe(
-      '1 sin conteo · 1 solo insulina',
-    )
+    expect(summary([uncounted(0), insulin(1)])).toBe('1 sin conteo · 1 dosis')
     expect(summary([meal(0, { total_carbs_g: 30 }), insulin(1)])).toBe(
-      '1 comida · 30,0 g de HC · 1 solo insulina',
+      '1 comida · 30,0 g de HC · 1 dosis',
     )
   })
 
@@ -1170,10 +1185,8 @@ describe('the three kinds of record in the list (M17)', () => {
     expect(recordName('counted', undefined)).toBe('Comida')
   })
 
-  it('the day counts rapid and basal together as "solo insulina" (#152)', () => {
-    expect(summary([insulin(0), insulin(1, 20, 'basal')])).toBe(
-      '2 solo insulina',
-    )
+  it('the day counts rapid and basal together as "dosis" (#152)', () => {
+    expect(summary([insulin(0), insulin(1, 20, 'basal')])).toBe('2 dosis')
   })
 
   it('the rows of a meal not counted', () => {
@@ -1181,7 +1194,7 @@ describe('the three kinds of record in the list (M17)', () => {
     expect(mealRowTitle(uncounted(0, 'Empanadas'))).toBe('Empanadas')
     expect(mealRowSubtitle(uncounted(0))).toBe('Sin conteo')
     expect(mealRowLabel(uncounted(0))).toBe(
-      '13:05. Comida sin conteo. Sin conteo. Sin insulina anotada.',
+      '13:05. Comida sin conteo. Sin conteo.',
     )
     expect(mealRowLabel(uncounted(0, 'Empanadas', 2.5))).toBe(
       `13:05. Empanadas. Sin conteo. ${appliedDoseText(2.5)}.`,
@@ -1230,5 +1243,91 @@ describe('lastBasalText', () => {
     expect(
       lastBasalText({ eaten_at: eatenAt, applied_dose_units: units }, now),
     ).toBe(text)
+  })
+})
+
+describe('inEntryOrder', () => {
+  const AT = '2026-11-14T16:05:00.123+00:00'
+  const insulin = (
+    n: number,
+    insulin_type: 'rapid' | 'basal',
+    eaten_at = AT,
+  ): ListedMeal => ({
+    kind: 'insulin_only',
+    id: `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`,
+    eaten_at,
+    applied_dose_units: 7,
+    insulin_type,
+  })
+  const uncounted = (n: number): ListedMeal => ({
+    kind: 'unknown_carbs',
+    id: `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`,
+    eaten_at: AT,
+    applied_dose_units: null,
+    notes: null,
+  })
+  const ids = (meals: ListedMeal[]) => meals.map((m) => m.id.slice(-2))
+
+  it('basal, rapid, counted: counted, rapid, basal', () => {
+    const counted = meal(3, { eaten_at: AT })
+    expect(
+      ids(inEntryOrder([insulin(1, 'basal'), insulin(2, 'rapid'), counted])),
+    ).toEqual(['03', '02', '01'])
+  })
+
+  it('a meal not counted goes before the insulin too', () => {
+    expect(ids(inEntryOrder([insulin(1, 'rapid'), uncounted(2)]))).toEqual([
+      '02',
+      '01',
+    ])
+  })
+
+  it('the same instant written another way is the same entry', () => {
+    const counted = meal(2, { eaten_at: '2026-11-14T16:05:00.123Z' })
+    expect(ids(inEntryOrder([insulin(1, 'rapid'), counted]))).toEqual([
+      '02',
+      '01',
+    ])
+  })
+
+  it('records with another eaten_at keep their place', () => {
+    const later = insulin(1, 'basal', '2026-11-14T18:00:00+00:00')
+    const earlier = meal(2, { eaten_at: '2026-11-14T12:00:00+00:00' })
+    expect(ids(inEntryOrder([later, earlier]))).toEqual(['01', '02'])
+  })
+
+  it('an entry cut between two pages is ordered once they are joined', () => {
+    const first: MealsPage = {
+      meals: [
+        meal(9, { eaten_at: '2026-11-14T20:00:00+00:00' }),
+        insulin(1, 'basal'),
+      ],
+      hasMore: true,
+    }
+    const second: MealsPage = {
+      meals: [insulin(2, 'rapid'), meal(3, { eaten_at: AT })],
+      hasMore: false,
+    }
+    expect(ids(inEntryOrder([first, second].flatMap((p) => p.meals)))).toEqual([
+      '09',
+      '03',
+      '02',
+      '01',
+    ])
+  })
+
+  it('records of the same rank keep the order they came in; the input is not modified', () => {
+    const input = [
+      insulin(1, 'rapid'),
+      insulin(2, 'rapid'),
+      meal(3, { eaten_at: AT }),
+    ]
+    const before = [...input]
+    expect(ids(inEntryOrder(input))).toEqual(['03', '01', '02'])
+    expect(input).toEqual(before)
+  })
+
+  it('an empty list', () => {
+    expect(inEntryOrder([])).toEqual([])
   })
 })

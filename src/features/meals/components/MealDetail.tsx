@@ -1,20 +1,25 @@
-import { Syringe } from 'lucide-react'
+import { ChevronRight, Syringe } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
+import { Link } from 'react-router'
 import { card, pageTitle } from '../../../components/styles.ts'
+import { formatDose, unitsWord } from '../../../domain/dose/index.ts'
 import {
   itemCarbsText,
+  ratioText,
   savedDoseNoteLines,
   savedItemLines,
   savedItemQuantityText,
 } from '../breakdown.ts'
 import { formatMealDateTime, ofMealDateTime } from '../eatenAt.ts'
 import {
-  NO_DOSE_TEXT,
   UNCOUNTED_CARBS_TEXT,
   appliedDoseParts,
+  appliedDoseText,
   insulinName,
   recordName,
+  type DetailBack,
 } from '../history.ts'
+import { useEntryInsulins } from '../queries.ts'
 import type { SavedCountedMeal, SavedMeal } from '../types.ts'
 import { CalculationButton } from './CalculationDetails.tsx'
 import { CopyMealSection } from './CopyMealSection.tsx'
@@ -73,7 +78,6 @@ export function MealDetail({ meal }: Props) {
               {insulinName(meal.insulin_type)}
             </p>
             <DoseFigure units={meal.applied_dose_units} />
-            <p className="text-[13px] text-on-display-soft">Sin comida.</p>
           </Summary>
           <MealGlucose meal={meal} />
         </>
@@ -83,13 +87,14 @@ export function MealDetail({ meal }: Props) {
             <p className="font-display text-2xl font-semibold">
               {UNCOUNTED_CARBS_TEXT}
             </p>
-            {meal.applied_dose_units === null ? (
-              <p className="text-base">{NO_DOSE_TEXT}</p>
-            ) : (
+            {/* The applied dose only in an old record: since M18 the
+                insulin is its own record (UX-123). */}
+            {meal.applied_dose_units !== null && (
               <DoseFigure units={meal.applied_dose_units} />
             )}
             <SummaryNote>No se calculó la dosis.</SummaryNote>
           </Summary>
+          {meal.applied_dose_units === null && <EntryInsulins meal={meal} />}
           {meal.notes !== null && (
             <section className={`${card} flex flex-col gap-1`}>
               <h2 className="font-semibold">Descripción</h2>
@@ -101,6 +106,8 @@ export function MealDetail({ meal }: Props) {
         </>
       )}
 
+      {/* The counted meal shows it inside its body, before its foods. */}
+      {meal.kind !== 'counted' && <CopyMealSection meal={meal} />}
       <DeleteMealSection meal={meal} />
     </article>
   )
@@ -117,6 +124,72 @@ function Summary({ children }: { children: ReactNode }) {
 
 function SummaryNote({ children }: { children: string }) {
   return <p className="text-xs text-on-display-soft">{children}</p>
+}
+
+/**
+ * What the calculation of a meal gave, when it has no applied dose (M18,
+ * UX-123): "La cuenta daba **6,93** unidades" and, small, the ratio saved.
+ */
+function CalculatedDose({ units, ratio }: { units: number; ratio: number }) {
+  const dose = formatDose(units)
+  return (
+    <>
+      <p className="text-base tabular-nums">
+        La cuenta daba{' '}
+        <strong className="font-display text-2xl font-bold">{dose}</strong>
+        {` ${unitsWord(dose)}`}
+      </p>
+      <SummaryNote>{ratioText(ratio)}</SummaryNote>
+    </>
+  )
+}
+
+/**
+ * The insulins saved in the same entry as the meal (M18, UX-123), under its
+ * summary: one row each, "Anotada con esta comida: Insulina rápida · 7
+ * unidades ›", which opens its detail; its link back says "‹ Comida de hoy,
+ * 13:05". A piece of data, not an action: while it loads, or if the reading
+ * fails, nothing shows. Only for a meal without a dose noted: one with it is
+ * from before M18, and its insulins at the same time were noted apart.
+ */
+function EntryInsulins({
+  meal,
+}: {
+  meal: Exclude<SavedMeal, { kind: 'insulin_only' }>
+}) {
+  const insulins = useEntryInsulins(meal.id, meal.eaten_at)
+  if (insulins.data === undefined || insulins.data.length === 0) return null
+  const back: DetailBack = {
+    back: 'meal',
+    mealId: meal.id,
+    eatenAt: meal.eaten_at,
+    kind: meal.kind,
+  }
+  return (
+    <ul className="flex flex-col divide-y divide-line rounded-card border border-line bg-surface shadow-level-1">
+      {insulins.data.map((insulin) => (
+        <li key={insulin.id}>
+          <Link
+            to={`/history/${insulin.id}`}
+            state={back}
+            className="flex min-h-11 items-center gap-2 px-4 py-3"
+          >
+            <span className="flex-1">
+              <span className="text-ink-soft">Anotada con esta comida: </span>
+              <span className="font-semibold">
+                {insulinName(insulin.insulin_type)} ·{' '}
+                {appliedDoseText(insulin.applied_dose_units)}
+              </span>
+            </span>
+            <ChevronRight
+              aria-hidden="true"
+              className="size-5 shrink-0 text-ink-soft"
+            />
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
 }
 
 /** A dose without the first person, big: "**4** unidades" (#150). */
@@ -146,7 +219,12 @@ function CountedMealBody({ meal }: { meal: SavedCountedMeal }) {
           {itemCarbsText(meal.total_carbs_g)}
         </p>
         {applied === null ? (
-          <p className="text-base">No anotaste cuánto te aplicaste.</p>
+          // Since M18 the insulin is its own record (UX-123): the meal says
+          // what the calculation gave, and the ratio under it.
+          <CalculatedDose
+            units={meal.calculated_dose_units}
+            ratio={meal.carb_ratio_g_per_unit}
+          />
         ) : (
           // "Te aplicaste" and "unidades" in 17 px, the number in 36 px, on
           // the same baseline (UX-66).
@@ -160,15 +238,18 @@ function CountedMealBody({ meal }: { meal: SavedCountedMeal }) {
             </span>
           </p>
         )}
-        <div className="flex flex-col text-xs text-on-display-soft tabular-nums">
-          {savedDoseNoteLines(
-            meal.calculated_dose_units,
-            meal.carb_ratio_g_per_unit,
-          ).map((line) => (
-            <p key={line}>{line}</p>
-          ))}
-        </div>
+        {applied !== null && (
+          <div className="flex flex-col text-xs text-on-display-soft tabular-nums">
+            {savedDoseNoteLines(
+              meal.calculated_dose_units,
+              meal.carb_ratio_g_per_unit,
+            ).map((line) => (
+              <p key={line}>{line}</p>
+            ))}
+          </div>
+        )}
       </Summary>
+      {meal.applied_dose_units === null && <EntryInsulins meal={meal} />}
 
       <MealGlucose meal={meal} />
 

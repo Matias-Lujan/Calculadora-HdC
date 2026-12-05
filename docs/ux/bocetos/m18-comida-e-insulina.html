@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M18 · La comida sin insulina adentro: cuatro formas de anotar las dos cosas</title>
+<style>
+  :root{
+    --paper:#faf6ef;--surface:#fff;--sunken:#f1ebe0;--ink:#221b1f;--ink-soft:#5f555a;
+    --line:#e4dccf;--line-strong:#857a80;--scrim:rgb(20 12 18 / .38);
+    --accent:#5b2a6e;--accent-soft:#efe4f2;--on-accent:#fff;
+    --display:#2b1b33;--on-display:#fff6e0;--on-display-soft:#cdbfd3;
+    --warning:#8a5a00;--warning-soft:#fbf0d9;
+    --glucose:#d7ece6;
+    --font-display:ui-rounded,system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0}
+  body{font-family:system-ui,-apple-system,sans-serif;background:#ddd6cc;color:var(--ink);padding:24px;font-size:17px}
+  h1{font-size:22px;margin-bottom:4px}
+  h2.sec{font-size:19px;margin:40px 0 6px}
+  .intro{max-width:900px;color:var(--ink-soft);font-size:15px;margin-bottom:16px;line-height:1.4}
+  .row{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}
+  .col{width:393px}
+  .cap{font-size:15px;font-weight:600;margin:0 0 4px}
+  .capsub{font-size:13px;color:var(--ink-soft);margin:0 0 10px;min-height:52px;line-height:1.35}
+  .phone{width:393px;height:720px;background:var(--paper);border-radius:28px;overflow:hidden;position:relative;box-shadow:0 8px 30px rgb(0 0 0 / .18)}
+  .behind{position:absolute;inset:0 0 auto 0;height:120px;background:var(--glucose)}
+  .behind .t{padding:30px 16px;font-weight:700;font-size:22px}
+  .veil{position:absolute;inset:0;background:var(--scrim)}
+  .sheet{position:absolute;left:0;right:0;top:110px;bottom:0;background:var(--paper);border-radius:20px 20px 0 0;padding:8px 16px 16px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+  .grab{width:36px;height:5px;border-radius:3px;background:var(--line-strong);opacity:.5;margin:0 auto -4px}
+  .head{display:flex;justify-content:space-between;align-items:center}
+  .head h3{font-size:28px;font-weight:700}
+  .x{font-size:26px;color:var(--ink-soft);width:44px;text-align:center}
+  .item{display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0 10px}
+  .item .nm{flex:1;font-weight:600;line-height:1.25}
+  .item .nm small{display:block;font-weight:400;color:var(--ink-soft);font-size:14px}
+  .qty{border:1.5px solid var(--line-strong);border-radius:12px;background:var(--surface);width:140px;height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-weight:700}
+  .qty span{font-weight:400;color:var(--ink-soft);font-size:14px}
+  .add{border:1.5px solid var(--line-strong);border-radius:12px;min-height:44px;display:flex;align-items:center;padding:0 14px;color:var(--ink-soft)}
+  .mk{width:28px;height:28px;border-radius:14px;border:1.5px solid var(--accent);background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;flex:none}
+  .mk.fill{background:var(--accent);color:var(--on-accent)}
+  .ins{border-radius:14px;background:var(--surface);border:1.5px solid var(--line-strong);padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+  .ins .k{display:flex;gap:10px;align-items:center;font-weight:600;font-size:16px}
+  .num{display:flex;align-items:baseline;gap:8px}
+  .num .n{font-family:var(--font-display);font-size:40px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+  .num .u{color:var(--ink-soft)}
+  .hint{font-size:14px;color:var(--ink-soft)}
+  .hint b{color:var(--ink);font-variant-numeric:tabular-nums}
+  .warn{background:var(--warning-soft);color:var(--warning);border-radius:10px;padding:8px 12px;font-size:14px}
+  .btn{min-height:52px;border-radius:14px;background:var(--accent);color:var(--on-accent);font-weight:600;font-size:18px;display:flex;align-items:center;justify-content:center}
+  .btn2{min-height:48px;border-radius:14px;border:1.5px solid var(--accent);color:var(--accent);font-weight:600;font-size:17px;display:flex;align-items:center;justify-content:center}
+  .push{margin-top:auto}
+  .steps{display:flex;gap:6px;justify-content:center}
+  .steps i{width:28px;height:4px;border-radius:2px;background:var(--line)}
+  .steps i.on{background:var(--accent)}
+  .back{color:var(--accent);font-size:17px}
+  .kbd{position:absolute;left:0;right:0;bottom:0;height:230px;background:#d1d3d9;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px}
+  .kbd b{background:#fff;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:500;font-size:22px}
+  .search{border:1.5px solid var(--accent);border-radius:12px;background:var(--surface);min-height:46px;display:flex;align-items:center;padding:0 14px;color:var(--ink-soft);box-shadow:0 0 0 3px var(--accent-soft)}
+  .seg{display:flex;background:var(--sunken);border-radius:10px;padding:3px}
+  .seg div{flex:1;text-align:center;min-height:38px;display:flex;align-items:center;justify-content:center;border-radius:8px;font-size:15px}
+  .seg .on{background:var(--surface);font-weight:600;box-shadow:0 1px 2px rgb(0 0 0 / .15)}
+  .label{font-size:15px;font-weight:600;color:var(--ink-soft);text-transform:none}
+  /* Hoy */
+  .hoy-top{background:var(--glucose);padding:22px 16px 14px}
+  .big{font-family:var(--font-display);font-size:64px;font-weight:800;line-height:1}
+  .chart{position:absolute;left:16px;right:16px;top:150px;bottom:150px;border-bottom:1px solid var(--line)}
+  .lane{position:absolute;top:0;left:0;right:0;height:34px}
+  .lane .mk{position:absolute;top:3px}
+  .band{position:absolute;left:0;right:0;top:110px;height:150px;background:#e8f3ef}
+  .curve{position:absolute;left:0;right:0;top:60px;bottom:0}
+  .duo{position:absolute;left:16px;right:16px;bottom:78px;display:flex;gap:12px}
+  .soft{flex:1;min-height:52px;border-radius:14px;background:var(--accent-soft);color:var(--accent);font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px}
+  .tabs{position:absolute;left:0;right:0;bottom:0;height:62px;border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;font-size:12px;color:var(--ink-soft);background:var(--paper)}
+  .toast{position:absolute;left:16px;right:16px;bottom:142px;background:var(--surface);border:1px solid var(--line);box-shadow:0 8px 24px rgb(0 0 0 / .15);border-radius:14px;padding:12px 16px;font-size:16px;display:flex;flex-direction:column;gap:10px}
+  .toast .ok{font-weight:700}
+  .toast .row2{display:flex;gap:10px}
+  .toast .row2 > div{flex:1}
+  .fab{position:absolute;right:16px;bottom:78px;height:56px;padding:0 22px;border-radius:28px;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:18px;display:flex;align-items:center;gap:8px;box-shadow:0 6px 18px rgb(43 27 51 / .35)}
+  /* historial y detalle */
+  .pg{padding:16px;display:flex;flex-direction:column;gap:12px}
+  .pg h3{font-size:28px}
+  .hr{display:flex;gap:12px;align-items:flex-start;border-bottom:1px solid var(--line);padding:10px 0}
+  .hr .t{width:48px;font-weight:600;font-variant-numeric:tabular-nums}
+  .hr .w{flex:1;line-height:1.3}
+  .hr .w small{display:block;color:var(--ink-soft);font-size:14px}
+  .hr .r{text-align:right;font-weight:700;font-size:20px;font-variant-numeric:tabular-nums;line-height:1.1}
+  .hr .r small{display:block;font-weight:400;font-size:13px;color:var(--ink-soft)}
+  .hr .r.none{font-weight:400;font-size:14px;color:var(--ink-soft)}
+  .card{background:var(--display);color:var(--on-display);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:6px}
+  .card .a{font-weight:700;font-size:22px}
+  .card .n{font-family:var(--font-display);font-size:40px;font-weight:800}
+  .card small{color:var(--on-display-soft);font-size:13px}
+  .globo{position:absolute;left:60px;top:186px;width:260px;background:var(--surface);border-radius:12px;box-shadow:0 8px 24px rgb(0 0 0 / .2);padding:4px 0}
+  .globo div{min-height:44px;display:flex;align-items:center;padding:0 14px;gap:8px;font-size:15px}
+  .globo div+div{border-top:1px solid var(--line)}
+  table.cmp{border-collapse:collapse;background:var(--surface);font-size:14px;max-width:1100px;margin-top:8px}
+  table.cmp th,table.cmp td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  table.cmp th{background:var(--sunken)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="jer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 2 4 4M17 7l3-3M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5M9 11l4 4M5 19l-3 3M14 4l6 6"/></symbol>
+  <symbol id="cub" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></symbol>
+</svg>
+
+<h1>La comida ya no guarda la insulina: cuatro formas de anotar las dos cosas de una vez</h1>
+<p class="intro">Bocetos de "Segunda vuelta: la comida sin insulina" en <code>docs/ux/revision-4.md</code> (UX-115 a UX-118). La decisión del usuario: una comida es lo que comiste (y el conteo, si contaste); la insulina siempre es un registro aparte. Lo que se busca: anotar las dos en un solo recorrido, sin preguntas ni avisos de más. Caso de ejemplo: alfajor, arroz y banana, 128,3 g de HC, la cuenta da 8,55 unidades y te ponés 8,5.</p>
+
+<!-- ================= Concepto 1 ================= -->
+<h2 class="sec">1 · Recomendado: una hoja, dos partes</h2>
+<p class="intro">Hoy queda como está: "Comida" e "Insulina". La hoja de la comida termina con su insulina rápida, en un bloque propio con la marca de la jeringa: se ve que es otra cosa, pero se anota en la misma pasada. Un "Guardar" deja los dos registros. Con el campo vacío se guarda solo la comida.<br><b>De dónde sale:</b> la propina en el pago de las apps de delivery (Uber Eats, PedidosYa, Rappi): la cosa relacionada va al pie del mismo pedido, con un valor sugerido que se cambia de un toque, y un solo botón confirma todo.</p>
+<div class="row">
+  <div class="col">
+    <p class="cap">1a · La comida, con su insulina al final</p>
+    <p class="capsub">El número arranca en la dosis calculada, como hoy. Cambiarlo es tocarlo y escribir 8,5. Nada pregunta nada.</p>
+    <div class="phone">
+      <div class="behind"><div class="t">Glucosa</div></div><div class="veil"></div>
+      <div class="sheet">
+        <div class="grab"></div>
+        <div class="head"><h3>Comida</h3><span class="x">✕</span></div>
+        <div class="item"><div class="nm">Alfajor de chocolate<small>29,0 g de HC</small></div><div class="qty">1<span>unidades</span></div></div>
+        <div class="item"><div class="nm">Arroz largo fino<small>75,0 g de HC</small></div><div class="qty">250<span>g cocidos</span></div></div>
+        <div class="item"><div class="nm">Banana<small>24,3 g de HC</small></div><div class="qty">120<span>g</span></div></div>
+        <div class="add">+ Agregar alimento</div>
+        <div class="ins">
+          <div class="k"><span class="mk"><svg width="16" height="16"><use href="#jer"/></svg></span>Insulina rápida</div>
+          <div class="num"><span class="n">8,55</span><span class="u">unidades</span></div>
+          <div class="hint">Calculada con <b>128,3 g de HC</b> · 1 unidad cada 15 g</div>
+        </div>
+        <div class="btn push">Guardar</div>
+      </div>
+    </div>
+  </div>
+  <div class="col">
+    <p class="cap">1b · Sin insulina: se borra el número</p>
+    <p class="capsub">El campo vacío dice "Sin insulina" en gris. "Volver a 8,55" la trae de nuevo. Se guarda solo la comida.</p>
+    <div class="phone">
+      <div class="behind"><div class="t">Glucosa</div></div><div class="veil"></div>
+      <div class="sheet">
+        <div class="grab"></div>
+        <div class="head"><h3>Comida</h3><span class="x">✕</span></div>
+        <div class="item"><div class="nm">Alfajor de chocolate<small>29,0 g de HC</small></div><div class="qty">1<span>unidades</span></div></div>
+        <div class="item"><div class="nm">Arroz largo fino<small>75,0 g de HC</small></div><div class="qty">250<span>g cocidos</span></div></div>
+        <div class="item"><div class="nm">Banana<small>24,3 g de HC</small></div><div class="qty">120<span>g</span></div></div>
+        <div class="add">+ Agregar alimento</div>
+        <div class="ins">
+          <div class="k"><span class="mk"><svg width="16" height="16"><use href="#jer"/></svg></span>Insulina rápida</div>
+          <div class="num"><span class="n" style="color:var(--line-strong);font-size:28px;font-weight:600">Sin insulina</span></div>
+          <div class="hint">Calculada: <b>8,55 unidades</b> · <span style="color:var(--accent);font-weight:600">Volver a 8,55</span></div>
+        </div>
+        <div class="btn push">Guardar</div>
+      </div>
+    </div>
+  </div>
+  <div class="col">
+    <p class="cap">1c · Después: se ve como una sola cosa</p>
+    <p class="capsub">El aviso, el historial y la marca del gráfico muestran la comida con su insulina, como hoy. Una comida vieja, con la insulina adentro, se ve igual.</p>
+    <div class="phone">
+      <div class="pg">
+        <h3>Historial</h3>
+        <div style="font-weight:600">Hoy <small style="display:block;font-weight:400;color:var(--ink-soft);font-size:14px">3 comidas · 273,1 g de HC</small></div>
+        <div class="hr"><span class="t">15:08</span><div class="w">Alfajor de chocolate, Arroz largo fino, Banana<small>128,3 g de HC · calculada 8,55</small></div><div class="r">8,5<small>unidades</small></div></div>
+        <div class="hr"><span class="t">13:52</span><div class="w">Arroz largo fino, Banana<small>99,3 g de HC</small></div><div class="r none">Sin insulina</div></div>
+        <div class="hr"><span class="t">11:37</span><div class="w">Yogur bebible, Pan lactal<small>45,5 g de HC</small></div><div class="r">3<small>unidades</small></div></div>
+        <div style="font-weight:600;margin-top:8px">Ayer <small style="display:block;font-weight:400;color:var(--ink-soft);font-size:14px">2 comidas · 144,8 g de HC · 1 sin conteo · 1 solo insulina</small></div>
+        <div class="hr"><span class="t">22:00</span><div class="w">Insulina lenta</div><div class="r">18<small>unidades</small></div></div>
+        <div class="hr"><span class="t">17:00</span><div class="w">Dos empanadas de carne<small>Sin conteo</small></div><div class="r">3<small>unidades</small></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= Concepto 2 ================= -->
+<h2 class="sec">2 · Dos pasos que siguen solos (como Loop)</h2>
+<p class="intro">La hoja de la comida termina en "Seguir". El segundo paso es la misma pantalla de la insulina sola, con "Rápida" ya elegida y la dosis calculada escrita. El botón dice qué se guarda. Hay una sola pantalla de insulina en toda la app.<br><b>De dónde sale:</b> Loop ("Continue" lleva a la pantalla de la dosis, y el botón dice "Save Carbs &amp; Deliver" o "Save without Bolusing") y el "una cosa por página" de GOV.UK y de los pagos en pasos.</p>
+<div class="row">
+  <div class="col">
+    <p class="cap">2a · Paso 1: lo que comiste</p>
+    <p class="capsub">Sin campo de insulina. El total y la cuenta, como dato.</p>
+    <div class="phone">
+      <div class="behind"><div class="t">Glucosa</div></div><div class="veil"></div>
+      <div class="sheet">
+        <div class="grab"></div>
+        <div class="steps"><i class="on"></i><i></i></div>
+        <div class="head"><h3>Comida</h3><span class="x">✕</span></div>
+        <div class="item"><div class="nm">Alfajor de chocolate<small>29,0 g de HC</small></div><div class="qty">1<span>unidades</span></div></div>
+        <div class="item"><div class="nm">Arroz largo fino<small>75,0 g de HC</small></div><div class="qty">250<span>g cocidos</span></div></div>
+        <div class="item"><div class="nm">Banana<small>24,3 g de HC</small></div><div class="qty">120<span>g</span></div></div>
+        <div class="add">+ Agregar alimento</div>
+        <div class="hint" style="font-size:16px">Total <b>128,3 g de HC</b> · la cuenta da <b>8,55 unidades</b></div>
+        <div class="btn push">Seguir</div>
+      </div>
+    </div>
+  </div>
+  <div class="col">
+    <p class="cap">2b · Paso 2: la insulina</p>
+    <p class="capsub">El botón cambia según el número: "Guardar comida e insulina" o, con el campo vacío, "Guardar solo la comida".</p>
+    <div class="phone">
+      <div class="behind"><div class="t">Glucosa</div></div><div class="veil"></div>
+      <div class="sheet">
+        <div class="grab"></div>
+        <div class="steps"><i class="on"></i><i class="on"></i></div>
+        <div class="back">‹ Comida · 128,3 g de HC</div>
+        <div class="head"><h3>Insulina rápida</h3><span class="x">✕</span></div>
+        <div class="ins" style="border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)">
+          <div class="num"><span class="n" style="font-size:56px">8,55</span><span class="u">unidades</span></div>
+        </div>
+        <div class="hint">Calculada con <b>128,3 g de HC</b> · 1 unidad cada 15 g</div>
+        <div class="btn">Guardar comida e insulina</div>
+        <div class="kbd"><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b><b>6</b><b>7</b><b>8</b><b>9</b><b>,</b><b>0</b><b>⌫</b></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= Concepto 3 ================= -->
+<h2 class="sec">3 · La dosis es el botón</h2>
+<p class="intro">La hoja de la comida no tiene campo de insulina: abajo, el botón principal ya dice la cuenta. Un toque guarda la comida y esa insulina. Si te pusiste otra cantidad, "Otra cantidad" abre el número; si no te pusiste, "Guardar sin insulina".<br><b>De dónde sale:</b> las pantallas de propina de los posnet (Square, Mercado Pago Point), con montos como botones grandes, y el "envío automático" de Robinhood, que se saltea la revisión.</p>
+<div class="row">
+  <div class="col">
+    <p class="cap">3a · Un toque para las dos</p>
+    <p class="capsub">Rapidísimo cuando te ponés lo que da la cuenta. Pero la lapicera marca de a media unidad: casi nunca es exacto.</p>
+    <div class="phone">
+      <div class="behind"><div class="t">Glucosa</div></div><div class="veil"></div>
+      <div class="sheet">
+        <div class="grab"></div>
+        <div class="head"><h3>Comida</h3><span class="x">✕</span></div>
+        <div class="item"><div class="nm">Alfajor de chocolate<small>29,0 g de HC</small></div><div class="qty">1<span>unidades</span></div></div>
+        <div class="item"><div class="nm">Arroz largo fino<small>75,0 g de HC</small></div><div class="qty">250<span>g cocidos</span></div></div>
+        <div class="item"><div class="nm">Banana<small>24,3 g de HC</small></div><div class="qty">120<span>g</span></div></div>
+        <div class="add">+ Agregar alimento</div>
+        <div class="hint" style="font-size:16px">Total <b>128,3 g de HC</b> · 1 unidad cada 15 g</div>
+        <div class="push" style="display:flex;flex-direction:column;gap:10px">
+          <div class="btn" style="min-height:64px;flex-direction:column;line-height:1.15"><span style="font-size:14px;font-weight:500;opacity:.85">Guardar con insulina rápida</span><span style="font-family:var(--font-display);font-size:24px;font-weight:800">8,55 unidades</span></div>
+          <div style="display:flex;gap:10px"><div class="btn2" style="flex:1">Otra cantidad</div><div class="btn2" style="flex:1">Guardar sin insulina</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= Concepto 4 ================= -->
+<h2 class="sec">4 · Un solo "Anotar", una sola hoja para todo</h2>
+<p class="intro">Hoy tiene un botón: "Anotar". La hoja tiene arriba lo que comiste y abajo la insulina (rápida o lenta). Se llena lo que corresponda: solo comida, solo insulina o las dos. Es la idea de una entrada única de mySugr.<br><b>De dónde sale:</b> el "+" de mySugr y de Gluroo, la entrada rápida de Things y el "Agregar gasto" de Splitwise: un solo lugar para cargar cualquier cosa.</p>
+<div class="row">
+  <div class="col">
+    <p class="cap">4a · Hoy, con un botón</p>
+    <p class="capsub">El gráfico gana el lugar de un botón. Cada cosa se anota desde el mismo lugar.</p>
+    <div class="phone">
+      <div class="hoy-top"><div class="big">135 <span style="font-size:28px">→</span></div></div>
+      <div class="chart"><div class="lane"><span class="mk" style="left:120px"><svg width="16" height="16"><use href="#cub"/></svg></span><span class="mk fill" style="left:290px"><svg width="16" height="16"><use href="#jer"/></svg></span></div><div class="band"></div></div>
+      <div class="duo"><div class="soft" style="background:var(--accent);color:var(--on-accent)">+ Anotar</div></div>
+      <div class="tabs"><span>Hoy</span><span>Historial</span><span>Alimentos</span></div>
+    </div>
+  </div>
+  <div class="col">
+    <p class="cap">4b · La hoja: comida arriba, insulina abajo</p>
+    <p class="capsub">Abre con el buscador y el teclado, como hoy. Para anotar solo insulina hay que bajar el teclado primero: un toque más.</p>
+    <div class="phone">
+      <div class="behind"><div class="t">Glucosa</div></div><div class="veil"></div>
+      <div class="sheet">
+        <div class="grab"></div>
+        <div class="head"><h3>Anotar</h3><span class="x">✕</span></div>
+        <div class="label">Qué comiste</div>
+        <div class="search">Buscar alimento</div>
+        <div class="hint">Recientes: Arroz largo fino · Banana · Yogur bebible…</div>
+        <div class="label" style="margin-top:8px">Insulina</div>
+        <div class="seg"><div class="on">Rápida</div><div>Lenta</div></div>
+        <div class="ins"><div class="num"><span class="n" style="color:var(--line-strong);font-size:28px;font-weight:600">Sin insulina</span></div></div>
+        <div class="kbd" style="grid-template-columns:repeat(10,1fr);height:216px"><b>q</b><b>w</b><b>e</b><b>r</b><b>t</b><b>y</b><b>u</b><b>i</b><b>o</b><b>p</b><b>a</b><b>s</b><b>d</b><b>f</b><b>g</b><b>h</b><b>j</b><b>k</b><b>l</b><b>ñ</b></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= Descartados ================= -->
+<h2 class="sec">Mirados y descartados</h2>
+<div class="row">
+  <div class="col">
+    <p class="cap">5 · Desde el aviso de guardado</p>
+    <p class="capsub">Se guarda la comida y el aviso ofrece "Anotar 8,55". Es un mensaje que pide algo: justo lo que el usuario no quiere, y si se cierra, la insulina queda sin anotar.</p>
+    <div class="phone">
+      <div class="hoy-top"><div class="big">135 <span style="font-size:28px">→</span></div></div>
+      <div class="chart"><div class="band"></div></div>
+      <div class="toast"><div class="ok">Guardado · 128,3 g de HC</div><div class="row2"><div class="btn" style="min-height:44px;font-size:16px">Anotar 8,55 unidades</div><div class="btn2" style="min-height:44px;font-size:16px;max-width:120px">Otra</div></div></div>
+      <div class="duo"><div class="soft">Comida</div><div class="soft">Insulina</div></div>
+      <div class="tabs"><span>Hoy</span><span>Historial</span><span>Alimentos</span></div>
+    </div>
+  </div>
+  <div class="col">
+    <p class="cap">6 · Desde la marca del gráfico</p>
+    <p class="capsub">Tocar la marca de la comida y "Agregar insulina". Hay que salir de la hoja y buscar la marca: es el "entrar y salir" que se quiere evitar.</p>
+    <div class="phone">
+      <div class="hoy-top"><div class="big">135 <span style="font-size:28px">→</span></div></div>
+      <div class="chart"><div class="lane"><span class="mk" style="left:150px"><svg width="16" height="16"><use href="#cub"/></svg></span></div><div class="band"></div></div>
+      <div class="globo"><div>15:08 · Alfajor, Arroz, Banana ›</div><div style="color:var(--accent);font-weight:600">+ Agregar insulina</div></div>
+      <div class="duo"><div class="soft">Comida</div><div class="soft">Insulina</div></div>
+      <div class="tabs"><span>Hoy</span><span>Historial</span><span>Alimentos</span></div>
+    </div>
+  </div>
+</div>
+
+<h2 class="sec">Comparación</h2>
+<table class="cmp">
+  <tr><th></th><th>Toques de más (comida contada con insulina), contra la hoja de hoy</th><th>Riesgo de error</th><th>Robusto y simple</th></tr>
+  <tr><td><b>1 · Una hoja, dos partes</b></td><td>0</td><td>Bajo: el número se ve antes de guardar, como hoy</td><td>Muy: la pantalla que la gente ya usa; un solo botón</td></tr>
+  <tr><td>2 · Dos pasos</td><td>+1 ("Seguir")</td><td>Bajo, pero el botón que cambia de texto se puede tocar sin leer</td><td>Simple, una sola pantalla de insulina; dos pasos para lo de todos los días</td></tr>
+  <tr><td>3 · La dosis es el botón</td><td>0 si te pusiste lo exacto; +1 si no (casi siempre)</td><td>Alto: un toque anota una dosis que con la lapicera no se puede poner</td><td>Tres botones abajo: una decisión en cada comida</td></tr>
+  <tr><td>4 · Un solo "Anotar"</td><td>0 en la comida; +1 en la insulina sola (bajar el teclado)</td><td>Medio: hoja larga, la lenta al lado de la comida</td><td>Una entrada, pero la hoja más cargada de la app</td></tr>
+  <tr><td>5 · Desde el aviso</td><td>+1 o +2</td><td>Alto: cerrar el aviso deja la insulina sin anotar</td><td>No: es un mensaje que pide algo</td></tr>
+  <tr><td>6 · Desde la marca</td><td>+3 o más</td><td>Medio</td><td>No: entrar y salir</td></tr>
+</table>
+</body>
+</html>

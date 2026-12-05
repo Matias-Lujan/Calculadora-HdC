@@ -127,6 +127,42 @@ export function nextMealsOffset(
   return allPages.reduce((count, page) => count + page.meals.length, 0)
 }
 
+/** The place of a record in its entry: the meal, the rapid, the basal. */
+function entryRank(meal: ListedMeal): number {
+  if (meal.kind !== 'insulin_only') return 0
+  return meal.insulin_type === 'rapid' ? 1 : 2
+}
+
+/**
+ * The records of the list (every page, joined) with each entry of "Anotar"
+ * in its order (M18): among the records with the same eaten_at (the same
+ * instant, whatever its text), the meal (counted or not) first, then the
+ * rapid insulin, then the basal. Records with another eaten_at keep their
+ * place, and so do the ones of the same rank. The server sends the list by
+ * eaten_at, so the records of an entry are next to each other. Does not
+ * modify `meals`.
+ */
+export function inEntryOrder(meals: readonly ListedMeal[]): ListedMeal[] {
+  const ordered: ListedMeal[] = []
+  let group: ListedMeal[] = []
+  const flush = () => {
+    ordered.push(...group.sort((a, b) => entryRank(a) - entryRank(b)))
+    group = []
+  }
+  for (const meal of meals) {
+    const first = group[0]
+    if (
+      first !== undefined &&
+      Date.parse(first.eaten_at) !== Date.parse(meal.eaten_at)
+    ) {
+      flush()
+    }
+    group.push(meal)
+  }
+  flush()
+  return ordered
+}
+
 /**
  * The list without a meal, from every page, keeping the page params and
  * `hasMore`. Does not modify `data`. With the meal removed, the next offset
@@ -187,6 +223,12 @@ function appliedShowsCalculated(meal: MealSummary): boolean {
  */
 export function mealRowDetailText(meal: MealSummary): string {
   const carbs = `${formatCarbs(meal.total_carbs_g)} g de HC`
+  // Without an applied dose (since M18 the insulin is its own record,
+  // UX-123): "80,8 g de HC · la cuenta daba 5,39", with the same space that
+  // does not break.
+  if (meal.applied_dose_units === null) {
+    return `${carbs} · la cuenta daba ${formatDose(meal.calculated_dose_units)}`
+  }
   return appliedShowsCalculated(meal)
     ? carbs
     : `${carbs} · calculada ${formatDose(meal.calculated_dose_units)}`
@@ -219,8 +261,6 @@ export function lastBasalText(last: LastBasal, now: Date): string {
 export const UNCOUNTED_TITLE = 'Comida sin conteo'
 /** Where a record eaten without counting has its carbs. */
 export const UNCOUNTED_CARBS_TEXT = 'Sin conteo'
-/** A record eaten without counting, without an applied dose. */
-export const NO_DOSE_TEXT = 'Sin insulina anotada.'
 
 /**
  * The main line of a row (#150): the names of the foods of a counted meal,
@@ -247,10 +287,11 @@ export function mealRowSubtitle(meal: ListedMeal): string | null {
 /**
  * Everything a row says, read at once by VoiceOver: "21:00. Arroz, Pan.
  * 80,8 g de HC. Te aplicaste 5,5 unidades. Calculada: 5,39 unidades." (the
- * calculated dose only if the row shows it), or "No anotaste cuánto te
- * aplicaste." without an applied dose. The other kinds, without the first
+ * calculated dose only if the row shows it). Without an applied dose (the
+ * insulin is its own record since M18, UX-123): "13:05. Arroz, Pan. 80,8 g
+ * de HC. La cuenta daba 5,39 unidades.". The other kinds, without the first
  * person (#150): "13:05. Insulina rápida. 4 unidades." and "13:05. Comida sin
- * conteo. Sin conteo. Sin insulina anotada.".
+ * conteo. Sin conteo." (an old one with its applied dose, "… 4 unidades.").
  */
 export function mealRowLabel(meal: ListedMeal): string {
   const time = formatEatenTime(meal.eaten_at)
@@ -258,21 +299,24 @@ export function mealRowLabel(meal: ListedMeal): string {
     return `${time}. ${insulinName(meal.insulin_type)}. ${appliedDoseText(meal.applied_dose_units)}.`
   }
   if (meal.kind === 'unknown_carbs') {
-    const dose =
-      meal.applied_dose_units === null
-        ? NO_DOSE_TEXT
-        : `${appliedDoseText(meal.applied_dose_units)}.`
-    return `${time}. ${mealRowTitle(meal)}. ${UNCOUNTED_CARBS_TEXT}. ${dose}`
+    const row = `${time}. ${mealRowTitle(meal)}. ${UNCOUNTED_CARBS_TEXT}.`
+    return meal.applied_dose_units === null
+      ? row
+      : `${row} ${appliedDoseText(meal.applied_dose_units)}.`
   }
   const parts = [
     formatEatenTime(meal.eaten_at),
     mealFoodsText(meal),
     `${formatCarbs(meal.total_carbs_g)} g de HC`,
-    meal.applied_dose_units === null
-      ? 'No anotaste cuánto te aplicaste'
-      : `Te aplicaste ${appliedDoseText(meal.applied_dose_units)}`,
   ]
-  if (!appliedShowsCalculated(meal)) {
+  if (meal.applied_dose_units === null) {
+    parts.push(
+      `La cuenta daba ${withUnitsWord(formatDose(meal.calculated_dose_units))}`,
+    )
+  } else {
+    parts.push(`Te aplicaste ${appliedDoseText(meal.applied_dose_units)}`)
+  }
+  if (meal.applied_dose_units !== null && !appliedShowsCalculated(meal)) {
     parts.push(
       `Calculada: ${withUnitsWord(formatDose(meal.calculated_dose_units))}`,
     )
@@ -336,8 +380,10 @@ export function groupMealsByDay(
 
 /**
  * The counts and total of a day, by kind (#150): "2 comidas · 120,0 g de HC
- * · 1 sin conteo · 1 solo insulina" ("1 comida"), leaving out each kind
- * with none. "solo insulina" counts rapid and basal together (#152). "comidas" and the total are only of the counted meals; the
+ * · 1 sin conteo · 3 dosis" ("1 comida", "1 dosis"), leaving out each kind
+ * with none. "dosis" counts the records of insulin, rapid and basal
+ * together (#152, M18). "comidas" and the total are only of the counted
+ * meals; the
  * total is added up in the domain (sumCarbs), and if it can't be shown,
  * only the count. Null if the day is not complete.
  */
@@ -354,7 +400,7 @@ export function daySummaryText(day: MealDay): string | null {
   }
   if (uncounted.length > 0) parts.push(`${uncounted.length} sin conteo`)
   if (insulinOnly.length > 0) {
-    parts.push(`${insulinOnly.length} solo insulina`)
+    parts.push(`${insulinOnly.length} dosis`)
   }
   return parts.join(DAY_SUMMARY_SEPARATOR)
 }

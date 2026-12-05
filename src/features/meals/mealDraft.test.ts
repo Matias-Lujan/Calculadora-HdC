@@ -9,12 +9,11 @@ import {
 import type { Food } from '../../lib/foods.ts'
 import type { Settings } from '../../lib/settings.ts'
 import {
-  appliedDose,
-  eatenAtToSave,
-  appliedDoseFieldText,
   canUseUnits,
-  doseWarning,
-  firstMealProblem,
+  entryToSave,
+  entryWarnings,
+  insulinUnits,
+  type EntryInput,
   foodErrors,
   errorOnBlur,
   itemWarnings,
@@ -22,15 +21,10 @@ import {
   quantityError,
   removeItem,
   restoreItem,
-  saveWarnings,
   toDoseSettings,
   toMealItemInput,
   toNewMealRecord,
   appliedDoseWarning,
-  insulinOnlyWarning,
-  toInsulinRecord,
-  toUncountedRecord,
-  uncountedDoseError,
   uncountedNotes,
 } from './mealDraft.ts'
 import { tableFoodAsMealFood } from './tableFoods.ts'
@@ -695,81 +689,6 @@ function calcOk(items: MealItemDraft[], s: Settings = row): MealSuccess {
 
 const EATEN_AT = '2026-11-14T16:05:00.000Z'
 
-describe('appliedDose', () => {
-  it('null follows the calculated dose, exactly', () => {
-    expect(appliedDose(null, 128.24 / 15)).toEqual({ value: 128.24 / 15 })
-    expect(appliedDose(null, 8.546666666666667)).toEqual({
-      value: 8.546666666666667,
-    })
-  })
-
-  it('a typed text is read as typed, without rounding', () => {
-    expect(appliedDose('8', 8.546666666666667)).toEqual({ value: 8 })
-    expect(appliedDose('8,5', 8.546666666666667)).toEqual({ value: 8.5 })
-    expect(appliedDose('8,546666666666667', 1)).toEqual({
-      value: 8.546666666666667,
-    })
-  })
-
-  it('0 is valid', () => {
-    expect(appliedDose('0', 8.5)).toEqual({ value: 0 })
-    expect(appliedDose('0,0', 8.5)).toEqual({ value: 0 })
-  })
-
-  it.each([
-    ['', 'REQUIRED'],
-    ['   ', 'REQUIRED'],
-    ['8,', 'INVALID_NUMBER'],
-    [',5', 'INVALID_NUMBER'],
-    ['8.5', 'INVALID_NUMBER'],
-    ['-1', 'INVALID_NUMBER'],
-  ])('%j → %s', (text, error) => {
-    expect(appliedDose(text, 8.5)).toEqual({ error })
-  })
-
-  it('a calculated dose of 0 is followed as 0', () => {
-    expect(appliedDose(null, 0)).toEqual({ value: 0 })
-  })
-})
-
-describe('appliedDoseFieldText', () => {
-  it('following the calculated dose, shows it formatted', () => {
-    expect(appliedDoseFieldText(null, calcOk(mealOf83()))).toBe('8,55')
-  })
-
-  it('following an invalid result, shows nothing', () => {
-    const result = calculateMeal(
-      [toMealItemInput(draft(base, ''))],
-      toDoseSettings(row),
-    )
-    expect(result.ok).toBe(false)
-    expect(appliedDoseFieldText(null, result)).toBe('')
-  })
-
-  it('an edited text is shown as typed, valid or not', () => {
-    const result = calcOk(mealOf83())
-    expect(appliedDoseFieldText('8', result)).toBe('8')
-    expect(appliedDoseFieldText('8,', result)).toBe('8,')
-    expect(appliedDoseFieldText('', result)).toBe('')
-  })
-
-  it('an edited text is kept even if the result is invalid', () => {
-    const result = calculateMeal([], toDoseSettings(row))
-    expect(appliedDoseFieldText('7,5', result)).toBe('7,5')
-  })
-
-  it('a dose of 0 is shown as "0", without trailing zeros', () => {
-    const food = { ...base, carbs_per_100g: 0 }
-    expect(appliedDoseFieldText(null, calcOk([draft(food, '120')]))).toBe('0')
-  })
-
-  it('a whole dose is shown as "7", not "7,00"', () => {
-    // 105 g of carbs ÷ 15 = 7.
-    const food = { ...base, carbs_per_100g: 100 }
-    expect(appliedDoseFieldText(null, calcOk([draft(food, '105')]))).toBe('7')
-  })
-})
-
 describe('errorOnBlur (M17: no error before typing)', () => {
   it('an empty field left without an error shown stays without error', () => {
     expect(errorOnBlur('', null, 'REQUIRED')).toBeNull()
@@ -795,109 +714,6 @@ describe('errorOnBlur (M17: no error before typing)', () => {
     const error = quantityError(item.quantityText, undefined)
     expect(error).toBe('REQUIRED')
     expect(errorOnBlur(item.quantityText, null, error)).toBeNull()
-  })
-})
-
-describe('firstMealProblem', () => {
-  const at = '2026-11-14T13:05'
-
-  it('a meal that can be saved has none', () => {
-    const items = mealOf83()
-    expect(firstMealProblem(items, calcOk(items), null, null)).toBeNull()
-    expect(firstMealProblem(items, calcOk(items), '8,5', at)).toBeNull()
-    expect(firstMealProblem(items, calcOk(items), '0', null)).toBeNull()
-  })
-
-  it('an empty quantity: what is missing, with the name and the item', () => {
-    const items = [draft(base, '120', 'grams', 0), draft(rice, '', 'grams', 4)]
-    const result = calculateMeal(items.map(toMealItemInput), settings)
-    expect(firstMealProblem(items, result, null, null)).toEqual({
-      problem: {
-        code: 'QUANTITY',
-        foodName: 'Arroz de prueba',
-        error: 'REQUIRED',
-      },
-      itemKey: 4,
-    })
-  })
-
-  it('the first item with a problem, in the order of the screen', () => {
-    const items = [draft(base, '12,', 'grams', 3), draft(rice, '', 'grams', 1)]
-    const result = calculateMeal(items.map(toMealItemInput), settings)
-    expect(firstMealProblem(items, result, '', '')).toEqual({
-      problem: {
-        code: 'QUANTITY',
-        foodName: 'Banana de prueba',
-        error: 'INVALID_NUMBER',
-      },
-      itemKey: 3,
-    })
-  })
-
-  it('a quantity of 0 is NOT_POSITIVE', () => {
-    const items = [draft(base, '0')]
-    const result = calculateMeal(items.map(toMealItemInput), settings)
-    expect(firstMealProblem(items, result, null, null)?.problem).toEqual({
-      code: 'QUANTITY',
-      foodName: 'Banana de prueba',
-      error: 'NOT_POSITIVE',
-    })
-  })
-
-  it('an error of the food comes before its quantity', () => {
-    const noFactor = { ...rice, cooking_factor: null }
-    const items = [draft(noFactor, '', 'grams', 2)]
-    const result = calculateMeal(items.map(toMealItemInput), settings)
-    expect(firstMealProblem(items, result, null, null)).toEqual({
-      problem: { code: 'FOOD', foodName: 'Arroz de prueba' },
-      itemKey: 2,
-    })
-  })
-
-  it('then the applied dose: empty or not a number', () => {
-    const items = mealOf83()
-    expect(firstMealProblem(items, calcOk(items), '', at)).toEqual({
-      problem: { code: 'APPLIED_DOSE', error: 'REQUIRED' },
-      itemKey: null,
-    })
-    expect(firstMealProblem(items, calcOk(items), '8,', at)).toEqual({
-      problem: { code: 'APPLIED_DOSE', error: 'INVALID_NUMBER' },
-      itemKey: null,
-    })
-  })
-
-  it('then the date: empty or not a real date', () => {
-    const items = mealOf83()
-    expect(firstMealProblem(items, calcOk(items), null, '')).toEqual({
-      problem: { code: 'EATEN_AT', empty: true },
-      itemKey: null,
-    })
-    expect(
-      firstMealProblem(items, calcOk(items), null, '2026-02-30T10:00'),
-    ).toEqual({ problem: { code: 'EATEN_AT', empty: false }, itemKey: null })
-  })
-
-  it('a meal whose total or dose overflow, with valid fields: the meal', () => {
-    const items = mealOf83()
-    const result = calculateMeal(items.map(toMealItemInput), {
-      ...settings,
-      carbRatioGPerUnit: 0,
-    })
-    expect(result.ok).toBe(false)
-    expect(firstMealProblem(items, result, null, null)).toEqual({
-      problem: { code: 'MEAL' },
-      itemKey: null,
-    })
-  })
-
-  it('a huge quantity whose item overflows is a quantity to check', () => {
-    const items = [draft(base, HUGE_TEXT)]
-    const result = calculateMeal(items.map(toMealItemInput), settings)
-    expect(firstMealProblem(items, result, null, null)?.problem).toEqual({
-      code: 'QUANTITY',
-      foodName: 'Banana de prueba',
-      error: 'INVALID_NUMBER',
-    })
   })
 })
 
@@ -949,227 +765,6 @@ describe('removeItem and restoreItem (undo)', () => {
     removeItem(items, 1)
     restoreItem(items, { item: draft(base, '1', 'grams', 7), index: 0 })
     expect(items).toEqual([a, b, c])
-  })
-})
-
-describe('saveWarnings', () => {
-  it('a meal without warnings gives none', () => {
-    expect(saveWarnings(mealOf83(), calcOk(mealOf83()), row)).toEqual([])
-  })
-
-  it('11 alfajores of 50 g (550 g, threshold 500) warn', () => {
-    const items = [draft(alfajor, '11', 'units')]
-    expect(
-      saveWarnings(items, calcOk(items, noDoseThreshold), noDoseThreshold),
-    ).toEqual([
-      {
-        code: 'ITEM_GRAMS_ABOVE_THRESHOLD',
-        foodName: 'Alfajor de prueba',
-        grams: '550',
-        threshold: '500',
-      },
-    ])
-  })
-
-  it('exactly the grams threshold does not warn', () => {
-    const s = noDoseThreshold
-    const units = [draft(alfajor, '10', 'units')]
-    expect(saveWarnings(units, calcOk(units, s), s)).toEqual([])
-    const grams = [draft(base, '500')]
-    expect(saveWarnings(grams, calcOk(grams, s), s)).toEqual([])
-  })
-
-  it('just above the grams threshold warns, with the grams formatted', () => {
-    const items = [draft(base, '500,04')]
-    expect(saveWarnings(items, calcOk(items), row)).toEqual([
-      {
-        code: 'ITEM_GRAMS_ABOVE_THRESHOLD',
-        foodName: 'Banana de prueba',
-        grams: '500',
-        threshold: '500',
-      },
-    ])
-  })
-
-  it('a grams threshold with decimals is shown exactly', () => {
-    const s = { ...noDoseThreshold, max_item_grams_warning: 1234.5 }
-    const items = [draft(base, '1.300')]
-    expect(saveWarnings(items, calcOk(items, s), s)).toEqual([
-      {
-        code: 'ITEM_GRAMS_ABOVE_THRESHOLD',
-        foodName: 'Banana de prueba',
-        grams: '1300',
-        threshold: '1.234,5',
-      },
-    ])
-  })
-
-  it('a rice with factor 4,5 warns: 100 g raw yield 450 g cooked', () => {
-    const food = { ...rice, cooking_factor: 4.5 }
-    const items = [draft(food, '250')]
-    expect(saveWarnings(items, calcOk(items), row)).toEqual([
-      {
-        code: 'COOKING_FACTOR_UNUSUAL',
-        foodName: 'Arroz de prueba',
-        cookedGrams: '450',
-      },
-    ])
-  })
-
-  it('a factor whose yield cannot be shown warns without the grams', () => {
-    // 50 ÷ 1e307 is a valid item; factor × 100 overflows.
-    const food = { ...rice, carbs_per_100g: 50, cooking_factor: 1e307 }
-    const items = [draft(food, '250')]
-    expect(saveWarnings(items, calcOk(items), row)).toEqual([
-      {
-        code: 'COOKING_FACTOR_UNUSUAL',
-        foodName: 'Arroz de prueba',
-        cookedGrams: null,
-      },
-    ])
-  })
-
-  it('the factor of an as_eaten food never warns', () => {
-    const food = { ...base, cooking_factor: 9 }
-    const items = [draft(food, '120')]
-    expect(saveWarnings(items, calcOk(items), row)).toEqual([])
-  })
-
-  it('the §8.3 meal with a dose threshold of 8 warns about the dose', () => {
-    const s = { ...row, max_dose_warning_units: 8 }
-    expect(saveWarnings(mealOf83(), calcOk(mealOf83(), s), s)).toEqual([
-      { code: 'DOSE_ABOVE_THRESHOLD', dose: '8,55', threshold: '8' },
-    ])
-  })
-
-  it('a dose threshold that is not configured never warns', () => {
-    const s = noDoseThreshold
-    const items = [draft(base, '500'), draft(base, '500', 'grams', 1)]
-    expect(saveWarnings(items, calcOk(items, s), s)).toEqual([])
-  })
-
-  it('a dose threshold with decimals is shown exactly', () => {
-    const s = { ...row, max_dose_warning_units: 2.5 }
-    const items = [draft(base, '200')]
-    expect(saveWarnings(items, calcOk(items, s), s)).toEqual([
-      { code: 'DOSE_ABOVE_THRESHOLD', dose: '2,69', threshold: '2,5' },
-    ])
-  })
-
-  it('a dose threshold of 12,5 is shown as "12,5"', () => {
-    const s = {
-      ...row,
-      max_dose_warning_units: 12.5,
-      max_item_grams_warning: 5000,
-    }
-    const items = [draft(base, '1.000')]
-    expect(saveWarnings(items, calcOk(items, s), s)).toEqual([
-      { code: 'DOSE_ABOVE_THRESHOLD', dose: '13,47', threshold: '12,5' },
-    ])
-  })
-
-  it('a dose equal to the threshold does not warn', () => {
-    const s = { ...row, max_dose_warning_units: 2 }
-    const food = { ...base, carbs_per_100g: 15 }
-    const items = [draft(food, '200')]
-    expect(saveWarnings(items, calcOk(items, s), s)).toEqual([])
-  })
-
-  it('the dose warning is about the calculated dose, not the applied one', () => {
-    // saveWarnings does not receive the applied dose: a lower applied dose
-    // still warns, a higher one never does.
-    const s = { ...row, max_dose_warning_units: 8 }
-    expect(saveWarnings(mealOf83(), calcOk(mealOf83(), s), s)).toHaveLength(1)
-    const t = { ...row, max_dose_warning_units: 9 }
-    expect(saveWarnings(mealOf83(), calcOk(mealOf83(), t), t)).toEqual([])
-  })
-
-  it('items first, in order, then the dose', () => {
-    const s = { ...row, max_dose_warning_units: 1 }
-    const food = { ...rice, cooking_factor: 0.9, carbs_per_100g: 50 }
-    const items = [
-      draft(base, '120', 'grams', 0),
-      draft(food, '600', 'grams', 1),
-      draft(alfajor, '12', 'units', 2),
-    ]
-    const warnings = saveWarnings(items, calcOk(items, s), s)
-    expect(warnings.map((w) => w.code)).toEqual([
-      'ITEM_GRAMS_ABOVE_THRESHOLD',
-      'COOKING_FACTOR_UNUSUAL',
-      'ITEM_GRAMS_ABOVE_THRESHOLD',
-      'DOSE_ABOVE_THRESHOLD',
-    ])
-    expect(warnings[0]).toEqual({
-      code: 'ITEM_GRAMS_ABOVE_THRESHOLD',
-      foodName: 'Arroz de prueba',
-      grams: '600',
-      threshold: '500',
-    })
-    expect(warnings[1]).toEqual({
-      code: 'COOKING_FACTOR_UNUSUAL',
-      foodName: 'Arroz de prueba',
-      cookedGrams: '90',
-    })
-    expect(warnings[2]).toEqual({
-      code: 'ITEM_GRAMS_ABOVE_THRESHOLD',
-      foodName: 'Alfajor de prueba',
-      grams: '600',
-      threshold: '500',
-    })
-  })
-
-  it('the same food twice above the threshold gives two warnings', () => {
-    const items = [
-      draft(base, '600', 'grams', 0),
-      draft(base, '700', 'grams', 1),
-    ]
-    const s = noDoseThreshold
-    expect(saveWarnings(items, calcOk(items, s), s)).toEqual([
-      {
-        code: 'ITEM_GRAMS_ABOVE_THRESHOLD',
-        foodName: 'Banana de prueba',
-        grams: '600',
-        threshold: '500',
-      },
-      {
-        code: 'ITEM_GRAMS_ABOVE_THRESHOLD',
-        foodName: 'Banana de prueba',
-        grams: '700',
-        threshold: '500',
-      },
-    ])
-  })
-
-  it('gives one warning per warning of calculateMeal', () => {
-    const s = { ...row, max_dose_warning_units: 1 }
-    const food = { ...rice, cooking_factor: 0.9, carbs_per_100g: 50 }
-    const items = [draft(food, '600'), draft(base, '50', 'grams', 1)]
-    const result = calcOk(items, s)
-    const expected =
-      result.items.flatMap((item) => item.warnings).length +
-      result.warnings.length
-    expect(expected).toBe(3)
-    expect(saveWarnings(items, result, s)).toHaveLength(expected)
-  })
-
-  it('throws if the result does not match the items', () => {
-    const result = calcOk(mealOf83())
-    expect(() => saveWarnings(mealOf83().slice(0, 2), result, row)).toThrow()
-  })
-
-  it('is the items warnings in order, then the dose one', () => {
-    const s = { ...row, max_dose_warning_units: 1 }
-    const food = { ...rice, cooking_factor: 0.9, carbs_per_100g: 50 }
-    const items = [draft(food, '600'), draft(base, '700', 'grams', 1)]
-    const result = calcOk(items, s)
-    const dose = doseWarning(result, s)
-    expect(dose).not.toBeNull()
-    expect(saveWarnings(items, result, s)).toEqual([
-      ...items.flatMap((item, index) =>
-        itemWarnings(item, result.items[index], s),
-      ),
-      dose,
-    ])
   })
 })
 
@@ -1280,42 +875,6 @@ describe('itemWarnings', () => {
     expect(
       itemWarnings(item, calc([item]).items[0], row).map((w) => w.code),
     ).toEqual(['ITEM_GRAMS_ABOVE_THRESHOLD', 'COOKING_FACTOR_UNUSUAL'])
-  })
-})
-
-describe('doseWarning', () => {
-  it('a dose above the alert warns, with the calculated dose formatted', () => {
-    const s = { ...row, max_dose_warning_units: 8 }
-    expect(doseWarning(calc(mealOf83(), s), s)).toEqual({
-      code: 'DOSE_ABOVE_THRESHOLD',
-      dose: '8,55',
-      threshold: '8',
-    })
-  })
-
-  it('a dose equal to the alert does not warn', () => {
-    const s = { ...row, max_dose_warning_units: 2 }
-    const food = { ...base, carbs_per_100g: 15 }
-    expect(doseWarning(calc([draft(food, '200')], s), s)).toBeNull()
-  })
-
-  it('without the alert configured, none', () => {
-    expect(
-      doseWarning(calc(mealOf83(), noDoseThreshold), noDoseThreshold),
-    ).toBeNull()
-  })
-
-  it('a meal that is not valid never warns: never a partial dose', () => {
-    const s = { ...row, max_dose_warning_units: 1 }
-    const items = [draft(base, '650', 'grams', 0), draft(base, '', 'grams', 1)]
-    const result = calc(items, s)
-    expect(result.ok).toBe(false)
-    expect(doseWarning(result, s)).toBeNull()
-  })
-
-  it('a dose that overflows does not warn', () => {
-    const s = { ...row, carb_ratio_g_per_unit: Number.MIN_VALUE }
-    expect(doseWarning(calc([draft(base, '650')], s), s)).toBeNull()
   })
 })
 
@@ -1865,37 +1424,6 @@ describe('toNewMealRecord, edge cases', () => {
     expect(itemAt(record, 0).effective_carbs_per_100g).toBe(78 / 2.6180339887)
   })
 
-  it('the applied dose typed in the field goes through as typed', () => {
-    const items = mealOf83()
-    const result = calcOk(items)
-    const typed: [string, number][] = [
-      ['8,5', 8.5],
-      ['0', 0],
-      ['1.234,5', 1234.5],
-      ['8,546', 8.546],
-    ]
-    for (const [text, value] of typed) {
-      const applied = appliedDose(text, result.doseUnits)
-      if (!('value' in applied)) throw new Error(`expected a value: ${text}`)
-      expect(
-        toNewMealRecord(items, result, row, applied.value, EATEN_AT).meal
-          .applied_dose_units,
-      ).toBe(value)
-    }
-  })
-
-  it('an untouched applied dose saves the calculated one, unrounded', () => {
-    const items = mealOf83()
-    const result = calcOk(items)
-    const applied = appliedDose(null, result.doseUnits)
-    if (!('value' in applied)) throw new Error('expected a value')
-    const record = toNewMealRecord(items, result, row, applied.value, EATEN_AT)
-    expect(record.meal.applied_dose_units).toBe(result.doseUnits)
-    expect(record.meal.applied_dose_units).not.toBe(8.55)
-    // What the field shows is the rounded one.
-    expect(appliedDoseFieldText(null, result)).toBe('8,55')
-  })
-
   it('units with a decimal unit weight pass the CHECKs', () => {
     const food = { ...alfajor, unit_weight_g: 12.34 }
     const items = [draft(food, '3,5', 'units')]
@@ -1969,87 +1497,6 @@ describe('toNewMealRecord, edge cases', () => {
         'units',
       ])
     }
-  })
-})
-
-describe('saveWarnings, edge cases', () => {
-  it('factors of exactly 1 and 4 do not warn; 0,99 and 4,01 do', () => {
-    const s = noDoseThreshold
-    for (const factor of [1, 4]) {
-      const items = [draft({ ...rice, cooking_factor: factor }, '100')]
-      expect(saveWarnings(items, calcOk(items, s), s)).toEqual([])
-    }
-    // 4,0004 is unusual but is shown as "400", inside the usual range said
-    // in the message (accepted, spec §14 #52).
-    const unusual: [number, string][] = [
-      [0.99, '99'],
-      [4.01, '401'],
-      [0.9, '90'],
-      [4.5, '450'],
-      [4.0004, '400'],
-    ]
-    for (const [factor, shown] of unusual) {
-      const items = [draft({ ...rice, cooking_factor: factor }, '100')]
-      expect(saveWarnings(items, calcOk(items, s), s)).toEqual([
-        {
-          code: 'COOKING_FACTOR_UNUSUAL',
-          foodName: 'Arroz de prueba',
-          cookedGrams: shown,
-        },
-      ])
-    }
-  })
-
-  it('a dose just above the threshold warns', () => {
-    // 15 g/100 g × 200,1 g = 30,015 g; ÷ 15 = 2,001 U > 2.
-    const s = { ...row, max_dose_warning_units: 2 }
-    const food = { ...base, carbs_per_100g: 15 }
-    const items = [draft(food, '200,1')]
-    expect(saveWarnings(items, calcOk(items, s), s)).toEqual([
-      { code: 'DOSE_ABOVE_THRESHOLD', dose: '2,00', threshold: '2' },
-    ])
-  })
-
-  it('a dose threshold of 0 warns for any dose above 0, not for 0', () => {
-    const s = { ...row, max_dose_warning_units: 0 }
-    const items = [draft(base, '1')]
-    expect(saveWarnings(items, calcOk(items, s), s)).toEqual([
-      { code: 'DOSE_ABOVE_THRESHOLD', dose: '0,01', threshold: '0' },
-    ])
-    const zero = [draft({ ...base, carbs_per_100g: 0 }, '100')]
-    expect(saveWarnings(zero, calcOk(zero, s), s)).toEqual([])
-  })
-
-  it('one item with both item warnings gives them in the calculation order', () => {
-    const s = noDoseThreshold
-    const food = { ...rice, cooking_factor: 0.9, carbs_per_100g: 50 }
-    const items = [draft(food, '501')]
-    expect(saveWarnings(items, calcOk(items, s), s)).toEqual([
-      {
-        code: 'ITEM_GRAMS_ABOVE_THRESHOLD',
-        foodName: 'Arroz de prueba',
-        grams: '501',
-        threshold: '500',
-      },
-      {
-        code: 'COOKING_FACTOR_UNUSUAL',
-        foodName: 'Arroz de prueba',
-        cookedGrams: '90',
-      },
-    ])
-  })
-
-  it('units above the grams threshold show the eaten grams, not the units', () => {
-    const s = noDoseThreshold
-    const items = [draft(alfajor, '10,5', 'units')]
-    expect(saveWarnings(items, calcOk(items, s), s)).toEqual([
-      {
-        code: 'ITEM_GRAMS_ABOVE_THRESHOLD',
-        foodName: 'Alfajor de prueba',
-        grams: '525',
-        threshold: '500',
-      },
-    ])
   })
 })
 
@@ -2213,64 +1660,7 @@ describe('a food of the reference table (spec §6.2, §14 #51)', () => {
   })
 })
 
-// "Corregir" (spec §6.7): while a field keeps the text it was loaded with,
-// the exact loaded value is saved.
-describe('appliedDose with a loaded value', () => {
-  const loaded = { text: '8,55', value: 8.546666666666667 }
-
-  it('the field as it was loaded: the exact value', () => {
-    expect(appliedDose('8,55', 10, loaded)).toEqual({
-      value: 8.546666666666667,
-    })
-  })
-
-  it('edited: what was typed, even if it is the same number', () => {
-    expect(appliedDose('8,5', 10, loaded)).toEqual({ value: 8.5 })
-    expect(appliedDose('8,550', 10, loaded)).toEqual({ value: 8.55 })
-    expect(appliedDose('', 10, loaded)).toEqual({ error: 'REQUIRED' })
-  })
-
-  it('following the calculated dose (null) wins over the loaded value', () => {
-    expect(appliedDose(null, 10, loaded)).toEqual({ value: 10 })
-  })
-
-  it('without a loaded value, as before', () => {
-    expect(appliedDose('8,55', 10, null)).toEqual({ value: 8.55 })
-  })
-})
-
-describe('eatenAtToSave', () => {
-  const now = new Date('2026-11-16T16:00:30.500Z')
-  const loaded = {
-    text: '2026-11-15T08:30',
-    value: '2026-11-15T11:30:45.123+00:00',
-  }
-
-  it('"Ahora": the instant of saving', () => {
-    expect(eatenAtToSave(null, now)).toBe('2026-11-16T16:00:30.500Z')
-    expect(eatenAtToSave(null, now, loaded)).toBe('2026-11-16T16:00:30.500Z')
-  })
-
-  it('the field as it was loaded: the exact instant, with its seconds', () => {
-    expect(eatenAtToSave('2026-11-15T08:30', now, loaded)).toBe(loaded.value)
-  })
-
-  it('changed: the typed date and time, in Buenos Aires', () => {
-    expect(eatenAtToSave('2026-11-15T08:31', now, loaded)).toBe(
-      '2026-11-15T11:31:00.000Z',
-    )
-    expect(eatenAtToSave('2026-11-15T08:30', now)).toBe(
-      '2026-11-15T11:30:00.000Z',
-    )
-  })
-
-  it('not a real date: null', () => {
-    expect(eatenAtToSave('', now, loaded)).toBeNull()
-    expect(eatenAtToSave('2026-02-30T08:30', now)).toBeNull()
-  })
-})
-
-// --- Insulin alone and a meal not counted (M17, #145) ---
+// --- The rapid dose typed and a meal not counted (M17, M18) ---
 
 describe('appliedDoseWarning', () => {
   it('only above the alert, with the dose as typed', () => {
@@ -2289,70 +1679,7 @@ describe('appliedDoseWarning', () => {
   })
 })
 
-describe('insulinOnlyWarning (M18, #152)', () => {
-  it('rapid, or none chosen yet: the same warning as a typed dose', () => {
-    for (const type of ['rapid', null] as const) {
-      expect(insulinOnlyWarning(10.5, type, row)).toEqual({
-        code: 'APPLIED_DOSE_ABOVE_THRESHOLD',
-        dose: '10,5',
-        threshold: '10',
-      })
-      expect(insulinOnlyWarning(10, type, row)).toBeNull()
-      expect(insulinOnlyWarning(null, type, row)).toBeNull()
-    }
-  })
-
-  it('basal never warns, however big the dose', () => {
-    expect(insulinOnlyWarning(10.5, 'basal', row)).toBeNull()
-    expect(insulinOnlyWarning(500, 'basal', row)).toBeNull()
-    expect(insulinOnlyWarning(10, 'basal', row)).toBeNull()
-    expect(insulinOnlyWarning(500, 'basal', noDoseThreshold)).toBeNull()
-  })
-})
-
-describe('toInsulinRecord', () => {
-  const now = new Date('2026-11-30T16:05:00.000Z')
-
-  it('the units and the insulin, with the time of the moment it is saved', () => {
-    expect(toInsulinRecord('4,5', 'rapid', now)).toEqual({
-      record: {
-        kind: 'insulin_only',
-        eaten_at: '2026-11-30T16:05:00.000Z',
-        applied_dose_units: 4.5,
-        insulin_type: 'rapid',
-      },
-    })
-    expect(toInsulinRecord('20', 'basal', now)).toEqual({
-      record: {
-        kind: 'insulin_only',
-        eaten_at: '2026-11-30T16:05:00.000Z',
-        applied_dose_units: 20,
-        insulin_type: 'basal',
-      },
-    })
-  })
-
-  it('needs a number greater than 0', () => {
-    expect(toInsulinRecord('', 'rapid', now)).toEqual({ error: 'REQUIRED' })
-    expect(toInsulinRecord('  ', 'basal', now)).toEqual({ error: 'REQUIRED' })
-    expect(toInsulinRecord('0', 'rapid', now)).toEqual({
-      error: 'NOT_POSITIVE',
-    })
-    expect(toInsulinRecord('0,0', 'basal', now)).toEqual({
-      error: 'NOT_POSITIVE',
-    })
-    expect(toInsulinRecord('4.5', 'rapid', now)).toEqual({
-      error: 'INVALID_NUMBER',
-    })
-    expect(toInsulinRecord('4,', 'rapid', now)).toEqual({
-      error: 'INVALID_NUMBER',
-    })
-  })
-})
-
 describe('a meal not counted', () => {
-  const now = new Date('2026-11-30T16:05:00.000Z')
-
   it('the description: trimmed, cut at 500 characters, empty is null', () => {
     expect(uncountedNotes('  Empanadas de prueba ')).toBe('Empanadas de prueba')
     expect(uncountedNotes('')).toBeNull()
@@ -2361,45 +1688,266 @@ describe('a meal not counted', () => {
     // What is cut does not leave a space at the end.
     expect(uncountedNotes(`${'x'.repeat(499)} y`)).toBe('x'.repeat(499))
   })
+})
 
-  it('the dose is optional: empty has no error, 0 is valid', () => {
-    expect(uncountedDoseError('')).toBeNull()
-    expect(uncountedDoseError('  ')).toBeNull()
-    expect(uncountedDoseError('0')).toBeNull()
-    expect(uncountedDoseError('4,5')).toBeNull()
-    expect(uncountedDoseError('4.5')).toBe('INVALID_NUMBER')
-    expect(uncountedDoseError('abc')).toBe('INVALID_NUMBER')
+describe('"Anotar" (M18)', () => {
+  const NOW = new Date('2026-11-16T16:05:00.123Z')
+  const KEY = '00000000-0000-4000-8000-0000000000aa'
+
+  function input(
+    items: MealItemDraft[],
+    rest: Partial<Omit<EntryInput, 'items' | 'result'>> = {},
+    s: Settings = row,
+  ): EntryInput {
+    return {
+      items,
+      result: calculateMeal(items.map(toMealItemInput), toDoseSettings(s)),
+      uncounted: null,
+      rapidText: '',
+      basalText: '',
+      correcting: null,
+      ...rest,
+    }
+  }
+
+  function saveOf(entryInput: EntryInput, s: Settings = row) {
+    return entryToSave(entryInput, s, KEY, NOW)
+  }
+
+  describe('insulinUnits', () => {
+    it('empty is not noted; 0 and a number cut are errors', () => {
+      expect(insulinUnits('')).toEqual({ value: null })
+      expect(insulinUnits('   ')).toEqual({ value: null })
+      expect(insulinUnits('0')).toEqual({ error: 'NOT_POSITIVE' })
+      expect(insulinUnits('7,')).toEqual({ error: 'INVALID_NUMBER' })
+      expect(insulinUnits('7,5')).toEqual({ value: 7.5 })
+    })
+
+    it('the row as it was loaded: the exact value', () => {
+      const loaded = { text: '8,55', value: 8.546666 }
+      expect(insulinUnits('8,55', loaded)).toEqual({ value: 8.546666 })
+      expect(insulinUnits('8,5', loaded)).toEqual({ value: 8.5 })
+      // A dose of 0 loaded is not a value to note.
+      expect(insulinUnits('0', { text: '0', value: 0 })).toEqual({
+        error: 'NOT_POSITIVE',
+      })
+    })
   })
 
-  it('the record, with the time of the moment it is saved', () => {
-    expect(
-      toUncountedRecord(
-        { notesText: ' Pizza de prueba ', appliedDoseText: '4' },
-        now,
-      ),
-    ).toEqual({
-      record: {
-        kind: 'unknown_carbs',
-        eaten_at: '2026-11-30T16:05:00.000Z',
-        applied_dose_units: 4,
-        notes: 'Pizza de prueba',
-      },
+  describe('entryToSave', () => {
+    it('nothing written: NOTHING', () => {
+      expect(saveOf(input([]))).toEqual({
+        problem: { code: 'NOTHING' },
+        itemKey: null,
+      })
+      expect(saveOf(input([], { rapidText: '  ' }))).toEqual({
+        problem: { code: 'NOTHING' },
+        itemKey: null,
+      })
     })
-    expect(
-      toUncountedRecord({ notesText: '', appliedDoseText: '' }, now),
-    ).toEqual({
-      record: {
-        kind: 'unknown_carbs',
-        eaten_at: '2026-11-30T16:05:00.000Z',
-        applied_dose_units: null,
-        notes: null,
-      },
+
+    it('correcting an insulin with its row emptied: NO_UNITS', () => {
+      const correcting = {
+        kind: 'insulin' as const,
+        mealId: '00000000-0000-4000-8000-0000000000bb',
+        eatenAt: '2026-11-16T16:05:00.000Z',
+        insulinType: 'basal' as const,
+        loaded: { text: '18', value: 18 },
+      }
+      expect(saveOf(input([], { correcting }))).toEqual({
+        problem: { code: 'NO_UNITS', insulinType: 'basal' },
+        itemKey: null,
+      })
     })
-    expect(
-      toUncountedRecord({ notesText: '', appliedDoseText: '0' }, now),
-    ).toMatchObject({ record: { applied_dose_units: 0 } })
-    expect(
-      toUncountedRecord({ notesText: 'x', appliedDoseText: '4.' }, now),
-    ).toEqual({ error: 'INVALID_NUMBER' })
+
+    it('only items: the counted meal, without a dose, at the instant of saving', () => {
+      const items = [draft(base, '100')]
+      const result = saveOf(input(items))
+      expect(result).toEqual({
+        entry: {
+          records: [
+            {
+              meal: {
+                carb_ratio_g_per_unit: 15,
+                total_carbs_g: 20.2,
+                calculated_dose_units: 20.2 / 15,
+                calc_version: CALC_VERSION,
+              },
+              items: [expect.objectContaining({ position: 0, grams: 100 })],
+            },
+          ],
+          eatenAt: NOW.toISOString(),
+          replaces: null,
+          clientKey: KEY,
+        },
+      })
+    })
+
+    it('the box without a description: a meal not counted', () => {
+      expect(saveOf(input([], { uncounted: { notesText: '  ' } }))).toEqual({
+        entry: expect.objectContaining({
+          records: [{ kind: 'unknown_carbs', notes: null }],
+        }) as unknown,
+      })
+    })
+
+    it('the box with the rapid insulin', () => {
+      const result = saveOf(
+        input([], { uncounted: { notesText: 'Empanadas' }, rapidText: '4' }),
+      )
+      expect('entry' in result && result.entry.records).toEqual([
+        { kind: 'unknown_carbs', notes: 'Empanadas' },
+        { kind: 'insulin_only', applied_dose_units: 4, insulin_type: 'rapid' },
+      ])
+    })
+
+    it('everything: the meal, the rapid and the basal, in that order', () => {
+      const result = saveOf(
+        input([draft(base, '100')], { rapidText: '7', basalText: '18,5' }),
+      )
+      if (!('entry' in result)) throw new Error('expected an entry')
+      expect(result.entry.records.slice(1)).toEqual([
+        { kind: 'insulin_only', applied_dose_units: 7, insulin_type: 'rapid' },
+        {
+          kind: 'insulin_only',
+          applied_dose_units: 18.5,
+          insulin_type: 'basal',
+        },
+      ])
+      expect('meal' in result.entry.records[0]!).toBe(true)
+    })
+
+    it('only insulin: no meal', () => {
+      const result = saveOf(input([], { basalText: '18' }))
+      expect('entry' in result && result.entry.records).toEqual([
+        { kind: 'insulin_only', applied_dose_units: 18, insulin_type: 'basal' },
+      ])
+    })
+
+    it('the first problem, in the order of the screen', () => {
+      const items = [draft(base, '100'), draft(alfajor, '', 'units', 1)]
+      expect(saveOf(input(items, { rapidText: '0', basalText: 'x' }))).toEqual({
+        problem: {
+          code: 'QUANTITY',
+          foodName: 'Alfajor de prueba',
+          error: 'REQUIRED',
+        },
+        itemKey: 1,
+      })
+      expect(
+        saveOf(input([draft(base, '100')], { rapidText: '0', basalText: 'x' })),
+      ).toEqual({
+        problem: {
+          code: 'INSULIN',
+          insulinType: 'rapid',
+          error: 'NOT_POSITIVE',
+        },
+        itemKey: null,
+      })
+      expect(saveOf(input([], { rapidText: '4', basalText: '1,2,3' }))).toEqual(
+        {
+          problem: {
+            code: 'INSULIN',
+            insulinType: 'basal',
+            error: 'INVALID_NUMBER',
+          },
+          itemKey: null,
+        },
+      )
+    })
+
+    it('a total that is not valid: MEAL, before the insulin', () => {
+      // A ratio so small that the dose overflows (spec §14 #45).
+      const tiny: Settings = { ...row, carb_ratio_g_per_unit: 1e-308 }
+      const entryInput = input([draft(base, '100')], { rapidText: '0' }, tiny)
+      expect(entryInput.result.ok).toBe(false)
+      expect(entryInput.result.items[0]?.ok).toBe(true)
+      expect(saveOf(entryInput, tiny)).toEqual({
+        problem: { code: 'MEAL' },
+        itemKey: null,
+      })
+    })
+
+    it('correcting an insulin: its exact value and instant, replacing it', () => {
+      const correcting = {
+        kind: 'insulin' as const,
+        mealId: '00000000-0000-4000-8000-0000000000bb',
+        eatenAt: '2026-11-15T23:10:00.456Z',
+        insulinType: 'basal' as const,
+        loaded: { text: '18,5', value: 18.4999 },
+      }
+      expect(saveOf(input([], { basalText: '18,5', correcting }))).toEqual({
+        entry: {
+          records: [
+            {
+              kind: 'insulin_only',
+              applied_dose_units: 18.4999,
+              insulin_type: 'basal',
+            },
+          ],
+          eatenAt: correcting.eatenAt,
+          replaces: correcting.mealId,
+          clientKey: KEY,
+        },
+      })
+    })
+
+    it('correcting an old meal: its dose goes to the rapid row, exact', () => {
+      const correcting = {
+        mealId: '00000000-0000-4000-8000-0000000000cc',
+        eatenAt: '2026-11-15T23:10:00.456Z',
+        appliedDose: { text: '8,55', value: 8.546666 },
+        skipped: [],
+      }
+      const result = saveOf(
+        input([draft(base, '100')], { rapidText: '8,55', correcting }),
+      )
+      if (!('entry' in result)) throw new Error('expected an entry')
+      expect(result.entry.records[1]).toEqual({
+        kind: 'insulin_only',
+        applied_dose_units: 8.546666,
+        insulin_type: 'rapid',
+      })
+      expect(result.entry.replaces).toBe(correcting.mealId)
+      expect(result.entry.eatenAt).toBe(correcting.eatenAt)
+    })
+  })
+
+  describe('entryWarnings', () => {
+    it('the rapid typed above the alert warns', () => {
+      expect(entryWarnings(input([], { rapidText: '12' }), row)).toEqual([
+        { code: 'APPLIED_DOSE_ABOVE_THRESHOLD', dose: '12', threshold: '10' },
+      ])
+    })
+
+    it('the basal never warns', () => {
+      expect(entryWarnings(input([], { basalText: '50' }), row)).toEqual([])
+    })
+
+    it('the calculated dose above the alert, with the rapid empty: none', () => {
+      const lowRatio: Settings = { ...row, carb_ratio_g_per_unit: 5 }
+      const entryInput = input([draft(base, '400')], {}, lowRatio)
+      expect(
+        entryInput.result.ok && entryInput.result.doseUnits,
+      ).toBeGreaterThan(10)
+      expect(entryWarnings(entryInput, lowRatio)).toEqual([])
+    })
+
+    it('without an alert, none', () => {
+      expect(
+        entryWarnings(input([], { rapidText: '50' }), noDoseThreshold),
+      ).toEqual([])
+    })
+
+    it('the items first, then the rapid', () => {
+      const warnings = entryWarnings(
+        input([draft(base, '600')], { rapidText: '12' }),
+        row,
+      )
+      expect(warnings.map((warning) => warning.code)).toEqual([
+        'ITEM_GRAMS_ABOVE_THRESHOLD',
+        'APPLIED_DOSE_ABOVE_THRESHOLD',
+      ])
+    })
   })
 })

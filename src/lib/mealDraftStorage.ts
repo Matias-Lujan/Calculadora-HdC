@@ -1,5 +1,6 @@
-// The meal being entered in Comida, kept in sessionStorage while the app is
-// open (spec §6.6, §14 #61): leaving Comida and coming back does not lose
+// What is being entered in "Anotar" (before M18, Comida), kept in
+// sessionStorage while the app is open (spec §6.6, §14 #61): leaving the
+// sheet and coming back does not lose
 // it, and closing the app for good starts empty. It lives in lib because it
 // is cleared on every sign-out (queryClient.ts), so another account on the
 // same device never sees the previous one's meal. The meals feature
@@ -22,9 +23,10 @@ export function readMealDraft(): unknown {
 }
 
 /**
- * Whether there is a meal in progress, for the dot on "Comida" on Hoy
- * (M17): a stored draft with at least one item, or with "Hidratos
- * desconocidos" on (`uncounted`, an object). Only its shape is looked at;
+ * Whether there is something in progress in "Anotar", for the dot on Hoy
+ * (M17, M18): a stored draft with at least one item, with "No sé cuántos
+ * hidratos tiene" on (`uncounted`, an object), or with something typed in a
+ * row of insulin (`rapidText`, `basalText`). Only its shape is looked at;
  * the meals feature validates the rest when the sheet reads it.
  */
 export function hasMealDraft(): boolean {
@@ -37,9 +39,16 @@ export function hasMealDraft(): boolean {
   ) {
     return true
   }
+  if (hasText(draft, 'rapidText') || hasText(draft, 'basalText')) return true
   return (
     'items' in draft && Array.isArray(draft.items) && draft.items.length > 0
   )
+}
+
+/** Whether the draft has a text with something besides spaces in `key`. */
+function hasText(draft: object, key: 'rapidText' | 'basalText'): boolean {
+  const value: unknown = key in draft ? Reflect.get(draft, key) : undefined
+  return typeof value === 'string' && value.trim() !== ''
 }
 
 export function writeMealDraft(draft: unknown): void {

@@ -6,7 +6,12 @@ import { button, pageTitle } from '../../../components/styles.ts'
 import { LOAD_ERROR_MESSAGE } from '../../../lib/errors.ts'
 import { MealDayGroup } from '../components/MealDayGroup.tsx'
 import { todayAndYesterday } from '../eatenAt.ts'
-import { groupMealsByDay, openDaysFromState, toggledDays } from '../history.ts'
+import {
+  groupMealsByDay,
+  inEntryOrder,
+  openDaysFromState,
+  toggledDays,
+} from '../history.ts'
 import { useMealList } from '../queries.ts'
 
 /**
@@ -15,7 +20,13 @@ import { useMealList } from '../queries.ts'
  */
 export function HistoryPage() {
   const list = useMealList()
-  const meals = list.data?.pages.flatMap((page) => page.meals)
+  // What was saved together keeps its order (meal, rapid, basal) across
+  // the pages: they are put in order once they are joined.
+  const pages = list.data?.pages
+  const meals =
+    pages === undefined
+      ? undefined
+      : inEntryOrder(pages.flatMap((page) => page.meals))
   const days =
     meals === undefined ? undefined : groupMealsByDay(meals, list.hasNextPage)
   const location = useLocation()

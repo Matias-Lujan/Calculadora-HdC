@@ -1,12 +1,10 @@
 import {
   CALC_VERSION,
   cookedGramsPer100gRaw,
-  formatDose,
   formatDoseCompact,
   formatGrams,
   formatUserNumber,
   isDoseAboveThreshold,
-  parseNonNegativeUserNumber,
   parsePositiveUserNumber,
   parseUserNumber,
   type DoseSettings,
@@ -15,8 +13,6 @@ import {
   type MealItemInput,
   type MealResult,
   type MealSuccess,
-  type NonNegativeNumberError,
-  type NonNegativeNumberResult,
   type PositiveNumberError,
 } from '../../domain/dose/index.ts'
 import type {
@@ -26,16 +22,17 @@ import type {
 } from '../../lib/errors.ts'
 import type { Food } from '../../lib/foods.ts'
 import type { Settings } from '../../lib/settings.ts'
-import { eatenAtFromInput } from './eatenAt.ts'
+import type { CorrectedEntry } from './storedDraft.ts'
 import { tableFoodCopy } from './tableFoods.ts'
 import type {
+  EntryCountedRecord,
+  EntryRecord,
+  EntryToSave,
   MealFood,
-  InsulinRecord,
   InsulinType,
   MealItemDraft,
   NewMealItem,
   NewMealRecord,
-  UncountedMealRecord,
 } from './types.ts'
 
 // Pure logic of the meal form (spec §6.6). It does no math of its own: the
@@ -146,64 +143,13 @@ export function foodErrors(result: ItemResult): MealItemFoodError[] {
 export type LoadedValue<T> = { text: string; value: T }
 
 /**
- * The applied dose that is saved (spec §6.6). While the user has not edited
- * the field (`text` is null), it follows the calculated dose, exactly (not
- * the rounded value the field shows). If the field still holds the text it
- * was loaded with (`loaded`, a correction), the exact loaded value. Once
- * edited, it is the typed text, which has to be a number >= 0.
+ * The first item to fix, in the order of the screen (an error of its food,
+ * then its quantity), with its key; null if every item is valid.
  */
-export function appliedDose(
-  text: string | null,
-  calculatedDose: number,
-  loaded: LoadedValue<number> | null = null,
-): NonNegativeNumberResult {
-  if (text === null) return { value: calculatedDose }
-  if (loaded !== null && text === loaded.text) return { value: loaded.value }
-  return parseNonNegativeUserNumber(text)
-}
-
-/**
- * The `eaten_at` that is saved (spec §6.6): `now` with "Ahora" (`text`
- * null); the exact loaded instant if the field still holds the text it was
- * loaded with (`loaded`, a correction: the field has no seconds); otherwise
- * the typed date and time (null if it is not a real one).
- */
-export function eatenAtToSave(
-  text: string | null,
-  now: Date,
-  loaded: LoadedValue<string> | null = null,
-): string | null {
-  if (text === null) return now.toISOString()
-  if (loaded !== null && text === loaded.text) return loaded.value
-  return eatenAtFromInput(text)
-}
-
-/**
- * What the applied dose field shows: the typed text once edited; while it
- * follows the calculated dose, that dose without trailing zeros ("8,55",
- * "7", not "7,00"; formatDoseCompact), or "" if there is no valid dose.
- */
-export function appliedDoseFieldText(
-  text: string | null,
-  result: MealResult,
-): string {
-  if (text !== null) return text
-  return result.ok ? formatDoseCompact(result.doseUnits) : ''
-}
-
-/**
- * The first thing to fix when "Guardar" finds errors (spec §6.6), in
- * the order of the screen: each item (an error of its food, then its
- * quantity), the applied dose and the date; the meal itself (the total or
- * the dose, shown under the dose field) last. With the problem, the key of
- * its item, if it is one. null if nothing blocks saving.
- */
-export function firstMealProblem(
+function firstItemProblem(
   items: readonly MealItemDraft[],
   result: MealResult,
-  appliedDoseText: string | null,
-  eatenAtText: string | null,
-): { problem: MealProblem; itemKey: number | null } | null {
+): { problem: MealProblem; itemKey: number } | null {
   for (const [index, item] of items.entries()) {
     const calc = result.items[index]
     const foodName = item.food.name
@@ -218,22 +164,6 @@ export function firstMealProblem(
       }
     }
   }
-  if (appliedDoseText !== null) {
-    const applied = parseNonNegativeUserNumber(appliedDoseText)
-    if ('error' in applied) {
-      return {
-        problem: { code: 'APPLIED_DOSE', error: applied.error },
-        itemKey: null,
-      }
-    }
-  }
-  if (eatenAtText !== null && eatenAtFromInput(eatenAtText) === null) {
-    return {
-      problem: { code: 'EATEN_AT', empty: eatenAtText.trim() === '' },
-      itemKey: null,
-    }
-  }
-  if (!result.ok) return { problem: { code: 'MEAL' }, itemKey: null }
   return null
 }
 
@@ -331,48 +261,6 @@ export function itemWarnings(
   return warnings
 }
 
-/**
- * The dose warning (spec §8.5), or null: only with a valid meal whose
- * calculated dose is above the alert, as calculateMeal evaluates it (the
- * applied dose does not warn). Shown under the dose field as soon as it
- * appears, and asked for again before saving.
- */
-export function doseWarning(
-  result: MealResult,
-  settings: Settings,
-): MealSaveWarning | null {
-  // DOSE_ABOVE_THRESHOLD only comes with a threshold.
-  if (
-    !result.ok ||
-    !result.warnings.includes('DOSE_ABOVE_THRESHOLD') ||
-    settings.max_dose_warning_units === null
-  ) {
-    return null
-  }
-  return {
-    code: 'DOSE_ABOVE_THRESHOLD',
-    dose: formatDose(result.doseUnits),
-    threshold: formatUserNumber(settings.max_dose_warning_units),
-  }
-}
-
-/**
- * The warnings to confirm before saving (spec §8.5), with their values
- * formatted: the items' ones in the order of the items (itemWarnings), then
- * the dose one (doseWarning).
- */
-export function saveWarnings(
-  items: readonly MealItemDraft[],
-  result: MealSuccess,
-  settings: Settings,
-): MealSaveWarning[] {
-  const warnings = withResults(items, result).flatMap(({ item, calc }) =>
-    itemWarnings(item, calc, settings),
-  )
-  const dose = doseWarning(result, settings)
-  return dose === null ? warnings : [...warnings, dose]
-}
-
 function toNewMealItem(
   item: MealItemDraft,
   calc: ItemSuccess,
@@ -386,7 +274,7 @@ function toNewMealItem(
   }
   return {
     // A food of the reference table not copied yet is resolved by
-    // createMeal (spec §6.2).
+    // saveEntry (spec §6.2).
     food: food.id !== null ? { id: food.id } : { copy: tableFoodCopy(food) },
     position,
     food_name: food.name,
@@ -405,10 +293,12 @@ function toNewMealItem(
 }
 
 /**
- * The meal to save (spec §6.7, §7.1): a copy of the values used and of the
- * calculation result, without math of its own and without rounding. The
- * ratio comes from the same settings that produced `result`. Each item goes
- * at the position of its index, from 0.
+ * A counted meal with its dose inside, as it was saved before M18 (spec
+ * §6.7, §7.1): a copy of the values used and of the calculation result,
+ * without math of its own and without rounding. The sheet no longer saves
+ * it (entryToSave): the tests use it to check saved meals against the
+ * CHECKs of the base and the history. Each item goes at the position of its
+ * index, from 0.
  */
 export function toNewMealRecord(
   items: readonly MealItemDraft[],
@@ -432,13 +322,9 @@ export function toNewMealRecord(
   }
 }
 
-// The other two kinds of record (M17, spec §6.6, #145): insulin alone and a
-// meal not counted ("Hidratos desconocidos"). Neither has a calculation:
-// only the dose the user typed.
-
 /**
- * The warning of a typed dose above the alert (spec §8.5), for the kinds
- * without a calculation; null without a dose, without an alert or under it.
+ * The warning of a typed dose of rapid insulin above the alert (spec §8.5);
+ * null without a dose, without an alert or under it.
  */
 export function appliedDoseWarning(
   units: number | null,
@@ -454,50 +340,6 @@ export function appliedDoseWarning(
   }
 }
 
-/**
- * The warning of a dose of insulin alone (M18, #152): only for rapid
- * insulin, or while none is chosen yet; never for basal ("Lenta"), whatever
- * the dose.
- */
-export function insulinOnlyWarning(
-  units: number | null,
-  insulinType: InsulinType | null,
-  settings: Settings,
-): MealSaveWarning | null {
-  if (insulinType === 'basal') return null
-  return appliedDoseWarning(units, settings)
-}
-
-/**
- * The record of insulin alone, of the insulin chosen, with the time of the
- * moment it is saved (`now`, this moment if not given), or the error of
- * its units, a number greater than 0 (#145).
- */
-export function toInsulinRecord(
-  text: string,
-  insulinType: InsulinType,
-  now: Date = new Date(),
-): { record: InsulinRecord } | { error: PositiveNumberError } {
-  const units = parsePositiveUserNumber(text)
-  if ('error' in units) return units
-  return {
-    record: {
-      kind: 'insulin_only',
-      eaten_at: now.toISOString(),
-      applied_dose_units: units.value,
-      insulin_type: insulinType,
-    },
-  }
-}
-
-/** What the user entered of a meal not counted, as typed. */
-export type UncountedDraft = {
-  /** "Descripción (opcional)". */
-  notesText: string
-  /** "Insulina" (optional): empty is no dose. */
-  appliedDoseText: string
-}
-
 /** The longest description of a meal not counted (#145). */
 export const UNCOUNTED_NOTES_MAX = 500
 
@@ -510,41 +352,177 @@ export function uncountedNotes(text: string): string | null {
   return notes === '' ? null : notes
 }
 
+// "Anotar" (M18, UX-125): one sheet for what was eaten and the insulin, each
+// part saved as its own record (create_entry). The meal never carries a
+// dose: the insulin is its own row, "Rápida" or "Lenta", empty if it is not
+// noted.
+
+/** What the user entered of something eaten without counting it (M18). */
+export type UncountedEntryDraft = {
+  /** "Qué comiste (opcional)". */
+  notesText: string
+}
+
 /**
- * The optional dose of a meal not counted: null if the field is empty;
- * otherwise a number >= 0 (0 is saved as 0).
+ * The units of a row of insulin: null if it is empty (it is not saved);
+ * otherwise a number greater than 0 (0 is an error). If the row still holds
+ * the text it was loaded with (`loaded`, a correction), the exact loaded
+ * value.
  */
-export function uncountedDose(
+export function insulinUnits(
   text: string,
-): { value: number | null } | { error: NonNegativeNumberError } {
+  loaded: LoadedValue<number> | null = null,
+): { value: number | null } | { error: PositiveNumberError } {
   if (text.trim() === '') return { value: null }
-  return parseNonNegativeUserNumber(text)
+  if (loaded !== null && loaded.value > 0 && text === loaded.text) {
+    return { value: loaded.value }
+  }
+  return parsePositiveUserNumber(text)
 }
 
-/** The error the optional dose shows: none while it is empty. */
-export function uncountedDoseError(
+/** The error a row of insulin shows: none while it is empty. */
+export function insulinUnitsError(
   text: string,
-): NonNegativeNumberError | null {
-  const dose = uncountedDose(text)
-  return 'error' in dose ? dose.error : null
+  loaded: LoadedValue<number> | null = null,
+): PositiveNumberError | null {
+  const units = insulinUnits(text, loaded)
+  return 'error' in units ? units.error : null
+}
+
+/** What the "Anotar" sheet has, as typed, to save it or to warn. */
+export type EntryInput = {
+  items: readonly MealItemDraft[]
+  /** calculateMeal of the items. */
+  result: MealResult
+  /** "No sé cuántos hidratos tiene" on (only without items), or null. */
+  uncounted: UncountedEntryDraft | null
+  rapidText: string
+  basalText: string
+  /** What is being corrected ("Corregir"), or null. */
+  correcting: CorrectedEntry | null
 }
 
 /**
- * The record of a meal not counted, with the time of the moment it is saved
- * (`now`), or the error of its dose.
+ * The value a row of insulin was loaded with, when correcting: the insulin
+ * corrected, in its row; the dose of an old meal, in "Rápida".
  */
-export function toUncountedRecord(
-  draft: UncountedDraft,
-  now: Date,
-): { record: UncountedMealRecord } | { error: NonNegativeNumberError } {
-  const dose = uncountedDose(draft.appliedDoseText)
-  if ('error' in dose) return dose
+export function loadedInsulin(
+  correcting: CorrectedEntry | null,
+  insulinType: InsulinType,
+): LoadedValue<number> | null {
+  if (correcting === null) return null
+  if ('kind' in correcting) {
+    return correcting.insulinType === insulinType ? correcting.loaded : null
+  }
+  return insulinType === 'rapid' ? correcting.appliedDose : null
+}
+
+/** A counted meal of an entry: the calculation, without a dose. */
+function toEntryCountedRecord(
+  items: readonly MealItemDraft[],
+  result: MealSuccess,
+  settings: Settings,
+): EntryCountedRecord {
   return {
-    record: {
+    meal: {
+      carb_ratio_g_per_unit: settings.carb_ratio_g_per_unit,
+      total_carbs_g: result.totalCarbsG,
+      calculated_dose_units: result.doseUnits,
+      calc_version: CALC_VERSION,
+    },
+    items: withResults(items, result).map(({ item, calc }, index) =>
+      toNewMealItem(item, calc, index),
+    ),
+  }
+}
+
+/**
+ * What "Guardar" saves (M18): the records in order (the meal, counted or
+ * not; the rapid insulin; the basal one, each only if there is one), at the
+ * instant of saving (`now`) or, for a correction, at the exact instant of
+ * what it corrects, which it replaces. Or the first thing to fix, in the
+ * order of the screen: each item, the meal itself (its total or its dose),
+ * "Rápida", "Lenta", and last, that there is nothing to save. With the
+ * problem, the key of its item, if it is one.
+ */
+export function entryToSave(
+  input: EntryInput,
+  settings: Settings,
+  clientKey: string,
+  now: Date,
+): { entry: EntryToSave } | { problem: MealProblem; itemKey: number | null } {
+  const { items, result, correcting } = input
+  const itemProblem = firstItemProblem(items, result)
+  if (itemProblem !== null) return itemProblem
+  let meal: EntryRecord | null = null
+  if (items.length > 0) {
+    if (!result.ok) return { problem: { code: 'MEAL' }, itemKey: null }
+    meal = toEntryCountedRecord(items, result, settings)
+  } else if (input.uncounted !== null) {
+    meal = {
       kind: 'unknown_carbs',
-      eaten_at: now.toISOString(),
-      applied_dose_units: dose.value,
-      notes: uncountedNotes(draft.notesText),
+      notes: uncountedNotes(input.uncounted.notesText),
+    }
+  }
+  const rows = [
+    ['rapid', input.rapidText],
+    ['basal', input.basalText],
+  ] as const
+  const records: EntryRecord[] = meal === null ? [] : [meal]
+  for (const [insulinType, text] of rows) {
+    const units = insulinUnits(text, loadedInsulin(correcting, insulinType))
+    if ('error' in units) {
+      return {
+        problem: { code: 'INSULIN', insulinType, error: units.error },
+        itemKey: null,
+      }
+    }
+    if (units.value !== null) {
+      records.push({
+        kind: 'insulin_only',
+        applied_dose_units: units.value,
+        insulin_type: insulinType,
+      })
+    }
+  }
+  if (records.length === 0) {
+    // Correcting an insulin, there is only its row: ask for its units.
+    if (correcting !== null && 'kind' in correcting) {
+      return {
+        problem: { code: 'NO_UNITS', insulinType: correcting.insulinType },
+        itemKey: null,
+      }
+    }
+    return { problem: { code: 'NOTHING' }, itemKey: null }
+  }
+  return {
+    entry: {
+      records,
+      eatenAt: correcting?.eatenAt ?? now.toISOString(),
+      replaces: correcting?.mealId ?? null,
+      clientKey,
     },
   }
+}
+
+/**
+ * The warnings to confirm before saving in "Anotar" (spec §8.5), with their
+ * values formatted: the items' ones in the order of the items, then the one
+ * of the rapid insulin typed above the alert. The calculated dose no longer
+ * warns (M18), and the basal one never does.
+ */
+export function entryWarnings(
+  input: EntryInput,
+  settings: Settings,
+): MealSaveWarning[] {
+  const warnings = input.items.flatMap((item, index) =>
+    itemWarnings(item, input.result.items[index], settings),
+  )
+  const rapid = insulinUnits(
+    input.rapidText,
+    loadedInsulin(input.correcting, 'rapid'),
+  )
+  const dose =
+    'error' in rapid ? null : appliedDoseWarning(rapid.value, settings)
+  return dose === null ? warnings : [...warnings, dose]
 }

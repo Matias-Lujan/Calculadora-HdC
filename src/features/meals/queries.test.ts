@@ -18,7 +18,7 @@ import {
   fetchLatestGlucose,
   fetchRecentMeals,
   fetchReferenceFoods,
-  saveMeal,
+  saveEntry,
 } from './api.ts'
 import {
   GLUCOSE_DAY_REFETCH_MS,
@@ -32,7 +32,6 @@ import {
   referenceFoodsKey,
   saveMealKey,
   referenceFoodsOptions,
-  useCreateMeal,
   useDeleteMeal,
   useGlucoseDay,
   useLatestGlucose,
@@ -40,8 +39,9 @@ import {
   useMealList,
   useRecentMeals,
   useReferenceFoods,
+  useSaveEntry,
 } from './queries.ts'
-import type { MealToSave, MealsPage } from './types.ts'
+import type { EntryToSave, MealsPage } from './types.ts'
 
 vi.mock('../../lib/supabase.ts', () => ({ supabase: {} }))
 vi.mock('../../lib/mealDraftStorage.ts', () => ({
@@ -133,8 +133,8 @@ describe('useReferenceFoods', () => {
   })
 })
 
-describe('useCreateMeal', () => {
-  it('after saving, clears the kept meal (if it is that one) and reads again the meals and the catalog list', async () => {
+describe('useSaveEntry', () => {
+  it('after saving, clears the kept entry (if it is that one) and reads again the meals and the catalog list', async () => {
     const client = new QueryClient()
     const invalidate = vi
       .spyOn(client, 'invalidateQueries')
@@ -143,9 +143,9 @@ describe('useCreateMeal', () => {
     vi.mocked(useMutation).mockClear()
     vi.mocked(clearMealDraftOf).mockClear()
 
-    useCreateMeal()
+    useSaveEntry()
     const options = vi.mocked(useMutation).mock.calls[0]?.[0]
-    expect(options?.mutationFn).toBe(saveMeal)
+    expect(options?.mutationFn).toBe(saveEntry)
     expect(options?.mutationKey).toEqual(saveMealKey)
     await options?.onSuccess?.(
       'id' as never,
@@ -163,10 +163,10 @@ describe('useCreateMeal', () => {
     ])
   })
 
-  it('keeps the meal if saving fails (onSuccess only)', () => {
+  it('keeps the entry if saving fails (onSuccess only)', () => {
     vi.mocked(useQueryClient).mockReturnValue(new QueryClient())
     vi.mocked(useMutation).mockClear()
-    useCreateMeal()
+    useSaveEntry()
     const options = vi.mocked(useMutation).mock.calls[0]?.[0]
     expect(options?.onError).toBeUndefined()
     expect(options?.onSettled).toBeUndefined()
@@ -208,6 +208,7 @@ describe('useDeleteMeal', () => {
       { queryKey: mealsKeys.recent },
       { queryKey: mealsKeys.glucoseMarks },
       { queryKey: mealsKeys.lastBasal },
+      { queryKey: mealsKeys.entryInsulins },
     ])
   })
 })
@@ -219,21 +220,14 @@ describe('otherMealSave', () => {
   const OTHER_KEY = '00000000-0000-4000-8000-0000000000dd'
   const MOUNTED_AT = 1_000_000
   const result = {
-    id: '00000000-0000-4000-8000-0000000000aa',
+    ids: ['00000000-0000-4000-8000-0000000000aa'],
     replacedDeleted: null,
   }
-  const variables = (clientKey: string): MealToSave => ({
-    record: {
-      meal: {
-        eaten_at: '2026-11-14T16:05:00.000Z',
-        carb_ratio_g_per_unit: 15,
-        total_carbs_g: 75,
-        calculated_dose_units: 5,
-        applied_dose_units: 5,
-        calc_version: '2',
-      },
-      items: [],
-    },
+  const variables = (clientKey: string): EntryToSave => ({
+    records: [
+      { kind: 'insulin_only', applied_dose_units: 7, insulin_type: 'rapid' },
+    ],
+    eatenAt: '2026-11-14T16:05:00.000Z',
     replaces: null,
     clientKey,
   })

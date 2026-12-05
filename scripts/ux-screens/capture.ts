@@ -1026,11 +1026,11 @@ function buildStates(
     {
       name: 'inicio-items',
       description:
-        'Inicio con tres alimentos y sus cantidades (uno en unidades, uno cocido y uno de la tabla), cada uno con sus hidratos, «Agregar alimento», «Insulina» con la dosis calculada y cómo se calculó, y «Guardar».',
+        'Anotar con tres alimentos y sus cantidades (uno en unidades, uno cocido y uno de la tabla), cada uno con sus hidratos, «Agregar alimento», «Insulina que te pusiste» con «la cuenta da…» bajo «Rápida», y «Guardar» (M18).',
       run: async (page) => {
         await buildMeal(page)
         await page
-          .getByRole('heading', { name: 'Comida', exact: true })
+          .getByRole('heading', { name: 'Qué comiste', exact: true })
           .scrollIntoViewIfNeeded()
       },
     },
@@ -1050,7 +1050,7 @@ function buildStates(
     {
       name: 'inicio-error-cantidad',
       description:
-        'Inicio con «0» en la cantidad de un alimento, después de salir del campo: «Tiene que ser mayor que 0.», «Insulina» vacía y debajo «Se calcula al completar los alimentos.» (un campo vacío no muestra el error hasta tocar «Guardar»).',
+        'Inicio con «0» en la cantidad de un alimento, después de salir del campo: «Tiene que ser mayor que 0.» y, bajo «Rápida», por qué no hay cuenta (un campo vacío no muestra el error hasta tocar «Guardar»).',
       run: async (page) => {
         await buildMeal(page)
         const field = itemCard(
@@ -1083,16 +1083,14 @@ function buildStates(
       },
     },
     {
-      name: 'inicio-dosis-editada',
+      name: 'inicio-rapida',
       description:
-        'Inicio con «Insulina» cambiada a mano (8,5): debajo, «Calculada: … unidades» y «Volver a» la dosis calculada.',
+        'Anotar con tres alimentos y 8,5 en «Rápida» (M18): encima, «la cuenta da…», y «Lenta» vacía.',
       run: async (page) => {
         await buildMeal(page)
-        const dose = page.locator('#meal-applied-dose')
-        await clearField(dose)
+        const dose = page.locator('#entry-rapid-units')
         await dose.pressSequentially('8,5')
         await dose.blur()
-        await page.getByText(/^Calculada: /).waitFor()
         await center(dose)
       },
     },
@@ -1112,56 +1110,37 @@ function buildStates(
       },
     },
     {
-      name: 'insulina-sola',
+      name: 'anotar',
       description:
-        'La hoja de solo insulina, desde «Insulina» de Hoy (M17): el título «Insulina», «Rápida» y «Lenta», una arriba de la otra, sin ninguna elegida y sin el teclado (M18, #154), con la marca del gráfico a la derecha de cada una (UX-107), el campo grande de unidades vacío y «Guardar» (#157).',
+        'La hoja «Anotar», desde el botón de Hoy (M18, UX-125): «Qué comiste» con «Buscar alimento» y la casilla «No sé cuántos hidratos tiene», e «Insulina que te pusiste» con «Rápida» y «Lenta» vacías; nada enfocado y sin el teclado.',
       run: async (page) => {
         await go(page, '/')
-        await page
-          .getByRole('button', { name: 'Insulina', exact: true })
-          .click()
-        await page.getByRole('heading', { name: 'Insulina' }).waitFor()
+        await page.getByRole('button', { name: /^Anotar/ }).click()
+        await page.getByRole('heading', { name: 'Anotar' }).waitFor()
       },
     },
     {
       name: 'insulina-lenta',
       description:
-        'La hoja de solo insulina con «Lenta» elegida (M18) y 18 unidades: por encima de la alerta, pero la lenta no avisa. Debajo de «Lenta», «Última: ayer, 22:00 · 18 unidades» (UX-109, #157), y «Guardar».',
+        'Anotar con 18 en «Lenta» (M18): por encima de la alerta, pero la lenta no avisa. Debajo, «Última: …» (UX-109), y «Guardar».',
       run: async (page) => {
         await go(page, '/')
-        await page
-          .getByRole('button', { name: 'Insulina', exact: true })
-          .click()
-        await page.getByRole('heading', { name: 'Insulina' }).waitFor()
-        await page.getByText('Lenta', { exact: true }).click()
-        // Choosing moves the focus to the units (#154).
-        await page.keyboard.type('18')
+        await page.getByRole('button', { name: /^Anotar/ }).click()
+        await page.getByRole('heading', { name: 'Anotar' }).waitFor()
+        await page.locator('#entry-basal-units').pressSequentially('18')
         await page.getByText('Última:').waitFor()
-      },
-    },
-    {
-      name: 'buscador-hidratos-desconocidos',
-      description:
-        'El buscador de una comida sin alimentos (M17): debajo de la lista sin texto, el interruptor apagado «Hidratos desconocidos» con «No se calcula la dosis».',
-      run: async (page) => {
-        await emptyMeal(page)
-        await openSearch(page)
-        await page
-          .getByRole('switch', { name: 'Hidratos desconocidos' })
-          .waitFor()
       },
     },
     {
       name: 'hidratos-desconocidos',
       description:
-        'La hoja con «Hidratos desconocidos» activado (M17): el interruptor encendido, el campo grande «Insulina» vacío, «Descripción (opcional)» y «Guardar» (#158).',
+        'Anotar con «No sé cuántos hidratos tiene» tildada (M18): el buscador deja su lugar al campo «Qué comiste (opcional)», sin teclado, y la insulina debajo.',
       run: async (page) => {
         await emptyMeal(page)
-        await openSearch(page)
         await page
-          .getByRole('switch', { name: 'Hidratos desconocidos' })
+          .getByRole('checkbox', { name: 'No sé cuántos hidratos tiene' })
           .click()
-        await page.getByLabel('Descripción (opcional)').waitFor()
+        await page.getByLabel('Qué comiste (opcional)').waitFor()
       },
     },
 

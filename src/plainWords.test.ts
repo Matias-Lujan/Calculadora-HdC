@@ -24,8 +24,7 @@ import {
   itemCarbsText,
   ratioText,
   savedDoseNoteLines,
-  savedMealDetail,
-  savedMealTitle,
+  countedDoseLine,
   savedItemLines,
   savedItemQuantityText,
   totalCarbsText,
@@ -161,11 +160,10 @@ const mealProblems: errors.MealProblem[] = [
   { code: 'QUANTITY', foodName: 'Banana', error: 'REQUIRED' },
   { code: 'QUANTITY', foodName: 'Banana', error: 'NOT_POSITIVE' },
   { code: 'FOOD', foodName: 'Banana' },
-  { code: 'APPLIED_DOSE', error: 'REQUIRED' },
-  { code: 'APPLIED_DOSE', error: 'INVALID_NUMBER' },
-  { code: 'EATEN_AT', empty: true },
-  { code: 'EATEN_AT', empty: false },
   { code: 'MEAL' },
+  { code: 'INSULIN', insulinType: 'rapid', error: 'NOT_POSITIVE' },
+  { code: 'INSULIN', insulinType: 'basal', error: 'INVALID_NUMBER' },
+  { code: 'NOTHING' },
 ]
 
 describe('plain words on the screen', () => {
@@ -218,8 +216,7 @@ describe('plain words on the screen', () => {
           'portionCarbs',
         ] as const
       ).map((field) => errors.foodFieldErrorMessage('REQUIRED', field)),
-      errors.appliedDoseErrorMessage('REQUIRED'),
-      errors.appliedDoseErrorMessage('INVALID_NUMBER'),
+      errors.insulinUnitsErrorMessage('NOT_POSITIVE'),
       ...mealProblems.map(errors.mealProblemMessage),
     ])
   })
@@ -235,7 +232,7 @@ describe('plain words on the screen', () => {
       { code: 'COOKING_FACTOR_UNUSUAL', foodName: 'Arroz', cookedGrams: '450' },
       { code: 'COOKING_FACTOR_UNUSUAL', foodName: 'Arroz', cookedGrams: '90' },
       { code: 'COOKING_FACTOR_UNUSUAL', foodName: 'Arroz', cookedGrams: null },
-      { code: 'DOSE_ABOVE_THRESHOLD', dose: '8,55', threshold: '8' },
+      { code: 'APPLIED_DOSE_ABOVE_THRESHOLD', dose: '8,55', threshold: '8' },
     ]
     expectPlain(
       warnings.map((warning) => {
@@ -431,9 +428,7 @@ describe('plain words on the screen', () => {
       mealRowLabel({ ...meal, applied_dose_units: 8.5 }),
       formatMealDateTime(meal.eaten_at, now),
       ...savedDoseNoteLines(8.55, 15),
-      savedMealTitle(false),
-      savedMealTitle(true),
-      ...Object.values(savedMealDetail(128.25, 8.5)),
+      ...Object.values(countedDoseLine(104, 6.93)),
       daySummaryText({ day: '2026-11-14', meals: [meal], complete: true }),
       daySummaryText({
         day: '2026-11-14',
@@ -526,7 +521,6 @@ describe('plain words: every code, exhaustively', () => {
   const warningCodes: Record<errors.MealSaveWarning['code'], true> = {
     ITEM_GRAMS_ABOVE_THRESHOLD: true,
     COOKING_FACTOR_UNUSUAL: true,
-    DOSE_ABOVE_THRESHOLD: true,
     APPLIED_DOSE_ABOVE_THRESHOLD: true,
   }
 
@@ -624,7 +618,7 @@ describe('plain words: every code, exhaustively', () => {
   // The three of spec §8.5; the dose one twice: calculated, or typed without
   // a calculation (M17).
   it('the warning codes are the three of spec §8.5', () => {
-    expect(Object.keys(warningCodes)).toHaveLength(4)
+    expect(Object.keys(warningCodes)).toHaveLength(3)
   })
 
   it('every exported string of errors.ts, not only *_MESSAGE', () => {

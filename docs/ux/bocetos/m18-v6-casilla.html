@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M18 · Sexta vuelta · La casilla "No sé cuántos hidratos tiene"</title>
+<style>
+  :root{
+    --paper:#faf6ef;--surface:#ffffff;--sunken:#f1ebe0;--ink:#221b1f;--ink-soft:#5f555a;
+    --line:#e4dccf;--line-strong:#857a80;--accent:#5b2a6e;--accent-soft:#efe4f2;--on-accent:#fff;
+    --display:#2b1b33;--scrim:rgb(20 12 18 / .38);
+    --font-display:ui-rounded,"SF Pro Rounded",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#ece6dc;color:var(--ink);padding:24px 16px 48px;font-size:17px;line-height:1.35}
+  h1{font-size:24px;line-height:1.3;max-width:1200px;margin:0 auto 8px}
+  .intro{max-width:1200px;margin:0 auto 24px;color:var(--ink-soft);font-size:16px}
+  .intro b{color:var(--ink)}
+  .row{display:flex;flex-wrap:wrap;gap:32px;justify-content:center}
+  .col{width:393px}
+  .cap{font-weight:700;font-size:17px;margin-bottom:4px}
+  .capsub{font-size:15px;color:var(--ink-soft);min-height:60px;margin-bottom:12px}
+  .phone{width:393px;height:852px;border-radius:48px;background:var(--display);position:relative;overflow:hidden;box-shadow:0 0 0 10px #1a1a1a,0 20px 40px rgb(0 0 0 / .25)}
+  .status{position:absolute;top:0;left:0;right:0;height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 32px;color:#fff;font-weight:600;font-size:16px;z-index:5}
+  .veil{position:absolute;inset:0;background:var(--scrim)}
+  .sheet{position:absolute;left:0;right:0;top:62px;bottom:0;background:var(--paper);border-radius:16px 16px 0 0;padding:8px 16px 0;display:flex;flex-direction:column}
+  .grab{width:36px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+  .head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px}
+  .head h3{font-size:28px;line-height:34px;font-weight:700}
+  .when{font-size:15px;color:var(--ink-soft)}
+  .x{width:44px;height:44px;border-radius:22px;background:var(--sunken);display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--ink-soft)}
+  .body{flex:1;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+  .grp{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px}
+  .grp.two{margin-top:12px}
+  .mk{width:28px;height:28px;display:flex;align-items:center;justify-content:center;color:var(--accent)}
+  .mk svg{width:22px;height:22px}
+  .search{border:1.5px solid var(--line-strong);border-radius:12px;background:var(--surface);height:48px;display:flex;align-items:center;gap:10px;padding:0 14px;color:var(--ink-soft)}
+  .search svg{width:20px;height:20px}
+  .check{display:flex;align-items:center;gap:12px;min-height:44px;font-size:17px;margin-top:-4px}
+  .box24{flex:none;width:24px;height:24px;border-radius:6px;border:2px solid var(--line-strong);background:var(--surface);display:flex;align-items:center;justify-content:center}
+  .box24.on{background:var(--accent);border-color:var(--accent)}
+  .box24 svg{width:16px;height:16px}
+  .text{border:1.5px solid var(--line-strong);border-radius:12px;background:var(--surface);min-height:48px;display:flex;align-items:center;padding:0 14px}
+  .text .ph{color:var(--ink-soft)}
+  .lbl{font-size:15px;color:var(--ink-soft);margin-bottom:-6px}
+  .items{background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:0 14px}
+  .it{display:flex;align-items:center;gap:12px;min-height:60px;border-top:1px solid var(--line)}
+  .it:first-child{border-top:0}
+  .it .nm{flex:1;min-width:0}
+  .it .nm p:last-child{font-size:14px;color:var(--ink-soft)}
+  .q{flex:none;width:112px;height:44px;border:1.5px solid var(--line-strong);border-radius:10px;background:var(--paper);display:flex;align-items:center;justify-content:space-between;padding:0 10px;font-size:14px;color:var(--ink-soft)}
+  .q b{font-size:17px;color:var(--ink);font-variant-numeric:tabular-nums}
+  .add{color:var(--accent);font-weight:600;min-height:44px;display:flex;align-items:center;margin-top:-4px}
+  .ibox{background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:0 14px}
+  .irow{display:flex;align-items:center;gap:10px;min-height:64px}
+  .irow.second{border-top:1px solid var(--line)}
+  .iname{flex:1;font-weight:600;font-size:17px}
+  .ifield{width:148px;height:48px;border:1.5px solid var(--line-strong);border-radius:12px;background:var(--paper);display:flex;align-items:center;justify-content:space-between;padding:0 12px}
+  .ifield .n{font-family:var(--font-display);font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+  .ifield .u{font-size:14px;color:var(--ink-soft)}
+  .sub{font-size:14px;color:var(--ink-soft);padding:0 0 12px 38px;margin-top:-6px}
+  .sub b{color:var(--ink);font-variant-numeric:tabular-nums}
+  .pie{flex:none;padding:12px 0 34px}
+  .save{height:56px;border-radius:16px;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:19px;display:flex;align-items:center;justify-content:center}
+  .note{max-width:1200px;margin:40px auto 0;background:var(--surface);border-radius:16px;padding:20px 24px;font-size:16px}
+  .note h2{font-size:19px;margin-bottom:8px}
+  .note li{margin:6px 0 0 20px}
+  .hl{outline:2px dashed #b87400;outline-offset:4px;border-radius:12px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="cub" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></symbol>
+  <symbol id="jer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 2 4 4M17 7l3-3M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5M9 11l4 4M5 19l-3 3M14 4l6 6"/></symbol>
+  <symbol id="lup" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="tic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17l9-10"/></symbol>
+</svg>
+
+<h1>Sexta vuelta · La casilla "No sé cuántos hidratos tiene", con un "Guardar" fijo</h1>
+<p class="intro">La hoja "Anotar" de UX-125 con dos cambios: <b>el link pasa a ser una casilla</b> que, tildada, cambia el buscador por "Qué comiste (opcional)" en el mismo lugar; y <b>el botón dice siempre "Guardar"</b>, no cambia según lo que se llenó. Lo que se va a guardar lo dice la hoja misma: cada parte se ve vacía o llena, con su nombre al lado. El recuadro punteado marca lo que cambia en cada pantalla (no es parte del diseño).</p>
+
+<div class="row">
+
+<!-- 1 · Al abrir -->
+<div class="col"><p class="cap">1 · Al abrir</p><p class="capsub">Nada elegido, nada enfocado, sin teclado. La casilla se ve como algo que se toca, debajo del buscador.</p>
+<div class="phone"><div class="status"><span>15:19</span><span>●●● ▮</span></div><div class="veil"></div>
+<div class="sheet"><div class="grab"></div>
+<div class="head"><div><h3>Anotar</h3><div class="when">Hoy, 15:19</div></div><span class="x">✕</span></div>
+<div class="body">
+  <div class="grp"><span class="mk"><svg><use href="#cub"/></svg></span>Qué comiste</div>
+  <div class="search"><svg><use href="#lup"/></svg>Buscar alimento</div>
+  <div class="check hl"><span class="box24"></span>No sé cuántos hidratos tiene</div>
+  <div class="grp two"><span class="mk"><svg><use href="#jer"/></svg></span>Insulina que te pusiste</div>
+  <div class="ibox">
+    <div class="irow"><span style="width:28px"></span><span class="iname">Rápida</span><div class="ifield"><span></span><span class="u">unidades</span></div></div>
+    <div class="irow second"><span style="width:28px"></span><span class="iname">Lenta</span><div class="ifield"><span></span><span class="u">unidades</span></div></div>
+    <p class="sub">Última: ayer, 22:00 · <b>18</b> unidades</p>
+  </div>
+</div>
+<div class="pie"><div class="save hl">Guardar</div></div>
+</div></div></div>
+
+<!-- 2 · Tildada -->
+<div class="col"><p class="cap">2 · Comí, pero no sé cuánto</p><p class="capsub">Tildada, el buscador se va y en su lugar queda un solo campo, opcional. Nada más se mueve, no aparece el teclado. Se escribe la rápida y "Guardar".</p>
+<div class="phone"><div class="status"><span>15:19</span><span>●●● ▮</span></div><div class="veil"></div>
+<div class="sheet"><div class="grab"></div>
+<div class="head"><div><h3>Anotar</h3><div class="when">Hoy, 15:19</div></div><span class="x">✕</span></div>
+<div class="body">
+  <div class="grp"><span class="mk"><svg><use href="#cub"/></svg></span>Qué comiste</div>
+  <div class="check hl" style="margin-top:0"><span class="box24 on"><svg><use href="#tic"/></svg></span>No sé cuántos hidratos tiene</div>
+  <div class="text hl"><span>Empanadas en lo de mi tía</span></div>
+  <div class="grp two"><span class="mk"><svg><use href="#jer"/></svg></span>Insulina que te pusiste</div>
+  <div class="ibox">
+    <div class="irow"><span style="width:28px"></span><span class="iname">Rápida</span><div class="ifield"><span class="n">4</span><span class="u">unidades</span></div></div>
+    <div class="irow second"><span style="width:28px"></span><span class="iname">Lenta</span><div class="ifield"><span></span><span class="u">unidades</span></div></div>
+    <p class="sub">Última: ayer, 22:00 · <b>18</b> unidades</p>
+  </div>
+</div>
+<div class="pie"><div class="save">Guardar</div></div>
+</div></div>
+<p class="capsub" style="margin-top:12px">El campo vacío muestra "Qué comiste (opcional)" en gris. Al guardar: "Guardado · Comida sin contar · Insulina rápida <b>4</b> unidades".</p></div>
+
+<!-- 3 · Con alimentos -->
+<div class="col"><p class="cap">3 · Con alimentos cargados</p><p class="capsub">Con un alimento ya hay cuenta, así que la casilla no se muestra. La cuenta queda justo encima del renglón "Rápida", como referencia: el número lo escribe la persona.</p>
+<div class="phone"><div class="status"><span>15:19</span><span>●●● ▮</span></div><div class="veil"></div>
+<div class="sheet"><div class="grab"></div>
+<div class="head"><div><h3>Anotar</h3><div class="when">Hoy, 15:19</div></div><span class="x">✕</span></div>
+<div class="body">
+  <div class="grp"><span class="mk"><svg><use href="#cub"/></svg></span>Qué comiste</div>
+  <div class="items">
+    <div class="it"><div class="nm"><p>Arroz blanco, cocido</p><p>50,4 g de HC</p></div><span class="q"><b>180</b>g</span></div>
+    <div class="it"><div class="nm"><p>Pan francés</p><p>53,6 g de HC</p></div><span class="q"><b>2</b>unidades</span></div>
+  </div>
+  <div class="add hl">+ Agregar alimento</div>
+  <div class="grp two"><span class="mk"><svg><use href="#jer"/></svg></span>Insulina que te pusiste</div>
+  <div class="ibox">
+    <div class="irow"><span style="width:28px"></span><span class="iname">Rápida</span><div class="ifield"><span class="n">7</span><span class="u">unidades</span></div></div>
+    <p class="sub">104,0 g de HC · la cuenta da <b>6,93</b> unidades</p>
+    <div class="irow second"><span style="width:28px"></span><span class="iname">Lenta</span><div class="ifield"><span></span><span class="u">unidades</span></div></div>
+    <p class="sub">Última: ayer, 22:00 · <b>18</b> unidades</p>
+  </div>
+</div>
+<div class="pie"><div class="save">Guardar</div></div>
+</div></div>
+<p class="capsub" style="margin-top:12px">Al guardar: "Guardado · 104,0 g de HC · Insulina rápida <b>7</b> unidades".</p></div>
+
+</div>
+
+<div class="note">
+  <h2>Por qué un "Guardar" fijo alcanza</h2>
+  <ul>
+    <li><b>La hoja ya es el resumen.</b> Lo que se va a guardar está a la vista arriba del botón: los alimentos (o el tilde), y cada número con su nombre al lado. Un botón que repite eso en otras palabras era una segunda lectura, y cambiaba mientras la persona escribía.</li>
+    <li><b>Lo que evita poner la rápida en el lugar de la lenta</b> son los renglones: el nombre escrito al lado del número, la rápida arriba con la cuenta de la comida pegada, y la lenta abajo con "Última: ayer, 22:00 · 18".</li>
+    <li><b>El aviso de "Guardado" nombra cada cosa</b> (ya estaba en UX-125), y si algo quedó mal se corrige desde el Historial (UX-123). La alerta de dosis alta sigue igual. No se suma ningún mensaje ni pregunta.</li>
+  </ul>
+</div>
+</body>
+</html>

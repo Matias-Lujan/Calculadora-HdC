@@ -9,8 +9,8 @@ export const MEAL_SHEET_TITLE_ID = 'meal-sheet-title'
 /** The part of the sheet that scrolls. */
 export const MEAL_SHEET_SCROLL_ID = 'meal-sheet-scroll'
 
-/** The title of the sheet: room on its right for the ✕. */
-export const mealSheetTitle = `${pageTitle} pr-12`
+/** The title of the sheet, under the band of the ✕. */
+export const mealSheetTitle = `${pageTitle}`
 
 /**
  * Where the sheet is drawn, without its z-index: the search (FoodSearchSheet)
@@ -90,20 +90,22 @@ export function MealSheet({ onClose, children }: Props) {
           onClose()
         }}
       >
-        <SheetHandle />
-        {/* On paper: what scrolls under it does not show through. The title
-            keeps room on its right for it (mealSheetTitle). */}
-        <button
-          type="button"
-          aria-label="Cerrar"
-          className={`absolute top-3 right-2 z-20 flex size-11 items-center justify-center rounded-full bg-paper text-ink-soft ${press}`}
-          onClick={onClose}
-        >
-          <X aria-hidden="true" className="size-6" />
-        </button>
+        {/* A band that does not scroll, with the handle and the ✕: what
+            scrolls passes under it, never under the ✕ (UX-125 check). */}
+        <div className="relative h-12 shrink-0">
+          <SheetHandle />
+          <button
+            type="button"
+            aria-label="Cerrar"
+            className={`absolute top-1 right-2 flex size-11 items-center justify-center rounded-full bg-paper text-ink-soft ${press}`}
+            onClick={onClose}
+          >
+            <X aria-hidden="true" className="size-6" />
+          </button>
+        </div>
         <div
           id={MEAL_SHEET_SCROLL_ID}
-          className="flex flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-4 pt-3 pb-[calc(24px+env(safe-area-inset-bottom))]"
+          className="flex flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-4 pb-[calc(24px+env(safe-area-inset-bottom))]"
         >
           {children}
         </div>

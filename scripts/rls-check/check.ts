@@ -1436,6 +1436,305 @@ console.log('\ncreate_meal')
   )
 }
 
+// --- create_entry (M18, "Anotar", spec §7.2) -----------------------------------
+
+console.log('\ncreate_entry')
+{
+  const countMeals = async (who: typeof a) => {
+    const { count } = await who.supabase
+      .from('meals')
+      .select('id', { count: 'exact', head: true })
+    return count
+  }
+  // Each record brings its own eaten_at, which the entry replaces.
+  const otherTime = '2020-01-01T00:00:00.000Z'
+  const countedOf = (foodId: string) => ({
+    meal: {
+      kind: 'counted',
+      eaten_at: otherTime,
+      carb_ratio_g_per_unit: 15,
+      total_carbs_g: 75,
+      calculated_dose_units: 5,
+      calc_version: '1',
+    },
+    items: [
+      {
+        food_id: foodId,
+        position: 0,
+        food_name: 'rls-check arroz',
+        food_brand: null,
+        food_source: 'manual',
+        food_state: 'raw_cooked',
+        quantity_mode: 'grams',
+        units: null,
+        unit_weight_g: null,
+        grams: 250,
+        carbs_per_100g: 78,
+        cooking_factor: 2.6,
+        effective_carbs_per_100g: 30,
+        carbs_g: 75,
+      },
+    ],
+  })
+  const insulinOf = (insulinType: 'rapid' | 'basal', units: number) => ({
+    meal: {
+      kind: 'insulin_only',
+      insulin_type: insulinType,
+      eaten_at: otherTime,
+      applied_dose_units: units,
+    },
+    items: [],
+  })
+  const entryOf = (records: unknown[], clientKey = crypto.randomUUID()) => ({
+    eaten_at: new Date().toISOString(),
+    client_key: clientKey,
+    records,
+  })
+  const idsOf = (data: unknown): string[] =>
+    Array.isArray(data) && data.every((id) => typeof id === 'string')
+      ? data
+      : []
+
+  const full = entryOf([
+    countedOf(foodA.id),
+    insulinOf('rapid', 7),
+    insulinOf('basal', 18),
+  ])
+  const saved = await a.supabase.rpc('create_entry', { payload: full })
+  const savedIds = idsOf(saved.data)
+  const rows = await a.supabase
+    .from('meals')
+    .select(
+      'id, user_id, kind, insulin_type, eaten_at, applied_dose_units, meal_items(id)',
+    )
+    .in('id', savedIds)
+  const byId = (id: string | undefined) =>
+    rows.data?.find((row) => row.id === id)
+  const [mealId, rapidId, basalId] = savedIds
+  const meal = byId(mealId)
+  const rapid = byId(rapidId)
+  const basal = byId(basalId)
+  check(
+    'create_entry: A guarda comida contada, rápida y lenta en una llamada, con el mismo momento',
+    saved.error === null &&
+      savedIds.length === 3 &&
+      rows.data?.length === 3 &&
+      rows.data.every(
+        (row) =>
+          row.user_id === a.id &&
+          Date.parse(row.eaten_at) === Date.parse(full.eaten_at),
+      ) &&
+      meal?.kind === 'counted' &&
+      meal.insulin_type === 'rapid' &&
+      meal.applied_dose_units === null &&
+      meal.meal_items.length === 1 &&
+      rapid?.kind === 'insulin_only' &&
+      rapid.insulin_type === 'rapid' &&
+      rapid.applied_dose_units === 7 &&
+      basal?.kind === 'insulin_only' &&
+      basal.insulin_type === 'basal' &&
+      basal.applied_dose_units === 18,
+    saved.error?.message ?? JSON.stringify(rows.data),
+  )
+
+  const beforeRetry = await countMeals(a)
+  const [retry1, retry2] = await Promise.all([
+    a.supabase.rpc('create_entry', { payload: full }),
+    a.supabase.rpc('create_entry', { payload: full }),
+  ])
+  const retry3 = await a.supabase.rpc('create_entry', { payload: full })
+  check(
+    'create_entry: el mismo pedido otra vez (también dos a la vez) devuelve los mismos ids y no crea filas',
+    retry1.error === null &&
+      retry2.error === null &&
+      retry3.error === null &&
+      [retry1, retry2, retry3].every(
+        (retry) =>
+          JSON.stringify(idsOf(retry.data)) === JSON.stringify(savedIds),
+      ) &&
+      (await countMeals(a)) === beforeRetry,
+    retry1.error?.message ?? retry2.error?.message ?? retry3.error?.message,
+  )
+
+  const uncountedOnly = await a.supabase.rpc('create_entry', {
+    payload: entryOf([
+      {
+        meal: { kind: 'unknown_carbs', eaten_at: otherTime, notes: 'x' },
+        items: [],
+      },
+    ]),
+  })
+  check(
+    'create_entry: acepta un solo registro (algo comido sin contar)',
+    uncountedOnly.error === null && idsOf(uncountedOnly.data).length === 1,
+    uncountedOnly.error?.message,
+  )
+
+  const foodB = must(
+    await b.supabase
+      .from('foods')
+      .insert({
+        name: 'rls-check arroz de B (entry)',
+        source: 'manual',
+        state: 'raw_cooked',
+        carbs_per_100g: 78,
+        cooking_factor: 2.6,
+      })
+      .select()
+      .single(),
+    'food de B (create_entry)',
+  )
+  const counted = countedOf(foodA.id)
+  const aBefore = await countMeals(a)
+  const rejected: [string, unknown][] = [
+    [
+      'todo o nada: un total mal sumado no deja la insulina',
+      entryOf([
+        insulinOf('rapid', 7),
+        {
+          ...counted,
+          meal: {
+            ...counted.meal,
+            total_carbs_g: 90,
+            calculated_dose_units: 6,
+          },
+        },
+      ]),
+    ],
+    [
+      'todo o nada: una lenta en una comida no deja nada',
+      entryOf([
+        insulinOf('rapid', 7),
+        { ...counted, meal: { ...counted.meal, insulin_type: 'basal' } },
+      ]),
+    ],
+    [
+      'todo o nada: un alimento de B en el pedido de A no deja nada',
+      entryOf([insulinOf('basal', 18), countedOf(foodB.id)]),
+    ],
+    [
+      'rechaza dos rápidas',
+      entryOf([insulinOf('rapid', 7), insulinOf('rapid', 2)]),
+    ],
+    [
+      'rechaza dos comidas',
+      entryOf([
+        countedOf(foodA.id),
+        { meal: { kind: 'unknown_carbs', eaten_at: otherTime }, items: [] },
+      ]),
+    ],
+    [
+      'rechaza una comida contada con dosis aplicada',
+      entryOf([
+        { ...counted, meal: { ...counted.meal, applied_dose_units: 5 } },
+      ]),
+    ],
+    [
+      'rechaza algo comido sin contar con dosis aplicada',
+      entryOf([
+        {
+          meal: {
+            kind: 'unknown_carbs',
+            eaten_at: otherTime,
+            applied_dose_units: 3,
+          },
+          items: [],
+        },
+      ]),
+    ],
+    ['rechaza un pedido sin registros', entryOf([])],
+    [
+      'rechaza un pedido con 4 registros',
+      entryOf([
+        countedOf(foodA.id),
+        insulinOf('rapid', 7),
+        insulinOf('basal', 18),
+        insulinOf('rapid', 1),
+      ]),
+    ],
+    ['rechaza un registro sin meal', entryOf([{ items: [] }])],
+    [
+      'rechaza un pedido sin eaten_at',
+      { ...entryOf([insulinOf('rapid', 7)]), eaten_at: null },
+    ],
+    [
+      'rechaza un pedido sin client_key',
+      { ...entryOf([insulinOf('rapid', 7)]), client_key: null },
+    ],
+  ]
+  for (const [description, payload] of rejected) {
+    const { error } = await a.supabase.rpc('create_entry', { payload })
+    check(`create_entry: ${description}`, error !== null)
+  }
+  check(
+    'create_entry: las llamadas rechazadas no dejaron registros',
+    (await countMeals(a)) === aBefore,
+  )
+
+  const fromB = await b.supabase.rpc('create_entry', {
+    payload: {
+      ...full,
+      records: [countedOf(foodB.id), insulinOf('rapid', 7)],
+    },
+  })
+  const fromBIds = idsOf(fromB.data)
+  const seenByB = await b.supabase
+    .from('meals')
+    .select('id, user_id')
+    .in('id', [...savedIds, ...fromBIds])
+  check(
+    'create_entry: B con la misma clave que A crea sus propios registros y no ve los de A',
+    fromB.error === null &&
+      fromBIds.length === 2 &&
+      !fromBIds.some((id) => savedIds.includes(id)) &&
+      seenByB.data?.length === 2 &&
+      seenByB.data.every(
+        (row) => row.user_id === b.id && fromBIds.includes(row.id),
+      ),
+    fromB.error?.message ?? JSON.stringify(seenByB.data),
+  )
+
+  const rapidOwner = insulinOf('rapid', 4)
+  const spoofed = await b.supabase.rpc('create_entry', {
+    payload: entryOf([
+      { ...rapidOwner, meal: { ...rapidOwner.meal, user_id: a.id } },
+    ]),
+  })
+  const spoofedIds = idsOf(spoofed.data)
+  const spoofedByA = await a.supabase
+    .from('meals')
+    .select('id')
+    .in('id', spoofedIds)
+  const spoofedByB = await b.supabase
+    .from('meals')
+    .select('user_id')
+    .in('id', spoofedIds)
+  check(
+    'create_entry: ignora un user_id en el pedido (los registros son de quien guarda)',
+    spoofed.error === null &&
+      spoofedIds.length === 1 &&
+      spoofedByA.data?.length === 0 &&
+      spoofedByB.data?.length === 1 &&
+      spoofedByB.data[0]?.user_id === b.id,
+    spoofed.error?.message,
+  )
+
+  const anonymous = await anon.rpc('create_entry', {
+    payload: entryOf([insulinOf('rapid', 7)]),
+  })
+  check('create_entry: sin sesión no se puede llamar', anonymous.error !== null)
+
+  // create_meal keeps working as before, next to create_entry.
+  const single = await a.supabase.rpc('create_meal', {
+    payload: { ...counted, meal: { ...counted.meal, applied_dose_units: 5 } },
+  })
+  check(
+    'create_entry: create_meal sigue guardando una comida con dosis aplicada',
+    single.error === null && typeof single.data === 'string',
+    single.error?.message,
+  )
+}
+
 // --- Cleanup: files are not deleted with the users -------------------------------
 
 await a.supabase.storage.from(BUCKET).remove([photoA])

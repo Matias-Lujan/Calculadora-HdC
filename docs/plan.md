@@ -4,7 +4,7 @@ Este documento lleva las **mejoras** de la app, después del MVP descrito en [sp
 
 Lo ya hecho (los criterios y las etapas del MVP, y las subsecciones de las mejoras terminadas) está en [historia.md](historia.md), que se lee solo cuando hace falta ese detalle. Este archivo se lee en cada sesión: tiene que quedar corto.
 
-**Estado: MVP terminado y publicado sobre `prod`; se trabaja por mejoras (tabla de abajo). M11 (repensar la app) en curso en `mejora-repensar-app`: las cinco tandas hechas y verificadas con capturas (la 1, en `prod`), más el gráfico como primera pantalla con el período "Día"; faltan probar en el iPhone las tandas 2 a 5 y eso último. M17 (cargar fácil) terminada (PR #62). M18 (insulina rápida y lenta) en curso en `mejora-tipo-insulina`. M10 en `prod`; falta confirmar 24 h sin huecos. M9 es imprescindible antes de abrir el registro.** Última actualización: 2026-12-01.
+**Estado: MVP terminado y publicado sobre `prod`; se trabaja por mejoras (tabla de abajo). M11 (repensar la app) en curso en `mejora-repensar-app`: las cinco tandas hechas y verificadas con capturas (la 1, en `prod`), más el gráfico como primera pantalla con el período "Día"; faltan probar en el iPhone las tandas 2 a 5 y eso último. M17 (cargar fácil) terminada (PR #62). M18 (insulina rápida y lenta) en curso en `mejora-tipo-insulina`: el punto 5, un solo botón "Anotar", está implementado, revisado y con la migración `create_entry` en `dev` y en `prod` (PR #68); falta probarlo en el iPhone. M10 en `prod`; falta confirmar 24 h sin huecos. M9 es imprescindible antes de abrir el registro.** Última actualización: 2026-12-04.
 
 ---
 
@@ -38,7 +38,8 @@ Desde el cierre de la etapa 7 la app está publicada sobre `prod`. Lo que sigue 
 | M15 | Ordenar el código sin cambiar lo que hace la app: sacar los caminos sin uso de "volver a Hoy" y partir `GlucoseChart.tsx` y `MealForm.tsx` (más de 1100 líneas cada uno) | Pedido del usuario de achicar el código (2026-11-29) | ✅ PR #60 |
 | M16 | App más minimalista: la glucosa de Comida solo se lee (no abre el gráfico) y Hoy sin el ⓘ (#144) | Pedido del usuario con capturas del iPhone (2026-11-29) | ✅ PR #61 |
 | M17 | Cargar todo fácil y rápido, desde el lugar del usuario: una comida, las unidades que se aplicó, solo la insulina sin comer, y una comida sin saber sus HC (comida comprada, sin pesar ni etiqueta) | Pedido del usuario (2026-11-29). Acordado: (1) un registro de solo insulina, con unidades y hora, sin alimentos; (2) "Comí" sin saber los HC: alcanza con anotar que comió y, si quiere, cuánto se aplicó; qué comió es opcional (sin foto, #145); la app no calcula dosis ni estima HC. Empieza con una revisión del `ux-designer` con bocetos | ✅ PR #62 |
-| M18 | Insulina rápida y lenta: al anotar solo insulina se elige cuál es, y Hoy con dos botones, "Comida" e "Insulina" | Pedido del usuario al cerrar M17 (2026-12-01) | En curso (`mejora-tipo-insulina`) |
+| M18 | Insulina rápida y lenta: cada insulina se anota como rápida o lenta, y Hoy con un solo botón, "Anotar", para la comida y la insulina | Pedido del usuario al cerrar M17 (2026-12-01) | En curso (`mejora-tipo-insulina`) |
+| M19 | Configuración: entre otras cosas, el nombre de cada insulina (por defecto "Insulina rápida" e "Insulina lenta"; por ejemplo, el de su marca), para que la app los use en todas las pantallas | Pedido del usuario al probar M18 (2026-12-04): se trabaja toda la configuración junta, en una sesión nueva | Pendiente |
 
 ### M11 — Repensar la app
 
@@ -91,12 +92,22 @@ Incluye:
 3. **Revisión del diseñador** (pedida por el usuario, 2026-12-03; `docs/ux/revision-4.md`, "Revisión de M18"): la hoja con los dos renglones queda (#154), y el usuario eligió UX-107 a UX-110: "Guardar insulina rápida/lenta" con la marca del gráfico en cada renglón, la última lenta a la vista al elegir "Lenta", el tipo arriba del número en el detalle y dos retoques (#155 y #156).
    - Estado: hecho, revisado por el reviewer sin hallazgos y verificado con capturas (`out/m18-ux/`). UX-111 (un grupo de marcas que incluye una lenta, dibujado lleno) queda afuera: el usuario no la eligió (2026-12-03).
 
-No incluye: nombres o marcas configurables, ni registrar la lenta como parte de una comida.
+4. **Una marca sola del gráfico abre el globo** (pedido del usuario al probar en el iPhone, 2026-12-04; #160): como las agrupadas, con una fila que dice qué fue y abre el detalle. Estado: hecho.
+5. **Un solo botón para anotar** (pedido del usuario, 2026-12-04): una comida sin conteo y una insulina anotadas por separado a la misma hora quedan como dos registros. El usuario propone un solo botón en Hoy que se divide en comida e insulina; lo revisa el `ux-designer` (`docs/ux/revision-4.md`, "Revisión de cómo se anota" y sus vueltas) y el usuario elige **UX-125 con UX-123**, con la casilla "No sé cuántos hidratos tiene" y el botón que dice siempre "Guardar" (#161 a #165):
+   - Hoy con un solo botón, "Anotar", que abre una hoja con "Qué comiste" e "Insulina que te pusiste" (rápida y lenta, vacías). Cada parte se guarda como su propio registro, en una sola operación (función nueva `create_entry`, migración `20261204225216_create_entry.sql`), todo o nada. La comida ya no guarda dosis aplicada.
+   - Historial y detalle según UX-123: la comida sin "—", "la cuenta daba…", "Anotada con esta comida" en el detalle, "Corregir" también en la insulina y en la comida sin conteo, "Repetir" sin la insulina.
+   - Estado: implementado (partes 1 a 7 del plan), con tests y `rls-check`; migración aplicada en `dev` (2026-12-04) con `database.types.ts` regenerado; spec y decisiones al día. Revisado por el reviewer (un hallazgo importante y dos menores, arreglados) y verificado con capturas (`out/m18-anotar/`, con dos retoques). Migración en `prod` (2026-12-04). Falta probarlo en el iPhone.
+
+No incluye: nombres o marcas configurables (van en M19), ni juntar una comida y su insulina en un solo registro: van separados, vinculados por la hora exacta.
 
 Terminada cuando:
 - [x] Se puede anotar insulina rápida y lenta, y cada una se ve con su nombre en el gráfico, el historial y el detalle.
 - [x] La lenta no dispara la alerta de dosis.
-- [x] Hoy tiene los dos botones.
+- [x] Hoy tiene los dos botones. (Reemplazado por el punto 5: un solo botón, "Anotar".)
+- [ ] Desde "Anotar" se anota todo en una hoja (comida contada o sin conteo, rápida y lenta), y se guarda todo o nada.
+- [ ] Historial y detalle según UX-123 ("Anotada con esta comida", "Corregir" en la insulina, la comida sin "—").
+- [x] Migración `create_entry` en `dev` y en `prod` (2026-12-04) antes de mergear, con `rls-check` en `dev` (no crea tablas ni cambia RLS).
+- [ ] Probado en el iPhone con los "A probar" de UX-125 (sin el punto 2, que quedó sin efecto).
 - [x] Migración en `dev` y en `prod` antes de mergear, con `rls-check` y tests al día.
 - [ ] Verificado con capturas (2026-12-03); falta probarlo en el iPhone.
 - [x] Spec y `docs/decisiones.md` al día.

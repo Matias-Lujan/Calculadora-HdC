@@ -41,7 +41,7 @@ export function MealDayGroup({ day, open, onToggle, now }: Props) {
         <span className="flex flex-col">
           <span className="font-semibold">{formatDayTitle(day.day, now)}</span>
           {summary !== null && (
-            // Each part never breaks ("2 solo insulina"): if it does not
+            // Each part never breaks ("120,0 g de HC"): if it does not
             // fit, it goes whole to the next line, with its "·" (UX-110).
             <span className="text-sm text-ink-soft tabular-nums">
               {summary.split(DAY_SUMMARY_SEPARATOR).map((part, index) => (
