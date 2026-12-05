@@ -100,6 +100,8 @@ B con un color propio de verdad: un **azul tinta profundo**, el de una lapicera 
 
 Mantiene todo lo que hacía buena a B (la estructura no se toca y la glucosa sigue siendo lo único de color fuerte arriba) y le suma un color propio, claro y sin violeta. A deja el violeta y C se va a lo cálido; B se quedaba sin color. Donde las propuestas de §3 dicen "tinta" para botones, links, lo elegido, las marcas y el ícono, con D vale el azul tinta (el token `accent`); el texto sigue en `ink`.
 
+**Lo que eligió el usuario (2026-12-05)**: el concepto **D, Azul tinta**, y el ícono del **plato medido** (UX-135, opción 1). A, B y C quedan como antecedente.
+
 ### 2.3 Personalidad: precisa, serena, cercana
 
 - **Precisa**: los números mandan, con trazo limpio y su unidad escrita; nada redondeado de más.

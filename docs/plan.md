@@ -41,6 +41,26 @@ Desde el cierre de la etapa 7 la app está publicada sobre `prod`. Lo que sigue 
 | M18 | Insulina rápida y lenta: cada insulina se anota como rápida o lenta, y Hoy con un solo botón, "Anotar", para la comida y la insulina | Pedido del usuario al cerrar M17 (2026-12-01) | En curso (`mejora-tipo-insulina`) |
 | M19 | Configuración: entre otras cosas, el nombre de cada insulina (por defecto "Insulina rápida" e "Insulina lenta"; por ejemplo, el de su marca), para que la app los use en todas las pantallas | Pedido del usuario al probar M18 (2026-12-04): se trabaja toda la configuración junta, en una sesión nueva | Pendiente |
 | M20 | Glucosa al instante: al volver a la app, el número nuevo llega rápido, la lectura vieja no se ve como actual y el gráfico queda completo sin hueco | Pedido del usuario con capturas del iPhone (2026-12-04) | En curso (`mejora-glucosa-instante`) |
+| M21 | Identidad: que la app se vea robusta y confiable, no caricaturesca ni vieja, y un poco amigable | Pedido del usuario (2026-12-05); revisión 5 de UX | En curso (`mejora-identidad`) |
+
+### M21 — Identidad
+
+Rama: `mejora-identidad`. Alcance acordado con el usuario el 2026-12-05.
+
+**Objetivo**: que la app se vea robusta y confiable, no caricaturesca ni vieja, y un poco amigable. Cambia cómo se ve, no la estructura ni los textos.
+
+Hecho: la revisión 5 de UX ([docs/ux/revision-5.md](ux/revision-5.md)), con bocetos. El usuario eligió el concepto D (azul tinta) y el ícono del plato medido (#170).
+
+Incluye, en tandas (cada una en una sesión nueva, con el ciclo de textos y pantallas; al final de cada una, el `ux-designer` verifica con capturas):
+1. **La piel**: UX-126 (letra), UX-127 (bordes) y UX-128 (azul tinta, claro y oscuro).
+2. **Hoy y la barra**: UX-129, UX-130 y UX-131.
+3. **La hoja Anotar y el gráfico**: UX-132, UX-133 y UX-134.
+4. **Ícono y detalles**: UX-135 (el plato medido), UX-136 y UX-137.
+
+Terminada cuando:
+- [ ] Las cuatro tandas hechas y verificadas con capturas.
+- [ ] Probada en el iPhone (sección 5 de la revisión).
+- [ ] `docs/ux/revision-1.md` §2 y `docs/decisiones.md` al día.
 
 ### M11 — Repensar la app
 
