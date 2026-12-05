@@ -1011,9 +1011,9 @@ describe('savedDoseNoteLines', () => {
 describe('the line under "Rápida" (M18)', () => {
   it.each([
     // The space before the word does not break (U+00A0).
-    [104, 6.933333, '104,0 g de HC · la cuenta da ', '6,93', ' unidades'],
-    [15, 1, '15,0 g de HC · la cuenta da ', '1,00', ' unidades'],
-    [0, 0, '0,0 g de HC · la cuenta da ', '0,00', ' unidades'],
+    [104, 6.933333, '104,0 g de HC · la cuenta da ', '6,93', ' unidades'],
+    [15, 1, '15,0 g de HC · la cuenta da ', '1,00', ' unidades'],
+    [0, 0, '0,0 g de HC · la cuenta da ', '0,00', ' unidades'],
   ])('countedDoseLine(%s, %s)', (total, dose, before, strong, after) => {
     expect(countedDoseLine(total, dose)).toEqual({ before, strong, after })
   })

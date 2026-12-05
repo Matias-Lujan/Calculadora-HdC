@@ -64,7 +64,8 @@ export function countedDoseLine(
 ): EmphasizedMessage {
   const dose = formatDose(doseUnits)
   return {
-    before: `${itemCarbsText(totalCarbsG)} · la cuenta da `,
+    // "la cuenta da 6,93 unidades" never breaks (non-breaking spaces).
+    before: `${itemCarbsText(totalCarbsG)} · la cuenta da `,
     strong: dose,
     // The space before the word does not break, as in withUnitsWord.
     after: ` ${unitsWord(dose)}`,

@@ -1376,3 +1376,14 @@ El usuario siente que un botón que cambia de texto según el camino ("Guardar c
 #### Lo que decidió el usuario (2026-12-04)
 
 Se hace **UX-125 con UX-123**, con los dos cambios de arriba: la casilla "No sé cuántos hidratos tiene" (lectura 2) y el botón que dice siempre "Guardar". El número de insulina arranca vacío. La comida ya no guarda la insulina: cada insulina es su propio registro.
+
+#### Verificación de UX-125 y UX-123 (2026-12-04)
+
+Capturas en `scripts/ux-screens/out/m18-anotar/`. **Cumplidas**: el botón "Anotar" en Hoy (`43-glucosa.png`); la hoja con "Qué comiste" y "Insulina que te pusiste", los dos renglones vacíos con su marca y "Última: ayer, 22:00 · 18 unidades" (`11-anotar.png`); la casilla que cambia el buscador por "Qué comiste (opcional)" en el mismo lugar (`13-hidratos-desconocidos.png`); "la cuenta da" debajo de la rápida, sin escribirse en el campo (`09-inicio-rapida.png`); "Guardar" con texto fijo; la corrección con solo la comida (`42-inicio-corrigiendo.png`); y el detalle de la insulina con "Corregir" (`28-insulina-detalle.png`). Coincide con los bocetos v5 y v6.
+
+**Para corregir:**
+
+1. **La ✕ de la hoja tapa lo que pasa por debajo al desplazar** (Seguridad). Queda flotando arriba a la derecha y, con la hoja bajada, se pone encima del contenido: en `08-inicio-advertencias.png` tapa la palabra "unidades" del campo "Rápida"; en `09-inicio-rapida.png` queda pegada a la ✕ que borra la banana, y son dos ✕ casi iguales una arriba de la otra. Propuesta: una franja fija arriba de la hoja (la manija y la ✕, sobre el fondo de la hoja) y el contenido desplazándose **debajo** de esa franja, nunca debajo de la ✕. *Para implementar*: en `MealSheet.tsx`, sacar la ✕ del `absolute` y ponerla en un encabezado `shrink-0` de 44 px de alto (con la manija), fuera de `#meal-sheet-scroll`; el título sigue dentro del contenido que se desplaza, sin el `pr-12` si ya no hace falta.
+2. **"la cuenta da 16,55 unidades" se parte en dos renglones** (Pulido, cerca de la dosis): con números largos, "la cuenta da" queda en un renglón y "16,55 unidades" en el siguiente (`08-inicio-advertencias.png`). Que esa frase no se parta: si no entra, baja entera al segundo renglón, debajo de "248,3 g de HC". *Para implementar*: en `InsulinRows.tsx`, envolver "la cuenta da **N** unidades" en un `span` con `whitespace-nowrap`.
+
+**A probar en el iPhone**: con la app instalada, que "Guardar" se vea entero al abrir la hoja (en la captura, con el alto de Safari con sus barras, asoma solo su borde); con tres alimentos y el teclado abierto, que el renglón "Rápida" suba por encima del teclado al tocarlo; y la prueba con alguien de 10 y alguien de más de 50 (punto 3 de UX-125).
