@@ -57,6 +57,16 @@ function quantitySuffix(item: MealItemDraft): string {
 }
 
 /**
+ * The letter of the quantity: a long number gets a smaller one, so it fits
+ * next to "g cocidos" in the narrow field ("1.250,5" lost its last digit).
+ */
+function quantityLetter(text: string): string {
+  if (text.length <= 6) return 'text-xl'
+  if (text.length === 7) return 'text-lg'
+  return 'text-base'
+}
+
+/**
  * An item of the meal (spec §6.6, M17): a row with the name and, under it,
  * the carbs it gives, which open its calculation in a bubble (UX-60); on
  * the right, the quantity in a narrow field with its unit inside, and a ✕
@@ -139,7 +149,7 @@ export function MealItemCard({
             invalid={showError}
             describedBy={describedBy === '' ? undefined : describedBy}
             suffix={quantitySuffix(item)}
-            className="font-display text-xl font-semibold"
+            className={`font-display font-semibold ${quantityLetter(item.quantityText)}`}
           />
           {canUseUnits(food) && food.unit_weight_g !== null && (
             <p className="text-sm text-ink-soft">

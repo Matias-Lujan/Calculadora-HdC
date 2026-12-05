@@ -44,7 +44,7 @@ export function LoginPage() {
           alt=""
           width={64}
           height={64}
-          className="size-16 rounded-card shadow-level-1"
+          className="size-16 rounded-card"
         />
         <div className="flex flex-col gap-1">
           <h1 className={pageTitle}>Calculadora de HdC</h1>

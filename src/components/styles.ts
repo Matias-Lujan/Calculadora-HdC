@@ -25,9 +25,9 @@ export const button = {
   /** To add something. */
   soft: `flex min-h-12 items-center justify-center gap-2 rounded-control bg-accent-soft px-4 text-base font-medium text-accent disabled:opacity-60 ${press}`,
   /** Only underlined text, with a 44 px tap area. */
-  text: `inline-flex min-h-11 items-center gap-2 font-medium text-accent underline underline-offset-2 disabled:opacity-60 ${press}`,
+  text: `inline-flex min-h-11 items-center gap-2 font-medium text-accent underline decoration-line-strong decoration-1 underline-offset-4 disabled:opacity-60 ${press}`,
   /** Delete or archive, before the confirmation. */
-  dangerText: `inline-flex min-h-11 items-center gap-2 font-medium text-danger underline underline-offset-2 disabled:opacity-60 ${press}`,
+  dangerText: `inline-flex min-h-11 items-center gap-2 font-medium text-danger underline decoration-danger/50 decoration-1 underline-offset-4 disabled:opacity-60 ${press}`,
   /** Delete or archive, inside the confirmation. */
   danger: `flex min-h-12 items-center justify-center gap-2 rounded-control bg-danger px-4 text-base font-semibold text-on-danger disabled:opacity-60 ${press}`,
 } as const

@@ -560,3 +560,37 @@ Ninguno obligatorio. Dos detalles opcionales:
 1. Anotar una comida con tres alimentos de nombre largo: que se vean los gramos y los HC sin tener que bajar demasiado. Si cuesta, el arreglo opcional 1.
 2. "Agregar alimento" al sol: que el borde de trazos se vea como un botón y no como un hueco vacío.
 3. El gráfico con la curva más fina, al sol y con brillo bajo de noche: que se siga leyendo de un vistazo. Si se pierde, volver a un trazo intermedio (2,5) antes que al grueso.
+
+## Verificación de la tanda 4 (2026-12-05)
+
+Capturas de antes: `scripts/ux-screens/out/m21-t3-claro/` y `m21-t3-oscuro/`. De después: `scripts/ux-screens/out/m21-t4-claro/` y `m21-t4-oscuro/`. Fallaron `04-inicio-falta-rinde` y `36-inicio-alerta-dosis` (como en las tandas anteriores) y `57-glucosa-comidas-juntas` (arma comidas a una hora que todavía no había pasado al sacar la captura); ninguna es de esta tanda.
+
+### Cómo quedó cada propuesta
+
+| Propuesta | Resultado | Dónde se ve |
+|---|---|---|
+| UX-135 · Ícono nuevo y la entrada | **Cumplida, con un punto a probar** (iPhone, punto 1). El plato medido, crema sobre azul tinta, exacto como se pidió; los tres tamaños regenerados. En la entrada ya no tiene sombra y combina con "Entrar": el violeta desapareció de toda la app. En oscuro, el ícono azul sobre el fondo casi negro se recorta menos, pero el aro crema lo hace visible igual. | `01-login.png` en los dos modos, `public/apple-touch-icon.png` |
+| UX-136 · Botones de texto más finos | **Cumplida.** "Archivar alimento" y "Borrar comida" tienen el subrayado fino y separado, en un rojo más suave que la letra; ya no parecen un link de página vieja, y se siguen reconociendo como algo que se toca. En oscuro, el rosado suave del subrayado acompaña sin brillar. | `17-alimento-tabla.png`, `27-comida-detalle-full.png`, en los dos modos |
+| UX-137 · Detalles | **Cumplida.** 1) El visor de la comida en oscuro tiene borde gris, no lila (ya venía del arreglo de la tanda 1). 2) La cruz de la hoja Anotar quedó sin círculo. 3) Los íconos de la barra, de los botones y de las filas, con un trazo un poco más fino: se ven más del iPhone, sin perder lectura. 4) Los avisos no cambiaron. | `05-inicio-items.png`, `27-comida-detalle.png` (oscuro), `17`, `25` y `43` |
+| Cantidad larga | **Cumplida.** "1.250,5" entra entera al lado de "g cocidos", con la letra un poco más chica; antes perdía el último 5. Las cantidades comunes (hasta seis caracteres, como "250" o "1.250") siguen en la letra de siempre. La letra nunca baja del tamaño en el que el iPhone se pone a hacer zoom al tocar el campo. | `40-inicio-cantidad-larga.png`, antes y después |
+
+Lo que quedó bien, mirado como lo vería la persona: la app ya es toda de la misma familia, del ícono de la pantalla de inicio al último botón. La cantidad que da los HC se lee completa, que era lo único de esta tanda que tocaba la cuenta.
+
+### Arreglos (solo de esta tanda)
+
+Ninguno obligatorio. Un detalle opcional:
+
+1. **Dos cruces casi una debajo de la otra.** Sin el círculo, la cruz de cerrar la hoja y la de quitar el primer alimento quedan casi en la misma columna, pero corridas: la de la hoja un poco más a la derecha y más grande (`05-inicio-items.png`). Se ve como un desalineado, y las dos dicen "x" para cosas distintas (cerrar todo o quitar uno). Recomiendo alinearlas al mismo borde derecho: la diferencia de tamaño ya separa una de otra. *Para implementar*: en `MealSheet.tsx`, la cruz de `right-2` a la posición que deje su centro sobre el de la cruz del ítem (medir en el teléfono; si no coincide, que quede claramente separada, no "casi").
+
+### Contrastes de lo nuevo (fórmula de WCAG 2.2)
+
+- Ícono: crema `#FFF8EC` sobre `#1D3D6E`, 10,4:1.
+- Subrayado de `button.text` (`line-strong` `#82868e` sobre `paper`), 3,3:1; el de `dangerText` (rojo al 50 %), cerca de 2,3:1. Los dos son decorativos: el texto del botón conserva su contraste (azul 10,8:1, rojo 5,5:1) y el subrayado es un refuerzo para quien no distingue colores, no la única señal.
+- Cantidad larga: la letra más chica es la de cuerpo (16), en seminegrita, con el mismo color; no cambia el contraste.
+- Toques: la cruz de la hoja sigue con su área de 44; los botones de texto, 44 de alto.
+
+### A probar en el iPhone (tanda 4)
+
+1. **El ícono en la pantalla de inicio**, entre otras apps y con el fondo de pantalla. En las capturas chicas, la porción que arranca en las 12 y el aro separado se leen un poco como un reloj o un temporizador. Si en el teléfono se ve así, recomiendo agrandar la porción hasta casi tocar el aro (radio 124 en lugar de 106), para que se lea como un plato con una porción y no como agujas.
+2. **Tipear una cantidad larga** ("1250,5" y después "12500"): que la letra que se achica al pasar de seis caracteres no moleste al escribir, y que con ocho caracteres todo entre junto a "g cocidos".
+3. **Los íconos más finos al sol**: la barra de abajo y el ícono de la jeringa. Si se pierden, volver al trazo de antes solo en la barra.
