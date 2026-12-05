@@ -1,4 +1,3 @@
-import { Syringe, Utensils } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useLocation, useNavigate } from 'react-router'
@@ -99,10 +98,9 @@ export const MEAL_TITLE = 'Anotar'
 // How long "Quitaste {nombre}." and its "Deshacer" stay (spec §6.6).
 const UNDO_MS = 5000
 
-// The title of each group of the sheet: 17 semibold, with its mark.
-const groupTitle =
-  'flex items-center gap-2.5 text-[17px] font-semibold text-ink'
-const groupMark = 'flex size-7 shrink-0 items-center justify-center text-accent'
+// The title of each group of the sheet: small, in capitals and gray, like
+// the Settings of the iPhone (UX-132).
+const groupTitle = 'text-xs font-semibold tracking-wide text-ink-soft uppercase'
 
 /** The moment of a tap: read only in the handlers of "Guardar". */
 function tapMoment(): Date {
@@ -657,9 +655,6 @@ export function MealForm({
             className="flex flex-col gap-3"
           >
             <h2 id="entry-meal-title" className={groupTitle}>
-              <span aria-hidden="true" className={groupMark}>
-                <Utensils className="size-5.5" strokeWidth={2} />
-              </span>
               Qué comiste
             </h2>
             {uncounted === null && (
@@ -706,9 +701,6 @@ export function MealForm({
             className="flex flex-col gap-3"
           >
             <h2 id="entry-insulin-title" className={groupTitle}>
-              <span aria-hidden="true" className={groupMark}>
-                <Syringe className="size-5.5" strokeWidth={2} />
-              </span>
               Insulina que te pusiste
             </h2>
             <InsulinRows

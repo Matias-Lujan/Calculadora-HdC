@@ -1,5 +1,5 @@
 import { Fragment, type RefObject } from 'react'
-import { button, enter } from '../../../../components/styles.ts'
+import { button, card, enter } from '../../../../components/styles.ts'
 import type {
   MealItemInput,
   MealResult,
@@ -76,8 +76,11 @@ export function MealItemList({
     )
 
   return (
-    // Rows one under the other, each with its line below (M17).
-    <ul className="flex flex-col">
+    // Rows one under the other in a grouped list, like the insulin, each
+    // with its line below except the last (M17, UX-132).
+    <ul
+      className={`${card} flex flex-col p-0 px-4 [&>li:last-child]:border-b-0`}
+    >
       {items.map((item, index) => (
         <Fragment key={item.key}>
           {removed !== null && undoIndex === index && undoNotice}

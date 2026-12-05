@@ -145,9 +145,9 @@ export function InsulinRows({
                     describedBy={describedBy === '' ? undefined : describedBy}
                     suffix="unidades"
                     boxClassName="w-37"
-                    // `!`: the shared field sets its background and its
-                    // letter, which otherwise win (UX-103).
-                    className="h-12 bg-paper! font-display text-2xl! font-semibold focus:bg-surface!"
+                    // `!`: the shared field sets its letter, which otherwise
+                    // wins (UX-103). White like any field (UX-133).
+                    className="h-12 font-display text-2xl! font-semibold"
                   />
                 </div>
               </div>

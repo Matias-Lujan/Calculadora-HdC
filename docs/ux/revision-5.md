@@ -517,3 +517,46 @@ Ninguno obligatorio. El único detalle es el de la barra (UX-130), que depende d
 1. "Anotar" con una mano y la comida a medio cargar: que el punto del lápiz se vea de un vistazo.
 2. La barra, al sol y de noche: que en dos segundos se sepa en qué pestaña se está. Si cuesta, recomiendo el ícono de la elegida relleno (como las barras del iPhone, que pasan del contorno al relleno), en lugar de volver a la pastilla. *Para implementar*: en `AppLayout.tsx`, al ícono elegido `fill-current` con `fill-opacity` bajo (por ejemplo, `[&_path]:fill-accent/20`), o los íconos con relleno si se suma un set que los tenga.
 3. Con una baja de noche (modo oscuro): que el período elegido en blanco no encandile al lado del rojo.
+
+## Verificación de la tanda 3 (2026-12-05)
+
+Capturas de antes: `scripts/ux-screens/out/m21-t2-claro/` y `m21-t2-oscuro/`. De después: `scripts/ux-screens/out/m21-t3-claro/` y `m21-t3-oscuro/` (todos los estados en los dos modos; fallaron otra vez `04-inicio-falta-rinde` y `36-inicio-alerta-dosis`, que no son de esta tanda). Las lecturas de demo cambian con la hora de la captura, así que en el gráfico se comparan la forma de la curva y de las marcas, no los datos.
+
+### Cómo quedó cada propuesta
+
+| Propuesta | Resultado | Dónde se ve |
+|---|---|---|
+| UX-132 · Secciones chicas y alimentos agrupados | **Cumplida.** "QUÉ COMISTE" e "INSULINA QUE TE PUSISTE" quedaron chicos, en mayúsculas y gris, sin ícono: ahora el título de la hoja ("Anotar") es lo único grande y los alimentos se leen primero. Los alimentos van en una tarjeta blanca igual a la de la insulina, con una línea entre uno y otro y sin línea debajo del último: las dos secciones tienen la misma forma. "Agregar alimento" con borde de trazos se lee como un lugar para sumar, distinto de un campo para escribir. Con la hoja vacía, "Buscar alimento" sigue como campo (borde lleno), que es lo correcto. | `05-inicio-items.png`, `07-inicio-error-cantidad.png`, `11-anotar.png`, `13-hidratos-desconocidos.png`, `38-inicio-deshacer.png`, en los dos modos |
+| UX-133 · Los campos de la insulina | **Cumplida.** Rápida y Lenta tienen el fondo blanco como cualquier campo y ya no se ven huecos dentro de la tarjeta; el borde alcanza para ver dónde se escribe (también vacíos). El error de la rápida (`09`) sigue con su borde rojo y su mensaje debajo, sin cambios. | `11-anotar.png`, `09-inicio-rapida.png`, en los dos modos |
+| UX-134 · Curva fina y marcas sin burbujas | **Cumplida.** La curva es más fina y el gráfico se ve más liviano, sin perder lectura (en oscuro también). Las marcas son cuadraditos blancos con borde y número azules; las de la lenta siguen llenas, así que se distinguen de un vistazo. Las líneas punteadas quedaron más claras y dejan de competir con la curva. El punto de la última lectura, con el borde un poco más fino, sigue siendo lo que más se ve del gráfico. El cuadradito de "Rápida" en la hoja cambió con el mismo estilo, y queda bien al lado del de "Lenta", lleno. | `43-glucosa.png`, `48-glucosa-dia.png`, `50-glucosa-toque.png`, `57-glucosa-comidas-juntas.png`, en los dos modos |
+
+Lo que quedó bien, mirado como lo vería la persona: la hoja Anotar ahora se parece a Configuración del iPhone (rótulos chicos arriba y la información agrupada en tarjetas blancas), y eso le da orden sin agregar nada: dos bloques iguales, comida e insulina, y entre ellos el lugar para sumar otro alimento. En el gráfico, lo que manda es la curva y el número; las marcas acompañan.
+
+### Arreglos (solo de esta tanda)
+
+Ninguno obligatorio. Dos detalles opcionales:
+
+1. **Los nombres largos ocupan un renglón más.** Dentro de la tarjeta, la columna del nombre quedó más angosta y "Arroz largo fino" ahora se parte en dos renglones (`05`, `07`, `40`): cada alimento es un poco más alto y entra uno menos en la pantalla. No se pierde nada, pero con tres o cuatro alimentos se nota. Recomiendo dejarlo y mirarlo en el iPhone (punto 1 de abajo); si molesta, achicar el campo de la cantidad en lugar del nombre. *Para implementar*: en `MealItemCard.tsx` (línea 132), el ancho de la columna de la cantidad un poco menor (de `w-39` a `w-36`), cuidando que "g cocidos" y un número de 5 cifras sigan entrando.
+2. **El aviso "Quitaste Banana." es una caja dentro de la tarjeta** (`38`): fondo gris con borde de trazos adentro de la tarjeta blanca, una caja dentro de otra. Se entiende, pero se vería más limpio como un renglón más de la lista. *Para implementar*: en `MealItemList.tsx`, el `li` del aviso sin `my-2`, `rounded-card`, `border` ni `border-dashed`; con `border-b border-line`, `min-h-11` y el mismo relleno que una fila (`py-1`), y el texto en `text-ink-soft`.
+
+### No es de esta tanda, pero se nota más ahora
+
+- **La cantidad larga se corta en el campo** (`40-inicio-cantidad-larga.png`, también antes): "1.250,5" pierde la última cifra contra "g cocidos". Es la cantidad que da los HC, así que conviene arreglarlo en la tanda 4 o aparte: que el sufijo se achique o pase debajo cuando el número no entra, o que el campo crezca. Pasaba igual antes de esta tanda.
+- **Varias comidas juntas en el gráfico** forman una franja gris de líneas punteadas encimadas (`48`, `57`). Con las líneas más claras se nota menos, pero sigue. Si se agrupan en una marca (como "13"), alcanzaría con dibujar una sola línea por grupo.
+- Con "No sé cuántos hidratos tiene" (`13`), el campo "Qué comiste (opcional)" queda justo debajo del rótulo "QUÉ COMISTE": se repite. Podría decir "Descripción (opcional)" o "Ej.: empanadas".
+
+### Contrastes de lo nuevo (fórmula de WCAG 2.2)
+
+- Rótulos de sección, `ink-soft` `#535862` sobre `paper` `#f5f4f1`: 6,5:1 (texto chico, pide 4,5:1). Oscuro: `#aab1bb` sobre `#101317`, 8,6:1.
+- Borde de trazos de "Agregar alimento", `line-strong` `#82868e` sobre `paper`: 3,3:1 (pide 3:1 para el borde de un control). Oscuro: `#858c96` sobre `#101317`, 5,5:1. Los trazos dejan huecos, pero el ícono "+" y el texto ya dicen qué es.
+- Campos de la insulina, borde `line-strong` sobre blanco: 3,7:1; oscuro, sobre `#1a1e24`, 4,9:1.
+- Tarjeta de los alimentos: borde `line` sobre `paper`, 1,2:1; se distingue por el fondo blanco, igual que la de la insulina (decorativo, no necesita 3:1).
+- Marcas del gráfico: `accent` `#1d3d6e` sobre blanco, 10,8:1 (número y borde); oscuro, `#9dbbeb` sobre `#1a1e24`, 8,6:1. La curva, igual.
+- Líneas punteadas al 60 %: 2,0:1 en claro y 2,6:1 en oscuro. Son guías decorativas (lo que dice la marca está en el cuadradito y en el toque), así que no necesitan 3:1.
+- Toques: no cambió ningún tamaño (marcas de 28 con su área de toque, campos de 48 de alto, "Agregar alimento" igual).
+
+### A probar en el iPhone (tanda 3)
+
+1. Anotar una comida con tres alimentos de nombre largo: que se vean los gramos y los HC sin tener que bajar demasiado. Si cuesta, el arreglo opcional 1.
+2. "Agregar alimento" al sol: que el borde de trazos se vea como un botón y no como un hueco vacío.
+3. El gráfico con la curva más fina, al sol y con brillo bajo de noche: que se siga leyendo de un vistazo. Si se pierde, volver a un trazo intermedio (2,5) antes que al grueso.

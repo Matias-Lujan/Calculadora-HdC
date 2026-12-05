@@ -64,7 +64,7 @@ export const chip = `inline-flex min-h-11 min-w-11 items-center justify-center r
  * next to "Rápida" in the sheet of only insulin (UX-107).
  */
 export const markCircle =
-  'flex size-7 shrink-0 items-center justify-center rounded-md border border-accent bg-accent-soft text-accent'
+  'flex size-7 shrink-0 items-center justify-center rounded-md border border-accent bg-surface text-accent'
 
 /**
  * The mark of basal insulin alone (M18, #152): the same square, filled, so
