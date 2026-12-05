@@ -10,14 +10,12 @@ Bocetos, en `docs/ux/bocetos/` (abrilos en el navegador; en un Mac o en el iPhon
 
 | Boceto | Qué muestra |
 |---|---|
-| [identidad-actual.html](bocetos/identidad-actual.html) | Cómo se ve hoy, redibujado igual que los conceptos, para comparar |
-| [identidad-a.html](bocetos/identidad-a.html) | A · Serena (la segura) |
-| [identidad-b.html](bocetos/identidad-b.html) | B · Instrumento (la audaz, **recomendada**) |
-| [identidad-c.html](bocetos/identidad-c.html) | C · Cuaderno (la que rompe) |
-| [identidad-d.html](bocetos/identidad-d.html) | D · Azul tinta (segunda vuelta, **recomendada**; autocontenido, se abre en el iPhone y tiene modo oscuro) |
-| [identidad-iconos.html](bocetos/identidad-iconos.html) | Tres íconos nuevos, en grande y en la pantalla de inicio (autocontenido) |
+| [identidad-comparar.html](bocetos/identidad-comparar.html) | **Para abrir en el iPhone.** Hoy, A, B, C y D en un solo archivo autocontenido, con botones arriba para pasar de uno a otro (arranca en D) |
+| [identidad-d.html](bocetos/identidad-d.html) | D · Azul tinta (segunda vuelta, **recomendada**; autocontenido, con modo oscuro) |
+| [identidad-iconos.html](bocetos/identidad-iconos.html) | Tres íconos, en grande y en la pantalla de inicio (autocontenido) |
+| [identidad-actual.html](bocetos/identidad-actual.html), [identidad-a.html](bocetos/identidad-a.html), [identidad-b.html](bocetos/identidad-b.html), [identidad-c.html](bocetos/identidad-c.html) | Los de la primera vuelta, uno por concepto. Usan `identidad-base.css` e `identidad-base.js`, así que solo se ven en la compu, con la carpeta entera |
 
-Cada boceto muestra Hoy, la hoja Anotar y las piezas sueltas (ícono, botones, atajos, campo, aviso y el visor de la dosis). Usan `identidad-base.css` e `identidad-base.js`. No pude abrirlos en un navegador desde acá: si algo se ve corrido, es del boceto, no de la idea.
+Cada boceto muestra Hoy, la hoja Anotar y las piezas sueltas (ícono, botones, atajos, campo, aviso y el visor de la dosis). No pude abrirlos en un navegador desde acá: si algo se ve corrido, es del boceto, no de la idea.
 
 ## 1. Resumen
 
@@ -87,7 +85,7 @@ Un cuaderno de cocina bien hecho, como un libro de recetas cuidado. Títulos con
 
 #### Primera recomendación (reemplazada): B, Instrumento
 
-La primera vuelta recomendaba B. Al verla, el usuario preguntó por qué seguía el violeta y no le quedó claro qué color cambiaba. Tenía razón: B escondía la berenjena en tres lugares (un dejo en la tinta, la curva y el punto del ícono), así que no tenía un color propio claro, y "casi todo negro" se acerca más a lo frío que a lo "un poco amigable". Ver D.
+Al repensarla en una segunda vuelta, B no me cierra por dos motivos. Primero, es incoherente con el color: dice "sin color propio" pero esconde la berenjena en tres lugares (un dejo en la tinta, la curva y el punto del ícono), y así no queda claro cuál es el color de la app. Segundo, "casi todo negro" resuelve "robusta" y "confiable", pero deja afuera "un poco amigable", que también está en el pedido. Ver D.
 
 #### D · Azul tinta (segunda vuelta, 2026-12-05, recomendada) — [boceto](bocetos/identidad-d.html)
 
@@ -366,7 +364,7 @@ Agrupadas en cuatro tandas chicas. La tanda 1 sola ya cambia la sensación de to
 
 - **Pantallas**: `public/icon.svg`, `01-login.png`.
 - **Qué se observa**: una gota crema ancha y redonda sobre berenjena; a la distancia de la pantalla de inicio se lee como un emoji.
-- **Por qué cambia**: una gota (la de hoy o la de la primera vuelta) dice insulina o glucosa, no lo central de la app, que es la comida y contar sus hidratos (lo marcó el usuario, 2026-12-05).
+- **Por qué cambia**: una gota (la de hoy o la de la primera vuelta) dice insulina o glucosa. Lo que la persona hace todos los días con la app es otra cosa: mirar el plato, pesar y contar. El ícono tiene que decir eso.
 - **Propuesta** (boceto en [identidad-iconos.html](bocetos/identidad-iconos.html), con cada ícono en grande, en el tamaño real de la pantalla de inicio y entre íconos genéricos, en fondo claro y oscuro):
   1. **El plato medido (recomendado)**: un plato visto desde arriba con una porción marcada, crema sobre azul tinta. Comida y cuenta en una sola forma; también se lee como un indicador. Geométrico: se reconoce en chico y no parece un emoji.
   2. **La balanza**: la balanza de cocina con su visor, la idea original de la app. Se entiende al instante; tiene más detalle, que se pierde en chico, y puede confundirse con una app de pesarse.
