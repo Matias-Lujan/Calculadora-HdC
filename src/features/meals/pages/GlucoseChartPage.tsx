@@ -27,11 +27,13 @@ import {
   type ChartPeriod,
 } from '../glucoseChart.ts'
 import {
+  glucoseKeys,
   useGlucoseDay,
   useLatestGlucose,
   useMealMarks,
   useRecentMeals,
   useReferenceFoods,
+  useSavedCatchUp,
 } from '../queries.ts'
 import {
   entrySavedNoticeFromState,
@@ -47,8 +49,9 @@ import { useNow } from '../useNow.ts'
  * Only a reference: it never goes into the calculation (CLAUDE.md, rule
  * 7). On top, the current value (as on Hoy); then the period (6, 12 or 24
  * hours, or the day since 00:00, always starting at 24) and the chart: the
- * saved readings, plus the live one when it is newer, and a mark for each
- * meal saved in those hours.
+ * saved readings, plus the live one when it is newer and they reach it, and
+ * a mark for each meal saved in those hours. When they do not reach it, they
+ * are read again a few times (M20).
  */
 /** The row of the value on Hoy: the focus goes there when the notice closes. */
 const TOP_ROW_ID = 'glucose-top-row'
@@ -58,6 +61,7 @@ export function GlucoseChartPage() {
   const marks = useMealMarks()
   const latest = useLatestGlucose()
   const now = useNow()
+  useSavedCatchUp(glucoseKeys.day, day.data, latest.data, now)
   const location = useLocation()
   const navigate = useNavigate()
   // What the sheet needs, loaded before it opens: its "Buscar alimento"
@@ -196,6 +200,7 @@ export function GlucoseChartPage() {
       <LatestGlucose
         reading={latest.data}
         error={latest.error}
+        updating={latest.isFetching}
         now={now}
         focusId={TOP_ROW_ID}
         period={period}

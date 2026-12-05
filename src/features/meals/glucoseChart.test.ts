@@ -30,6 +30,7 @@ import {
   nearestIndex,
   periodWindowMs,
   pickAt,
+  savedReachLatest,
   withLatest,
   type ChartPoint,
   type ChartXY,
@@ -174,6 +175,84 @@ describe('withLatest', () => {
   it('without a live reading (none, or not loaded), only the saved ones', () => {
     expect(withLatest(saved, null, NOW)).toEqual(saved)
     expect(withLatest(saved, undefined, NOW)).toEqual(saved)
+  })
+
+  it('adds it exactly 30 minutes after the last saved one', () => {
+    const at = NOW - 15 * MINUTE + CHART_GAP_MS
+    const latest = { measured_at: iso(at), mgdl: 120 }
+    expect(withLatest(saved, latest, at)).toEqual([...saved, latest])
+  })
+
+  it('does not add it while the saved ones do not reach it (M20): no gap up to it', () => {
+    const lateSaved = [
+      { measured_at: iso(NOW - 3 * 60 * MINUTE), mgdl: 100 },
+      { measured_at: iso(NOW - 2 * 60 * MINUTE - 45 * MINUTE), mgdl: 110 },
+    ]
+    const latest = { measured_at: iso(NOW - MINUTE), mgdl: 140 }
+    expect(withLatest(lateSaved, latest, NOW)).toEqual(lateSaved)
+    // One millisecond more than 30 minutes is already too far.
+    const past = NOW - 15 * MINUTE + CHART_GAP_MS + 1
+    const justPast = { measured_at: iso(past), mgdl: 120 }
+    expect(withLatest(saved, justPast, past)).toEqual(saved)
+  })
+})
+
+describe('savedReachLatest', () => {
+  const saved = [
+    { measured_at: iso(NOW - 45 * MINUTE), mgdl: 100 },
+    { measured_at: iso(NOW - 30 * MINUTE), mgdl: 110 },
+  ]
+
+  it('reaches a live reading at most 30 minutes after the newest saved one', () => {
+    expect(
+      savedReachLatest(
+        saved,
+        { measured_at: iso(NOW - MINUTE), mgdl: 120 },
+        NOW,
+      ),
+    ).toBe(true)
+    expect(
+      savedReachLatest(saved, { measured_at: iso(NOW), mgdl: 120 }, NOW),
+    ).toBe(true)
+  })
+
+  it('does not reach one more than 30 minutes after it', () => {
+    const later = NOW + 1
+    expect(
+      savedReachLatest(saved, { measured_at: iso(later), mgdl: 120 }, later),
+    ).toBe(false)
+  })
+
+  it('without saved readings it never reaches one inside the window', () => {
+    expect(
+      savedReachLatest([], { measured_at: iso(NOW - MINUTE), mgdl: 120 }, NOW),
+    ).toBe(false)
+  })
+
+  it('reaches a live reading that is older than or as old as the newest saved one', () => {
+    expect(
+      savedReachLatest(
+        saved,
+        { measured_at: iso(NOW - 30 * MINUTE), mgdl: 110 },
+        NOW,
+      ),
+    ).toBe(true)
+    expect(
+      savedReachLatest(
+        saved,
+        { measured_at: iso(NOW - 40 * MINUTE), mgdl: 105 },
+        NOW,
+      ),
+    ).toBe(true)
+  })
+
+  it('a live reading outside the 24 hours has nothing to reach, nor a missing one', () => {
+    const old = { measured_at: iso(NOW - CHART_WINDOW_MS - 1), mgdl: 98 }
+    const ahead = { measured_at: iso(NOW + MINUTE), mgdl: 98 }
+    expect(savedReachLatest([], old, NOW)).toBe(true)
+    expect(savedReachLatest(saved, ahead, NOW)).toBe(true)
+    expect(savedReachLatest([], null, NOW)).toBe(true)
+    expect(savedReachLatest([], undefined, NOW)).toBe(true)
   })
 })
 

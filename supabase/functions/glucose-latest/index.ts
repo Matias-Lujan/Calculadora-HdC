@@ -26,8 +26,9 @@ import {
 // HTTP entry point of glucose-latest (docs/spec.md §9.8). The only file that
 // uses Deno; the logic it calls is tested with Vitest. Logs carry technical
 // codes only: never the email, the password, the token nor a glucose value.
-// Two modes: the app (the user's JWT) and the scheduled sync (the secret
-// key in the apikey header), which only saves the readings.
+// Two modes: the app (the user's JWT), answered before the readings are
+// saved, and the scheduled sync (the secret key in the apikey header), which
+// only saves the readings and waits for them.
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -290,16 +291,40 @@ async function saveLatest(
 }
 
 /**
+ * How the saves that follow the reading run: the scheduled sync waits for
+ * them (waitForSaves); the app gets its answer first (afterAnswer).
+ */
+type RunSaves = (saves: () => Promise<void>) => Promise<void>
+
+const waitForSaves: RunSaves = (saves) => saves()
+
+/**
+ * The app (M20): the graph and the live reading are saved after the
+ * answer, so the number does not wait for them. The platform keeps the
+ * function alive until they end. A failure only logs its name: never data.
+ */
+const afterAnswer: RunSaves = (saves) => {
+  EdgeRuntime.waitUntil(
+    saves().catch((error: unknown) => {
+      const name = error instanceof Error ? error.name : 'unknown'
+      console.error(`glucose-latest: BACKGROUND_FAILED ${name}`)
+    }),
+  )
+  return Promise.resolve()
+}
+
+/**
  * What both modes do: reads libre_sessions, gets the last reading (logging
- * in if needed), saves the session, every 15 min the graph, and the live
- * reading when the newest saved one is 15 min older. A Response is an
- * internal error to answer as is.
+ * in if needed), saves the session, and then, with `runSaves`, every 15 min
+ * the graph and the live reading when the newest saved one is 5 min older.
+ * A Response is an internal error to answer as is.
  */
 async function loadAndRun(
   admin: SupabaseClient,
   userId: string,
   now: number,
   credentials: LibreCredentials,
+  runSaves: RunSaves,
 ): Promise<LatestResult | Response> {
   const { data: rowData, error: readError } = await admin
     .from('libre_sessions')
@@ -316,7 +341,8 @@ async function loadAndRun(
   })
   for (const event of outcome.events) console.log(`glucose-latest: ${event}`)
 
-  // If saving fails, the user still gets the answer.
+  // If saving fails, the user still gets the answer. Before answering, so
+  // the next call finds the session.
   if (outcome.changed) {
     const { error: saveError } = await admin
       .from('libre_sessions')
@@ -332,15 +358,16 @@ async function loadAndRun(
     toMs(row.data?.graph_synced_at ?? null),
     now,
   )
-  if (graph !== null) {
-    await syncGraph(admin, userId, graph.session, graph.patientId, now)
-  }
-
   // The live reading too, because the graph comes 15 to 30 min late (#110).
   // Also in a call that logged in: it makes no call to LibreLinkUp. After
   // the graph, so the newest saved one includes its points.
   const latest = latestToKeep(outcome.result, now)
-  if (latest !== null) await saveLatest(admin, userId, latest, now)
+  await runSaves(async () => {
+    if (graph !== null) {
+      await syncGraph(admin, userId, graph.session, graph.patientId, now)
+    }
+    if (latest !== null) await saveLatest(admin, userId, latest, now)
+  })
   return outcome.result
 }
 
@@ -377,6 +404,7 @@ async function handleTask(secretKey: string): Promise<Response> {
     secrets.appUserId,
     Date.now(),
     secrets.credentials,
+    waitForSaves,
   )
   if (result instanceof Response) return result
   if (!result.ok) return fail(result.code, result.retryAt)
@@ -435,6 +463,7 @@ async function handle(request: Request): Promise<Response> {
     userId,
     Date.now(),
     secrets.credentials,
+    afterAnswer,
   )
   if (result instanceof Response) return result
   if (!result.ok) return fail(result.code, result.retryAt)

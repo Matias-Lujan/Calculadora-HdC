@@ -1,4 +1,5 @@
 import {
+  hashKey,
   infiniteQueryOptions,
   queryOptions,
   useInfiniteQuery,
@@ -8,7 +9,9 @@ import {
   useQueryClient,
   type InfiniteData,
   type MutationState,
+  type QueryKey,
 } from '@tanstack/react-query'
+import { useEffect, useRef } from 'react'
 import { GlucoseError } from '../../lib/errors.ts'
 import { foodsKeys } from '../../lib/foods.ts'
 import { clearMealDraftOf } from '../../lib/mealDraftStorage.ts'
@@ -27,7 +30,11 @@ import {
   fetchReferenceFoods,
   saveEntry,
 } from './api.ts'
-import { mealWindow } from './glucoseChart.ts'
+import {
+  mealWindow,
+  savedReachLatest,
+  type ChartReading,
+} from './glucoseChart.ts'
 import { nextMealsOffset, withoutMeal } from './history.ts'
 import type { EntryToSave, MealsPage, SavedEntryResult } from './types.ts'
 
@@ -379,4 +386,77 @@ export function useMealGlucose(eatenAt: string) {
     refetchInterval: () => mealGlucoseRefetchInterval(eatenAt, Date.now()),
     refetchIntervalInBackground: false,
   })
+}
+
+/**
+ * When the saved readings are read again after a live reading they do not
+ * reach (M20), in ms since it arrived: the function saves the graph and the
+ * live reading after it answers, so they come a few seconds later.
+ */
+export const CATCH_UP_DELAYS_MS: readonly number[] = [
+  2_000, 5_000, 10_000, 20_000,
+]
+
+/**
+ * At each of `delays` (ms from now), `refetch` unless `reached()` says the
+ * saved readings already reach the live one; the first true, or the last
+ * delay, ends it. Gives back what cancels the one pending.
+ */
+export function scheduleCatchUp(
+  refetch: () => void,
+  reached: () => boolean,
+  delays: readonly number[] = CATCH_UP_DELAYS_MS,
+): () => void {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  let elapsed = 0
+  function next(index: number) {
+    const delay = delays[index]
+    if (delay === undefined) return
+    timer = setTimeout(() => {
+      if (reached()) return
+      refetch()
+      next(index + 1)
+    }, delay - elapsed)
+    elapsed = delay
+  }
+  next(0)
+  return () => clearTimeout(timer)
+}
+
+/**
+ * Reads the saved readings of `queryKey` again a few times
+ * (CATCH_UP_DELAYS_MS) when a new live reading arrives (by its time) and
+ * they do not reach it (savedReachLatest), until they do. Only another live
+ * reading starts it again, so a failing save never keeps it asking. The
+ * chart of Hoy and the one of a recent meal (`enabled`).
+ */
+export function useSavedCatchUp(
+  queryKey: QueryKey,
+  saved: readonly ChartReading[] | undefined,
+  latest: ChartReading | null | undefined,
+  now: number,
+  enabled = true,
+): void {
+  const queryClient = useQueryClient()
+  // Not loaded yet counts as not reaching: asking again joins the load.
+  const reached = saved !== undefined && savedReachLatest(saved, latest, now)
+  const reachedRef = useRef(reached)
+  const keyRef = useRef(queryKey)
+  useEffect(() => {
+    reachedRef.current = reached
+    keyRef.current = queryKey
+  })
+  const latestAt = enabled ? latest?.measured_at : undefined
+  const key = hashKey(queryKey)
+  useEffect(() => {
+    if (latestAt === undefined) return
+    return scheduleCatchUp(
+      () =>
+        void queryClient.refetchQueries(
+          { queryKey: keyRef.current, exact: true },
+          { cancelRefetch: false },
+        ),
+      () => reachedRef.current,
+    )
+  }, [latestAt, key, queryClient])
 }

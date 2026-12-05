@@ -10,3 +10,8 @@ declare namespace Deno {
     get(key: string): string | undefined
   }
 }
+
+/** Supabase's runtime: keeps the function alive until the promise ends. */
+declare const EdgeRuntime: {
+  waitUntil(promise: Promise<unknown>): void
+}

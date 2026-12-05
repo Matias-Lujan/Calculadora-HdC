@@ -16,9 +16,14 @@ import type { GlucoseReading, MealMark } from './types.ts'
 /** A reading older than this may no longer be the current one. */
 export const GLUCOSE_STALE_MINUTES = 15
 
-/** The ⓘ of the card of Hoy. */
 /** Added to the time of a reading that may no longer be the current one. */
 export const GLUCOSE_STALE_TEXT = 'puede no ser la actual'
+
+/**
+ * Under an old reading on top of Hoy while a new one is asked for (M20),
+ * instead of the time and GLUCOSE_STALE_TEXT.
+ */
+export const GLUCOSE_UPDATING_TEXT = 'Actualizando…'
 
 /**
  * Whole minutes since the reading was measured, rounded down. Never
@@ -60,8 +65,12 @@ export function glucoseLevelText(level: GlucoseLevel, mgdl: number): string {
     : `arriba de ${BAND_HIGH_MGDL}`
 }
 
-/** Under an old reading on top of Hoy (UX-81): "Hace 22 min · puede no ser la actual". */
-export function glucoseStaleLine(minutes: number): string {
+/**
+ * Under an old reading on top of Hoy (UX-81): "Hace 22 min · puede no ser
+ * la actual", or "Actualizando…" while a new one is asked for (M20).
+ */
+export function glucoseStaleLine(minutes: number, updating = false): string {
+  if (updating) return GLUCOSE_UPDATING_TEXT
   const ago = glucoseAgoText(minutes)
   return `${ago.charAt(0).toUpperCase()}${ago.slice(1)} · ${GLUCOSE_STALE_TEXT}`
 }
@@ -69,11 +78,13 @@ export function glucoseStaleLine(minutes: number): string {
 /**
  * What VoiceOver says of the value on top of Hoy (UX-79): "Glucosa del
  * sensor: 212 mg/dL, subiendo, hace 1 minuto, arriba de 170." An old one,
- * without the trend nor the level, and with "puede no ser la actual".
+ * without the trend nor the level, and with "puede no ser la actual" or,
+ * while a new one is asked for (M20), "actualizando".
  */
 export function glucoseHeaderLabel(
   reading: GlucoseReading,
   now: number,
+  updating = false,
 ): string {
   const minutes = minutesSince(reading.measured_at, now)
   const stale = isStaleReading(minutes)
@@ -81,9 +92,11 @@ export function glucoseHeaderLabel(
   if (!stale && reading.trend !== null) parts.push(trendLabel(reading.trend))
   parts.push(glucoseAgoSpoken(minutes))
   parts.push(
-    stale
-      ? GLUCOSE_STALE_TEXT
-      : glucoseLevelText(glucoseLevel(reading.mgdl), reading.mgdl),
+    !stale
+      ? glucoseLevelText(glucoseLevel(reading.mgdl), reading.mgdl)
+      : updating
+        ? 'actualizando'
+        : GLUCOSE_STALE_TEXT,
   )
   return `Glucosa del sensor: ${parts.join(', ')}. No cambia la dosis.`
 }
