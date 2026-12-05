@@ -485,3 +485,35 @@ Lo que quedó bien, mirado como lo vería la persona: la app dejó de verse "de 
 4. El visor de la comida en oscuro, después del arreglo 1: que el borde gris alcance para separarlo del fondo.
 
 **Arreglos hechos** (2026-12-05): los tres (el visor sin sombra y con borde `line-raised` en oscuro, el número del historial en seminegrita y `on-danger` oscuro en `#0f1a2b`).
+
+## Verificación de la tanda 2 (2026-12-05)
+
+Capturas de antes: `scripts/ux-screens/out/m21-t1-claro/` y `m21-t1-oscuro/`. De después: `scripts/ux-screens/out/m21-t2-claro/` y `m21-t2-oscuro/` (todos los estados en los dos modos; fallaron otra vez `04-inicio-falta-rinde` y `36-inicio-alerta-dosis`, los mismos de la tanda 1, que no son de esta tanda). Las capturas de Hoy ya traen una comida a medio cargar, así que el punto del lápiz se ve en `43` a `46`; en `58-hoy-guardada-glucosa.png`, recién guardada, no está.
+
+### Cómo quedó cada propuesta
+
+| Propuesta | Resultado | Dónde se ve |
+|---|---|---|
+| UX-129 · "Anotar", el botón firme | **Cumplida.** Es lo primero que se encuentra debajo del gráfico, en claro (azul tinta, letra blanca) y en oscuro (azul claro, letra oscura). El punto de "a medio cargar" se ve nítido en los dos modos: blanco sobre el azul en claro, oscuro sobre el azul claro en oscuro. El aviso "Guardado" flota encima sin pisarlo. | `43-glucosa.png` y `58-hoy-guardada-glucosa.png`, en los dos modos |
+| UX-130 · La barra sin pastilla | **Cumplida, con un punto a probar** (iPhone, punto 2). La elegida va en azul y seminegrita, ícono y texto; las otras, en gris. La barra se ve más liviana y más del iPhone. Pero el azul de la elegida y el gris de las otras tienen casi la misma claridad, en los dos modos: se distinguen por el tono y el peso, no por lo claro u oscuro. En las capturas se nota; con el sol, puede costar más. | `25-historial.png` (claro), `14-alimentos.png` (oscuro), `43-glucosa.png` |
+| UX-131 · El período elegido, lleno | **Cumplida.** "24 h" lleno de azul con letra blanca sobre el verde agua y sobre el naranja de una muy alta; en oscuro, azul claro con letra oscura sobre el verde y el marrón. Con la baja, lleno de blanco con letra roja: se lee como la opción elegida y no compite con el número. Ya no parece una calcomanía. | `43` a `46` en los dos modos |
+
+Lo que quedó bien, mirado como lo vería la persona: Hoy tiene ahora un orden claro (el número arriba, el gráfico en el medio y una sola acción firme abajo), y con una baja el rojo del encabezado sigue siendo lo que manda, sin que el período elegido ni el botón le compitan. Hay dos cosas llenas de azul en la pantalla (el período y "Anotar"), pero una es chica y está dentro del encabezado, y la otra es ancha y está al pie: se leen como cosas distintas, como en Acciones de Apple.
+
+### Arreglos (solo de esta tanda)
+
+Ninguno obligatorio. El único detalle es el de la barra (UX-130), que depende de cómo se vea en el teléfono: queda en "A probar", con lo que recomiendo si no alcanza.
+
+### Contrastes de lo nuevo (fórmula de WCAG 2.2)
+
+- Período elegido, claro: blanco sobre `accent` `#1d3d6e`, 10,8:1; la pastilla sobre `glucose-level-in` `#d7ece6`, 8,8:1, y sobre `glucose-level-very-high` `#f8c79a`, 7,1:1. Oscuro: `#0f1a2b` sobre `#9dbbeb`, 8,7:1; la pastilla sobre `#183a34`, 6,1:1, y sobre `#5a2a10`, 5,9:1.
+- Período elegido con la baja: `#c62f2a` sobre blanco, 5,5:1 (texto y pastilla contra el rojo, lo mismo).
+- "Anotar": los del botón principal de la tanda 1 (10,8:1 y 8,7:1). El punto: blanco sobre `#1d3d6e`, 10,8:1; `#0f1a2b` sobre `#9dbbeb`, 8,7:1.
+- Barra: la elegida, `accent` sobre blanco, 10,8:1 (oscuro, `#9dbbeb` sobre `#1a1e24`, 8,6:1); las otras, `ink-soft`, 7:1. Entre la elegida y las otras, solo 1,5:1 en claro y cerca de 1,1:1 en oscuro: la diferencia la hacen el tono y la seminegrita (WCAG 1.4.1 se cumple porque no depende solo del color, y VoiceOver la anuncia con `aria-current`).
+- Toques: no cambió ningún tamaño (pestañas de 64 de alto, períodos de 44, "Anotar" igual que antes).
+
+### A probar en el iPhone (tanda 2)
+
+1. "Anotar" con una mano y la comida a medio cargar: que el punto del lápiz se vea de un vistazo.
+2. La barra, al sol y de noche: que en dos segundos se sepa en qué pestaña se está. Si cuesta, recomiendo el ícono de la elegida relleno (como las barras del iPhone, que pasan del contorno al relleno), en lugar de volver a la pastilla. *Para implementar*: en `AppLayout.tsx`, al ícono elegido `fill-current` con `fill-opacity` bajo (por ejemplo, `[&_path]:fill-accent/20`), o los íconos con relleno si se suma un set que los tenga.
+3. Con una baja de noche (modo oscuro): que el período elegido en blanco no encandile al lado del rojo.

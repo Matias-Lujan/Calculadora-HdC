@@ -99,6 +99,12 @@ export const segmented = {
    */
   bare: 'grid grid-cols-4 gap-1',
   bareOption: `flex min-h-11 items-center justify-center rounded-lg border-2 border-transparent px-1 text-center text-base font-medium ${press}`,
+  /**
+   * The chosen option of the header of Hoy, filled with the ink blue
+   * (UX-131); over the red of a low, the colors go with the use.
+   */
+  filled:
+    'aria-pressed:bg-accent aria-pressed:font-semibold aria-pressed:text-on-accent',
   /** The chosen option, in a group of buttons with aria-pressed. */
   pressed:
     'aria-pressed:border-line-strong aria-pressed:bg-surface aria-pressed:font-semibold aria-pressed:text-ink',

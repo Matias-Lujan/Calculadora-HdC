@@ -187,7 +187,11 @@ export function LatestGlucose({
                 key={option}
                 type="button"
                 aria-pressed={option === period}
-                className={`${segmented.bareOption} ${segmented.pressed} tabular-nums ${soft}`}
+                className={`${segmented.bareOption} tabular-nums ${soft} ${
+                  low
+                    ? 'aria-pressed:bg-on-glucose-level-low aria-pressed:font-semibold aria-pressed:text-glucose-level-low'
+                    : segmented.filled
+                }`}
                 onClick={() => onPeriodChange(option)}
               >
                 <span aria-hidden="true">{periodText.short}</span>
