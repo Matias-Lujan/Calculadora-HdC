@@ -15,6 +15,7 @@ import {
 } from '../../../lib/errors.ts'
 import { useSettings } from '../../../lib/settings.ts'
 import { SettingsForm } from '../components/SettingsForm.tsx'
+import { WorkoutKeyCard } from '../components/WorkoutKeyCard.tsx'
 import { useSignOut } from '../queries.ts'
 
 /** Configuración (`/settings`, spec §6.8): opens from Hoy (UX-53, UX-71). */
@@ -55,6 +56,8 @@ export function SettingsPage() {
         // "Tu ratio" and "Alertas".
         <LoadingShapes shapes={['h-40', 'h-56']} />
       )}
+
+      <WorkoutKeyCard />
 
       {/* SIGNED_OUT reaches RequireAuth, which goes to the login. */}
       <section className={`flex flex-col gap-3 ${card}`}>
