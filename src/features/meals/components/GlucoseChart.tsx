@@ -19,6 +19,7 @@ import {
   chartExtremes,
   chartHours,
   chartMeals,
+  chartWorkouts,
   mealMarkName,
   chartPoints,
   chartSegments,
@@ -34,13 +35,14 @@ import {
   type ChartReading,
 } from '../glucoseChart.ts'
 import type { DetailBack } from '../history.ts'
-import type { MealMark } from '../types.ts'
+import type { ChartWorkout, MealMark } from '../types.ts'
 import { ChartDots } from './glucoseChart/ChartDots.tsx'
 import { ChartHours } from './glucoseChart/ChartHours.tsx'
 import { ChartScale } from './glucoseChart/ChartScale.tsx'
 import {
   AXIS_X,
   BOTTOM,
+  BOTTOM_WITH_ACTIVITY,
   BUBBLE_AIR,
   BUBBLE_EDGE,
   DEFAULT_HEIGHT,
@@ -61,6 +63,7 @@ import { LaneMark } from './glucoseChart/LaneMark.tsx'
 import { MealLines } from './glucoseChart/MealLines.tsx'
 import { PickedBubble } from './glucoseChart/PickedBubble.tsx'
 import { PickedReadout } from './glucoseChart/PickedReadout.tsx'
+import { WorkoutCurtain, WorkoutRibbon } from './glucoseChart/WorkoutMarks.tsx'
 import { useBoxSize } from './glucoseChart/useBoxSize.ts'
 import { valueText } from './glucoseChart/valueText.ts'
 
@@ -69,6 +72,11 @@ type Props = {
   readings: readonly ChartReading[]
   /** The saved meals; one mark for each one in the window (UX-57). */
   meals: readonly MealMark[]
+  /**
+   * The workouts of the watch (M22, UX-138): behind the curve while each
+   * one lasted, and a ribbon under the axis. None by default.
+   */
+  workouts?: readonly ChartWorkout[]
   /** The time now, in ms. */
   now: number
   /** How long the window is, in ms (6, 12 or 24 hours, or today, UX-31). */
@@ -126,6 +134,7 @@ type Props = {
 export function GlucoseChart({
   readings,
   meals,
+  workouts = [],
   now,
   windowMs,
   today = false,
@@ -146,7 +155,12 @@ export function GlucoseChart({
     height: (height ?? DEFAULT_HEIGHT) - LANE,
   })
   const plotW = box.width - LEFT - RIGHT
-  const plotH = box.height - TOP - BOTTOM
+  const workoutSpans = chartWorkouts(workouts, end, windowMs, plotW).map(
+    ({ workout, from, to }) => ({ key: workout.external_id, from, to }),
+  )
+  // The room of the ribbon only with a workout in the period (UX-138).
+  const plotH =
+    box.height - TOP - (workoutSpans.length > 0 ? BOTTOM_WITH_ACTIVITY : BOTTOM)
   const descriptionId = useId()
   const clipId = useId()
   // The time of now goes at the end of the axis only when the window ends
@@ -467,6 +481,13 @@ export function GlucoseChart({
             y={y}
             bandTop={bandTop}
             bandBottom={bandBottom}
+            curtain={
+              <WorkoutCurtain
+                spans={workoutSpans}
+                plotW={plotW}
+                plotH={plotH}
+              />
+            }
           />
           <ChartHours
             hours={hours}
@@ -478,6 +499,7 @@ export function GlucoseChart({
             endsNow={endsNow}
             now={now}
           />
+          <WorkoutRibbon spans={workoutSpans} plotW={plotW} plotH={plotH} />
           <MealLines
             groups={groups}
             marks={marks}

@@ -371,6 +371,51 @@ export function chartY(
 }
 
 /**
+ * Where each workout that crosses the window that ends at `end` goes
+ * across (M22, UX-138), in px of a plot `width` wide: from its start to its
+ * end, cut at the edges of the window (one that started before it is drawn
+ * from the edge). Two that overlap both go (one over the other).
+ */
+export function chartWorkouts<
+  T extends { started_at: string; ended_at: string },
+>(
+  workouts: readonly T[],
+  end: number,
+  windowMs: number,
+  width: number,
+): { workout: T; from: number; to: number }[] {
+  const start = end - windowMs
+  return workouts.flatMap((workout) => {
+    const from = Date.parse(workout.started_at)
+    const to = Date.parse(workout.ended_at)
+    if (!(to > start && from < end)) return []
+    return [
+      {
+        workout,
+        from: chartX(Math.max(from, start), end, width, windowMs),
+        to: chartX(Math.min(to, end), end, width, windowMs),
+      },
+    ]
+  })
+}
+
+/**
+ * A span at least `min` px wide (a short workout stays visible, UX-138):
+ * a narrower one grows around its middle, without going out of the plot
+ * (`width` px).
+ */
+export function widenSpan(
+  span: { from: number; to: number },
+  min: number,
+  width: number,
+): { from: number; to: number } {
+  if (span.to - span.from >= min) return span
+  const middle = (span.from + span.to) / 2
+  const from = Math.max(0, Math.min(middle - min / 2, width - min))
+  return { from, to: from + min }
+}
+
+/**
  * The meals inside the window that ends at `end`, oldest first, each with
  * its time in ms. A meal after `now` is not drawn (spec §6.10), even if the
  * window goes on after now (the chart of a recent meal, UX-56).
@@ -546,9 +591,14 @@ const argentinaHour = new Intl.DateTimeFormat('es-AR', {
 
 /**
  * An hour under the chart: its time and its text ("06 h"), or null when
- * the text would go over the time of now at the end (its line stays).
+ * the text would go over the time of now at the end (its line stays), and
+ * whether it is 00 h in Argentina (its line a bit firmer, UX-142).
  */
-export type ChartHour = { time: number; label: string | null }
+export type ChartHour = {
+  time: number
+  label: string | null
+  midnight: boolean
+}
 
 /** How many hours between two labeled hours, for each period. */
 function hourStep(windowMs: number): number {
@@ -589,7 +639,11 @@ export function chartHours(
     const hour = argentinaHour.format(time)
     if (Number(hour) % step !== 0) continue
     const clear = width - chartX(time, now, width, windowMs) >= clearance
-    hours.push({ time, label: clear ? `${hour} h` : null })
+    hours.push({
+      time,
+      label: clear ? `${hour} h` : null,
+      midnight: hour === '00',
+    })
   }
   return hours
 }

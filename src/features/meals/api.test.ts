@@ -6,6 +6,7 @@ import {
   RECENT_MEALS_LIMIT,
   deleteMeal,
   fetchDayMealMarks,
+  fetchDayWorkouts,
   fetchMealGlucose,
   fetchMealMarksAround,
   fetchGlucoseDay,
@@ -53,6 +54,7 @@ const fake = vi.hoisted(() => {
       'is',
       'or',
       'gte',
+      'gt',
       'lte',
       'order',
       'range',
@@ -1280,6 +1282,57 @@ describe('the reads of the 24-hour chart', () => {
       const error = { message: 'JWT expired', code: 'PGRST301' }
       fake.state.results = [{ data: null, error }]
       await expect(fetchGlucoseDay()).rejects.toBe(error)
+    })
+  })
+
+  describe('fetchDayWorkouts', () => {
+    const row = {
+      external_id: 'w1',
+      activity_type: 'running',
+      started_at: '2026-11-26T14:00:00+00:00',
+      ended_at: '2026-11-26T16:00:00+00:00',
+      active_kcal: 320.5,
+      details: { distance_km: 5 },
+    }
+
+    it('reads the workouts that end after the start of the 24 hours', async () => {
+      fake.state.results = [
+        {
+          data: [row, { ...row, external_id: 'w2', active_kcal: null }],
+          error: null,
+        },
+      ]
+      await expect(fetchDayWorkouts()).resolves.toEqual([
+        row,
+        { ...row, external_id: 'w2', active_kcal: null },
+      ])
+      expect(fake.state.chains[0]?.table).toBe('workouts')
+      expect(methods(0)).toEqual(['select', 'gt', 'order'])
+      expect(argsOf(0, 'select')).toEqual([
+        'external_id, activity_type, started_at, ended_at, active_kcal, details',
+      ])
+      // One that started before the 24 hours and ended inside them goes too.
+      expect(argsOf(0, 'gt')).toEqual(['ended_at', DAY_START])
+      expect(argsOf(0, 'order')).toEqual(['started_at', { ascending: true }])
+    })
+
+    it('an invalid row throws', async () => {
+      for (const bad of [
+        { ...row, started_at: null },
+        { ...row, ended_at: 'ayer' },
+        { ...row, active_kcal: '300' },
+        { ...row, activity_type: undefined },
+        { ...row, details: [] },
+      ]) {
+        fake.state.results = [{ data: [bad], error: null }]
+        await expect(fetchDayWorkouts(), JSON.stringify(bad)).rejects.toThrow()
+      }
+    })
+
+    it('throws the Supabase error as is', async () => {
+      const error = { message: 'JWT expired', code: 'PGRST301' }
+      fake.state.results = [{ data: null, error }]
+      await expect(fetchDayWorkouts()).rejects.toBe(error)
     })
   })
 

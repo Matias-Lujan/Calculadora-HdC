@@ -5,6 +5,8 @@ import { supabase } from '../../lib/supabase.ts'
 import { mealWindow } from './glucoseChart.ts'
 import { glucoseSuccessSchema } from '../../../supabase/functions/glucose-latest/contract.ts'
 import {
+  chartWorkoutSchema,
+  type ChartWorkout,
   glucoseErrorSchema,
   type GlucoseReading,
   lastBasalSchema,
@@ -389,6 +391,23 @@ export async function fetchGlucoseDay(): Promise<SavedGlucoseReading[]> {
     .order('measured_at', { ascending: true })
   if (error) throw error
   return z.array(savedGlucoseReadingSchema).parse(data as unknown)
+}
+
+/**
+ * The workouts that cross the last 24 hours (M22, UX-138): the ones that
+ * ended after its start, oldest first. RLS lets each user read only their
+ * own. A few a day at most.
+ */
+export async function fetchDayWorkouts(): Promise<ChartWorkout[]> {
+  const { data, error } = await supabase
+    .from('workouts')
+    .select(
+      'external_id, activity_type, started_at, ended_at, active_kcal, details',
+    )
+    .gt('ended_at', dayStart())
+    .order('started_at', { ascending: true })
+  if (error) throw error
+  return z.array(chartWorkoutSchema).parse(data as unknown)
 }
 
 /**

@@ -18,6 +18,7 @@ import { clearMealDraftOf } from '../../lib/mealDraftStorage.ts'
 import {
   deleteMeal,
   fetchDayMealMarks,
+  fetchDayWorkouts,
   fetchEntryInsulins,
   fetchGlucoseDay,
   fetchLastBasal,
@@ -346,6 +347,28 @@ export function useMealMarks() {
   return useQuery({
     queryKey: mealsKeys.glucoseMarks,
     queryFn: fetchDayMealMarks,
+  })
+}
+
+/**
+ * The workouts of the last 24 hours (M22, UX-138), drawn behind the curve.
+ * Outside the meals prefix: saving a meal does not change them.
+ */
+export const workoutsKeys = {
+  day: ['workouts', 'day'] as const,
+}
+
+/**
+ * Read again like the readings (every 5 min while the chart is in sight
+ * and when going back to it): a workout that arrives late shows up in the
+ * next one.
+ */
+export function useDayWorkouts() {
+  return useQuery({
+    queryKey: workoutsKeys.day,
+    queryFn: fetchDayWorkouts,
+    refetchInterval: GLUCOSE_DAY_REFETCH_MS,
+    refetchIntervalInBackground: false,
   })
 }
 

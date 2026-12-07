@@ -14,6 +14,7 @@ import { clearMealDraftOf } from '../../lib/mealDraftStorage.ts'
 import {
   deleteMeal,
   fetchDayMealMarks,
+  fetchDayWorkouts,
   fetchGlucoseDay,
   fetchLatestGlucose,
   fetchRecentMeals,
@@ -32,9 +33,11 @@ import {
   otherMealSave,
   referenceFoodsKey,
   saveMealKey,
+  workoutsKeys,
   referenceFoodsOptions,
   scheduleCatchUp,
   useDeleteMeal,
+  useDayWorkouts,
   useGlucoseDay,
   useLatestGlucose,
   useMealMarks,
@@ -435,6 +438,20 @@ describe('scheduleCatchUp', () => {
     vi.advanceTimersByTime(60_000)
     expect(refetch).toHaveBeenCalledTimes(1)
     expect(vi.getTimerCount()).toBe(0)
+  })
+})
+
+describe('useDayWorkouts (UX-138)', () => {
+  it('reads the workouts like the readings, outside the meals prefix', () => {
+    expect(workoutsKeys.day[0]).not.toBe(mealsKeys.all[0])
+    vi.mocked(useQuery).mockClear()
+    useDayWorkouts()
+    expect(vi.mocked(useQuery).mock.calls[0]?.[0]).toEqual({
+      queryKey: workoutsKeys.day,
+      queryFn: fetchDayWorkouts,
+      refetchInterval: GLUCOSE_DAY_REFETCH_MS,
+      refetchIntervalInBackground: false,
+    })
   })
 })
 

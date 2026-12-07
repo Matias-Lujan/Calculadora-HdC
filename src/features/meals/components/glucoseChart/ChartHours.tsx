@@ -41,7 +41,9 @@ export function ChartHours({
               y1={TOP}
               y2={TOP + plotH}
               strokeWidth={1}
-              className="stroke-line"
+              // 00 h, a bit firmer: where the day changes (UX-142).
+              strokeOpacity={hour.midnight ? 0.5 : undefined}
+              className={hour.midnight ? 'stroke-line-strong' : 'stroke-line'}
             />
             {hour.label !== null && pickHour === null ? (
               <text
