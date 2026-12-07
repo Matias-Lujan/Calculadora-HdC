@@ -1,7 +1,7 @@
 import type { InfiniteData } from '@tanstack/react-query'
 import { z } from 'zod'
 import {
-  formatCarbs,
+  formatCarbsWhole,
   formatDose,
   formatDoseCompact,
   sumCarbs,
@@ -222,7 +222,7 @@ function appliedShowsCalculated(meal: MealSummary): boolean {
  * (U+00A0), so the line only breaks at " · ".
  */
 export function mealRowDetailText(meal: MealSummary): string {
-  const carbs = `${formatCarbs(meal.total_carbs_g)} g de HC`
+  const carbs = `${formatCarbsWhole(meal.total_carbs_g)} g de HC`
   // Without an applied dose (since M18 the insulin is its own record,
   // UX-123): "80,8 g de HC · la cuenta daba 5,39", with the same space that
   // does not break.
@@ -307,7 +307,7 @@ export function mealRowLabel(meal: ListedMeal): string {
   const parts = [
     formatEatenTime(meal.eaten_at),
     mealFoodsText(meal),
-    `${formatCarbs(meal.total_carbs_g)} g de HC`,
+    `${formatCarbsWhole(meal.total_carbs_g)} g de HC`,
   ]
   if (meal.applied_dose_units === null) {
     parts.push(
@@ -396,7 +396,7 @@ export function daySummaryText(day: MealDay): string | null {
   if (counted.length > 0) {
     parts.push(counted.length === 1 ? '1 comida' : `${counted.length} comidas`)
     const total = sumCarbs(counted.map((meal) => meal.total_carbs_g))
-    if (total !== null) parts.push(`${formatCarbs(total)} g de HC`)
+    if (total !== null) parts.push(`${formatCarbsWhole(total)} g de HC`)
   }
   if (uncounted.length > 0) parts.push(`${uncounted.length} sin conteo`)
   if (insulinOnly.length > 0) {

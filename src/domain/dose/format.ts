@@ -27,6 +27,15 @@ export function formatCarbs(grams: number): string {
   return formatFixed(grams, 1)
 }
 
+/**
+ * Carbs eaten, in sight (the item, the total, the history): whole grams,
+ * rounded half up (12.9 → "13"). A tenth of a gram changes nothing in the
+ * dose and only adds noise; the calculation in the bubble keeps formatCarbs.
+ */
+export function formatCarbsWhole(grams: number): string {
+  return formatFixed(grams, 0)
+}
+
 /** Dose for display: 2 decimals, decimal comma (8.5493 → "8,55"). */
 export function formatDose(units: number): string {
   return formatFixed(units, 2)

@@ -23,6 +23,7 @@ export {
 export { doseForCarbs } from './doseForCarbs.ts'
 export {
   formatCarbs,
+  formatCarbsWhole,
   formatDose,
   foodUnitsWord,
   formatDoseCompact,
