@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { useSettings } from '../../../lib/settings.ts'
 import { formatEatenTime } from '../eatenAt.ts'
 import {
   appliedDoseParts,
@@ -26,11 +27,13 @@ type Props = {
 export function MealListItem({ meal, className = '' }: Props) {
   const applied = appliedDoseParts(meal.applied_dose_units)
   const subtitle = mealRowSubtitle(meal)
+  // The brand of each insulin, if chosen (#174); while it loads, without it.
+  const names = useSettings().data
   return (
     <Link
       to={`/history/${meal.id}`}
       state={{ fromHistory: true }}
-      aria-label={mealRowLabel(meal)}
+      aria-label={mealRowLabel(meal, names)}
       className={`flex min-h-14 w-full items-start gap-3 py-3 ${className}`}
     >
       <span className="shrink-0 font-semibold tabular-nums">
@@ -38,7 +41,9 @@ export function MealListItem({ meal, className = '' }: Props) {
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         {/* Many foods, or a long description: at most two lines, cut with "…". */}
-        <span className="line-clamp-2 break-words">{mealRowTitle(meal)}</span>
+        <span className="line-clamp-2 break-words">
+          {mealRowTitle(meal, names)}
+        </span>
         {subtitle !== null && (
           <span className="text-sm text-ink-soft tabular-nums">{subtitle}</span>
         )}

@@ -15,8 +15,8 @@ export type UpdateSettingsInput = {
 }
 
 // The payload only has columns users can update (the three of the form, the
-// one of the chart that changed, or the three of the range): user_id or
-// updated_at would be
+// one of the chart or of the insulins that changed, or the three of the
+// range): user_id or updated_at would be
 // rejected (42501). .single() fails if no row was updated, so "saved" is
 // shown only when the server returns the row.
 export async function updateSettings({

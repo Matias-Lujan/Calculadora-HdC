@@ -1171,6 +1171,20 @@ describe('the three kinds of record in the list (M17)', () => {
     expect(recordName('counted', undefined)).toBe('Comida')
   })
 
+  it('with a brand chosen, it replaces the type, also in old records (#174)', () => {
+    const names = { rapid_insulin_name: 'Fiasp', basal_insulin_name: 'Lantus' }
+    expect(mealRowTitle(insulin(0), names)).toBe('Fiasp')
+    expect(mealRowLabel(insulin(0, 4), names)).toBe(
+      `13:05. Fiasp. ${appliedDoseText(4)}.`,
+    )
+    expect(mealRowTitle(insulin(0, 20, 'basal'), names)).toBe('Lantus')
+    expect(recordName('insulin_only', 'basal', names)).toBe('Lantus')
+    expect(recordName('insulin_only', undefined, names)).toBe('Insulina')
+    expect(
+      mealRowTitle(insulin(0), { ...names, rapid_insulin_name: null }),
+    ).toBe('Insulina rápida')
+  })
+
   it('the day counts rapid and basal together as "dosis" (#152)', () => {
     expect(summary([insulin(0), insulin(1, 20, 'basal')])).toBe('2 dosis')
   })

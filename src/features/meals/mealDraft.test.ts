@@ -248,6 +248,8 @@ describe('toDoseSettings', () => {
     range_low_mgdl: 80,
     range_high_mgdl: 170,
     low_line_mgdl: 70,
+    rapid_insulin_name: null,
+    basal_insulin_name: null,
   }
 
   it('maps the three values', () => {
@@ -658,6 +660,8 @@ describe('a meal with one item still empty', () => {
         range_low_mgdl: 80,
         range_high_mgdl: 170,
         low_line_mgdl: 70,
+        rapid_insulin_name: null,
+        basal_insulin_name: null,
       }),
     )
     expect(result.ok).toBe(false)
@@ -680,6 +684,8 @@ const row: Settings = {
   range_low_mgdl: 80,
   range_high_mgdl: 170,
   low_line_mgdl: 70,
+  rapid_insulin_name: null,
+  basal_insulin_name: null,
 }
 
 /** The same settings without the dose threshold, to look only at items. */

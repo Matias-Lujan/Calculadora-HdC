@@ -27,6 +27,8 @@ const before: Settings = {
   range_low_mgdl: 80,
   range_high_mgdl: 170,
   low_line_mgdl: 70,
+  rapid_insulin_name: null,
+  basal_insulin_name: null,
 }
 const accepted: Settings = {
   ...before,

@@ -1780,6 +1780,22 @@ function buildStates(
         await sheet.getByText(/^Tiene que ser igual o menor que/).waitFor()
       },
     },
+
+    // --- Added in batch 3 of M19, part 4 (UX-140). Nothing is saved. ---
+    {
+      name: 'configuracion-insulinas',
+      description:
+        'Configuración con la hoja «Insulina rápida» abierta: «Sin nombre», las marcas con su nombre genérico debajo y «Otra» elegida, con su campo abierto y un nombre escrito (sin tocar «Listo»: no se guarda nada).',
+      run: async (page) => {
+        await go(page, '/settings')
+        await page.getByRole('button', { name: /^Rápida/ }).click()
+        const sheet = page.getByRole('dialog', { name: 'Insulina rápida' })
+        await sheet.getByRole('radio', { name: /^Otra/ }).click()
+        const name = sheet.getByLabel('Nombre de la insulina')
+        await clearField(name)
+        await name.pressSequentially('Mi pluma')
+      },
+    },
   ]
 }
 

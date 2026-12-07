@@ -32,11 +32,23 @@ export type RangeSettingsValues = Pick<
 >
 
 /**
+ * The brand of each insulin (UX-140): each one is saved alone, as soon as
+ * it is chosen (UX-145).
+ */
+export type InsulinSettingsValues = Pick<
+  Settings,
+  'rapid_insulin_name' | 'basal_insulin_name'
+>
+
+/**
  * What a save sends: the three of the form together, only the column of
- * the chart that changed, or the three of the range.
+ * the chart or of the insulins that changed, or the three of the range.
  */
 export type SettingsUpdate =
-  SettingsValues | Partial<ChartSettingsValues> | RangeSettingsValues
+  | SettingsValues
+  | Partial<ChartSettingsValues>
+  | RangeSettingsValues
+  | Partial<InsulinSettingsValues>
 
 /**
  * The chart of example of "Tu rango" (UX-144): the chart is of

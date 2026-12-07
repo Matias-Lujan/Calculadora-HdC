@@ -261,3 +261,50 @@ Renglón: `min-h-13 px-4 py-2.5`, separador `border-t border-line`; grupo: `roun
 - **Pregunta 3**: las insulinas ya anotadas muestran la marca de hoy; no se guarda en cada registro.
 - **Pregunta 4**: el color de arriba de Hoy y de `/glucose` sigue al rango elegido.
 - **Pregunta 5**: una cuenta nueva arranca con 70 a 180 y la línea roja en 70.
+
+## 8. Verificación de la tanda 3 (2026-12-07)
+
+Capturas de antes: `scripts/ux-screens/out/rev6/` (en la carpeta principal del repo). Capturas de después: `scripts/ux-screens/out/m19-t3/` (en esta carpeta).
+
+### Cómo quedó cada propuesta
+
+| Propuesta | Resultado | Dónde se ve |
+|---|---|---|
+| UX-138 · Dos zonas | **Cumplida** | `32-configuracion.png` y `-full.png`: arriba, el bloque oscuro "Para la dosis" con el ratio, las alertas y "Guardar"; debajo, "Tus insulinas", "Gráfico" y "Cuenta". |
+| UX-139 · Alertas en una frase | **Parcial** | `52-configuracion-info.png`: las explicaciones nuevas están bien. Pero la frase no se lee de corrido (ver el arreglo 1). |
+| UX-140 · Marca en una hoja | **Cumplida** | `62-configuracion-insulinas.png`: la lista en orden, con el nombre de la droga debajo, y "Otra" con su campo y "Listo". |
+| La marca en el historial, el detalle, el aviso y el gráfico (#174, #180) | **Cumplida en el código; no se puede ver** | El usuario de prueba no tiene marca elegida, así que `26-historial-hoy-ayer.png`, `28-insulina-detalle.png`, `58-hoy-guardada-glucosa.png` y `43-glucosa.png` muestran "Insulina rápida", como antes (que es lo correcto sin marca). Revisé que todos esos lugares toman el nombre de un solo lugar. |
+| UX-142 · "Abre en" | **Cumplida** (vista en `32-configuracion-full.png`) | El mismo control de arriba del gráfico, con 24 h elegido. La nota de "Día" y el "✓ Guardado" no se pudieron capturar (ver abajo). |
+| UX-143 · Máximo y mínimo | **Cumplida** (prendido) | `32-configuracion-full.png`. El estado apagado no se pudo capturar. |
+| UX-144 · Tu rango | **Parcial** | `60-configuracion-rango.png` y `61-configuracion-rango-error.png`: la hoja, el gráfico de ejemplo y los campos están; la primera frase se corta mal (arreglo 2). |
+| UX-145 · Se guarda al tocar | **Cumplida en el código** | No se ve en las capturas (la del grupo "Gráfico" falló). |
+| UX-146 · Detalles | **Cumplida** | "Guardar" ya no queda tapado por la barra; "Cerrar sesión" es un renglón azul; el pie empieza en el mismo margen que los títulos; no hay más título "Tu ratio". |
+
+Nada empeoró en otras pantallas: el gráfico de Hoy, el historial, el detalle y el aviso al guardar se ven igual que antes, y la confirmación de cambiar el ratio (`35-configuracion-cambiar-ratio.png`) quedó bien dentro del bloque oscuro.
+
+### Arreglos obligatorios
+
+1. **Las alertas, partidas en tres renglones** (`32-configuracion.png`). "Avisar si la rápida pasa" queda en un renglón, "de" solo en el siguiente y el ⓘ en un tercero, mientras que a la derecha "o un alimento de ⓘ" ocupa uno solo: los dos campos quedan con rótulos de distinto alto y la frase no se lee de corrido. Es lo primero que se ve después del ratio, en el bloque de la dosis. Propuesta: un renglón que introduce y dos rótulos cortos, uno sobre cada campo:
+   - arriba, a todo el ancho: "Avisar si pasa de"
+   - columna izquierda: "La rápida ⓘ" y el campo "15 unidades"
+   - columna derecha: "Un alimento ⓘ" y el campo "500 g"
+   Así los dos rótulos entran en un renglón cada uno, a la misma altura. Para VoiceOver quedan los nombres completos de hoy.
+2. **"Franja verde de 80 a / 170 mg/dL"** (`60-configuracion-rango.png`): el segundo campo baja solo al renglón de abajo. Propuesta: "Franja de [80] a [170] mg/dL" (el gráfico de arriba ya muestra que es la verde) y los campos un poco más angostos, porque son números de tres cifras. Así entra en un renglón, igual que "Línea roja debajo de [70] mg/dL".
+
+### Arreglos opcionales (recomendados)
+
+3. **El gráfico de ejemplo parece de verdad** (`60-configuracion-rango.png`): tiene las horas reales de hoy ("15 h … 20:42") y el punto de "ahora", y la palabra "Ejemplo" queda chica y suelta debajo. Alguien puede pensar que es su glucosa de esta tarde, con una baja a las 19 h. Recomiendo sacarle las horas y el punto final, y poner "Ejemplo" dentro del gráfico, arriba a la derecha.
+4. **El error del rango queda fuera de la vista** (`61-configuracion-rango-error.png`): el campo en rojo se ve, pero el mensaje queda debajo del borde. Con el gráfico de ejemplo un poco más bajo (o el error de la línea roja pegado a su campo, que ya lo está, más arriba en la hoja), se vería sin desplazar.
+5. **"Listo" y el campo de "Otra"** (`62-configuracion-insulinas.png`): el botón es un poco más alto que el campo; que tengan la misma altura.
+
+### Para el script de capturas (no es de la app)
+
+- El estado `configuracion-grafico` falla: toca el botón de "Día" por su parte invisible (la opción está oculta a la vista y se elige por su rótulo). Hay que tocar el rótulo, o marcar la opción sin esperar a que se vea. Sin ese estado no se pudieron ver la nota de "Día", el interruptor apagado ni el "✓ Guardado".
+- Para ver la marca en el historial, el detalle, el aviso y el gráfico, el script necesita un estado que devuelva una configuración con marca (como hace `fakeSettingsSave`), por ejemplo "Fiasp" y "Tresiba".
+
+### A probar en el iPhone
+
+- Elegir "Fiasp" y "Tresiba", y mirar el historial, el detalle, el aviso al guardar y el globo de una marca del gráfico: que se lean bien y que ninguna marca larga ("Otra" con 24 letras) corte el renglón.
+- Tocar "Día" y apagar "Máximo y mínimo": que aparezca "✓ Guardado" y que el gráfico de Hoy abra en "Día" la próxima vez.
+- En la hoja "Tu rango", con el teclado abierto: que se vean el campo y su error, y que "Guardar rango" se alcance sin cerrar el teclado.
+- En la hoja de "Otra": que el campo no quede tapado por el teclado.

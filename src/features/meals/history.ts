@@ -8,6 +8,7 @@ import {
   unitsWord,
   withUnitsWord,
 } from '../../domain/dose/index.ts'
+import { insulinDisplayName, type InsulinNames } from '../../lib/insulins.ts'
 import { eatenDay, formatEatenTime, formatMealDateTime } from './eatenAt.ts'
 import type {
   InsulinType,
@@ -66,16 +67,18 @@ const detailBackSchema = z.union([
  * What a record is called before its date, in the title of its detail for
  * VoiceOver and in the link back to it (#150): "Comida", "Insulina" or
  * "Comida sin conteo"; with the type of insulin alone, when it is known
- * (M18), "Insulina rápida" or "Insulina lenta".
+ * (M18), its name (insulinName: "Insulina rápida", "Insulina lenta" or the
+ * brand chosen, #174).
  */
 export function recordName(
   kind: RecordKind,
   insulinType?: InsulinType,
+  names?: InsulinNames,
 ): string {
   if (kind === 'insulin_only') {
     return insulinType === undefined
       ? INSULIN_ONLY_TITLE
-      : insulinName(insulinType)
+      : insulinName(insulinType, names)
   }
   if (kind === 'unknown_carbs') return UNCOUNTED_TITLE
   return 'Comida'
@@ -238,11 +241,13 @@ export function mealRowDetailText(meal: MealSummary): string {
 export const INSULIN_ONLY_TITLE = 'Insulina'
 
 /**
- * The name of a record of insulin alone, by its type (M18, #152):
- * "Insulina rápida" or "Insulina lenta".
+ * The name of a record of insulin alone, by its type (M18, #152): the
+ * brand chosen in Configuración, which replaces "Insulina rápida" or
+ * "Insulina lenta" (#174); without one, or while the settings load, those.
+ * The brand of today, also for the records saved before choosing it.
  */
-export function insulinName(type: InsulinType): string {
-  return type === 'basal' ? 'Insulina lenta' : 'Insulina rápida'
+export function insulinName(type: InsulinType, names?: InsulinNames): string {
+  return insulinDisplayName(type, names)
 }
 
 /** The sheet of only insulin, with "Lenta" chosen and none saved (UX-109). */
@@ -264,12 +269,14 @@ export const UNCOUNTED_CARBS_TEXT = 'Sin conteo'
 
 /**
  * The main line of a row (#150): the names of the foods of a counted meal,
- * "Insulina rápida" or "Insulina lenta", or the description of a meal not counted ("Comida sin
- * conteo" without one).
+ * the name of the insulin (insulinName), or the description of a meal not
+ * counted ("Comida sin conteo" without one).
  */
-export function mealRowTitle(meal: ListedMeal): string {
+export function mealRowTitle(meal: ListedMeal, names?: InsulinNames): string {
   if (meal.kind === 'counted') return mealFoodsText(meal)
-  if (meal.kind === 'insulin_only') return insulinName(meal.insulin_type)
+  if (meal.kind === 'insulin_only') {
+    return insulinName(meal.insulin_type, names)
+  }
   return meal.notes ?? UNCOUNTED_TITLE
 }
 
@@ -290,16 +297,17 @@ export function mealRowSubtitle(meal: ListedMeal): string | null {
  * calculated dose only if the row shows it). Without an applied dose (the
  * insulin is its own record since M18, UX-123): "13:05. Arroz, Pan. 80,8 g
  * de HC. La cuenta daba 5,39 unidades.". The other kinds, without the first
- * person (#150): "13:05. Insulina rápida. 4 unidades." and "13:05. Comida sin
- * conteo. Sin conteo." (an old one with its applied dose, "… 4 unidades.").
+ * person (#150): "13:05. Insulina rápida. 4 unidades." ("13:05. Fiasp. 4
+ * unidades." with a brand) and "13:05. Comida sin conteo. Sin conteo." (an
+ * old one with its applied dose, "… 4 unidades.").
  */
-export function mealRowLabel(meal: ListedMeal): string {
+export function mealRowLabel(meal: ListedMeal, names?: InsulinNames): string {
   const time = formatEatenTime(meal.eaten_at)
   if (meal.kind === 'insulin_only') {
-    return `${time}. ${insulinName(meal.insulin_type)}. ${appliedDoseText(meal.applied_dose_units)}.`
+    return `${time}. ${insulinName(meal.insulin_type, names)}. ${appliedDoseText(meal.applied_dose_units)}.`
   }
   if (meal.kind === 'unknown_carbs') {
-    const row = `${time}. ${mealRowTitle(meal)}. ${UNCOUNTED_CARBS_TEXT}.`
+    const row = `${time}. ${mealRowTitle(meal, names)}. ${UNCOUNTED_CARBS_TEXT}.`
     return meal.applied_dose_units === null
       ? row
       : `${row} ${appliedDoseText(meal.applied_dose_units)}.`

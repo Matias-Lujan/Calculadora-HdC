@@ -16,6 +16,7 @@ import {
 } from '../../../lib/errors.ts'
 import { useSettings } from '../../../lib/settings.ts'
 import { ChartSettings } from '../components/ChartSettings.tsx'
+import { InsulinSettings } from '../components/InsulinSettings.tsx'
 import { SettingsForm } from '../components/SettingsForm.tsx'
 import { useSignOut } from '../queries.ts'
 import type { RangeSample } from '../types.ts'
@@ -24,8 +25,9 @@ import type { RangeSample } from '../types.ts'
  * Configuración (`/settings`, spec §6.8): opens from Hoy (UX-53, UX-71).
  * Two zones (UX-138): on top, "Para la dosis", in the dark display of the
  * numbers of the dose, with its own "Guardar"; below, the groups of the
- * rest (a `section` with its `h2` each, 24 px apart): "Gráfico", saved
- * as soon as it is touched (UX-145), and "Cuenta"; and the foot.
+ * rest (a `section` with its `h2` each, 24 px apart): "Tus insulinas"
+ * and "Gráfico", saved as soon as they are touched (UX-145), and
+ * "Cuenta"; and the foot.
  * `RangeSample` is the chart of example of "Tu rango" (UX-144): the chart
  * is of features/meals, so the router gives it.
  */
@@ -71,6 +73,7 @@ export function SettingsPage({ RangeSample }: { RangeSample: RangeSample }) {
             </h2>
             <SettingsForm saved={settings.data} />
           </section>
+          <InsulinSettings saved={settings.data} />
           <ChartSettings saved={settings.data} RangeSample={RangeSample} />
         </>
       ) : settings.isError ? (
@@ -90,7 +93,7 @@ export function SettingsPage({ RangeSample }: { RangeSample: RangeSample }) {
       ) : (
         // "Para la dosis": the groups below that need the settings add a
         // shape each.
-        <LoadingShapes shapes={['h-80', 'h-48']} />
+        <LoadingShapes shapes={['h-80', 'h-28', 'h-48']} />
       )}
 
       {/* SIGNED_OUT reaches RequireAuth, which goes to the login. */}

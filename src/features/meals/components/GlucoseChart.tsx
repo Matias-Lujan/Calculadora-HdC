@@ -7,6 +7,7 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from 'react'
+import { useSettings } from '../../../lib/settings.ts'
 import { GLUCOSE_CHART_LABEL, clockText, isStaleReading } from '../glucose.ts'
 import {
   CHART_HOUR_CLEARANCE,
@@ -148,6 +149,8 @@ export function GlucoseChart({
   showExtremes = true,
   range,
 }: Props) {
+  // The brand of each insulin, for the names of the marks (#174).
+  const insulinNames = useSettings().data
   const [picked, setPicked] = useState<number | null>(null)
   // Whether the pick comes from a finger still down: then the value goes
   // as plain text on top and its time under the axis (#116); from the
@@ -195,7 +198,7 @@ export function GlucoseChart({
     (meal) => ({
       id: meal.id,
       time: meal.time,
-      name: mealMarkName(meal),
+      name: mealMarkName(meal, insulinNames),
       kind: meal.kind,
       basal: meal.kind === 'insulin_only' && meal.insulin_type === 'basal',
     }),

@@ -328,6 +328,23 @@ describe('mealMarkName (M17)', () => {
     expect(insulin(20, 'basal')).toBe('Insulina lenta, 20\u00a0unidades')
   })
 
+  it('insulin alone with a brand chosen: the brand in place of the type (#174)', () => {
+    const names = { rapid_insulin_name: null, basal_insulin_name: 'Tresiba' }
+    const mark = (type: 'rapid' | 'basal') =>
+      mealMarkName(
+        {
+          kind: 'insulin_only',
+          id: 'b',
+          eaten_at: at,
+          applied_dose_units: 18,
+          insulin_type: type,
+        },
+        names,
+      )
+    expect(mark('basal')).toBe('Tresiba, 18\u00a0unidades')
+    expect(mark('rapid')).toBe('Insulina r\u00e1pida, 18\u00a0unidades')
+  })
+
   it('a meal not counted: its description, or "Comida sin conteo"', () => {
     expect(
       mealMarkName({

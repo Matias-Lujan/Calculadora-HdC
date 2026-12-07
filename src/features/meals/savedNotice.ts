@@ -5,6 +5,7 @@ import {
   unitsWord,
 } from '../../domain/dose/index.ts'
 import type { EmphasizedMessage } from '../../lib/errors.ts'
+import type { InsulinNames } from '../../lib/insulins.ts'
 import { eatenDay, theDayText, todayAndYesterday } from './eatenAt.ts'
 import { insulinName } from './history.ts'
 import {
@@ -121,9 +122,14 @@ export function entrySavedTitle(notice: EntrySavedNotice): string {
 
 /**
  * How the notice says one part, with the units in bold: "104,0 g de HC",
- * "Comida sin conteo", "Insulina rápida **7** unidades".
+ * "Comida sin conteo", "Insulina rápida **7** unidades" ("Fiasp **7**
+ * unidades" with a brand, insulinName). The notice keeps only the type, so
+ * the name is the one of the settings when it shows.
  */
-export function entryNoticePartText(part: EntryNoticePart): EmphasizedMessage {
+export function entryNoticePartText(
+  part: EntryNoticePart,
+  names?: InsulinNames,
+): EmphasizedMessage {
   switch (part.kind) {
     case 'counted':
       return {
@@ -136,7 +142,7 @@ export function entryNoticePartText(part: EntryNoticePart): EmphasizedMessage {
     case 'insulin': {
       const units = formatDoseCompact(part.units)
       return {
-        before: `${insulinName(part.insulinType)} `,
+        before: `${insulinName(part.insulinType, names)} `,
         strong: units,
         // The same space that does not break as withUnitsWord.
         after: ` ${unitsWord(units)}`,
