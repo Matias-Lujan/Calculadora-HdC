@@ -414,15 +414,11 @@ const openDaysStateSchema = z.object({ openDays: z.array(z.string()) })
  * The days open in the list, kept in the state of its entry of the browser
  * history (`{ openDays: [...] }`), so going back from a meal finds them open
  * (or folded) as they were and the scroll lands where it was. Anything else
- * (the bar, a typed URL, after deleting) gives `atStart`: "Hoy" and "Ayer"
- * (UX-11, todayAndYesterday).
+ * (the bar, a typed URL, after deleting) gives every day folded (#172).
  */
-export function openDaysFromState(
-  state: unknown,
-  atStart: readonly string[],
-): string[] {
+export function openDaysFromState(state: unknown): string[] {
   const parsed = openDaysStateSchema.safeParse(state)
-  return parsed.success ? parsed.data.openDays : [...atStart]
+  return parsed.success ? parsed.data.openDays : []
 }
 
 /** The open days with `day` opened, or folded if it was open. */
