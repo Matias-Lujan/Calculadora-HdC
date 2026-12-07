@@ -5,7 +5,6 @@ import { Notice } from '../../../components/Notice.tsx'
 import { button, pageTitle } from '../../../components/styles.ts'
 import { LOAD_ERROR_MESSAGE } from '../../../lib/errors.ts'
 import { MealDayGroup } from '../components/MealDayGroup.tsx'
-import { todayAndYesterday } from '../eatenAt.ts'
 import {
   groupMealsByDay,
   inEntryOrder,
@@ -16,7 +15,7 @@ import { useMealList } from '../queries.ts'
 
 /**
  * The history (`/history`, spec §6.7): saved meals, most recent first,
- * grouped by day, with "Hoy" and "Ayer" open at first.
+ * grouped by day, every day folded at first (#172).
  */
 export function HistoryPage() {
   const list = useMealList()
@@ -35,9 +34,9 @@ export function HistoryPage() {
   const [now] = useState(() => new Date())
   // The open days live in the state of this entry of the browser history:
   // going back from a meal finds them as they were, so the scroll restored
-  // by ScrollRestoration lands where it was. From the bar, "Hoy" and "Ayer"
-  // open (UX-11).
-  const openDays = openDaysFromState(location.state, todayAndYesterday(now))
+  // by ScrollRestoration lands where it was. From the bar, every day is
+  // folded (#172).
+  const openDays = openDaysFromState(location.state)
 
   function toggle(day: string) {
     void navigate(location.pathname, {
