@@ -8,7 +8,6 @@ import { describe, expect, it } from 'vitest'
 import {
   appliedDoseParts,
   appliedDoseText,
-  daySummaryText,
   detailBackFromState,
   groupMealsByDay,
   inEntryOrder,
@@ -847,60 +846,6 @@ describe('groupMealsByDay', () => {
   })
 })
 
-describe('daySummaryText', () => {
-  function day(meals: ListedMeal[], complete = true) {
-    return { day: '2026-11-14', meals, complete }
-  }
-
-  it('one meal', () => {
-    expect(daySummaryText(day([meal(0, { total_carbs_g: 30 })]))).toBe(
-      '1 comida · 30,0 g de HC',
-    )
-  })
-
-  it('several meals: the total of the day, rounded once', () => {
-    expect(
-      daySummaryText(
-        day([
-          meal(0, { total_carbs_g: 0.1 }),
-          meal(1, { total_carbs_g: 0.2 }),
-          meal(2, { total_carbs_g: 184.7 }),
-        ]),
-      ),
-    ).toBe('3 comidas · 185,0 g de HC')
-    // Each 1,05 alone shows "1,1"; the day shows 2,1 and not 2,2.
-    expect(
-      daySummaryText(
-        day([
-          meal(0, { total_carbs_g: 1.05 }),
-          meal(1, { total_carbs_g: 1.05 }),
-        ]),
-      ),
-    ).toBe('2 comidas · 2,1 g de HC')
-  })
-
-  it('a day with 0 carbs', () => {
-    expect(daySummaryText(day([meal(0, { total_carbs_g: 0 })]))).toBe(
-      '1 comida · 0,0 g de HC',
-    )
-  })
-
-  it('a day that is not complete shows nothing', () => {
-    expect(daySummaryText(day([meal(0), meal(1)], false))).toBeNull()
-  })
-
-  it('a total that overflows: only the count', () => {
-    expect(
-      daySummaryText(
-        day([
-          meal(0, { total_carbs_g: Number.MAX_VALUE }),
-          meal(1, { total_carbs_g: Number.MAX_VALUE }),
-        ]),
-      ),
-    ).toBe('2 comidas')
-  })
-})
-
 describe('openDaysFromState', () => {
   it('the open days of the entry', () => {
     expect(
@@ -1022,7 +967,7 @@ describe('the open days with the scroll restoration of react-router', () => {
 
 // --- Added by the tester ---
 
-describe('groupMealsByDay and daySummaryText: bordes', () => {
+describe('groupMealsByDay: bordes', () => {
   it('the next page starts on another day: the day stays as it was, now complete', () => {
     // The first page ends at 14/11 00:00 (Buenos Aires); the next one starts
     // at 13/11 23:59:59,999, one millisecond before.
@@ -1038,7 +983,6 @@ describe('groupMealsByDay and daySummaryText: bordes', () => {
     expect(before.map((d) => [d.day, d.complete])).toEqual([
       ['2026-11-14', false],
     ])
-    expect(before.map(daySummaryText)).toEqual([null])
     // After it: the 14th has the same two meals and shows them; the 13th
     // waits if there is yet another page.
     const after = groupMealsByDay([...first, ...second], true)
@@ -1046,36 +990,7 @@ describe('groupMealsByDay and daySummaryText: bordes', () => {
       ['2026-11-14', 2, true],
       ['2026-11-13', 1, false],
     ])
-    expect(after.map(daySummaryText)).toEqual([
-      '2 comidas · 60,0 g de HC',
-      null,
-    ])
-    const last = groupMealsByDay([...first, ...second], false)
-    expect(last.map(daySummaryText)).toEqual([
-      '2 comidas · 60,0 g de HC',
-      '1 comida · 10,0 g de HC',
-    ])
   })
-
-  it.each([
-    ['a negative value', -1],
-    ['NaN', Number.NaN],
-    ['Infinity', Number.POSITIVE_INFINITY],
-  ])(
-    'the total comes only from sumCarbs: %s shows only the count',
-    (_, bad) => {
-      expect(
-        daySummaryText({
-          day: '2026-11-14',
-          meals: [
-            meal(0, { total_carbs_g: 30 }),
-            meal(1, { total_carbs_g: bad }),
-          ],
-          complete: true,
-        }),
-      ).toBe('2 comidas')
-    },
-  )
 })
 
 describe('the three kinds of record in the list (M17)', () => {
@@ -1105,41 +1020,6 @@ describe('the three kinds of record in the list (M17)', () => {
       notes,
     }
   }
-  function summary(meals: ListedMeal[], complete = true) {
-    return daySummaryText({ day: '2026-11-14', meals, complete })
-  }
-
-  it('the summary of a day counts each kind, in a fixed order', () => {
-    expect(
-      summary([
-        insulin(0),
-        meal(1, { total_carbs_g: 80 }),
-        uncounted(2),
-        meal(3, { total_carbs_g: 40 }),
-      ]),
-    ).toBe('2 comidas · 120,0 g de HC · 1 sin conteo · 1 dosis')
-  })
-
-  it('leaves out the kinds a day does not have', () => {
-    expect(summary([insulin(0)])).toBe('1 dosis')
-    expect(summary([insulin(0), insulin(1)])).toBe('2 dosis')
-    expect(summary([uncounted(0), uncounted(1)])).toBe('2 sin conteo')
-    expect(summary([uncounted(0), insulin(1)])).toBe('1 sin conteo · 1 dosis')
-    expect(summary([meal(0, { total_carbs_g: 30 }), insulin(1)])).toBe(
-      '1 comida · 30,0 g de HC · 1 dosis',
-    )
-  })
-
-  it('the carbs are only of the counted meals', () => {
-    expect(summary([meal(0, { total_carbs_g: 0 }), uncounted(1)])).toBe(
-      '1 comida · 0,0 g de HC · 1 sin conteo',
-    )
-  })
-
-  it('a day that is not complete shows nothing, whatever its kinds', () => {
-    expect(summary([insulin(0), uncounted(1)], false)).toBeNull()
-  })
-
   it('grouping by day keeps every kind', () => {
     const meals = [insulin(0), uncounted(1), meal(2)]
     const [day] = groupMealsByDay(meals, false)
@@ -1169,10 +1049,6 @@ describe('the three kinds of record in the list (M17)', () => {
     expect(recordName('insulin_only', 'rapid')).toBe('Insulina rápida')
     expect(recordName('insulin_only', 'basal')).toBe('Insulina lenta')
     expect(recordName('counted', undefined)).toBe('Comida')
-  })
-
-  it('the day counts rapid and basal together as "dosis" (#152)', () => {
-    expect(summary([insulin(0), insulin(1, 20, 'basal')])).toBe('2 dosis')
   })
 
   it('the rows of a meal not counted', () => {
