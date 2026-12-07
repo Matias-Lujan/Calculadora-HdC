@@ -17,6 +17,8 @@ const row: Settings = {
   max_dose_warning_units: 10,
   max_item_grams_warning: 500,
   usage_notice_accepted_at: null,
+  chart_default_period: '24',
+  chart_show_extremes: true,
 }
 
 describe('settingsSchema', () => {

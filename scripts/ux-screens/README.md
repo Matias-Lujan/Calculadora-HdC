@@ -42,6 +42,8 @@ Desde la tanda 3 de M11 (UX-56 y UX-57), los cinco últimos son de "Glucosa ante
 
 Desde la tanda 4 de M11 (UX-53 a UX-55), la app arranca en Hoy (`/`) y la comida está en Comida (`/meal`): los estados `inicio-*` siguen con su nombre (para comparar con las corridas de antes), pero son de Comida. `inicio-glucosa` es el renglón de la glucosa arriba de Comida; `hoy-comida-guardada` (antes `inicio-comida-guardada`) guarda una comida y queda en Hoy con el aviso; `hoy-glucosa-info` (antes `inicio-glucosa-info`) abre el ⓘ de la tarjeta de Hoy. Los dos últimos son `hoy` (con lecturas inventadas en el navegador) y `hoy-sin-glucosa` (la respuesta real: sin tarjeta). `configuracion` muestra el ratio en un renglón y "‹ Hoy". Con los arreglos de la verificación de la tanda 4 se suman, al final, `comida-glucosa-items` y `comida-glucosa-items-desplazada` (Comida con alimentos y el renglón de la glucosa, sin desplazar y desplazada: la regla 7 en pantalla), `hoy-guardada-glucosa` (guarda una comida de verdad y muestra el aviso con la tarjeta) y `hoy-sin-guardar` ("Seguir" y el punto en Comida). Los estados de Hoy suben arriba de todo antes de la captura, porque `ScrollRestoration` puede devolver la posición de un estado anterior.
 
+Desde la tanda 3 de M19 (UX-142, UX-143, UX-145), el último es `configuracion-grafico`: elige "Día" en "Abre en" y apaga "Máximo y mínimo". **En el navegador**, cada guardado se responde con la fila guardada más el cambio: nada llega a la base. "✓ Guardado" se va a los 2 segundos, así que puede no salir en la captura.
+
 ## Lo que no puede imitar
 
 - **Es WebKit, no Safari de iOS**: cambian algunos detalles de dibujo y las fuentes pueden no ser las del iPhone.

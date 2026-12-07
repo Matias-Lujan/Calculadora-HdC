@@ -3,6 +3,7 @@ import { InfoTip } from '../../../components/InfoTip.tsx'
 import { LoadingShapes } from '../../../components/LoadingShapes.tsx'
 import { button, card, cardTitle } from '../../../components/styles.ts'
 import { GlucoseError } from '../../../lib/errors.ts'
+import { useSettings } from '../../../lib/settings.ts'
 import {
   INSULIN_GLUCOSE_EMPTY_TEXT,
   INSULIN_GLUCOSE_INFO,
@@ -61,6 +62,7 @@ export function MealGlucose({ meal }: Props) {
   const latest = useLatestGlucose({ live: timing !== 'complete' })
   const saved = useMealGlucose(meal.eaten_at)
   const marks = useMealMarksAround(meal.eaten_at)
+  const settings = useSettings()
   // While the meal is recent, its readings catch up with the live one (M20).
   useSavedCatchUp(
     glucoseKeys.meal(meal.eaten_at),
@@ -129,6 +131,7 @@ export function MealGlucose({ meal }: Props) {
               eatenAt: meal.eaten_at,
               kind: meal.kind,
             }}
+            showExtremes={settings.data?.chart_show_extremes ?? true}
           />
           <div className="flex flex-col gap-1 px-4 text-sm text-ink-soft">
             {summary.only !== null ? (

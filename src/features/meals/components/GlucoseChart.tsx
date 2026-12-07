@@ -101,6 +101,13 @@ type Props = {
   compact?: boolean
   /** The location state of the detail a mark opens: where it goes back. */
   markState: DetailBack
+  /**
+   * Whether the highest and the lowest get their point and their number
+   * (UX-143, a setting of the user): off, neither is drawn, and the
+   * description for VoiceOver still says them. The picked reading and the
+   * point of the last one do not change.
+   */
+  showExtremes?: boolean
 }
 
 /**
@@ -135,6 +142,7 @@ export function GlucoseChart({
   description,
   compact = false,
   markState,
+  showExtremes = true,
 }: Props) {
   const [picked, setPicked] = useState<number | null>(null)
   // Whether the pick comes from a finger still down: then the value goes
@@ -362,7 +370,7 @@ export function GlucoseChart({
   // The value labels of the lowest and the highest, unless they are the
   // point of now or too close to it (it is already in big above).
   const extremeLabels =
-    extremes === null || ofMeal || compact
+    extremes === null || ofMeal || compact || !showExtremes
       ? []
       : [
           { point: extremes.highest, above: true },
@@ -379,7 +387,7 @@ export function GlucoseChart({
   // On the chart of a meal, the highest and a lowest under 70 only get a
   // point, without number: the text under the chart says them.
   const mealDots =
-    !ofMeal || extremes === null
+    !ofMeal || extremes === null || !showExtremes
       ? []
       : [
           extremes.highest,

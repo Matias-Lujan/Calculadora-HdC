@@ -1726,7 +1726,48 @@ function buildStates(
         await toTop(page)
       },
     },
+
+    // --- Added in batch 3 of M19 (UX-142, UX-143, UX-145), at the end so
+    // the numbers above do not move. Nothing is saved: the browser answers
+    // each change with the saved row plus the change. ---
+    {
+      name: 'configuracion-grafico',
+      description:
+        'Configuración, grupo «Gráfico», después de elegir «Día» en «Abre en» y apagar «Máximo y mínimo»: la nota de «Día», el interruptor apagado y «✓ Guardado» junto al título (se va a los 2 segundos; no se guarda nada).',
+      run: async (page) => {
+        await fakeSettingsSave(page)
+        await go(page, '/settings')
+        await page.getByRole('radio', { name: 'Hoy, desde las 0' }).click()
+        await page
+          .getByText('Desde las 0 h de hoy. Temprano a la mañana se ve poco.')
+          .waitFor()
+        const toggle = page.getByRole('switch', { name: 'Máximo y mínimo' })
+        await toggle.click()
+        await page
+          .getByRole('switch', { name: 'Máximo y mínimo', checked: false })
+          .waitFor()
+        await center(page.getByRole('heading', { name: 'Gráfico' }))
+      },
+    },
   ]
+}
+
+/**
+ * Answers each save of the settings with the saved row plus the change,
+ * without saving it: the row is read with the same request as a GET.
+ */
+async function fakeSettingsSave(page: Page): Promise<void> {
+  await page.route('**/rest/v1/user_settings*', async (route) => {
+    const request = route.request()
+    if (request.method() !== 'PATCH') {
+      await route.fallback()
+      return
+    }
+    const current = await route.fetch({ method: 'GET', postData: '' })
+    const row = (await current.json()) as Record<string, unknown>
+    const change = request.postDataJSON() as Record<string, unknown>
+    await route.fulfill({ response: current, json: { ...row, ...change } })
+  })
 }
 
 // The meals of the glucose charts (UX-56, UX-57): the requests of the

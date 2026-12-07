@@ -6,6 +6,7 @@
 // (CLAUDE.md, rule 7), so none of this is in src/domain/.
 
 import { formatDoseCompact, withUnitsWord } from '../../domain/dose/index.ts'
+import type { ChartPeriod } from '../../lib/chartPeriod.ts'
 import { startOfDayAt } from './eatenAt.ts'
 import { clockText } from './glucose.ts'
 import { insulinName, mealFoodsText } from './history.ts'
@@ -16,15 +17,6 @@ export const HOUR_MS = 60 * MINUTE_MS
 
 /** The longest window: only the last 24 hours are kept. */
 export const CHART_WINDOW_MS = 24 * HOUR_MS
-
-/**
- * A period of the chart (UX-31): a number of hours back from now, or 'day',
- * today since 00:00 in Argentina.
- */
-export type ChartPeriod = 6 | 12 | 24 | 'day'
-
-/** The periods to choose on the chart, in the order of the selector. */
-export const CHART_PERIODS: readonly ChartPeriod[] = [6, 12, 24, 'day']
 
 /**
  * How long the window of a period is at `now`, in ms. The day is at least

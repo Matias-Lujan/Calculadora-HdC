@@ -50,7 +50,6 @@ import {
   chartGapText,
   chartMealText,
   chartPeriodEmptyText,
-  chartPeriodText,
   chartReadingValueText,
   GLUCOSE_NOT_CONNECTED_TEXT,
   GLUCOSE_STALE_TEXT,
@@ -70,8 +69,8 @@ import {
   missingReadingsText,
   trendLabel,
 } from './features/meals/glucose.ts'
+import { CHART_PERIODS, chartPeriodText } from './lib/chartPeriod.ts'
 import {
-  CHART_PERIODS,
   HOUR_MS,
   chartDescription,
   chartHours,

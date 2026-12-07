@@ -456,6 +456,8 @@ describe('savedMealSchema', () => {
       max_dose_warning_units: null,
       max_item_grams_warning: 500,
       usage_notice_accepted_at: null,
+      chart_default_period: '24',
+      chart_show_extremes: true,
     }
     const drafts: MealItemDraft[] = [
       { key: 0, food: rice, quantityMode: 'grams', quantityText: '250' },

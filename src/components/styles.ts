@@ -123,6 +123,12 @@ export const segmented = {
    */
   filled:
     'aria-pressed:bg-accent aria-pressed:font-semibold aria-pressed:text-on-accent',
+  /**
+   * The chosen option of the selector of the header of Hoy, in a group of
+   * labels that hold a radio: "Abre en" of Configuración (UX-142).
+   */
+  filledChecked:
+    'cursor-pointer has-checked:bg-accent has-checked:font-semibold has-checked:text-on-accent has-disabled:opacity-60 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent',
   /** The chosen option, in a group of buttons with aria-pressed. */
   pressed:
     'aria-pressed:border-line-strong aria-pressed:bg-surface aria-pressed:font-semibold aria-pressed:text-ink',

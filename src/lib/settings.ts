@@ -1,5 +1,9 @@
 import { useQuery, type QueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
+import {
+  CHART_PERIOD_SETTINGS,
+  type ChartPeriodSetting,
+} from './chartPeriod.ts'
 import type { Tables } from './database.types.ts'
 import { supabase } from './supabase.ts'
 
@@ -8,7 +12,11 @@ import { supabase } from './supabase.ts'
 // (features/auth): a feature does not import another feature's internals
 // (CLAUDE.md).
 
-/** The settings row, without `updated_at` (the app does not use it). */
+/**
+ * The settings row, without `updated_at` (the app does not use it) and,
+ * for now, without the columns of the glucose range and the insulin names
+ * (M19, read when the app uses them).
+ */
 export type Settings = Pick<
   Tables<'user_settings'>,
   | 'user_id'
@@ -16,7 +24,8 @@ export type Settings = Pick<
   | 'max_dose_warning_units'
   | 'max_item_grams_warning'
   | 'usage_notice_accepted_at'
->
+  | 'chart_show_extremes'
+> & { chart_default_period: ChartPeriodSetting }
 
 /** Validates a settings row coming from Supabase (it enters as `unknown`). */
 export const settingsSchema = z.object({
@@ -25,10 +34,12 @@ export const settingsSchema = z.object({
   max_dose_warning_units: z.number().nullable(),
   max_item_grams_warning: z.number(),
   usage_notice_accepted_at: z.string().nullable(),
+  chart_default_period: z.enum(CHART_PERIOD_SETTINGS),
+  chart_show_extremes: z.boolean(),
 }) satisfies z.ZodType<Settings>
 
 export const SETTINGS_COLUMNS =
-  'user_id, carb_ratio_g_per_unit, max_dose_warning_units, max_item_grams_warning, usage_notice_accepted_at'
+  'user_id, carb_ratio_g_per_unit, max_dose_warning_units, max_item_grams_warning, usage_notice_accepted_at, chart_default_period, chart_show_extremes'
 
 // RLS returns only the user's own row (spec §7.3).
 export async function fetchSettings(): Promise<Settings> {

@@ -243,6 +243,8 @@ describe('toDoseSettings', () => {
     max_dose_warning_units: 10,
     max_item_grams_warning: 500,
     usage_notice_accepted_at: null,
+    chart_default_period: '24',
+    chart_show_extremes: true,
   }
 
   it('maps the three values', () => {
@@ -648,6 +650,8 @@ describe('a meal with one item still empty', () => {
         max_dose_warning_units: null,
         max_item_grams_warning: 500,
         usage_notice_accepted_at: null,
+        chart_default_period: '24',
+        chart_show_extremes: true,
       }),
     )
     expect(result.ok).toBe(false)
@@ -665,6 +669,8 @@ const row: Settings = {
   max_dose_warning_units: 10,
   max_item_grams_warning: 500,
   usage_notice_accepted_at: null,
+  chart_default_period: '24',
+  chart_show_extremes: true,
 }
 
 /** The same settings without the dose threshold, to look only at items. */

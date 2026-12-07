@@ -4,30 +4,35 @@ import {
   type Settings,
 } from '../../lib/settings.ts'
 import { supabase } from '../../lib/supabase.ts'
-import type { SettingsValues } from './types.ts'
+import type { SettingsUpdate } from './types.ts'
 
 // RLS returns only the user's own row (spec §7.3). Reading it
 // (fetchSettings) lives in lib/settings.ts, shared with the meal screen.
 
 export type UpdateSettingsInput = {
   userId: string
-  values: SettingsValues
+  values: SettingsUpdate
 }
 
-// The payload only has the three columns users can update: user_id or
-// updated_at would be rejected (42501). .single() fails if no row was
-// updated, so "saved" is shown only when the server returns the row.
+// The payload only has columns users can update (the three of the form, or
+// the one of the chart that changed): user_id or updated_at would be
+// rejected (42501). .single() fails if no row was updated, so "saved" is
+// shown only when the server returns the row.
 export async function updateSettings({
   userId,
   values,
 }: UpdateSettingsInput): Promise<Settings> {
   const { data, error } = await supabase
     .from('user_settings')
-    .update({
-      carb_ratio_g_per_unit: values.carb_ratio_g_per_unit,
-      max_dose_warning_units: values.max_dose_warning_units,
-      max_item_grams_warning: values.max_item_grams_warning,
-    })
+    .update(
+      'carb_ratio_g_per_unit' in values
+        ? {
+            carb_ratio_g_per_unit: values.carb_ratio_g_per_unit,
+            max_dose_warning_units: values.max_dose_warning_units,
+            max_item_grams_warning: values.max_item_grams_warning,
+          }
+        : values,
+    )
     .eq('user_id', userId)
     .select(SETTINGS_COLUMNS)
     .single()

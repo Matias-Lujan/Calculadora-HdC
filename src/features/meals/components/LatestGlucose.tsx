@@ -10,14 +10,17 @@ import {
 import {
   GLUCOSE_CHART_PERIODS_LABEL,
   GLUCOSE_CHART_TITLE,
-  chartPeriodText,
   glucoseRetryText,
   headerLevel,
   isStaleReading,
   minutesSince,
   type GlucoseLevel,
 } from '../glucose.ts'
-import { CHART_PERIODS, type ChartPeriod } from '../glucoseChart.ts'
+import {
+  CHART_PERIODS,
+  chartPeriodText,
+  type ChartPeriod,
+} from '../../../lib/chartPeriod.ts'
 import type { GlucoseReading } from '../types.ts'
 import { GlucoseNow } from './GlucoseNow.tsx'
 

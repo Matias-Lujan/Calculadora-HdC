@@ -8,6 +8,11 @@ import { GlucoseError, LOAD_ERROR_MESSAGE } from '../../../lib/errors.ts'
 import { useFoods } from '../../../lib/foods.ts'
 import { hasMealDraft } from '../../../lib/mealDraftStorage.ts'
 import { rememberSheetOpener } from '../../../lib/mealSheetHistory.ts'
+import {
+  DEFAULT_CHART_PERIOD,
+  chartPeriodFromSetting,
+  type ChartPeriod,
+} from '../../../lib/chartPeriod.ts'
 import { useSettings } from '../../../lib/settings.ts'
 import { GlucoseChart } from '../components/GlucoseChart.tsx'
 import { LatestGlucose } from '../components/LatestGlucose.tsx'
@@ -24,7 +29,6 @@ import {
   chartPoints,
   periodWindowMs,
   withLatest,
-  type ChartPeriod,
 } from '../glucoseChart.ts'
 import {
   glucoseKeys,
@@ -48,7 +52,8 @@ import { useNow } from '../useNow.ts'
  * "Anotar", which opens the sheet over Hoy (M17, M18).
  * Only a reference: it never goes into the calculation (CLAUDE.md, rule
  * 7). On top, the current value (as on Hoy); then the period (6, 12 or 24
- * hours, or the day since 00:00, always starting at 24) and the chart: the
+ * hours, or the day since 00:00, starting at the one of Configuración,
+ * UX-142) and the chart: the
  * saved readings, plus the live one when it is newer and they reach it, and
  * a mark for each meal saved in those hours. When they do not reach it, they
  * are read again a few times (M20).
@@ -69,7 +74,7 @@ export function GlucoseChartPage() {
   // there only once they are (#44).
   useFoods()
   useReferenceFoods()
-  useSettings()
+  const settings = useSettings()
   useRecentMeals()
   // Read on every render: the sheet stores the meal while it is entered.
   const mealInProgress = hasMealDraft()
@@ -104,7 +109,15 @@ export function GlucoseChartPage() {
     // The focus goes to the row of the value (UX-78).
     document.getElementById(TOP_ROW_ID)?.focus()
   }
-  const [period, setPeriod] = useState<ChartPeriod>(24)
+  // The period of Configuración (UX-142), or 24 h while it has not arrived;
+  // once the user picks one here, that one stays (it does not jump when the
+  // settings arrive), and it does not change the setting.
+  const [picked, setPeriod] = useState<ChartPeriod | null>(null)
+  const period =
+    picked ??
+    (settings.data === undefined
+      ? DEFAULT_CHART_PERIOD
+      : chartPeriodFromSetting(settings.data.chart_default_period))
   const windowMs = periodWindowMs(period, now)
 
   // With data, the chart stays even if a later refetch fails.
@@ -152,6 +165,7 @@ export function GlucoseChartPage() {
             windowMs={windowMs}
             today={period === 'day'}
             markState={{ back: 'glucose' }}
+            showExtremes={settings.data?.chart_show_extremes ?? true}
           />
         </div>
       )

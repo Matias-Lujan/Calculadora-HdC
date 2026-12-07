@@ -15,6 +15,7 @@ import {
   SIGN_OUT_ERROR_MESSAGE,
 } from '../../../lib/errors.ts'
 import { useSettings } from '../../../lib/settings.ts'
+import { ChartSettings } from '../components/ChartSettings.tsx'
 import { SettingsForm } from '../components/SettingsForm.tsx'
 import { useSignOut } from '../queries.ts'
 
@@ -22,7 +23,8 @@ import { useSignOut } from '../queries.ts'
  * Configuración (`/settings`, spec §6.8): opens from Hoy (UX-53, UX-71).
  * Two zones (UX-138): on top, "Para la dosis", in the dark display of the
  * numbers of the dose, with its own "Guardar"; below, the groups of the
- * rest (a `section` with its `h2` each, 24 px apart), and the foot.
+ * rest (a `section` with its `h2` each, 24 px apart): "Gráfico", saved
+ * as soon as it is touched (UX-145), and "Cuenta"; and the foot.
  */
 export function SettingsPage() {
   const settings = useSettings()
@@ -66,6 +68,7 @@ export function SettingsPage() {
             </h2>
             <SettingsForm saved={settings.data} />
           </section>
+          <ChartSettings saved={settings.data} />
         </>
       ) : settings.isError ? (
         <div className="flex flex-col gap-3">
@@ -84,7 +87,7 @@ export function SettingsPage() {
       ) : (
         // "Para la dosis": the groups below that need the settings add a
         // shape each.
-        <LoadingShapes shapes={['h-80']} />
+        <LoadingShapes shapes={['h-80', 'h-48']} />
       )}
 
       {/* SIGNED_OUT reaches RequireAuth, which goes to the login. */}

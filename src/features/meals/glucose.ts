@@ -5,8 +5,8 @@ import {
   BAND_LOW_MGDL,
   LOW_MGDL,
   VERY_HIGH_MGDL,
-  type ChartPeriod,
 } from './glucoseChart.ts'
+import type { ChartPeriod } from '../../lib/chartPeriod.ts'
 import type { GlucoseReading, MealMark } from './types.ts'
 
 // The texts of the glucose of the sensor (spec §6.9): the card of Hoy and
@@ -178,15 +178,6 @@ export function chartPeriodEmptyText(period: ChartPeriod): string {
 
 /** Under chartPeriodEmptyText: the 24 hours do have readings. */
 export const GLUCOSE_CHART_PERIOD_EMPTY_HINT = 'Probá con un período más largo.'
-
-/** A period of the selector (UX-31): what it shows and what is heard. */
-export function chartPeriodText(period: ChartPeriod): {
-  short: string
-  spoken: string
-} {
-  if (period === 'day') return { short: 'Día', spoken: 'Hoy, desde las 0' }
-  return { short: `${period} h`, spoken: `${period} horas` }
-}
 
 /** The name of the selector, for screen readers. */
 export const GLUCOSE_CHART_PERIODS_LABEL = 'Horas a mostrar'
