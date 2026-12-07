@@ -7,7 +7,13 @@ import {
   VERY_HIGH_MGDL,
   type ChartPeriod,
 } from './glucoseChart.ts'
-import type { GlucoseReading, MealMark } from './types.ts'
+import {
+  durationSpokenText,
+  durationText,
+  workoutMinutes,
+  workoutName,
+} from '../../lib/workoutText.ts'
+import type { ChartWorkout, GlucoseReading, MealMark } from './types.ts'
 
 // The texts of the glucose of the sensor (spec §6.9): the card of Hoy and
 // the row of Comida. The reading is only shown: it never goes into the
@@ -312,4 +318,41 @@ export function mealGroupLabel(times: readonly number[]): string {
   const last = clocks.pop() ?? ''
   const list = clocks.length === 0 ? last : `${clocks.join(', ')} y ${last}`
   return `${times.length} comidas: ${list}. Elegir una.`
+}
+
+// A workout on the chart (M22, UX-139, UX-140): its bubble and what
+// VoiceOver says of it.
+
+type WorkoutSpan = Pick<ChartWorkout, 'started_at' | 'ended_at'>
+
+/** "De 18:10 a 18:52 · 42 min". */
+export function workoutSpanText(workout: WorkoutSpan): string {
+  const minutes = workoutMinutes(workout.started_at, workout.ended_at)
+  return `De ${clockText(Date.parse(workout.started_at))} a ${clockText(Date.parse(workout.ended_at))} · ${durationText(minutes)}`
+}
+
+/**
+ * What VoiceOver says of the button of a ribbon: "Correr, de 18:10 a
+ * 18:52, 42 minutos. Ver detalle."; of several together, "2 ejercicios:
+ * 07:10 y 08:00. Ver detalle." (their starts).
+ */
+export function workoutMarkLabel(
+  workouts: readonly (WorkoutSpan & Pick<ChartWorkout, 'activity_type'>)[],
+): string {
+  const [only] = workouts
+  if (workouts.length === 1 && only !== undefined) {
+    const minutes = workoutMinutes(only.started_at, only.ended_at)
+    return `${workoutName(only.activity_type)}, de ${clockText(Date.parse(only.started_at))} a ${clockText(Date.parse(only.ended_at))}, ${durationSpokenText(minutes)}. Ver detalle.`
+  }
+  const clocks = workouts.map((workout) =>
+    clockText(Date.parse(workout.started_at)),
+  )
+  const last = clocks.pop() ?? ''
+  const list = clocks.length === 0 ? last : `${clocks.join(', ')} y ${last}`
+  return `${workouts.length} ejercicios: ${list}. Ver detalle.`
+}
+
+/** Added to what VoiceOver says of a reading during a workout: "durante Correr". */
+export function chartDuringText(name: string): string {
+  return `durante ${name}`
 }

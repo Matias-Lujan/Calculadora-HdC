@@ -1,14 +1,14 @@
-import { Utensils } from 'lucide-react'
-import { chartGapText, clockText } from '../../glucose.ts'
-import type { PickedBubbleProps } from './PickedBubble.tsx'
+import { chartGapText } from '../../glucose.ts'
+import { PickedNear, type PickedBubbleProps } from './PickedBubble.tsx'
 
 /**
  * The picked reading while a finger is down (#116): the value as plain
  * text on the lane, the number big, centered on the vertical line (its
- * time goes under the axis). A gap and a meal close to it are told in
- * small. Hidden from VoiceOver, like the bubble.
+ * time goes under the axis). A gap, a meal close to it and a workout going
+ * on (UX-140, the shoe in violet) are told in small. Hidden from
+ * VoiceOver, like the bubble.
  */
-export function PickedReadout({ ref, pick, meal }: PickedBubbleProps) {
+export function PickedReadout({ ref, pick, meal, during }: PickedBubbleProps) {
   return (
     <div
       ref={ref}
@@ -28,14 +28,14 @@ export function PickedReadout({ ref, pick, meal }: PickedBubbleProps) {
           {chartGapText(pick.before?.time ?? null, pick.after?.time ?? null)}
         </span>
       )}
-      {meal !== null ? (
-        <span className="ml-1 text-xs text-ink-soft tabular-nums">
-          ·{' '}
-          <Utensils
-            aria-hidden="true"
-            className="inline size-3.5 align-[-2px]"
-          />{' '}
-          {clockText(meal)}
+      {meal !== null || during !== null ? (
+        <span className="ml-1 text-ink-soft">
+          <PickedNear
+            meal={meal}
+            during={during}
+            shoeClassName="text-activity"
+            duringClassName="text-ink"
+          />
         </span>
       ) : null}
     </div>

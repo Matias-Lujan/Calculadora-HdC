@@ -415,6 +415,71 @@ export function widenSpan(
   return { from, to: from + min }
 }
 
+/** The button of one ribbon or more (UX-138): where it goes, in px of the plot. */
+export type WorkoutButton = { left: number; width: number; members: number[] }
+
+/**
+ * The tap areas of the ribbons (UX-138, UX-139), from their spans (in px
+ * of a plot `width` wide): each one as wide as its ribbon, at least `min`,
+ * centered on it and inside the plot. Two whose areas would touch (two
+ * short ones less than `min` apart) go together in one, from the first to
+ * the last, with the indexes of their workouts in order of their start.
+ */
+export function groupWorkoutButtons(
+  spans: readonly { from: number; to: number }[],
+  min: number,
+  width: number,
+): WorkoutButton[] {
+  const areas = spans
+    .map((span, index) => {
+      const size = Math.min(width, Math.max(min, span.to - span.from))
+      const middle = (span.from + span.to) / 2
+      const left = Math.max(0, Math.min(middle - size / 2, width - size))
+      return { left, right: left + size, from: span.from, index }
+    })
+    .sort((a, b) => a.left - b.left || a.from - b.from)
+  const groups: { left: number; right: number; members: typeof areas }[] = []
+  for (const area of areas) {
+    const last = groups.at(-1)
+    if (last !== undefined && area.left < last.right) {
+      last.right = Math.max(last.right, area.right)
+      last.members.push(area)
+    } else {
+      groups.push({ left: area.left, right: area.right, members: [area] })
+    }
+  }
+  return groups.map((group) => ({
+    left: group.left,
+    width: group.right - group.left,
+    members: group.members
+      .sort((a, b) => a.from - b.from)
+      .map((member) => member.index),
+  }))
+}
+
+/**
+ * The workout going on at a time (UX-140): the one whose start and end
+ * hold it (both included); of two that overlap, the one that started last.
+ * null without one.
+ */
+export function workoutAt<T extends { started_at: string; ended_at: string }>(
+  workouts: readonly T[],
+  time: number,
+): T | null {
+  let best: T | null = null
+  for (const workout of workouts) {
+    const from = Date.parse(workout.started_at)
+    if (
+      from <= time &&
+      time <= Date.parse(workout.ended_at) &&
+      (best === null || from >= Date.parse(best.started_at))
+    ) {
+      best = workout
+    }
+  }
+  return best
+}
+
 /**
  * The meals inside the window that ends at `end`, oldest first, each with
  * its time in ms. A meal after `now` is not drawn (spec §6.10), even if the
@@ -650,13 +715,15 @@ export function chartHours(
 
 /**
  * What a screen reader hears of the chart, in plain words: the period
- * (`today`, for the period 'day'), how many readings, the lowest and the highest, and how many meals.
+ * (`today`, for the period 'day'), how many readings, the lowest and the highest, how many meals
+ * and, if there is any, how many workouts (UX-140).
  */
 export function chartDescription(
   points: readonly ChartPoint[],
   marks: number,
   windowMs: number,
   today = false,
+  workouts = 0,
 ): string {
   const period = today
     ? 'Glucosa de hoy'
@@ -667,8 +734,14 @@ export function chartDescription(
       : marks === 1
         ? '1 comida guardada'
         : `${marks} comidas guardadas`
+  const activity =
+    workouts === 0
+      ? ''
+      : workouts === 1
+        ? ', 1 ejercicio'
+        : `, ${workouts} ejercicios`
   if (points.length === 0) {
-    return `${period}: sin lecturas, ${meals}.`
+    return `${period}: sin lecturas, ${meals}${activity}.`
   }
   const values = points.map((point) => point.mgdl)
   const readings =
@@ -679,7 +752,7 @@ export function chartDescription(
     lowest === highest
       ? `de ${lowest} mg/dL`
       : `entre ${lowest} y ${highest} mg/dL`
-  return `${period}: ${readings}, ${range}, ${meals}.`
+  return `${period}: ${readings}, ${range}, ${meals}${activity}.`
 }
 
 // "Glucosa antes y después" in the detail of a meal (UX-56, #121): the

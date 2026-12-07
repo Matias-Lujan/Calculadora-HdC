@@ -17,6 +17,8 @@ import {
   missingReadingsText,
   minutesSince,
   trendLabel,
+  workoutMarkLabel,
+  workoutSpanText,
 } from './glucose.ts'
 
 const MEASURED = '2026-11-27T15:00:00.000Z'
@@ -230,5 +232,32 @@ describe('the header of the glucose on Hoy', () => {
     expect(headerLevel(low, at(GLUCOSE_STALE_MINUTES))).toBe('low')
     expect(headerLevel(low, at(GLUCOSE_STALE_MINUTES + 1))).toBeNull()
     expect(headerLevel(reading, at(0))).toBe('in')
+  })
+})
+
+describe('the texts of a workout on the chart (UX-139)', () => {
+  const run = {
+    activity_type: 'Running',
+    started_at: '2026-12-07T18:10:00-03:00',
+    ended_at: '2026-12-07T18:52:00-03:00',
+  }
+
+  it('says from when to when and how long', () => {
+    expect(workoutSpanText(run)).toBe('De 18:10 a 18:52 · 42 min')
+    expect(
+      workoutSpanText({ ...run, ended_at: '2026-12-07T19:15:00-03:00' }),
+    ).toBe('De 18:10 a 19:15 · 1 h 5 min')
+  })
+
+  it('names one workout or several for VoiceOver', () => {
+    expect(workoutMarkLabel([run])).toBe(
+      'Correr, de 18:10 a 18:52, 42 minutos. Ver detalle.',
+    )
+    expect(
+      workoutMarkLabel([
+        { ...run, started_at: '2026-12-07T07:10:00-03:00' },
+        { ...run, started_at: '2026-12-07T08:00:00-03:00' },
+      ]),
+    ).toBe('2 ejercicios: 07:10 y 08:00. Ver detalle.')
   })
 })

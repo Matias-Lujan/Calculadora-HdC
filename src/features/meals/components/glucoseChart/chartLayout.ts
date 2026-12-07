@@ -28,6 +28,9 @@ export const RIBBON_GAP = 4
 export const RIBBON_HEIGHT = 6
 export const RIBBON_MIN = 6
 export const SHOE = 14
+// The tap area of a ribbon (UX-139): 44 px high and at least 44 wide; two
+// whose areas would touch go together.
+export const WORKOUT_TAP = 44
 export const FONT = 13
 // The 11 px step of the scale (revision 3, UX-72): 80 and 170, smaller and
 // lighter than the other numbers of the axis (#116; the light ink at 70 %
