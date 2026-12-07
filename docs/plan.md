@@ -60,7 +60,7 @@ Incluye, en tandas (cada una en una sesión nueva):
 
 Terminada cuando:
 - [ ] Un entrenamiento terminado en el Apple Watch aparece solo en el gráfico de Hoy, en `prod`, sin abrir el atajo a mano.
-- [ ] Otro usuario no ve ni puede mandar ejercicios de otro (`scripts/rls-check/`).
+- [x] Otro usuario no ve ni puede mandar ejercicios de otro (`scripts/rls-check/`).
 - [ ] El cálculo de la dosis no cambia.
 - [ ] Las instrucciones del atajo están en Configuración y se probaron siguiéndolas en el iPhone.
 
