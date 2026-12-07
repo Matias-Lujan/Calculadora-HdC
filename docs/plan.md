@@ -4,7 +4,7 @@ Este documento lleva las **mejoras** de la app, después del MVP descrito en [sp
 
 Lo ya hecho (los criterios y las etapas del MVP, y las subsecciones de las mejoras terminadas) está en [historia.md](historia.md), que se lee solo cuando hace falta ese detalle. Este archivo se lee en cada sesión: tiene que quedar corto.
 
-**Estado: MVP terminado y publicado sobre `prod`; se trabaja por mejoras (tabla de abajo). M11 (repensar la app) en curso en `mejora-repensar-app`: las cinco tandas hechas y verificadas con capturas (la 1, en `prod`), más el gráfico como primera pantalla con el período "Día"; faltan probar en el iPhone las tandas 2 a 5 y eso último. M17 (cargar fácil) terminada (PR #62). M18 (insulina rápida y lenta) en curso en `mejora-tipo-insulina`: el punto 5, un solo botón "Anotar", está implementado, revisado y con la migración `create_entry` en `dev` y en `prod` (PR #68); falta probarlo en el iPhone. M20 (glucosa al instante) en curso en `mejora-glucosa-instante`: hecha y revisada, con `glucose-latest` en `dev` y en `prod`; falta probarla en el iPhone. M21 (identidad) en curso en `mejora-identidad`: las cuatro tandas hechas y verificadas con capturas; falta probarla en el iPhone. M19 (configuración, con M12) en curso en `mejora-configuracion`: alcance acordado; próxima, la tanda 1 (revisión del diseñador). M10 en `prod`; falta confirmar 24 h sin huecos. M9 es imprescindible antes de abrir el registro.** Última actualización: 2026-12-07.
+**Estado: MVP terminado y publicado sobre `prod`; se trabaja por mejoras (tabla de abajo). M11 (repensar la app) en curso en `mejora-repensar-app`: las cinco tandas hechas y verificadas con capturas (la 1, en `prod`), más el gráfico como primera pantalla con el período "Día"; faltan probar en el iPhone las tandas 2 a 5 y eso último. M17 (cargar fácil) terminada (PR #62). M18 (insulina rápida y lenta) en curso en `mejora-tipo-insulina`: el punto 5, un solo botón "Anotar", está implementado, revisado y con la migración `create_entry` en `dev` y en `prod` (PR #68); falta probarlo en el iPhone. M20 (glucosa al instante) en curso en `mejora-glucosa-instante`: hecha y revisada, con `glucose-latest` en `dev` y en `prod`; falta probarla en el iPhone. M21 (identidad) en curso en `mejora-identidad`: las cuatro tandas hechas y verificadas con capturas; falta probarla en el iPhone. M19 (configuración, con M12) en curso en `mejora-configuracion`: alcance acordado; revisión de UX hecha y elegida (#173); próxima, la tanda 2 (la migración). M10 en `prod`; falta confirmar 24 h sin huecos. M9 es imprescindible antes de abrir el registro.** Última actualización: 2026-12-07.
 
 ---
 
@@ -51,13 +51,14 @@ Rama: `mejora-configuracion`. Alcance acordado con el usuario el 2026-12-07. Inc
 
 Incluye, en tandas (cada una en una sesión nueva):
 1. **Revisión del diseñador** (`ux-designer`, con bocetos): cómo se ordena Configuración con lo nuevo, y cómo se elige cada cosa. El nombre de las insulinas va con una lista de marcas de rápida y otra de lenta, con "Otra" para escribirlo (elegido por el usuario); el diseñador propone cómo se ve. El usuario elige.
+   - **Hecha** (`docs/ux/revision-6.md`, #173): el usuario eligió UX-138 a UX-140 y UX-142 a UX-146; la marca reemplaza a "Insulina rápida"/"Insulina lenta" (no va UX-141); una cuenta nueva arranca con 70 a 180.
 2. **Guardarlo**: columnas nuevas en `user_settings` (migración compatible con la versión publicada, con los permisos por columna): el período con el que abre el gráfico (6, 12, 24 h o "Día"; hoy, 24 h), si se muestran el máximo y el mínimo del período (hoy, siempre) el rango de glucosa (la franja verde, hoy 80-170, y el límite de la línea roja, hoy 70; M12, #119) y el nombre de la insulina rápida y de la lenta (sin nombre, "Insulina rápida" e "Insulina lenta").
 3. **Usarlo**: la pantalla de Configuración según lo elegido en la tanda 1; el gráfico abre en el período elegido, muestra o no el máximo y el mínimo y usa el rango del usuario; el nombre de cada insulina en todas las pantallas (hoja "Anotar", historial, detalle, aviso al guardar, marca del gráfico).
 
 No incluye: la cuenta de LibreLink (M9).
 
 **Terminada cuando**:
-- [ ] El usuario eligió las propuestas de la revisión.
+- [x] El usuario eligió las propuestas de la revisión.
 - [ ] La migración está en `dev` y en `prod`, con `rls-check` al día.
 - [ ] El gráfico abre en el período elegido, respeta lo del máximo y el mínimo y usa el rango del usuario.
 - [ ] El nombre de cada insulina se ve en todas las pantallas.

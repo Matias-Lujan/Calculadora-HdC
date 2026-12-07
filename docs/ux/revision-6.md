@@ -252,3 +252,12 @@ Renglón: `min-h-13 px-4 py-2.5`, separador `border-t border-line`; grupo: `roun
 - Abbott: [FreeStyle Libre 3, guía de inicio](https://www.freestyleprovider.abbott/content/dam/adc/freestyleprovider/countries/us-en/documents/Brochure_FreeStyleLibre3_Getting_Started_Guide.pdf), [rango propio para los informes](https://www.freestyle.abbott/en-us/support/faq/apps/setting-up-a-custom-target-range-for-reports-in-the-libre-app.html).
 - Dexcom: [funciones nuevas de la app G7 (rango propio)](https://www.dexcom.com/en-us/all-access/dexcom-cgm-explained/new-g7-app-features).
 - Insulinas en la región: [Hospital Garrahan, tabla de insulinas](https://www.garrahan.gov.ar/PDFS/medicamentos/tablas/Insulina_v3.pdf); [ALAD, guía 2015](https://redemc.net/campus/wp-content/uploads/2015/11/DM2_A10_2015.pdf).
+
+## 7. Lo que decidió el usuario (2026-12-07)
+
+- **Se hacen**: UX-138, UX-139, UX-140, UX-142, UX-143, UX-144, UX-145 y UX-146.
+- **No se hace UX-141**: la marca **reemplaza** a "Insulina rápida" o "Insulina lenta" (Pregunta 2); sin marca elegida, quedan esos nombres.
+- **Pregunta 1**: la lista propuesta va como está.
+- **Pregunta 3**: las insulinas ya anotadas muestran la marca de hoy; no se guarda en cada registro.
+- **Pregunta 4**: el color de arriba de Hoy y de `/glucose` sigue al rango elegido.
+- **Pregunta 5**: una cuenta nueva arranca con 70 a 180 y la línea roja en 70.
