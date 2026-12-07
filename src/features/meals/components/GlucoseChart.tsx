@@ -19,6 +19,7 @@ import {
   chartExtremes,
   chartHours,
   chartMeals,
+  chartWorkouts,
   mealMarkName,
   chartPoints,
   chartSegments,
@@ -27,20 +28,24 @@ import {
   chartX,
   chartY,
   groupMarks,
+  groupWorkoutButtons,
   mealNear,
   monotoneY,
   nearestIndex,
   pickAt,
+  workoutAt,
   type ChartReading,
 } from '../glucoseChart.ts'
+import { workoutName } from '../../../lib/workoutText.ts'
 import type { DetailBack } from '../history.ts'
-import type { MealMark } from '../types.ts'
+import type { ChartWorkout, MealMark } from '../types.ts'
 import { ChartDots } from './glucoseChart/ChartDots.tsx'
 import { ChartHours } from './glucoseChart/ChartHours.tsx'
 import { ChartScale } from './glucoseChart/ChartScale.tsx'
 import {
   AXIS_X,
   BOTTOM,
+  BOTTOM_WITH_ACTIVITY,
   BUBBLE_AIR,
   BUBBLE_EDGE,
   DEFAULT_HEIGHT,
@@ -51,8 +56,11 @@ import {
   LEFT,
   MARK_R,
   PICK_HOUR_HALF,
+  RIBBON_GAP,
+  RIBBON_HEIGHT,
   RIGHT,
   TOP,
+  WORKOUT_TAP,
   type BubbleSpan,
   type LaneMeal,
 } from './glucoseChart/chartLayout.ts'
@@ -61,6 +69,11 @@ import { LaneMark } from './glucoseChart/LaneMark.tsx'
 import { MealLines } from './glucoseChart/MealLines.tsx'
 import { PickedBubble } from './glucoseChart/PickedBubble.tsx'
 import { PickedReadout } from './glucoseChart/PickedReadout.tsx'
+import {
+  WorkoutCurtain,
+  WorkoutMark,
+  WorkoutRibbon,
+} from './glucoseChart/WorkoutMarks.tsx'
 import { useBoxSize } from './glucoseChart/useBoxSize.ts'
 import { valueText } from './glucoseChart/valueText.ts'
 
@@ -69,6 +82,11 @@ type Props = {
   readings: readonly ChartReading[]
   /** The saved meals; one mark for each one in the window (UX-57). */
   meals: readonly MealMark[]
+  /**
+   * The workouts of the watch (M22, UX-138): behind the curve while each
+   * one lasted, and a ribbon under the axis. None by default.
+   */
+  workouts?: readonly ChartWorkout[]
   /** The time now, in ms. */
   now: number
   /** How long the window is, in ms (6, 12 or 24 hours, or today, UX-31). */
@@ -126,6 +144,7 @@ type Props = {
 export function GlucoseChart({
   readings,
   meals,
+  workouts = [],
   now,
   windowMs,
   today = false,
@@ -146,7 +165,18 @@ export function GlucoseChart({
     height: (height ?? DEFAULT_HEIGHT) - LANE,
   })
   const plotW = box.width - LEFT - RIGHT
-  const plotH = box.height - TOP - BOTTOM
+  const windowWorkouts = chartWorkouts(workouts, end, windowMs, plotW)
+  const workoutSpans = windowWorkouts.map(({ workout, from, to }) => ({
+    key: workout.external_id,
+    from,
+    to,
+  }))
+  // The room of the ribbon only with a workout in the period (UX-138).
+  const plotH =
+    box.height - TOP - (workoutSpans.length > 0 ? BOTTOM_WITH_ACTIVITY : BOTTOM)
+  // The tap areas of the ribbons (UX-139), at least 44 px wide: two that
+  // would touch go together.
+  const workoutButtons = groupWorkoutButtons(workoutSpans, WORKOUT_TAP, plotW)
   const descriptionId = useId()
   const clipId = useId()
   // The time of now goes at the end of the axis only when the window ends
@@ -211,12 +241,29 @@ export function GlucoseChart({
     LEFT + plotW - MARK_R,
   )
   const spoken =
-    description ?? chartDescription(points, laneMeals.length, windowMs, today)
+    description ??
+    chartDescription(
+      points,
+      laneMeals.length,
+      windowMs,
+      today,
+      windowWorkouts.length,
+    )
 
   const pick = picked === null ? null : pickAt(points, picked)
   const pickTime =
     pick === null ? null : pick.kind === 'reading' ? pick.point.time : picked
   const meal = pickTime === null ? null : mealNear(marks, pickTime)
+  // The workout the picked reading is in (UX-140): only on a reading.
+  const duringWorkout =
+    pick?.kind === 'reading'
+      ? workoutAt(
+          windowWorkouts.map(({ workout }) => workout),
+          pick.point.time,
+        )
+      : null
+  const during =
+    duringWorkout === null ? null : workoutName(duringWorkout.activity_type)
   // The vertical line and the point follow the finger (#116), not the
   // reading: on a reading, the line stays between the first and the last
   // reading of its piece and the point goes on the drawn curve; in a gap,
@@ -277,9 +324,9 @@ export function GlucoseChart({
         ? current
         : { left, width },
     )
-    // `picked`, `meal`, `readings` and `readout` change what the bubble
-    // says, so its width.
-  }, [pickX, box.width, picked, meal, readings, readout])
+    // `picked`, `meal`, `during`, `readings` and `readout` change what the
+    // bubble says, so its width.
+  }, [pickX, box.width, picked, meal, during, readings, readout])
   const span = pick !== null ? bubbleSpan : null
   // A mark too close to the bubble is not seen: half covered, it reads as a
   // broken drawing. Its line stays.
@@ -434,7 +481,7 @@ export function GlucoseChart({
                 ? (nearestIndex(points, picked) ?? points.length - 1)
                 : points.length - 1
         }
-        aria-valuetext={valueText(pick, meal, last)}
+        aria-valuetext={valueText(pick, meal, last, during)}
         style={height === undefined ? undefined : { height: height - LANE }}
         className={`relative cursor-crosshair touch-pan-y rounded-control select-none ${height === undefined ? 'max-h-[640px] min-h-[228px] flex-1' : 'shrink-0'}`}
         onPointerDown={(event) => {
@@ -467,6 +514,13 @@ export function GlucoseChart({
             y={y}
             bandTop={bandTop}
             bandBottom={bandBottom}
+            curtain={
+              <WorkoutCurtain
+                spans={workoutSpans}
+                plotW={plotW}
+                plotH={plotH}
+              />
+            }
           />
           <ChartHours
             hours={hours}
@@ -478,6 +532,7 @@ export function GlucoseChart({
             endsNow={endsNow}
             now={now}
           />
+          <WorkoutRibbon spans={workoutSpans} plotW={plotW} plotH={plotH} />
           <MealLines
             groups={groups}
             marks={marks}
@@ -531,10 +586,38 @@ export function GlucoseChart({
           ) : null}
         </svg>
       </div>
+      {/* The tap areas of the ribbons (UX-139), over the drawing but out
+          of the area a finger runs over, like the marks of the lane. */}
+      {workoutButtons.map((button) => {
+        const members = button.members.flatMap(
+          (index) => windowWorkouts[index]?.workout ?? [],
+        )
+        return (
+          <WorkoutMark
+            key={members.map((workout) => workout.external_id).join('-')}
+            left={LEFT + button.left}
+            width={button.width}
+            top={
+              LANE +
+              TOP +
+              plotH +
+              RIBBON_GAP +
+              RIBBON_HEIGHT / 2 -
+              WORKOUT_TAP / 2
+            }
+            workouts={members}
+          />
+        )
+      })}
       {pick === null ? null : readout ? (
-        <PickedReadout ref={bubbleRef} pick={pick} meal={meal} />
+        <PickedReadout
+          ref={bubbleRef}
+          pick={pick}
+          meal={meal}
+          during={during}
+        />
       ) : (
-        <PickedBubble ref={bubbleRef} pick={pick} meal={meal} />
+        <PickedBubble ref={bubbleRef} pick={pick} meal={meal} during={during} />
       )}
       <p id={descriptionId} className="sr-only">
         {spoken}

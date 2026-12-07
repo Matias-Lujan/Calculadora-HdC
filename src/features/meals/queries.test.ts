@@ -14,6 +14,7 @@ import { clearMealDraftOf } from '../../lib/mealDraftStorage.ts'
 import {
   deleteMeal,
   fetchDayMealMarks,
+  fetchDayWorkouts,
   fetchGlucoseDay,
   fetchLatestGlucose,
   fetchRecentMeals,
@@ -32,9 +33,12 @@ import {
   otherMealSave,
   referenceFoodsKey,
   saveMealKey,
+  workoutsKeys,
   referenceFoodsOptions,
   scheduleCatchUp,
   useDeleteMeal,
+  useDayWorkouts,
+  useMealWorkouts,
   useGlucoseDay,
   useLatestGlucose,
   useMealMarks,
@@ -438,6 +442,20 @@ describe('scheduleCatchUp', () => {
   })
 })
 
+describe('useDayWorkouts (UX-138)', () => {
+  it('reads the workouts like the readings, outside the meals prefix', () => {
+    expect(workoutsKeys.day[0]).not.toBe(mealsKeys.all[0])
+    vi.mocked(useQuery).mockClear()
+    useDayWorkouts()
+    expect(vi.mocked(useQuery).mock.calls[0]?.[0]).toEqual({
+      queryKey: workoutsKeys.day,
+      queryFn: fetchDayWorkouts,
+      refetchInterval: GLUCOSE_DAY_REFETCH_MS,
+      refetchIntervalInBackground: false,
+    })
+  })
+})
+
 describe('useMealMarks', () => {
   it('reads the times of the meals under the meals prefix, so saving reads them again', () => {
     expect(mealsKeys.glucoseMarks[0]).toBe(mealsKeys.all[0])
@@ -470,5 +488,15 @@ describe('the glucose of a meal (UX-56)', () => {
     expect(mealGlucoseRefetchInterval(EATEN_AT, EATEN + 4 * 60 * MINUTE)).toBe(
       false,
     )
+  })
+
+  it('its workouts are read again like its readings, outside the meals prefix (UX-141)', () => {
+    expect(workoutsKeys.meal(EATEN_AT)[0]).not.toBe(mealsKeys.all[0])
+    vi.mocked(useQuery).mockClear()
+    useMealWorkouts(EATEN_AT)
+    const options = vi.mocked(useQuery).mock.calls[0]?.[0]
+    expect(options?.queryKey).toEqual(workoutsKeys.meal(EATEN_AT))
+    expect(options?.refetchIntervalInBackground).toBe(false)
+    expect(typeof options?.refetchInterval).toBe('function')
   })
 })

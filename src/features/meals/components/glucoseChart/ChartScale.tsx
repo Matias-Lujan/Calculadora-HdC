@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import {
   BAND_HIGH_MGDL,
   BAND_LOW_MGDL,
@@ -14,10 +15,13 @@ type ChartScaleProps = {
   y: (mgdl: number) => number
   bandTop: number
   bandBottom: number
+  /** Drawn over the fill of the band and under its lines (UX-138). */
+  curtain?: ReactNode
 }
 
 /**
- * The band from 80 to 170 with its two lines, the guides with their
+ * The band from 80 to 170 with its two lines (and, between its fill and
+ * its lines, the curtain of the workouts), the guides with their
  * numbers and the numbers of the band, smaller.
  */
 export function ChartScale({
@@ -27,6 +31,7 @@ export function ChartScale({
   y,
   bandTop,
   bandBottom,
+  curtain,
 }: ChartScaleProps) {
   return (
     <>
@@ -37,6 +42,7 @@ export function ChartScale({
         height={bandBottom - bandTop}
         className="fill-glucose-range"
       />
+      {curtain}
       {[bandTop, bandBottom].map((at) => (
         <line
           key={at}

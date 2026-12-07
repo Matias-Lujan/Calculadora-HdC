@@ -18,11 +18,13 @@ import { clearMealDraftOf } from '../../lib/mealDraftStorage.ts'
 import {
   deleteMeal,
   fetchDayMealMarks,
+  fetchDayWorkouts,
   fetchEntryInsulins,
   fetchGlucoseDay,
   fetchLastBasal,
   fetchMeal,
   fetchMealGlucose,
+  fetchMealWorkouts,
   fetchMealMarksAround,
   fetchLatestGlucose,
   fetchMealsPage,
@@ -350,6 +352,29 @@ export function useMealMarks() {
 }
 
 /**
+ * The workouts of the last 24 hours (M22, UX-138), drawn behind the curve.
+ * Outside the meals prefix: saving a meal does not change them.
+ */
+export const workoutsKeys = {
+  day: ['workouts', 'day'] as const,
+  meal: (eatenAt: string) => ['workouts', 'meal', eatenAt] as const,
+}
+
+/**
+ * Read again like the readings (every 5 min while the chart is in sight
+ * and when going back to it): a workout that arrives late shows up in the
+ * next one.
+ */
+export function useDayWorkouts() {
+  return useQuery({
+    queryKey: workoutsKeys.day,
+    queryFn: fetchDayWorkouts,
+    refetchInterval: GLUCOSE_DAY_REFETCH_MS,
+    refetchIntervalInBackground: false,
+  })
+}
+
+/**
  * The meals of the window of a meal (UX-56), for the marks of its chart.
  * Under the meals prefix: saving or deleting a meal reads them again.
  */
@@ -383,6 +408,19 @@ export function useMealGlucose(eatenAt: string) {
   return useQuery({
     queryKey: glucoseKeys.meal(eatenAt),
     queryFn: () => fetchMealGlucose(eatenAt),
+    refetchInterval: () => mealGlucoseRefetchInterval(eatenAt, Date.now()),
+    refetchIntervalInBackground: false,
+  })
+}
+
+/**
+ * The workouts of the window of a meal (M22, UX-141), read again like its
+ * readings: a workout that arrives late shows up in the next one.
+ */
+export function useMealWorkouts(eatenAt: string) {
+  return useQuery({
+    queryKey: workoutsKeys.meal(eatenAt),
+    queryFn: () => fetchMealWorkouts(eatenAt),
     refetchInterval: () => mealGlucoseRefetchInterval(eatenAt, Date.now()),
     refetchIntervalInBackground: false,
   })

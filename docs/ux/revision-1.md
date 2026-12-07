@@ -96,10 +96,11 @@ Los contrastes de las tablas los calculé a mano con la fórmula de WCAG; convie
 | `success` | `#1E6B3C` | Texto de "guardado" | 5,7:1 sobre `success-soft`; 6,1:1 sobre `paper` |
 | `success-soft` | `#E5F3E8` | Fondo de avisos de éxito | — |
 | `glucose-*` | — | La familia de la glucosa (curva, franja de 80 a 170, sus bordes y la línea debajo de 70), solo en los gráficos: valores y contrastes en la revisión 3, §2.3 (UX-58, decisiones #125; antes `range`, `range-line` y `glucose-low`) | — |
+| `activity-*` | — | La familia del ejercicio (`activity`, la cinta y la zapatilla; `activity-soft`, el telón detrás de la curva), solo en los gráficos de la glucosa: valores y contrastes en la revisión 6, §2 (UX-138, UX-143) | — |
 
 Reglas de uso:
 
-- **Rojo, ámbar y verde significan siempre lo mismo** (error, advertencia, guardado) y no se usan para decorar. La única excepción es la familia de la glucosa (`glucose-*`), solo en los gráficos: la franja verde agua de 80 a 170 mg/dL y la línea roja debajo de 70 (revisión 3, §2.3, UX-58; decisiones #125).
+- **Rojo, ámbar y verde significan siempre lo mismo** (error, advertencia, guardado) y no se usan para decorar. La única excepción es la familia de la glucosa (`glucose-*`), solo en los gráficos: la franja verde agua de 80 a 170 mg/dL y la línea roja debajo de 70 (revisión 3, §2.3, UX-58; decisiones #125). El violeta del ejercicio (`activity-*`) también va solo en los gráficos, nunca cerca de la dosis (revisión 6, UX-143).
 - Un aviso nunca depende solo del color: lleva ícono y texto (WCAG 1.4.1, "el color no es el único medio").
 - Si la berenjena no te convence, la alternativa es **petróleo** `#0F4C5C` (azul verdoso oscuro): 8,8:1 sobre `paper` y 9,5:1 con blanco encima. Todo lo demás queda igual.
 
@@ -122,6 +123,7 @@ Reglas de uso:
 | `warning` / `warning-soft` | `#FFD27A` / `#3A2A00` | 9,8:1 |
 | `success` / `success-soft` | `#9EDDB0` / `#12301C` | 9,2:1 |
 | `glucose-*` | revisión 3, §2.3 | — |
+| `activity-*` | revisión 6, §2 | — |
 
 ### 2.4 Tipografía
 

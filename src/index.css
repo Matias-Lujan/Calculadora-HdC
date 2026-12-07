@@ -66,6 +66,12 @@
   --color-glucose-level-out: #fbe3a6;
   --color-glucose-level-in: #d7ece6;
   --color-glucose-level-very-high: #f8c79a;
+  /* Exercise (M22, UX-138), only on the charts of the glucose, never on
+     Anotar nor near the dose (UX-143). activity, the ribbon under the axis
+     and the shoe; activity-soft, the curtain behind the curve while a
+     workout lasted. */
+  --color-activity: #5e4a8c;
+  --color-activity-soft: #ebe7f2;
 
   /* Titles and numbers: the plain system font, without the rounded
      variant (revision 5, UX-126). The token keeps its name. */
@@ -237,6 +243,8 @@
       --color-glucose-level-out: #4a3500;
       --color-glucose-level-in: #183a34;
       --color-glucose-level-very-high: #5a2a10;
+      --color-activity: #b7a8de;
+      --color-activity-soft: #2a2638;
       --shadow-level-1: 0 1px 2px rgb(0 0 0 / 0.3);
       --shadow-level-2: 0 8px 24px rgb(0 0 0 / 0.5);
     }

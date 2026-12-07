@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>M22 · B · El telón del ejercicio (recomendado)</title></head>
+<body><script src="m22-base.js"></script><script>
+M.page({
+  h1: 'Concepto B (recomendado): un telón violeta detrás de la curva y su cinta en el piso',
+  intro: `<p>Mientras duró el entrenamiento, el fondo del gráfico se tiñe de violeta suave, de arriba abajo, detrás de la curva: se ve de un vistazo qué hizo la glucosa durante el ejercicio. Debajo del piso, una cinta violeta marca el mismo tramo; es lo que se toca para ver el detalle, y la zapatilla al principio del renglón dice qué es. El renglón de las comidas queda igual.</p>
+  <p>Revisión 6, UX-138 a UX-141. Datos inventados: fuerza ayer de 21:50 a 22:40, caminata 07:10, corrida de 18:10 a 18:52 con una baja después.</p>`,
+  frames: [
+    M.hoy({ concept: 'B', period: '6 h', title: '6 h', text: 'La corrida y la bajada de la curva, en el mismo lugar. La línea roja de la baja queda arriba del violeta y se lee igual.' }),
+    M.hoy({ concept: 'B', period: '24 h', title: '24 h (cualquier día)', text: 'Los tres entrenamientos del período, también el de ayer a la noche, a la izquierda. Aunque sean finitos, el telón y la cinta se ven.' }),
+    M.hoy({ concept: 'B', period: '6 h', bubble: 'Correr', title: 'Tocar la cinta', text: 'Un globo encima del gráfico, sin correr nada: qué fue, de qué hora a qué hora, cuánto duró, las calorías y la distancia si las hay.' }),
+    M.hoy({ concept: 'B', period: '6 h', pick: 1110, title: 'Arrastrar el dedo', text: 'Si la lectura cae durante el entrenamiento, arriba se suma «· Correr» con la zapatilla, como hoy se suman los cubiertos de una comida.' }),
+    M.detalle({ concept: 'B', title: 'En el detalle de una comida (cualquier día)', text: 'El mismo telón en «Glucosa antes y después», y un renglón más en el resumen: explica una baja de la madrugada sin salir de la comida.' }),
+    M.hoy({ concept: "B", period: "6 h", vars: "--activity:#535862;--activity-soft:#eae9e5", title: "Alternativa de color: gris", text: "Sin color nuevo: el telón y la cinta en gris. Más sobrio, pero en 24 h la cinta gris se confunde con el piso y las líneas de las horas." }),
+    M.hoy({ concept: 'B', period: '6 h', dark: true, title: 'Modo oscuro', text: 'El violeta se aclara para que la cinta se lea igual sobre el fondo oscuro.' }),
+  ],
+})
+</script></body></html>

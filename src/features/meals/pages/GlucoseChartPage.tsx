@@ -29,6 +29,7 @@ import {
 import {
   glucoseKeys,
   useGlucoseDay,
+  useDayWorkouts,
   useLatestGlucose,
   useMealMarks,
   useRecentMeals,
@@ -59,6 +60,8 @@ const TOP_ROW_ID = 'glucose-top-row'
 export function GlucoseChartPage() {
   const day = useGlucoseDay()
   const marks = useMealMarks()
+  // Not waited for: without them (or if they fail) the chart goes on.
+  const workouts = useDayWorkouts()
   const latest = useLatestGlucose()
   const now = useNow()
   useSavedCatchUp(glucoseKeys.day, day.data, latest.data, now)
@@ -148,6 +151,7 @@ export function GlucoseChartPage() {
           <GlucoseChart
             readings={readings}
             meals={marks.data}
+            workouts={workouts.data}
             now={now}
             windowMs={windowMs}
             today={period === 'day'}

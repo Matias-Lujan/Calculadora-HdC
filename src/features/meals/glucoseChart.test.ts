@@ -16,6 +16,10 @@ import {
   chartX,
   chartY,
   chartMeals,
+  chartWorkouts,
+  groupWorkoutButtons,
+  workoutAt,
+  widenSpan,
   mealMarkName,
   groupMarks,
   MEAL_WINDOW_MS,
@@ -346,6 +350,86 @@ describe('mealMarkName (M17)', () => {
   })
 })
 
+describe('chartWorkouts (UX-138)', () => {
+  const WIDTH = 240
+  const START = NOW - CHART_WINDOW_MS
+  const workout = (id: string, from: number, to: number) => ({
+    external_id: id,
+    started_at: iso(from),
+    ended_at: iso(to),
+  })
+  const spans = (workouts: ReturnType<typeof workout>[]) =>
+    chartWorkouts(workouts, NOW, CHART_WINDOW_MS, WIDTH).map(
+      ({ workout: { external_id }, from, to }) => ({ external_id, from, to }),
+    )
+
+  it('places each workout of the window from its start to its end', () => {
+    // 6 hours of 24: a quarter of the width.
+    expect(
+      spans([workout('a', START + 6 * HOUR_MS, START + 12 * HOUR_MS)]),
+    ).toEqual([{ external_id: 'a', from: 60, to: 120 }])
+  })
+
+  it('cuts at the edges a workout that started before the window or goes on after it', () => {
+    expect(
+      spans([
+        workout('before', START - HOUR_MS, START + 3 * HOUR_MS),
+        workout('after', NOW - 3 * HOUR_MS, NOW + HOUR_MS),
+      ]),
+    ).toEqual([
+      { external_id: 'before', from: 0, to: 30 },
+      { external_id: 'after', from: 210, to: 240 },
+    ])
+  })
+
+  it('leaves out the ones that only touch the window or are outside it', () => {
+    expect(
+      spans([
+        workout('ended-at-start', START - HOUR_MS, START),
+        workout('starts-at-end', NOW, NOW + HOUR_MS),
+        workout('old', START - 3 * HOUR_MS, START - 2 * HOUR_MS),
+      ]),
+    ).toEqual([])
+  })
+
+  it('keeps two that overlap, both', () => {
+    expect(
+      spans([
+        workout('a', START + 6 * HOUR_MS, START + 9 * HOUR_MS),
+        workout('b', START + 8 * HOUR_MS, START + 10 * HOUR_MS),
+      ]).map(({ external_id }) => external_id),
+    ).toEqual(['a', 'b'])
+  })
+})
+
+describe('widenSpan', () => {
+  it('leaves alone a span wide enough', () => {
+    expect(widenSpan({ from: 10, to: 20 }, 6, 100)).toEqual({
+      from: 10,
+      to: 20,
+    })
+  })
+
+  it('a narrower one grows around its middle', () => {
+    expect(widenSpan({ from: 50, to: 51 }, 6, 100)).toEqual({
+      from: 47.5,
+      to: 53.5,
+    })
+    expect(widenSpan({ from: 50, to: 50 }, 3, 100)).toEqual({
+      from: 48.5,
+      to: 51.5,
+    })
+  })
+
+  it('without going out of the plot', () => {
+    expect(widenSpan({ from: 0, to: 1 }, 6, 100)).toEqual({ from: 0, to: 6 })
+    expect(widenSpan({ from: 99, to: 100 }, 6, 100)).toEqual({
+      from: 94,
+      to: 100,
+    })
+  })
+})
+
 describe('chartHours', () => {
   // A narrow plot, in px (a screen of about 334 px; the chart draws in real
   // px, so any width works).
@@ -357,10 +441,10 @@ describe('chartHours', () => {
   it('24 h at 12:20: 18, 00 and 06 in Argentina time; 12 h keeps only its line', () => {
     // 12 h is 20 minutes before now, under 4 units from "ahora".
     expect(chartHours(NOW, CHART_WINDOW_MS, WIDTH)).toEqual([
-      { time: AT('2026-11-26T21:00:00Z'), label: '18 h' },
-      { time: AT('2026-11-27T03:00:00Z'), label: '00 h' },
-      { time: AT('2026-11-27T09:00:00Z'), label: '06 h' },
-      { time: AT('2026-11-27T15:00:00Z'), label: null },
+      { time: AT('2026-11-26T21:00:00Z'), label: '18 h', midnight: false },
+      { time: AT('2026-11-27T03:00:00Z'), label: '00 h', midnight: true },
+      { time: AT('2026-11-27T09:00:00Z'), label: '06 h', midnight: false },
+      { time: AT('2026-11-27T15:00:00Z'), label: null, midnight: false },
     ])
   })
 
@@ -397,6 +481,7 @@ describe('chartHours', () => {
     expect(hours.at(0)).toEqual({
       time: atSix - CHART_WINDOW_MS,
       label: '06 h',
+      midnight: false,
     })
     expect(hours.map((hour) => hour.label)).toEqual([
       '06 h',
@@ -1089,6 +1174,120 @@ describe('chartDescription of the day', () => {
   it('says today, not the hours', () => {
     expect(chartDescription([], 0, 5.5 * HOUR_MS, true)).toBe(
       'Glucosa de hoy: sin lecturas, sin comidas guardadas.',
+    )
+  })
+})
+
+describe('groupWorkoutButtons (UX-139)', () => {
+  it('gives each ribbon a button at least 44 px wide, centered on it', () => {
+    expect(
+      groupWorkoutButtons(
+        [
+          { from: 100, to: 110 },
+          { from: 200, to: 300 },
+        ],
+        44,
+        400,
+      ),
+    ).toEqual([
+      { left: 83, width: 44, members: [0] },
+      { left: 200, width: 100, members: [1] },
+    ])
+  })
+
+  it('groups two short ribbons less than 44 px apart, in order of start', () => {
+    expect(
+      groupWorkoutButtons(
+        [
+          { from: 140, to: 146 },
+          { from: 100, to: 106 },
+        ],
+        44,
+        400,
+      ),
+    ).toEqual([{ left: 81, width: 84, members: [1, 0] }])
+    // Exactly 44 px apart: the areas only touch at an edge, two buttons.
+    expect(
+      groupWorkoutButtons(
+        [
+          { from: 100, to: 106 },
+          { from: 144, to: 150 },
+        ],
+        44,
+        400,
+      ).map((button) => button.members),
+    ).toEqual([[0], [1]])
+  })
+
+  it('groups overlapping ribbons, also a long one over a short one', () => {
+    expect(
+      groupWorkoutButtons(
+        [
+          { from: 100, to: 200 },
+          { from: 150, to: 156 },
+          { from: 190, to: 260 },
+        ],
+        44,
+        400,
+      ),
+    ).toEqual([{ left: 100, width: 160, members: [0, 1, 2] }])
+  })
+
+  it('keeps every button inside the plot', () => {
+    expect(
+      groupWorkoutButtons(
+        [
+          { from: 0, to: 3 },
+          { from: 397, to: 400 },
+        ],
+        44,
+        400,
+      ),
+    ).toEqual([
+      { left: 0, width: 44, members: [0] },
+      { left: 356, width: 44, members: [1] },
+    ])
+    expect(groupWorkoutButtons([], 44, 400)).toEqual([])
+  })
+})
+
+describe('workoutAt (UX-140)', () => {
+  const workout = (id: string, from: number, to: number) => ({
+    id,
+    started_at: iso(NOW - from * MINUTE),
+    ended_at: iso(NOW - to * MINUTE),
+  })
+  const run = workout('run', 60, 20)
+
+  it('finds the workout that holds the time, its start and end included', () => {
+    expect(workoutAt([run], NOW - 40 * MINUTE)?.id).toBe('run')
+    expect(workoutAt([run], NOW - 60 * MINUTE)?.id).toBe('run')
+    expect(workoutAt([run], NOW - 20 * MINUTE)?.id).toBe('run')
+  })
+
+  it('is null outside every workout and without workouts', () => {
+    expect(workoutAt([run], NOW - 61 * MINUTE)).toBeNull()
+    expect(workoutAt([run], NOW - 19 * MINUTE)).toBeNull()
+    expect(workoutAt([], NOW)).toBeNull()
+  })
+
+  it('of two that overlap, takes the one that started last', () => {
+    const walk = workout('walk', 30, 10)
+    expect(workoutAt([walk, run], NOW - 25 * MINUTE)?.id).toBe('walk')
+    expect(workoutAt([run, walk], NOW - 25 * MINUTE)?.id).toBe('walk')
+  })
+})
+
+describe('chartDescription with workouts (UX-140)', () => {
+  it('adds how many workouts, only if there is any', () => {
+    expect(chartDescription([point(0, 100)], 1, 6 * HOUR_MS, false, 1)).toBe(
+      'Glucosa de las últimas 6 horas: 1 lectura, de 100 mg/dL, 1 comida guardada, 1 ejercicio.',
+    )
+    expect(chartDescription([], 0, 6 * HOUR_MS, false, 2)).toBe(
+      'Glucosa de las últimas 6 horas: sin lecturas, sin comidas guardadas, 2 ejercicios.',
+    )
+    expect(chartDescription([], 0, 6 * HOUR_MS, false, 0)).toBe(
+      'Glucosa de las últimas 6 horas: sin lecturas, sin comidas guardadas.',
     )
   })
 })
