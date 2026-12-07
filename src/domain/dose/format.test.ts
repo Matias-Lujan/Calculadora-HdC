@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   foodUnitsWord,
   formatCarbs,
+  formatCarbsWhole,
   formatDose,
   formatDoseCompact,
   formatGrams,
@@ -182,6 +183,21 @@ describe('formatCarbs (1 decimal)', () => {
     [1e-7, '0,0'],
   ])('%s → %s', (value, expected) => {
     expect(formatCarbs(value)).toBe(expected)
+  })
+})
+
+describe('formatCarbsWhole (whole grams, for the meal)', () => {
+  it.each([
+    [12.9, '13'],
+    [12.5, '13'],
+    [12.49, '12'],
+    [0, '0'],
+    [-0, '0'],
+    [1e-7, '0'],
+    [74.99999999999999, '75'],
+    [0.1 + 0.2, '0'],
+  ])('%s → %s', (value, expected) => {
+    expect(formatCarbsWhole(value)).toBe(expected)
   })
 })
 

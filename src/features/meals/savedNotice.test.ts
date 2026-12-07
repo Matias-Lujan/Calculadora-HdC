@@ -76,7 +76,7 @@ describe('the notice of "Anotar" (M18)', () => {
     expect(entrySavedTitle(notice)).toBe('Guardado')
     expect(notice.ids).toEqual(ids)
     expect(notice.parts.map(entryNoticePartText)).toEqual([
-      { before: '104,0 g de HC', strong: '', after: '' },
+      { before: '104 g de HC', strong: '', after: '' },
       { before: 'Insulina rápida ', strong: '7', after: '\u00a0unidades' },
       { before: 'Insulina lenta ', strong: '18', after: '\u00a0unidades' },
     ])

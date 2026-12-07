@@ -565,7 +565,7 @@ describe('mealRowDetailText', () => {
           applied_dose_units: 5.5,
         }),
       ),
-    ).toBe('80,8 g de HC · calculada 5,39')
+    ).toBe('81 g de HC · calculada 5,39')
   })
 
   it('applied equal to the calculated one: only the carbs', () => {
@@ -577,7 +577,7 @@ describe('mealRowDetailText', () => {
           applied_dose_units: 7,
         }),
       ),
-    ).toBe('105,0 g de HC')
+    ).toBe('105 g de HC')
   })
 
   it('equal as shown with 2 decimals counts as equal', () => {
@@ -590,7 +590,7 @@ describe('mealRowDetailText', () => {
           applied_dose_units: 8.5,
         }),
       ),
-    ).toBe('127,5 g de HC')
+    ).toBe('127 g de HC')
   })
 
   it('a difference in the second decimal shows the calculated one', () => {
@@ -598,12 +598,12 @@ describe('mealRowDetailText', () => {
       mealRowDetailText(
         meal(0, { calculated_dose_units: 8.54, applied_dose_units: 8.55 }),
       ),
-    ).toBe('30,0 g de HC · calculada 8,54')
+    ).toBe('30 g de HC · calculada 8,54')
   })
 
   it('without an applied dose (M18): what the calculation gave', () => {
     expect(mealRowDetailText(meal(0, { applied_dose_units: null }))).toBe(
-      '30,0 g de HC · la cuenta daba 2,00',
+      '30 g de HC · la cuenta daba 2,00',
     )
     // Even when it gave 0, never a dash.
     expect(
@@ -614,12 +614,12 @@ describe('mealRowDetailText', () => {
           applied_dose_units: null,
         }),
       ),
-    ).toBe('0,0 g de HC · la cuenta daba 0,00')
+    ).toBe('0 g de HC · la cuenta daba 0,00')
   })
 
   it('an old meal with an applied dose keeps "calculada"', () => {
     expect(mealRowDetailText(meal(0, { applied_dose_units: 3 }))).toBe(
-      '30,0 g de HC · calculada 2,00',
+      '30 g de HC · calculada 2,00',
     )
   })
 
@@ -632,7 +632,7 @@ describe('mealRowDetailText', () => {
           applied_dose_units: 0,
         }),
       ),
-    ).toBe('0,0 g de HC')
+    ).toBe('0 g de HC')
   })
 })
 
@@ -652,19 +652,19 @@ describe('mealRowLabel', () => {
         }),
       ),
     ).toBe(
-      '13:05. Arroz largo fino, Pan de campo. 80,8 g de HC. Te aplicaste 5,5 unidades. Calculada: 5,39 unidades.',
+      '13:05. Arroz largo fino, Pan de campo. 81 g de HC. Te aplicaste 5,5 unidades. Calculada: 5,39 unidades.',
     )
   })
 
   it('applied equal to the calculated one: without the calculated dose', () => {
     expect(mealRowLabel(meal(0))).toBe(
-      '13:05. Arroz de prueba. 30,0 g de HC. Te aplicaste 2 unidades.',
+      '13:05. Arroz de prueba. 30 g de HC. Te aplicaste 2 unidades.',
     )
   })
 
   it('without an applied dose (M18): what the calculation gave', () => {
     expect(mealRowLabel(meal(0, { applied_dose_units: null }))).toBe(
-      '13:05. Arroz de prueba. 30,0 g de HC. La cuenta daba 2,00 unidades.',
+      '13:05. Arroz de prueba. 30 g de HC. La cuenta daba 2,00 unidades.',
     )
   })
 
@@ -854,7 +854,7 @@ describe('daySummaryText', () => {
 
   it('one meal', () => {
     expect(daySummaryText(day([meal(0, { total_carbs_g: 30 })]))).toBe(
-      '1 comida · 30,0 g de HC',
+      '1 comida · 30 g de HC',
     )
   })
 
@@ -867,21 +867,18 @@ describe('daySummaryText', () => {
           meal(2, { total_carbs_g: 184.7 }),
         ]),
       ),
-    ).toBe('3 comidas · 185,0 g de HC')
-    // Each 1,05 alone shows "1,1"; the day shows 2,1 and not 2,2.
+    ).toBe('3 comidas · 185 g de HC')
+    // Each 0,5 alone shows "1"; the day shows 1 and not 2.
     expect(
       daySummaryText(
-        day([
-          meal(0, { total_carbs_g: 1.05 }),
-          meal(1, { total_carbs_g: 1.05 }),
-        ]),
+        day([meal(0, { total_carbs_g: 0.5 }), meal(1, { total_carbs_g: 0.5 })]),
       ),
-    ).toBe('2 comidas · 2,1 g de HC')
+    ).toBe('2 comidas · 1 g de HC')
   })
 
   it('a day with 0 carbs', () => {
     expect(daySummaryText(day([meal(0, { total_carbs_g: 0 })]))).toBe(
-      '1 comida · 0,0 g de HC',
+      '1 comida · 0 g de HC',
     )
   })
 
@@ -1046,14 +1043,11 @@ describe('groupMealsByDay and daySummaryText: bordes', () => {
       ['2026-11-14', 2, true],
       ['2026-11-13', 1, false],
     ])
-    expect(after.map(daySummaryText)).toEqual([
-      '2 comidas · 60,0 g de HC',
-      null,
-    ])
+    expect(after.map(daySummaryText)).toEqual(['2 comidas · 60 g de HC', null])
     const last = groupMealsByDay([...first, ...second], false)
     expect(last.map(daySummaryText)).toEqual([
-      '2 comidas · 60,0 g de HC',
-      '1 comida · 10,0 g de HC',
+      '2 comidas · 60 g de HC',
+      '1 comida · 10 g de HC',
     ])
   })
 
@@ -1117,7 +1111,7 @@ describe('the three kinds of record in the list (M17)', () => {
         uncounted(2),
         meal(3, { total_carbs_g: 40 }),
       ]),
-    ).toBe('2 comidas · 120,0 g de HC · 1 sin conteo · 1 dosis')
+    ).toBe('2 comidas · 120 g de HC · 1 sin conteo · 1 dosis')
   })
 
   it('leaves out the kinds a day does not have', () => {
@@ -1126,13 +1120,13 @@ describe('the three kinds of record in the list (M17)', () => {
     expect(summary([uncounted(0), uncounted(1)])).toBe('2 sin conteo')
     expect(summary([uncounted(0), insulin(1)])).toBe('1 sin conteo · 1 dosis')
     expect(summary([meal(0, { total_carbs_g: 30 }), insulin(1)])).toBe(
-      '1 comida · 30,0 g de HC · 1 dosis',
+      '1 comida · 30 g de HC · 1 dosis',
     )
   })
 
   it('the carbs are only of the counted meals', () => {
     expect(summary([meal(0, { total_carbs_g: 0 }), uncounted(1)])).toBe(
-      '1 comida · 0,0 g de HC · 1 sin conteo',
+      '1 comida · 0 g de HC · 1 sin conteo',
     )
   })
 
