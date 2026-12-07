@@ -37,6 +37,11 @@ type NumberInputProps = {
    * screen readers.
    */
   suffix?: string
+  /**
+   * The color of the line of notice under the field: ink-soft, or a light
+   * one inside the dark display (UX-138).
+   */
+  noticeClassName?: string
   /** Classes for the box of the field and its suffix: its width. */
   boxClassName?: string
 }
@@ -64,6 +69,7 @@ export function NumberInput({
   describedBy,
   className,
   suffix,
+  noticeClassName = 'text-ink-soft',
   boxClassName,
 }: NumberInputProps) {
   const inputRef = useRef<HTMLInputElement>(null)
@@ -263,7 +269,7 @@ export function NumberInput({
           )}
         </div>
       )}
-      <p aria-live="polite" className="text-sm text-ink-soft">
+      <p aria-live="polite" className={`text-sm ${noticeClassName}`}>
         {notice !== null && typedNumberNoticeMessage(notice)}
       </p>
     </>

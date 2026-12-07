@@ -5,8 +5,9 @@ import { Notice } from '../../../components/Notice.tsx'
 import {
   backLink,
   button,
-  card,
-  cardTitle,
+  group,
+  groupRow,
+  groupTitle,
   pageTitle,
 } from '../../../components/styles.ts'
 import {
@@ -17,7 +18,12 @@ import { useSettings } from '../../../lib/settings.ts'
 import { SettingsForm } from '../components/SettingsForm.tsx'
 import { useSignOut } from '../queries.ts'
 
-/** Configuración (`/settings`, spec §6.8): opens from Hoy (UX-53, UX-71). */
+/**
+ * Configuración (`/settings`, spec §6.8): opens from Hoy (UX-53, UX-71).
+ * Two zones (UX-138): on top, "Para la dosis", in the dark display of the
+ * numbers of the dose, with its own "Guardar"; below, the groups of the
+ * rest (a `section` with its `h2` each, 24 px apart), and the foot.
+ */
 export function SettingsPage() {
   const settings = useSettings()
   const signOut = useSignOut()
@@ -36,7 +42,31 @@ export function SettingsPage() {
           the user is editing is not lost. The data takes the row of each
           save right away (afterSettingsSaved). */}
       {settings.data !== undefined ? (
-        <SettingsForm saved={settings.data} />
+        <>
+          {/* Above the display, as before (UX-138). It goes as soon as the
+              server confirms the save. */}
+          {settings.data.max_dose_warning_units === null && (
+            <Notice tone="warning">
+              <p>
+                Para empezar, completá hasta cuántas unidades de rápida avisar.
+                Si escribís más que eso, la app te lo marca en el momento, sin
+                frenarte.
+              </p>
+            </Notice>
+          )}
+          <section
+            aria-labelledby="settings-dose"
+            className="flex flex-col gap-4 rounded-display border border-transparent bg-display p-4 text-on-display dark:border-line-raised"
+          >
+            <h2
+              id="settings-dose"
+              className="text-xs font-semibold tracking-wide text-on-display-soft uppercase"
+            >
+              Para la dosis
+            </h2>
+            <SettingsForm saved={settings.data} />
+          </section>
+        </>
       ) : settings.isError ? (
         <div className="flex flex-col gap-3">
           <Notice tone="error" role="alert">
@@ -52,21 +82,29 @@ export function SettingsPage() {
           </button>
         </div>
       ) : (
-        // "Tu ratio" and "Alertas".
-        <LoadingShapes shapes={['h-40', 'h-56']} />
+        // "Para la dosis": the groups below that need the settings add a
+        // shape each.
+        <LoadingShapes shapes={['h-80']} />
       )}
 
       {/* SIGNED_OUT reaches RequireAuth, which goes to the login. */}
-      <section className={`flex flex-col gap-3 ${card}`}>
-        <h2 className={cardTitle}>Cuenta</h2>
-        <button
-          type="button"
-          className={button.secondary}
-          disabled={signOut.isPending}
-          onClick={() => signOut.mutate()}
-        >
-          Cerrar sesión
-        </button>
+      <section
+        aria-labelledby="settings-account"
+        className="flex flex-col gap-2"
+      >
+        <h2 id="settings-account" className={groupTitle}>
+          Cuenta
+        </h2>
+        <div className={group}>
+          <button
+            type="button"
+            className={groupRow}
+            disabled={signOut.isPending}
+            onClick={() => signOut.mutate()}
+          >
+            Cerrar sesión
+          </button>
+        </div>
         {signOut.isError && (
           <Notice tone="error" role="alert">
             <p>{SIGN_OUT_ERROR_MESSAGE}</p>
@@ -74,10 +112,10 @@ export function SettingsPage() {
         )}
       </section>
 
-      {/* At the foot, in small (UX-25): the USDA attribution for the table
-          of foods (spec §5.2, §14 #50) and the reminder of what the app is
-          not. */}
-      <footer className="flex flex-col gap-2 text-xs text-ink-soft">
+      {/* At the foot, in small (UX-25), 16 px in like the titles of the
+          groups (UX-146): the USDA attribution for the table of foods
+          (spec §5.2, §14 #50) and the reminder of what the app is not. */}
+      <footer className="flex flex-col gap-2 px-4 text-xs text-ink-soft">
         <p>
           Los valores de la tabla de alimentos son de{' '}
           <a

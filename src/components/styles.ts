@@ -30,7 +30,25 @@ export const button = {
   dangerText: `inline-flex min-h-11 items-center gap-2 font-medium text-danger underline decoration-danger/50 decoration-1 underline-offset-4 disabled:opacity-60 ${press}`,
   /** Delete or archive, inside the confirmation. */
   danger: `flex min-h-12 items-center justify-center gap-2 rounded-control bg-danger px-4 text-base font-semibold text-on-danger disabled:opacity-60 ${press}`,
+  /** The main action inside the dark display (UX-138): light, 52 px. */
+  onDisplay: `flex min-h-13 items-center justify-center gap-2 rounded-control bg-on-display px-4 text-base font-semibold text-display disabled:opacity-60 ${press}`,
+  /** A secondary action inside the dark display. */
+  onDisplaySecondary: `flex min-h-12 items-center justify-center gap-2 rounded-control border border-on-display-soft px-4 text-base font-medium text-on-display disabled:opacity-60 ${press}`,
 } as const
+
+/**
+ * Configuración in zones (UX-138): the title of a group (13 px, in
+ * capitals, gray), 16 px in from the edge of its list, like the foot.
+ */
+export const groupTitle =
+  'px-4 text-xs font-semibold tracking-wide text-ink-soft uppercase'
+
+/** The white list of a group, with its rows (`groupRow`). */
+export const group =
+  'flex flex-col divide-y divide-line overflow-hidden rounded-card border border-line bg-surface'
+
+/** A row of a group that is a button: 52 px, text in accent. */
+export const groupRow = `flex min-h-13 w-full items-center px-4 text-left text-base text-accent disabled:opacity-60 ${press}`
 
 /** The link back to the previous screen, with a ChevronLeft before its text. */
 export const backLink =

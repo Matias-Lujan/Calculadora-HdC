@@ -5,12 +5,7 @@ import { FieldMessage } from '../../../components/FieldMessage.tsx'
 import { InfoTip } from '../../../components/InfoTip.tsx'
 import { Notice } from '../../../components/Notice.tsx'
 import { NumberInput } from '../../../components/NumberInput.tsx'
-import {
-  button,
-  card,
-  cardTitle,
-  fieldLabel,
-} from '../../../components/styles.ts'
+import { button } from '../../../components/styles.ts'
 import {
   formatUserNumber,
   parsePositiveUserNumber,
@@ -58,6 +53,13 @@ const NO_ERRORS: FieldErrors = {
 }
 
 const RATIO_ID = 'settings-carb_ratio_g_per_unit'
+
+// The form lives inside the dark display of "Para la dosis" (UX-138): the
+// number in 20 px semibold, and the outline while typing in the light of
+// the display (accent does not show on it in light mode).
+const FIELD_TEXT =
+  'font-display text-xl font-semibold focus:outline-on-display!'
+const NOTICE_ON_DISPLAY = 'text-on-display-soft'
 
 function errorOf(result: PositiveNumberResult): PositiveNumberError | null {
   return 'error' in result ? result.error : null
@@ -189,19 +191,10 @@ export function SettingsForm({ saved }: Props) {
       onSubmit={handleSubmit}
       noValidate
     >
-      {saved.max_dose_warning_units === null && (
-        <Notice tone="warning">
-          <p>
-            Para empezar, completá la alerta de dosis máxima. Si una dosis la
-            supera, la app te va a pedir que la confirmes.
-          </p>
-        </Notice>
-      )}
-
-      {/* The ratio, in its own card and written as a phrase of one line
-          (spec §6.8, UX-71); with the letter bigger, it goes to two. */}
-      <section className={`flex flex-col gap-2 ${card}`}>
-        <h2 className={cardTitle}>Tu ratio</h2>
+      {/* The ratio, written as a phrase of one line (spec §6.8, UX-71),
+          without a title: "Para la dosis" and the phrase say what it is
+          (UX-146); with the letter bigger, it goes to two. */}
+      <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <label htmlFor={RATIO_ID}>
             {RATIO_PHRASE_START}
@@ -227,79 +220,96 @@ export function SettingsForm({ saved }: Props) {
                 ratioDescribedBy === '' ? undefined : ratioDescribedBy
               }
               boxClassName="w-[5.5rem]"
-              className="font-display text-xl font-semibold"
+              className={FIELD_TEXT}
+              noticeClassName={NOTICE_ON_DISPLAY}
             />
           </div>
           <span aria-hidden="true">{RATIO_PHRASE_END}</span>
         </div>
         {ratioError !== null && (
-          <FieldMessage id={ratioErrorId}>
+          <FieldMessage id={ratioErrorId} onDisplay>
             {ratioErrorMessage(ratioError)}
           </FieldMessage>
         )}
         {example !== null && (
-          <p id={exampleId} className="text-sm text-ink-soft">
+          <p id={exampleId} className="text-sm text-on-display-soft">
             {example}
           </p>
         )}
-      </section>
+      </div>
 
-      {/* The alerts only warn: apart from the ratio, which changes the dose
-          (UX-25). */}
-      <section className={`flex flex-col gap-4 ${card}`}>
-        <h2 className={cardTitle}>Alertas</h2>
+      <hr className="border-[rgb(255_255_255/0.14)]" />
 
-        {ALERT_FIELDS.map(({ name, label, suffix, info }) => {
+      {/* The alerts, as one phrase read straight through (UX-139): "Avisar
+          si la rápida pasa de [ 15 unidades ] o un alimento de [ 500 g ]".
+          Two columns while each fits 7.75 rem (up to a letter of 20 px on
+          the iPhone); with a bigger letter, each half goes to its own line.
+          Each column takes three rows of the grid (label, field, error), so
+          the two fields stay level when one label takes two lines. */}
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(7.75rem,1fr))] gap-x-3 gap-y-4">
+        {ALERT_FIELDS.map(({ name, label, accessibleName, suffix, info }) => {
           const shownError = shownErrors[name]
           const showError = shownError !== null
           const inputId = `settings-${name}`
           const errorId = `${inputId}-error`
           return (
-            <div key={name} className="flex flex-col gap-1">
-              <div className="flex flex-wrap items-center gap-x-1.5">
-                <label htmlFor={inputId} className={fieldLabel}>
-                  {label}
-                  {/* The unit is written inside the field, only seen. */}
-                  <span className="sr-only">{` (${suffix})`}</span>
+            <div
+              key={name}
+              className="row-span-3 grid grid-rows-subgrid gap-y-1"
+            >
+              <div className="flex flex-wrap items-center gap-x-1.5 self-end">
+                <label
+                  htmlFor={inputId}
+                  className="text-sm font-medium text-on-display-soft"
+                >
+                  {/* The visible half of the phrase does not say what it
+                      is: screen readers get the whole name. */}
+                  <span aria-hidden="true">{label}</span>
+                  <span className="sr-only">{accessibleName}</span>
                 </label>
-                <InfoTip text={info} />
+                <InfoTip text={info} color="text-on-display-soft" />
               </div>
-              <NumberInput
-                id={inputId}
-                name={name}
-                value={texts[name]}
-                onValueChange={(value) => edit(name, value)}
-                onBlur={() =>
-                  setShownErrors((current) => ({
-                    ...current,
-                    [name]: errorOf(results[name]),
-                  }))
-                }
-                invalid={showError}
-                describedBy={showError ? errorId : undefined}
-                suffix={suffix}
-                boxClassName="w-[11rem]"
-                className="font-display text-xl font-semibold"
-              />
+              <div className="flex flex-col">
+                <NumberInput
+                  id={inputId}
+                  name={name}
+                  value={texts[name]}
+                  onValueChange={(value) => edit(name, value)}
+                  onBlur={() =>
+                    setShownErrors((current) => ({
+                      ...current,
+                      [name]: errorOf(results[name]),
+                    }))
+                  }
+                  invalid={showError}
+                  describedBy={showError ? errorId : undefined}
+                  suffix={suffix}
+                  boxClassName="w-full"
+                  className={FIELD_TEXT}
+                  noticeClassName={NOTICE_ON_DISPLAY}
+                />
+              </div>
               {shownError !== null && (
-                <FieldMessage id={errorId}>
+                <FieldMessage id={errorId} onDisplay>
                   {positiveNumberErrorMessage(shownError)}
                 </FieldMessage>
               )}
             </div>
           )
         })}
-      </section>
+      </div>
 
       {change !== null && values !== null ? (
-        <Confirmation focusRef={keepRatioButtonRef}>
-          <p className="font-semibold">{change.question}</p>
+        <Confirmation focusRef={keepRatioButtonRef} onDisplay>
+          <p className="font-semibold text-on-display-warning">
+            {change.question}
+          </p>
           <p>{change.detail}</p>
           {/* Neither is the main one: a rare change, with consequences. */}
           <div className="flex flex-col gap-3">
             <button
               type="button"
-              className={`${button.secondary} w-full`}
+              className={`${button.onDisplaySecondary} w-full`}
               onClick={() => save(values)}
             >
               Cambiar el ratio
@@ -307,7 +317,7 @@ export function SettingsForm({ saved }: Props) {
             <button
               ref={keepRatioButtonRef}
               type="button"
-              className={`${button.secondary} w-full`}
+              className={`${button.onDisplaySecondary} w-full`}
               onClick={keepRatio}
             >
               No cambiar
@@ -337,7 +347,7 @@ export function SettingsForm({ saved }: Props) {
           <button
             ref={saveButtonRef}
             type="submit"
-            className={button.primary}
+            className={button.onDisplay}
             disabled={updateSettings.isPending}
           >
             {updateSettings.isPending ? 'Guardando…' : 'Guardar'}

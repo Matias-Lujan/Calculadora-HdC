@@ -21,14 +21,23 @@ describe('the settings fields', () => {
     expect(ALERT_FIELDS.map((field) => field.name)).toEqual(Object.keys(alerts))
   })
 
-  it('the labels of the alerts, in plain words, with the unit in the field and without "U"', () => {
+  it('the alerts read as one phrase, with the unit in the field and without "U"', () => {
     expect(
-      ALERT_FIELDS.map(({ label, suffix }) => `${label} [ ] ${suffix}`),
-    ).toEqual(['Dosis máxima [ ] unidades', 'Gramos por alimento [ ] g'])
+      ALERT_FIELDS.map(({ label, suffix }) => `${label} [ ] ${suffix}`).join(
+        ' ',
+      ),
+    ).toBe('Avisar si la rápida pasa de [ ] unidades o un alimento de [ ] g')
     for (const { label, suffix } of ALERT_FIELDS) {
       expect(label).not.toMatch(/\bU\b/)
       expect(suffix).not.toMatch(/\bU\b/)
     }
+  })
+
+  it('screen readers get the whole name of each alert, not only its half', () => {
+    expect(ALERT_FIELDS.map((field) => field.accessibleName)).toEqual([
+      'Avisar si la rápida pasa de cuántas unidades',
+      'Avisar si un alimento pasa de cuántos gramos',
+    ])
   })
 
   it('each alert has its own ⓘ', () => {
@@ -37,17 +46,18 @@ describe('the settings fields', () => {
       GRAMS_WARNING_INFO,
     ])
     expect(DOSE_WARNING_INFO).not.toBe(GRAMS_WARNING_INFO)
-    expect(DOSE_WARNING_INFO).toMatch(/dosis/)
-    expect(GRAMS_WARNING_INFO).toMatch(/gramos/)
   })
 
-  it('the ⓘ of the alerts say they warn right away and ask before saving', () => {
+  it('the ⓘ of the alerts say they mark it right away, without asking to confirm', () => {
     expect(DOSE_WARNING_INFO).toBe(
-      'Si la dosis calculada da más que esto, la app te avisa en el momento y te pide que confirmes antes de guardar la comida.',
+      'Si escribís más unidades de rápida que esto, la app te lo marca en el momento, debajo del campo. No te frena: es para que lo mires dos veces. La lenta no avisa.',
     )
     expect(GRAMS_WARNING_INFO).toBe(
-      'Si cargás más gramos que esto de un solo alimento, la app te avisa en el momento y te pide que confirmes antes de guardar. Sirve para detectar un error de tipeo.',
+      'Si cargás más gramos que esto de un solo alimento, la app te lo marca en el momento. Sirve para detectar un error de tipeo.',
     )
+    for (const info of [DOSE_WARNING_INFO, GRAMS_WARNING_INFO]) {
+      expect(info).not.toMatch(/confirm/)
+    }
   })
 
   it('the ratio is a phrase, and its field is named with all of it', () => {

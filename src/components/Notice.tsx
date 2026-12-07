@@ -1,7 +1,7 @@
 import { CircleAlert, CircleCheck, Info, TriangleAlert } from 'lucide-react'
 import type { ReactNode } from 'react'
 
-type Tone = 'info' | 'success' | 'warning' | 'error'
+type Tone = 'info' | 'success' | 'warning' | 'warningOnDisplay' | 'error'
 
 const TONES = {
   /** Neutral: something to know, not a problem. */
@@ -20,6 +20,12 @@ const TONES = {
     Icon: TriangleAlert,
     box: 'border border-warning-line bg-warning-soft text-warning',
     icon: 'text-warning-line',
+  },
+  /** A warning inside the dark display (UX-138): amber border and icon. */
+  warningOnDisplay: {
+    Icon: TriangleAlert,
+    box: 'border border-on-display-warning text-on-display',
+    icon: 'text-on-display-warning',
   },
   error: {
     Icon: CircleAlert,
