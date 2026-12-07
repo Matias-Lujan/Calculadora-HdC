@@ -3,6 +3,7 @@ import {
   settingsSchema,
   type Settings,
 } from '../../lib/settings.ts'
+import { z } from 'zod'
 import { supabase } from '../../lib/supabase.ts'
 import type { SettingsValues } from './types.ts'
 
@@ -43,4 +44,25 @@ export async function updateSettings({
 export async function signOut(): Promise<void> {
   const { error } = await supabase.auth.signOut({ scope: 'local' })
   if (error) throw error
+}
+
+// The personal key of the exercise shortcut (spec §6.8, §9.9). RLS returns
+// only the user's own row; without a row, the user has no key yet.
+const workoutKeyRowSchema = z.object({ key: z.string().min(1) }).nullable()
+const workoutKeySchema = z.string().min(1)
+
+export async function fetchWorkoutKey(): Promise<string | null> {
+  const { data, error } = await supabase
+    .from('workout_keys')
+    .select('key')
+    .maybeSingle()
+  if (error) throw error
+  return workoutKeyRowSchema.parse(data as unknown)?.key ?? null
+}
+
+// Creates the key, or replaces the one there is, and returns the new one.
+export async function regenerateWorkoutKey(): Promise<string> {
+  const { data, error } = await supabase.rpc('regenerate_workout_key')
+  if (error) throw error
+  return workoutKeySchema.parse(data as unknown)
 }

@@ -333,6 +333,7 @@ La pantalla (etapa 3):
 - "Guardar" valida los tres campos. Si el ratio es **distinto del guardado** (se comparan los números, no el texto: "15" y "15,0" son el mismo) y los tres son válidos, no se guarda: **en lugar del botón "Guardar"** aparece un recuadro ámbar con "¿Cambiar el ratio de 15 a 12?" y "Desde ahora, 60 g de HC van a dar 5 unidades en lugar de 4. Las comidas ya guardadas no cambian." (los ratios, exactos; si alguna de las dos dosis no se puede calcular o las dos se ven igual, solo "Las comidas ya guardadas no cambian."), con dos botones de ancho completo, ninguno resaltado como principal: "Cambiar el ratio", que guarda los tres valores, y "No cambiar", que cierra el recuadro y vuelve el campo al ratio guardado, sin guardar nada. Al abrirse, el recuadro se ubica en el medio de la pantalla y el foco va a "No cambiar"; al cerrarlo con "No cambiar", vuelve a "Guardar". "Lo guardado" es la configuración vigente: la fila que devuelve el servidor en cada guardado pasa enseguida a la configuración que leen todas las pantallas, aunque la relectura posterior falle, así un ratio recién guardado no vuelve a pedir confirmación. Cualquier cambio en un campo cierra el recuadro. Si solo cambian las alertas, se guarda directo, sin recuadro.
 - "Guardar" se deshabilita mientras se guarda ("Guardando…"). El aviso de éxito aparece recién cuando el servidor devuelve la fila actualizada, y se oculta en cuanto el usuario vuelve a editar: "Ratio guardado: 1 unidad cada 12 g de HC." si ese guardado cambió el ratio, y "Guardado." si no. No hay aviso de cambios sin guardar. Si falla, se muestra "No se pudo guardar. Revisá la conexión y reintentá." y el formulario conserva lo cargado: reintentar es volver a tocar "Guardar" (con un ratio nuevo, se vuelve a pedir la confirmación).
 - Rótulos (etapa 6b, #52; "unidades" desde M1, #65; desde M11, UX-71, #133): "Dosis máxima" y "Gramos por alimento" (la tarjeta se llama "Alertas"), con la unidad escrita dentro del campo, a la derecha ("unidades" y "g"), en campos de 11 rem con el número en 20 px seminegrita, como en la comida; para lectores de pantalla, "Dosis máxima (unidades)" y "Gramos por alimento (g)". Antes, "Alerta de dosis máxima (unidades)" y "Alerta de gramos por alimento (g)". Las dos alertas tienen un ⓘ (desde M1, #67, dicen que también avisan en el momento): "Si la dosis calculada da más que esto, la app te avisa en el momento y te pide que confirmes antes de guardar la comida." y "Si cargás más gramos que esto de un solo alimento, la app te avisa en el momento y te pide que confirmes antes de guardar. Sirve para detectar un error de tipeo.".
+- **Tarjeta "Ejercicio"** (M22), antes de "Cuenta": la clave personal del atajo de ejercicio (§9.9). Sin clave, explica para qué sirve y tiene "Crear clave"; con clave, la muestra entera en letra monoespaciada y seleccionable, con "Copiar" (dice "Copiada" un par de segundos; si el portapapeles falla, se selecciona a mano) y "Generar otra", que antes pide confirmación ("¿Generar otra clave?", "El atajo deja de mandar tus entrenamientos hasta que pegues la nueva."). Los pasos para armar el atajo llegan en otra tanda.
 - Debajo del formulario, en la tarjeta "Cuenta", está el botón **"Cerrar sesión"** (§10).
 
 ### 6.9 Glucosa del sensor (M8, #87 a #93)
@@ -525,6 +526,30 @@ Check: la sesión está completa o vacía (`api_url`, `token`, `account_id_hash`
 
 PK `(user_id, measured_at)`: una lectura por usuario y hora. Guarda 24 horas: cada vez que la función guarda, borra lo de más de 24 horas, **salvo las lecturas de 1 h antes a 4 h después (bordes incluidos) de algún registro no borrado del mismo usuario, de cualquier tipo**, que se conservan sin límite de días (#123). Las 4 h posteriores se completan solas: se guardan como cualquier lectura y el borrado las saltea. Una comida borrada deja de proteger su ventana (corregir una comida crea una nueva y borra la vieja, #85: cuenta solo la nueva). Lo que se borró antes de M11 no vuelve. No se actualiza nunca.
 
+**`workouts`** (M22, #171, #173 a #180): los entrenamientos que manda el atajo del iPhone por la función `record-workout` (§9.9), uno por fila. Son solo referencia: no entran al cálculo. Se guardan los de cualquier app que registre entrenamientos en Salud, no solo los del reloj (#179), y no se borran (#180). Los escribe solo la función, con la key secreta; el usuario lee los suyos.
+
+| Columna | Tipo | Notas |
+|---|---|---|
+| `user_id` | uuid not null, FK `auth.users` on delete cascade | |
+| `external_id` | text not null | El identificador del entrenamiento en Salud, de 1 a 100 caracteres |
+| `activity_type` | text not null | El tipo, tal como lo manda el atajo, de 1 a 100 caracteres |
+| `started_at`, `ended_at` | timestamptz not null | Check `ended_at >= started_at` |
+| `active_kcal` | double precision null | Calorías activas; check ≥ 0 |
+| `details` | jsonb not null default `{}` | El resto de los campos que manda el atajo (distancia, pulso, origen…), tal como llegan (#174). Check: es un objeto. La función rechaza uno de más de 16 KB |
+| `created_at` | timestamptz not null default now() | |
+
+PK `(user_id, external_id)`: el mismo entrenamiento llega varias veces, y se queda el último que llegó (la función actualiza todas las columnas, #178).
+
+**`workout_keys`** (M22, #175): la clave personal de cada usuario para el atajo, que la manda en cada pedido. Una fila por usuario.
+
+| Columna | Tipo | Notas |
+|---|---|---|
+| `user_id` | uuid PK, FK `auth.users` on delete cascade | |
+| `key` | uuid not null unique default `gen_random_uuid()` | Se guarda en claro: la ve solo su dueño, y la función busca por ella al usuario |
+| `created_at` | timestamptz not null default now() | |
+
+No se actualiza: la función SQL `regenerate_workout_key()` borra la fila propia, inserta una nueva y devuelve la clave nueva. Es `security invoker` y solo la pueden llamar usuarios con sesión. Sin fila, el usuario no tiene clave y la función responde `UNAUTHORIZED` (#181).
+
 ### 7.2 Integridad
 
 - **La fuente de verdad del cálculo es el módulo TypeScript (§8).** La base guarda las entradas y los resultados, y sus CHECK actúan como **red de seguridad**: rangos válidos, campos requeridos según el modo, y coherencia aritmética de cada fila (por ejemplo, que `carbs_g` sea igual a `grams × effective_carbs_per_100g / 100`, con una tolerancia de 0,001).
@@ -551,12 +576,14 @@ En las políticas se usa `(select auth.uid())`, que Postgres evalúa una vez por
 | `vision_requests` | propias | `with check` propias | — | — (el tope no se resetea) |
 | `libre_sessions` | — | — | — | — (solo la función `glucose-latest`, con la key secreta, que no pasa por RLS; `select`, `insert` y `update` solo para `service_role`) |
 | `glucose_readings` | propias | — | — | — (escribe y borra solo la función `glucose-latest`, con la key secreta; `select`, `insert` y `delete` para `service_role`. Lo viejo lo borra con la función SQL `prune_glucose_readings`, que solo puede ejecutar `service_role`; para eso `service_role` lee `user_id`, `eaten_at` y `deleted_at` de `meals`, #123) |
+| `workouts` | propias | — | — | — (escribe solo la función `record-workout`, con la key secreta; `select`, `insert` y `update` para `service_role`) |
+| `workout_keys` | propias | `with check` propias (solo la columna `user_id`; la clave sale del default) | — (se regenera borrando e insertando) | propias (`service_role` lee solo `user_id` y `key`) |
 
 Las fotos tienen sus propias políticas (§7.4).
 
 "Propias" significa `user_id = (select auth.uid())`. Una celda con "—" indica que no hay política, así que la operación queda denegada.
 
-Las funciones de guardado, `create_meal` y `create_entry` (§7.2), son `security invoker`: escriben con los permisos y las políticas del usuario que llama. Solo las puede ejecutar `authenticated` (`revoke execute ... from public, anon`).
+Las funciones de guardado, `create_meal` y `create_entry` (§7.2), y `regenerate_workout_key` (§7.1) son `security invoker`: escriben con los permisos y las políticas del usuario que llama. Solo las puede ejecutar `authenticated` (`revoke execute ... from public, anon`).
 
 Además de las políticas, cada migración da los **permisos de tabla explícitos**, porque los proyectos no exponen las tablas automáticamente (§12.1): primero `revoke all ... from anon, authenticated`, después solo los `grant` que coinciden con la tabla de arriba. El rol `anon` (sin sesión) no tiene permisos sobre ninguna tabla.
 
@@ -574,6 +601,8 @@ Además de las políticas, cada migración da los **permisos de tabla explícito
 - `meal_items (food_id, user_id)`: la FK hacia `foods`.
 - `vision_requests (user_id, created_at desc)`: para contar las lecturas del día.
 - `glucose_readings`: la PK `(user_id, measured_at)` alcanza para leer las 24 horas de un usuario y para borrar lo más viejo.
+- `workouts (user_id, started_at)`: para leer los entrenamientos de un día. La PK `(user_id, external_id)` descarta los repetidos.
+- `workout_keys`: el unique de `key`, para que la función encuentre al usuario por su clave.
 
 ## 8. Capa de cálculo de dosis
 
@@ -802,9 +831,9 @@ En la tabla, "aviso" es el `notice`; sin aviso es `null`. Las ediciones se escri
 | "-5", "+5", "12,5 g", "12%", "<0,5", "12 5", "1,2,3", "1e3", "Infinity", "NaN" | `null` | Signos, unidades, espacios internos, más de una coma, exponentes o palabras |
 | "999…9" (400 dígitos) | `null` | No entra en un `number` |
 
-## 9. Edge Functions: `transcribe-label` y `glucose-latest`
+## 9. Edge Functions: `transcribe-label`, `glucose-latest` y `record-workout`
 
-§9.1 a §9.7 son de `transcribe-label`, la lectura de etiquetas; §9.8, de `glucose-latest`, la glucosa del sensor.
+§9.1 a §9.7 son de `transcribe-label`, la lectura de etiquetas; §9.8, de `glucose-latest`, la glucosa del sensor; §9.9, de `record-workout`, el ejercicio que manda el atajo del iPhone.
 
 ### 9.1 Proveedor: Gemini, capa gratuita
 
@@ -1045,6 +1074,28 @@ Los logs tienen solo códigos (`LOGIN`, `LOGIN_FAILED <código>`, `READ_FAILED <
 
 Los mensajes de la app están en §6.9. La función hace a lo sumo cuatro llamadas a LibreLinkUp (lectura, login con redirección y otra lectura; o lectura y gráfico, sin login), así que la app la espera hasta 45 s.
 
+### 9.9 Edge Function `record-workout` (M22, #171, #173 a #181)
+
+Recibe los entrenamientos que manda el atajo de la app Atajos del iPhone (con la acción **Find Workout** de la app Actions, `docs/notas/atajo-ejercicio.md`) y los guarda en `workouts` (§7.1). La llama el atajo, no la app, así que no lleva JWT: se identifica con la **clave personal** del usuario (`workout_keys`, §7.1) en el header `x-workout-key` (#176). Por eso se despliega **sin la verificación de JWT de la plataforma** (`verify_jwt = false`, `--no-verify-jwt`) y usa la key secreta para buscar la clave y guardar. No tiene CORS: no la llama ningún navegador.
+
+**Contrato HTTP**: un `POST` por entrenamiento, con un JSON plano (#177): `{ "id": "…", "type": "…", "start": "<ISO 8601 con zona>", "end": "<ISO 8601 con zona>", "active_kcal": 312.5, …resto }`.
+- `id` y `type`: texto de 1 a 100 caracteres, sin contar los espacios de los bordes, que se sacan.
+- `start` y `end`: fecha y hora ISO 8601 con zona (`Z` o `-03:00`), y `end` no antes que `start`. Se guardan en UTC.
+- `active_kcal`: número ≥ 0, `null` o ausente.
+- Cualquier otro campo va tal cual a `details`, que no puede pasar de 16 KB (como JSON). Así no hace falta saber hoy los nombres que manda el atajo (#174).
+- Si ya existe ese `id` para ese usuario, se pisa con lo que llegó (#178).
+- Si sale bien: `200 { "ok": true }`. Si falla: `{ "ok": false, "error": { "code": "…", "retryable": true|false } }`.
+
+| `code` | HTTP | Cuándo | `retryable` |
+|---|---|---|---|
+| `INVALID_REQUEST` | 400 | El método no es `POST`, el cuerpo no es JSON o no cumple lo de arriba | no |
+| `UNAUTHORIZED` | 401 | Falta el header, no es un uuid o no es la clave de ningún usuario (también si el usuario nunca generó una, #181) | no |
+| `INTERNAL_ERROR` | 500 | Falla inesperada (falta la key de la plataforma, no se pudo leer la clave o guardar, excepción) | sí |
+
+La clave se valida antes que el cuerpo: sin una clave válida, la respuesta es `UNAUTHORIZED` aunque el cuerpo también esté mal. Se acepta en mayúsculas o minúsculas.
+
+Los logs tienen solo códigos (`UNAUTHORIZED`, `KEY_READ_FAILED`, `SAVE_FAILED`, `MISSING_SUPABASE_ENV`, `UNEXPECTED_EXCEPTION <nombre>`): nunca la clave ni datos del entrenamiento.
+
 ## 10. Autenticación y sesión
 
 - **Email + contraseña.** No se usa magic link: en una app agregada a la pantalla de inicio de iOS, el link se abre en Safari y no en la app instalada, que tiene su propio almacenamiento.
@@ -1066,6 +1117,7 @@ Los mensajes de la app están en §6.9. La función hace a lo sumo cuatro llamad
 - **RLS activada en todas las tablas**, y con políticas en todas salvo `libre_sessions`, que usa solo `glucose-latest` con la key secreta: sin políticas ni `grant` a `anon` ni `authenticated`, así ningún usuario la lee ni la escribe (§7.3, #90).
 - **La key anon/publishable de Supabase va en el frontend y es pública por diseño.** La protección la dan RLS y el registro deshabilitado.
 - **Nunca** en el frontend ni en el repo: la `service_role` key, `GEMINI_API_KEY` ni las credenciales de LibreLink (`LIBRE_EMAIL`, `LIBRE_PASSWORD`). Esas van solo en los secrets de Supabase, con `LIBRE_APP_USER_ID` (§9.8); el pase de LibreLinkUp, en `libre_sessions`, que ningún usuario puede leer (§7.3).
+- **El ejercicio** (M22, §9.9): lo manda el atajo del iPhone con la clave personal del usuario (`workout_keys`), que se guarda en claro y solo ve su dueño (#175). Quien la tenga puede agregar entrenamientos a esa cuenta, pero no leer nada; si se filtra, se regenera. Los entrenamientos se guardan en `workouts`, que cada usuario lee solo para sí y escribe solo la función, y no se loguean.
 - La glucosa no se loguea. Desde M10 se guardan las lecturas de las últimas 24 horas, en una tabla propia (`glucose_readings`, que cada usuario lee solo para sí y escribe solo la función), nunca en el registro de la comida; lo más viejo se borra en cada guardado, salvo desde M11 las de 1 h antes a 4 h después de cada comida no borrada (#123). La key secreta que usa la tarea programada va en Vault, no en el repo ni en una migración (§9.8). Excepción a no usar datos reales en `dev` (#89): sus secrets tienen una cuenta real de LibreLink, porque no hay sensor de prueba.
 - A Gemini solo se envía la foto de la etiqueta. En la capa gratuita, Google puede usar esos datos para mejorar sus productos (§9.1).
 - `.env.local` está en `.gitignore`. Tiene las variables del frontend, la key de Gemini para los scripts locales y las credenciales de los usuarios de prueba descartables de `scripts/rls-check/`. **Nunca** tiene credenciales de usuarios reales: para entrar a la app, el usuario escribe su contraseña en el login. Se versiona un `.env.example` sin valores.
@@ -1093,7 +1145,7 @@ Los mensajes de la app están en §6.9. La función hace a lo sumo cuatro llamad
 - Estado al cerrar la etapa 7: `dev` y `prod` tienen las 10 migraciones aplicadas, la Edge Function `transcribe-label` con sus secrets y el usuario propio creado. `prod` empezó de cero (#59).
 - En Vercel, la **protección de los *preview* (Vercel Authentication) está desactivada**, para poder instalar la app en el iPhone desde un *preview* (§14, decisión 34). No expone nada nuevo: la URL de producción ya es pública y los datos los protegen RLS y el registro deshabilitado.
 - **No hay Docker**, así que no se corre Supabase en local. Se trabaja contra el proyecto `dev` en la nube.
-- Las migraciones se guardan en `supabase/migrations/` y se aplican con la Supabase CLI, instalada como dependencia del proyecto: `npx supabase link` y `npx supabase db push --remote`, primero en `dev` y después en `prod`, antes de mergear y compatibles con la versión publicada (el orden completo está en `CLAUDE.md`, "Cambios que llegan a prod", #63). La Edge Function se despliega con `npx supabase functions deploy --use-api`, que la empaqueta del lado de Supabase y no necesita Docker. `glucose-latest` se despliega además con `--no-verify-jwt` (también está en `supabase/config.toml`), porque la llama la tarea programada sin usuario y verifica sola (§9.8).
+- Las migraciones se guardan en `supabase/migrations/` y se aplican con la Supabase CLI, instalada como dependencia del proyecto: `npx supabase link` y `npx supabase db push --remote`, primero en `dev` y después en `prod`, antes de mergear y compatibles con la versión publicada (el orden completo está en `CLAUDE.md`, "Cambios que llegan a prod", #63). La Edge Function se despliega con `npx supabase functions deploy --use-api`, que la empaqueta del lado de Supabase y no necesita Docker. `glucose-latest` se despliega además con `--no-verify-jwt` (también está en `supabase/config.toml`), porque la llama la tarea programada sin usuario y verifica sola (§9.8); `record-workout`, también, porque la llama el atajo del iPhone con la clave personal del usuario y no con un JWT (§9.9).
 - **Vault, para la tarea de la glucosa (M10)**: después de aplicar la migración de la tarea, el usuario crea a mano, en el editor SQL de cada proyecto y una sola vez, dos secrets de Vault: `glucose_sync_url` (la URL de `glucose-latest` de ese proyecto) y `glucose_sync_key` (la key secreta `default` de ese proyecto). Hasta entonces, la tarea corre y falla sin llamar a nada. Si se rota esa key, se actualiza el secret con `vault.update_secret`.
 - **La configuración de Auth se maneja desde el panel.** `supabase/config.toml` solo sirve para un stack local, que no se usa. No se corre `npx supabase config push`, porque pisaría la configuración real de los proyectos con la del archivo (por ejemplo, podría reabrir el registro).
 - Los proyectos del plan gratuito se **pausan después de una semana sin actividad**. Mientras la app se use, no le pasa a `prod`, pero sí le puede pasar a `dev`, que se reactiva desde el panel.
@@ -1125,6 +1177,7 @@ supabase/
     deno.d.ts             # declaración mínima de Deno para que tsc chequee index.ts (tsconfig.functions.json)
     transcribe-label/     # Edge Function (§9.2): index.ts, readLabel.ts, dailyCap.ts, provider.ts, prompt.ts, schema.ts, deno.json + tests
     glucose-latest/       # Edge Function (§9.8): index.ts, latest.ts, sync.ts, provider.ts, contract.ts, deno.json + tests
+    record-workout/       # Edge Function (§9.9): index.ts, workout.ts, deno.json + tests
 scripts/
   gemini-probe/           # prueba de transcripción con fotos reales (etapa 1b); importa las instrucciones y el esquema de la función
   rls-check/              # prueba de aislamiento contra la API real (etapa 2)
@@ -1151,6 +1204,7 @@ Tiene que incluir:
 ## 13. Futuro: notas para no bloquear
 
 - **LibreLinkUp**: hecho en M8 (§6.9, §9.8): la Edge Function `glucose-latest` lee el último valor y la UI lo muestra **como referencia** en Hoy y en Comida. El módulo de cálculo **no recibe** la glucemia como parámetro. Falta: (1) **M9**, imprescindible antes de abrir el registro: cada usuario carga su propia cuenta de LibreLink en Configuración (guardada cifrada en la base) y ve solo su glucosa, en lugar de los secrets de un solo usuario; (2) hecho en M10: se guardan las lecturas de las últimas 24 horas en `glucose_readings` (§7.1, §9.8) y se muestran en un gráfico (§6.10), siempre fuera de la comida y del cálculo; en M11 se guarda además la glucosa de 1 h antes a 4 h después de cada comida no borrada, sin límite de días, para mostrar cómo fue (#120, #121, #123): en la misma tabla, nunca en el registro de la comida y también fuera del cálculo; (3) si algún día se quiere guardar junto al registro, se agregan `glucose_reference_mgdl` y `glucose_reference_at` (opcionales) a `meals`.
+- **Ejercicio** (M22): desde la tanda 2 se guardan los entrenamientos que manda el atajo del iPhone, con todos los campos que trae (§7.1, §9.9). Qué se muestra en el gráfico de Hoy se decide después. Como la glucosa, nunca entra al cálculo de la dosis (#171).
 - **Código de barras**: columna `barcode` en `foods` y un lector en el cliente.
 - **Corrección, insulina activa, ratios por franja horaria**: se extiende el módulo de cálculo con una nueva `CALC_VERSION`. Los registros viejos conservan su versión y su ratio.
 - **Recetas**: tablas `recipes` y `recipe_ingredients`, de las que sale un `food` con `source = recipe`.

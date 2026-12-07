@@ -405,6 +405,11 @@ deno_version = 2
 [functions.glucose-latest]
 verify_jwt = false
 
+# record-workout has no JWT: the iPhone shortcut sends the user's personal
+# key in x-workout-key, and the function checks it (docs/spec.md §9.9).
+[functions.record-workout]
+verify_jwt = false
+
 [analytics]
 enabled = true
 port = 54327

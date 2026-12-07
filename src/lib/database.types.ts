@@ -377,6 +377,59 @@ export type Database = {
         }
         Relationships: []
       }
+      workout_keys: {
+        Row: {
+          created_at: string
+          key: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          key?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          key?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      workouts: {
+        Row: {
+          active_kcal: number | null
+          activity_type: string
+          created_at: string
+          details: NonNullable<Json>
+          ended_at: string
+          external_id: string
+          started_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          active_kcal?: number | null
+          activity_type: string
+          created_at?: string
+          details?: NonNullable<Json>
+          ended_at: string
+          external_id: string
+          started_at: string
+          user_id: string
+        }
+        Update: {
+          active_kcal?: number | null
+          activity_type?: string
+          created_at?: string
+          details?: NonNullable<Json>
+          ended_at?: string
+          external_id?: string
+          started_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -387,6 +440,10 @@ export type Database = {
       prune_glucose_readings: {
         Args: { cutoff: string; target_user: string }
         Returns: undefined
+      }
+      regenerate_workout_key: {
+        Args: Record<PropertyKey, never>
+        Returns: string
       }
     }
     Enums: {

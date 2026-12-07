@@ -108,6 +108,7 @@ npx supabase migration list --remote                        # qué migraciones e
 npx supabase gen types typescript --project-id xyolhiklqqoejkapqbxt > src/lib/database.types.ts
 npx supabase functions deploy transcribe-label --use-api
 npx supabase functions deploy glucose-latest --use-api --no-verify-jwt
+npx supabase functions deploy record-workout --use-api --no-verify-jwt
 npx supabase secrets set GEMINI_API_KEY=... GEMINI_MODEL=...
 ```
 

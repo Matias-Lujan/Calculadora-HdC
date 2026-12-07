@@ -621,6 +621,255 @@ console.log('\nglucose-latest: sin usuario')
   )
 }
 
+// --- workout_keys: each user sees and replaces only their own key ---------------
+// Regenerating deletes the row and inserts a new one (there is no update).
+
+console.log('\nworkout_keys: cada uno ve y cambia solo su clave')
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const workoutKeyA = must(
+  await a.supabase.rpc('regenerate_workout_key'),
+  'clave de ejercicio de A',
+) as string
+{
+  check(
+    'workout_keys: A regenera y recibe un uuid',
+    UUID.test(workoutKeyA),
+    String(workoutKeyA),
+  )
+}
+const secondKeyA = must(
+  await a.supabase.rpc('regenerate_workout_key'),
+  'segunda clave de ejercicio de A',
+) as string
+const workoutKeyB = must(
+  await b.supabase.rpc('regenerate_workout_key'),
+  'clave de ejercicio de B',
+) as string
+{
+  const rows = await a.supabase
+    .from('workout_keys')
+    .select('user_id, key')
+    .eq('user_id', a.id)
+  check(
+    'workout_keys: al regenerar otra vez recibe otra clave y queda una sola fila',
+    UUID.test(secondKeyA) &&
+      secondKeyA !== workoutKeyA &&
+      rows.error === null &&
+      rows.data.length === 1 &&
+      rows.data[0]?.key === secondKeyA,
+    rows.error?.message ?? `${rows.data?.length} filas`,
+  )
+  check(
+    'workout_keys: A lee su clave',
+    rows.error === null && rows.data.length === 1,
+    rows.error?.message,
+  )
+  const readB = await b.supabase
+    .from('workout_keys')
+    .select('*')
+    .eq('user_id', a.id)
+  check(
+    'workout_keys: B no ve la de A',
+    readB.error === null && readB.data.length === 0,
+    readB.error?.message ?? `${readB.data?.length} filas`,
+  )
+  const insertB = await b.supabase
+    .from('workout_keys')
+    .insert({ user_id: a.id })
+  check(
+    'workout_keys: B no puede insertar con el user_id de A',
+    insertB.error !== null,
+  )
+  await b.supabase.from('workout_keys').delete().eq('user_id', a.id)
+  const after = await a.supabase
+    .from('workout_keys')
+    .select('key')
+    .eq('user_id', a.id)
+  check(
+    'workout_keys: B no puede borrar la de A (sigue estando)',
+    after.error === null &&
+      after.data.length === 1 &&
+      after.data[0]?.key === secondKeyA,
+    after.error?.message ?? `${after.data?.length} filas`,
+  )
+  const update = await a.supabase
+    .from('workout_keys')
+    .update({ key: crypto.randomUUID() })
+    .eq('user_id', a.id)
+    .select()
+  check(
+    'workout_keys: A no puede cambiar su clave con update',
+    update.error !== null,
+  )
+  const anonymous = await anon.rpc('regenerate_workout_key')
+  check(
+    'workout_keys: sin sesión no se puede llamar a regenerate_workout_key',
+    anonymous.error !== null,
+  )
+}
+
+// --- workouts: the user reads their own; only the function writes ---------------
+
+console.log('\nworkouts: cada uno lee los suyos y nadie escribe')
+{
+  const readA = await a.supabase
+    .from('workouts')
+    .select('*')
+    .eq('user_id', a.id)
+  check(
+    'workouts: A lee los suyos sin error',
+    readA.error === null,
+    readA.error?.message,
+  )
+  const insert = await a.supabase.from('workouts').insert({
+    user_id: a.id,
+    external_id: 'rls-check-insert',
+    activity_type: 'Caminata',
+    started_at: '2026-01-01T10:00:00Z',
+    ended_at: '2026-01-01T10:30:00Z',
+  })
+  check('workouts: A no puede insertar', insert.error !== null)
+  const update = await a.supabase
+    .from('workouts')
+    .update({ active_kcal: 1 })
+    .eq('user_id', a.id)
+    .select()
+  check('workouts: A no puede actualizar', update.error !== null)
+  const remove = await a.supabase
+    .from('workouts')
+    .delete()
+    .eq('user_id', a.id)
+    .select()
+  check('workouts: A no puede borrar', remove.error !== null)
+}
+
+// --- record-workout: the shortcut, with the personal key --------------------------
+// Users cannot delete their workouts, so each run uses its own ids.
+
+console.log('\nrecord-workout: solo con la clave de su dueño')
+{
+  const runId = `rls-check-${Date.now()}`
+  const post = (workoutKey: string | null, body: unknown) =>
+    fetch(`${url}/functions/v1/record-workout`, {
+      method: 'POST',
+      headers: {
+        apikey: key,
+        'content-type': 'application/json',
+        ...(workoutKey === null ? {} : { 'x-workout-key': workoutKey }),
+      },
+      body: JSON.stringify(body),
+    })
+  const workout = (id: string, activeKcal: number) => ({
+    id,
+    type: 'Caminata',
+    start: '2026-01-01T10:00:00-03:00',
+    end: '2026-01-01T10:45:00-03:00',
+    active_kcal: activeKcal,
+    distance_km: 3.2,
+  })
+  const rowsOf = (supabase: SupabaseClient, id: string) =>
+    supabase
+      .from('workouts')
+      .select('user_id, active_kcal')
+      .eq('external_id', id)
+
+  const noHeader = await post(null, workout(runId, 100))
+  check(
+    'record-workout: sin header da 401',
+    noHeader.status === 401,
+    `HTTP ${noHeader.status}`,
+  )
+  const unknownKey = await post(crypto.randomUUID(), workout(runId, 100))
+  check(
+    'record-workout: con una clave inventada da 401',
+    unknownKey.status === 401,
+    `HTTP ${unknownKey.status}`,
+  )
+  const notUuid = await post('no-es-una-clave', workout(runId, 100))
+  check(
+    'record-workout: con un header que no es uuid da 401',
+    notUuid.status === 401,
+    `HTTP ${notUuid.status}`,
+  )
+  const replacedKey = await post(workoutKeyA, workout(runId, 100))
+  check(
+    'record-workout: con la clave anterior de A (ya regenerada) da 401',
+    replacedKey.status === 401,
+    `HTTP ${replacedKey.status}`,
+  )
+
+  const first = await post(secondKeyA, workout(runId, 100))
+  const seenByA = await rowsOf(a.supabase, runId)
+  const seenByB = await rowsOf(b.supabase, runId)
+  check(
+    'record-workout: con la clave de A da 200 y A lo ve',
+    first.status === 200 &&
+      seenByA.data?.length === 1 &&
+      seenByA.data[0]?.user_id === a.id,
+    `HTTP ${first.status}, ${seenByA.error?.message ?? seenByA.data?.length} filas`,
+  )
+  check(
+    'record-workout: B no ve el entrenamiento de A',
+    seenByB.error === null && seenByB.data.length === 0,
+    seenByB.error?.message ?? `${seenByB.data?.length} filas`,
+  )
+
+  const second = await post(secondKeyA, workout(runId, 250))
+  const afterSecond = await rowsOf(a.supabase, runId)
+  check(
+    'record-workout: el mismo id dos veces deja una fila, con lo último',
+    second.status === 200 &&
+      afterSecond.data?.length === 1 &&
+      afterSecond.data[0]?.active_kcal === 250,
+    `HTTP ${second.status}, ${JSON.stringify(afterSecond.data)}`,
+  )
+
+  const fromB = await post(workoutKeyB, workout(runId, 80))
+  const ofB = await rowsOf(b.supabase, runId)
+  const ofA = await rowsOf(a.supabase, runId)
+  check(
+    'record-workout: B manda el mismo id y queda una fila suya, sin tocar la de A',
+    fromB.status === 200 &&
+      ofB.data?.length === 1 &&
+      ofB.data[0]?.user_id === b.id &&
+      ofB.data[0]?.active_kcal === 80 &&
+      ofA.data?.length === 1 &&
+      ofA.data[0]?.active_kcal === 250,
+    `HTTP ${fromB.status}, B ${JSON.stringify(ofB.data)}, A ${JSON.stringify(ofA.data)}`,
+  )
+
+  const invalidId = `${runId}-invalido`
+  const invalid = await post(secondKeyA, { id: invalidId, type: 'Caminata' })
+  const reversedId = `${runId}-al-reves`
+  const reversed = await post(secondKeyA, {
+    ...workout(reversedId, 100),
+    start: '2026-01-01T11:00:00-03:00',
+    end: '2026-01-01T10:00:00-03:00',
+  })
+  const leftovers = await a.supabase
+    .from('workouts')
+    .select('external_id')
+    .in('external_id', [invalidId, reversedId])
+  check(
+    'record-workout: un cuerpo inválido da 400 y no deja fila',
+    invalid.status === 400 &&
+      leftovers.error === null &&
+      !leftovers.data.some((row) => row.external_id === invalidId),
+    `HTTP ${invalid.status}`,
+  )
+  check(
+    'record-workout: un fin anterior al inicio da 400 y no deja fila',
+    reversed.status === 400 &&
+      leftovers.error === null &&
+      !leftovers.data.some((row) => row.external_id === reversedId),
+    `HTTP ${reversed.status}`,
+  )
+
+  // The run's keys must not stay valid.
+  await a.supabase.rpc('regenerate_workout_key')
+  await b.supabase.rpc('regenerate_workout_key')
+}
+
 // --- Anonymous access -----------------------------------------------------------
 
 console.log('\nSin sesión')
@@ -633,6 +882,8 @@ for (const table of [
   'vision_requests',
   'libre_sessions',
   'glucose_readings',
+  'workouts',
+  'workout_keys',
 ]) {
   const { data, error } = await anon.from(table).select('*').limit(1)
   check(
