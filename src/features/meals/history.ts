@@ -4,7 +4,6 @@ import {
   formatCarbsWhole,
   formatDose,
   formatDoseCompact,
-  sumCarbs,
   unitsWord,
   withUnitsWord,
 } from '../../domain/dose/index.ts'
@@ -377,36 +376,6 @@ export function groupMealsByDay(
     complete: day !== openDay,
   }))
 }
-
-/**
- * The counts and total of a day, by kind (#150): "2 comidas · 120,0 g de HC
- * · 1 sin conteo · 3 dosis" ("1 comida", "1 dosis"), leaving out each kind
- * with none. "dosis" counts the records of insulin, rapid and basal
- * together (#152, M18). "comidas" and the total are only of the counted
- * meals; the
- * total is added up in the domain (sumCarbs), and if it can't be shown,
- * only the count. Null if the day is not complete.
- */
-export function daySummaryText(day: MealDay): string | null {
-  if (!day.complete) return null
-  const counted = day.meals.filter((meal) => meal.kind === 'counted')
-  const uncounted = day.meals.filter((meal) => meal.kind === 'unknown_carbs')
-  const insulinOnly = day.meals.filter((meal) => meal.kind === 'insulin_only')
-  const parts: string[] = []
-  if (counted.length > 0) {
-    parts.push(counted.length === 1 ? '1 comida' : `${counted.length} comidas`)
-    const total = sumCarbs(counted.map((meal) => meal.total_carbs_g))
-    if (total !== null) parts.push(`${formatCarbsWhole(total)} g de HC`)
-  }
-  if (uncounted.length > 0) parts.push(`${uncounted.length} sin conteo`)
-  if (insulinOnly.length > 0) {
-    parts.push(`${insulinOnly.length} dosis`)
-  }
-  return parts.join(DAY_SUMMARY_SEPARATOR)
-}
-
-/** Between the parts of the summary of a day. */
-export const DAY_SUMMARY_SEPARATOR = ' · '
 
 const openDaysStateSchema = z.object({ openDays: z.array(z.string()) })
 
