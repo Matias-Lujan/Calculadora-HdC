@@ -965,6 +965,19 @@ function buildStates(
     )
   }
 
+  // Hoy with the real meals of the demo user and the workouts of
+  // fakeWorkouts, on the period asked for, once a ribbon is there.
+  const chartWithWorkouts = async (page: Page, period: string) => {
+    await page.unroute(MEALS_ROUTE)
+    await go(page, '/')
+    await page.getByRole('button', { name: period }).click()
+    await page.getByRole('slider', { name: 'Lecturas de glucosa' }).waitFor()
+    await page
+      .getByRole('button', { name: /Ver detalle\.$/ })
+      .first()
+      .waitFor()
+  }
+
   const breadQuery = firstWord(foods.bread?.name ?? 'pan').toLowerCase()
 
   // Cooked grams of a food that, alone, give more than the dose alert with
@@ -1726,6 +1739,96 @@ function buildStates(
         await toTop(page)
       },
     },
+
+    // --- Added in batch 3 of M22 (revision 6, UX-138 to UX-141): the
+    // workouts on the glucose charts, invented in the browser (nothing
+    // reaches the base), with the real meals of the demo user. ---
+    {
+      name: 'glucosa-ejercicio',
+      description:
+        'Gráfico de la glucosa en 6 horas con un entrenamiento inventado («Running» de HealthKit, 42 min, hace 3 h 30 min): el fondo violeta detrás de la línea y la cinta debajo del eje, tocada, con el globo «Correr», de qué hora a qué hora, cuánto duró y «380 calorías · 5,2 km» (UX-138, UX-139).',
+      run: async (page) => {
+        await fakeGlucose(page)
+        await fakeWorkouts(page, [RUN_WORKOUT])
+        await chartWithWorkouts(page, '6 horas')
+        await page
+          .getByRole('button', { name: /^Correr, .*Ver detalle\.$/ })
+          .click()
+        await page.locator('[popover]:popover-open').waitFor()
+      },
+    },
+    {
+      name: 'glucosa-ejercicio-24h',
+      description:
+        'Gráfico de la glucosa de 24 horas con tres entrenamientos inventados: «Walking» que empezó antes del período (la cinta arranca en el borde) y, hace unas 3 horas, «Running» y uno de fuerza a 10 minutos, juntos en un solo botón («2 ejercicios»); sin globo abierto (UX-138).',
+      run: async (page) => {
+        await fakeGlucose(page)
+        await fakeWorkouts(page, [
+          {
+            activityType: 'Walking',
+            startedMinutesAgo: 24 * 60 + 40,
+            minutes: 80,
+          },
+          RUN_WORKOUT,
+          {
+            activityType: 'TraditionalStrengthTraining',
+            startedMinutesAgo:
+              RUN_WORKOUT.startedMinutesAgo - RUN_WORKOUT.minutes - 10,
+            minutes: 30,
+            activeKcal: 150,
+          },
+        ])
+        await chartWithWorkouts(page, '24 horas')
+        await page
+          .getByRole('button', { name: /^2 ejercicios: .*Ver detalle\.$/ })
+          .waitFor()
+        await toTop(page)
+      },
+    },
+    {
+      name: 'glucosa-ejercicio-toque',
+      description:
+        'Gráfico de la glucosa en 6 horas con el dedo apoyado sobre la línea en el medio del entrenamiento inventado de hace 3 h 30 min: el valor arriba y, abajo, su hora con «· Correr» (UX-140).',
+      run: async (page) => {
+        await fakeGlucose(page)
+        await fakeWorkouts(page, [RUN_WORKOUT])
+        await chartWithWorkouts(page, '6 horas')
+        const ribbon = await page
+          .getByRole('button', { name: /^Correr, .*Ver detalle\.$/ })
+          .boundingBox()
+        const chart = await page
+          .getByRole('slider', { name: 'Lecturas de glucosa' })
+          .boundingBox()
+        if (ribbon === null || chart === null) {
+          throw new Error('El gráfico no está a la vista.')
+        }
+        // Held down over the middle of the ribbon: letting go takes the
+        // mark away (#114).
+        await page.mouse.move(
+          ribbon.x + ribbon.width / 2,
+          chart.y + chart.height / 2,
+        )
+        await page.mouse.down()
+        await page.getByTestId('chart-readout').waitFor()
+      },
+    },
+    {
+      name: 'comida-glucosa-ejercicio',
+      description:
+        'Detalle de una comida de hace 6 horas con «Glucosa antes y después» y una caminata inventada («Walking», 45 min, de 1 h 30 min a 2 h 15 min después de comer): el fondo violeta y la cinta en el gráfico de la comida y, en el resumen, el renglón «Ejercicio: Caminar de … a …» (lecturas inventadas, UX-141).',
+      run: async (page) => {
+        await fakeMealGlucose(page, { minutesAgo: 360 })
+        await fakeWorkouts(page, [
+          {
+            activityType: 'Walking',
+            startedMinutesAgo: 360 - 90,
+            minutes: 45,
+            activeKcal: 160,
+          },
+        ])
+        await openMealGlucose(page)
+      },
+    },
   ]
 }
 
@@ -1733,10 +1836,13 @@ function buildStates(
 // detail of a meal and of the marks, answered or changed in the browser.
 const MEALS_ROUTE = '**/rest/v1/meals?*'
 
-// The marks read `id, eaten_at, meal_items!inner(position, food_name)`;
-// the other reads of meals ask for more columns.
+// The marks read `id, eaten_at, kind, insulin_type, notes,
+// applied_dose_units, meal_items(...)` (M17); the other reads of meals ask
+// for other columns (the list puts total_carbs_g before applied_dose_units).
 const isMarksRequest = (url: URL) =>
-  (url.searchParams.get('select') ?? '').startsWith('id,eaten_at,meal_items')
+  (url.searchParams.get('select') ?? '').startsWith(
+    'id,eaten_at,kind,insulin_type,notes,applied_dose_units,meal_items',
+  )
 
 // Invented ids of invented meals: tapping their marks finds nothing.
 const FAKE_MEAL_IDS = [
@@ -1804,9 +1910,12 @@ async function fakeMealGlucose(
       return
     }
     if (isMarksRequest(url) && mealId !== null) {
-      const marks = [{ id: mealId, eaten_at: eatenAt, meal_items: names }]
+      const marks = [
+        { kind: 'counted', id: mealId, eaten_at: eatenAt, meal_items: names },
+      ]
       if (otherMeal) {
         marks.push({
+          kind: 'counted',
           id: FAKE_MEAL_IDS[0] ?? '',
           eaten_at: new Date(eaten + 150 * 60_000).toISOString(),
           meal_items: [{ position: 0, food_name: 'Yogur con granola' }],
@@ -1858,6 +1967,7 @@ async function fakeDayMeals(page: Page): Promise<void> {
     new Date(Date.now() - minutesAgo * 60_000).toISOString()
   const meals = [
     {
+      kind: 'counted',
       id: FAKE_MEAL_IDS[0] ?? '',
       eaten_at: at(14 * 60),
       meal_items: [
@@ -1866,11 +1976,13 @@ async function fakeDayMeals(page: Page): Promise<void> {
       ],
     },
     {
+      kind: 'counted',
       id: FAKE_MEAL_IDS[1] ?? '',
       eaten_at: at(14 * 60 - 20),
       meal_items: [{ position: 0, food_name: 'Flan' }],
     },
     {
+      kind: 'counted',
       id: FAKE_MEAL_IDS[2] ?? '',
       eaten_at: at(4 * 60),
       meal_items: [{ position: 0, food_name: 'Yogur con granola' }],
@@ -1902,7 +2014,75 @@ async function openInfo(page: Page): Promise<void> {
 async function realGlucose(page: Page): Promise<void> {
   await page.unroute(LATEST_GLUCOSE_ROUTE)
   await page.unroute(SAVED_GLUCOSE_ROUTE)
+  await page.unroute(WORKOUTS_ROUTE)
 }
+
+// The workouts of the charts (M22, UX-138 to UX-141), answered in the
+// browser with invented ones, with the type in English as HealthKit sends
+// it, so the translation shows. Each read (the day of Hoy and the window
+// of a meal) gets the ones its filters ask for (`ended_at` after,
+// `started_at` before), oldest first, as the base would. Nothing reaches
+// the base.
+const WORKOUTS_ROUTE = '**/rest/v1/workouts*'
+
+type FakeWorkout = {
+  activityType: string
+  /** How long ago it started. */
+  startedMinutesAgo: number
+  minutes: number
+  activeKcal?: number
+  details?: Record<string, string | number>
+}
+
+async function fakeWorkouts(
+  page: Page,
+  workouts: readonly FakeWorkout[],
+): Promise<void> {
+  await page.unroute(WORKOUTS_ROUTE)
+  const now = Date.now()
+  const rows = workouts
+    .map((workout, index) => {
+      const started = now - workout.startedMinutesAgo * 60_000
+      return {
+        external_id: `fake-workout-${index}`,
+        activity_type: workout.activityType,
+        started_at: new Date(started).toISOString(),
+        ended_at: new Date(started + workout.minutes * 60_000).toISOString(),
+        active_kcal: workout.activeKcal ?? null,
+        details: workout.details ?? {},
+      }
+    })
+    .sort((a, b) => Date.parse(a.started_at) - Date.parse(b.started_at))
+  // A filter like `ended_at=gt.2026-…` as a time; null without it.
+  const bound = (url: URL, column: string, operator: string) => {
+    const value = url.searchParams.get(column)
+    if (value === null || !value.startsWith(`${operator}.`)) return null
+    return Date.parse(value.slice(operator.length + 1))
+  }
+  await page.route(WORKOUTS_ROUTE, async (route) => {
+    const url = new URL(route.request().url())
+    const endedAfter = bound(url, 'ended_at', 'gt')
+    const startedBefore = bound(url, 'started_at', 'lt')
+    await route.fulfill({
+      json: rows.filter(
+        (row) =>
+          (endedAfter === null || Date.parse(row.ended_at) > endedAfter) &&
+          (startedBefore === null ||
+            Date.parse(row.started_at) < startedBefore),
+      ),
+    })
+  })
+}
+
+// A run of 42 minutes 3 h 30 min ago (in 6 hours), out of the gap of
+// fakeGlucose (8 to 10 hours ago).
+const RUN_WORKOUT = {
+  activityType: 'Running',
+  startedMinutesAgo: 210,
+  minutes: 42,
+  activeKcal: 380,
+  details: { totalDistance: '5.2 km' },
+} satisfies FakeWorkout
 
 /** The last reading of fakeGlucose, when a state needs a given level. */
 type FakeLatest = {

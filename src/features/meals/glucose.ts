@@ -352,6 +352,51 @@ export function workoutMarkLabel(
   return `${workouts.length} ejercicios: ${list}. Ver detalle.`
 }
 
+/** A piece of a line of text; `strong` ones go in semibold, as the figures. */
+export interface TextPart {
+  text: string
+  strong: boolean
+}
+
+/**
+ * The line of the workouts under "Glucosa antes y después" (UX-141), in
+ * parts so the name stands out like the figures of the other lines:
+ * "Ejercicio: **Caminar** de 22:30 a 23:15"; two, joined with "y"; three or
+ * more, "Ejercicio: **3**, de 22:30 a 01:10" (the first start and the last
+ * end). Null without workouts. Never calories nor distance (UX-143).
+ */
+export function mealWorkoutsText(
+  workouts: readonly (WorkoutSpan & Pick<ChartWorkout, 'activity_type'>)[],
+): TextPart[] | null {
+  if (workouts.length === 0) return null
+  const plain = (text: string): TextPart => ({ text, strong: false })
+  const strong = (text: string): TextPart => ({ text, strong: true })
+  if (workouts.length <= 2) {
+    const parts: TextPart[] = [plain('Ejercicio: ')]
+    workouts.forEach((workout, index) => {
+      if (index > 0) parts.push(plain(' y '))
+      parts.push(
+        strong(workoutName(workout.activity_type)),
+        plain(
+          ` de ${clockText(Date.parse(workout.started_at))} a ${clockText(Date.parse(workout.ended_at))}`,
+        ),
+      )
+    })
+    return parts
+  }
+  const first = Math.min(
+    ...workouts.map((workout) => Date.parse(workout.started_at)),
+  )
+  const last = Math.max(
+    ...workouts.map((workout) => Date.parse(workout.ended_at)),
+  )
+  return [
+    plain('Ejercicio: '),
+    strong(String(workouts.length)),
+    plain(`, de ${clockText(first)} a ${clockText(last)}`),
+  ]
+}
+
 /** Added to what VoiceOver says of a reading during a workout: "durante Correr". */
 export function chartDuringText(name: string): string {
   return `durante ${name}`

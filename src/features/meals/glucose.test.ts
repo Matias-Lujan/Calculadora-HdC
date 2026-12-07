@@ -14,6 +14,7 @@ import {
   mealGroupLabel,
   mealMarkLabel,
   mealMarkText,
+  mealWorkoutsText,
   missingReadingsText,
   minutesSince,
   trendLabel,
@@ -259,5 +260,54 @@ describe('the texts of a workout on the chart (UX-139)', () => {
         { ...run, started_at: '2026-12-07T08:00:00-03:00' },
       ]),
     ).toBe('2 ejercicios: 07:10 y 08:00. Ver detalle.')
+  })
+})
+
+describe('the line of the workouts of a meal (UX-141)', () => {
+  const walk = {
+    activity_type: 'Walking',
+    started_at: '2026-12-07T22:30:00-03:00',
+    ended_at: '2026-12-07T23:15:00-03:00',
+  }
+  const strength = {
+    activity_type: 'TraditionalStrengthTraining',
+    started_at: '2026-12-07T23:40:00-03:00',
+    ended_at: '2026-12-08T00:20:00-03:00',
+  }
+  const run = {
+    activity_type: 'Running',
+    started_at: '2026-12-08T00:30:00-03:00',
+    ended_at: '2026-12-08T01:10:00-03:00',
+  }
+
+  const joined = (list: Parameters<typeof mealWorkoutsText>[0]) =>
+    (mealWorkoutsText(list) ?? []).map((part) => part.text).join('')
+
+  it('puts in semibold only the names, or the count', () => {
+    const strongOf = (list: Parameters<typeof mealWorkoutsText>[0]) =>
+      (mealWorkoutsText(list) ?? [])
+        .filter((part) => part.strong)
+        .map((part) => part.text)
+    expect(strongOf([walk, strength])).toEqual(['Caminar', 'Fuerza'])
+    expect(strongOf([walk, run, strength])).toEqual(['3'])
+  })
+
+  it('is null without workouts', () => {
+    expect(mealWorkoutsText([])).toBeNull()
+  })
+
+  it('names one, with its real times even past midnight', () => {
+    expect(joined([walk])).toBe('Ejercicio: Caminar de 22:30 a 23:15')
+    expect(joined([strength])).toBe('Ejercicio: Fuerza de 23:40 a 00:20')
+  })
+
+  it('joins two with "y"', () => {
+    expect(joined([walk, strength])).toBe(
+      'Ejercicio: Caminar de 22:30 a 23:15 y Fuerza de 23:40 a 00:20',
+    )
+  })
+
+  it('counts three or more, from the first start to the last end', () => {
+    expect(joined([walk, run, strength])).toBe('Ejercicio: 3, de 22:30 a 01:10')
   })
 })

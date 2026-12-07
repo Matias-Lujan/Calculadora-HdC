@@ -13,6 +13,7 @@ import {
   MEAL_GLUCOSE_TITLE,
   clockText,
   mealGlucoseCompletesText,
+  mealWorkoutsText,
   missingReadingsText,
 } from '../glucose.ts'
 import {
@@ -31,6 +32,7 @@ import {
   useLatestGlucose,
   useMealGlucose,
   useMealMarksAround,
+  useMealWorkouts,
   useSavedCatchUp,
 } from '../queries.ts'
 import type { SavedMeal } from '../types.ts'
@@ -61,6 +63,8 @@ export function MealGlucose({ meal }: Props) {
   const latest = useLatestGlucose({ live: timing !== 'complete' })
   const saved = useMealGlucose(meal.eaten_at)
   const marks = useMealMarksAround(meal.eaten_at)
+  // Optional, as on Hoy: without them, the chart shows anyway (UX-141).
+  const workouts = useMealWorkouts(meal.eaten_at)
   // While the meal is recent, its readings catch up with the live one (M20).
   useSavedCatchUp(
     glucoseKeys.meal(meal.eaten_at),
@@ -107,11 +111,13 @@ export function MealGlucose({ meal }: Props) {
           timing === 'recent',
         ),
       )
+      const exercise = mealWorkoutsText(workouts.data ?? [])
       body = (
         <div className="flex flex-col gap-3">
           <GlucoseChart
             readings={readings}
             meals={marks.data}
+            workouts={workouts.data}
             now={now}
             windowMs={MEAL_WINDOW_MS}
             end={end}
@@ -152,7 +158,7 @@ export function MealGlucose({ meal }: Props) {
                     {/* Hung in the margin, so the three lines start together. */}
                     <span
                       aria-hidden="true"
-                      className="absolute -left-3 text-glucose-low"
+                      className="absolute -left-2.5 text-glucose-low"
                     >
                       ●
                     </span>
@@ -164,6 +170,27 @@ export function MealGlucose({ meal }: Props) {
             {missing !== null ? <p>{missing}</p> : null}
             {timing === 'recent' ? (
               <p>{mealGlucoseCompletesText(end)}</p>
+            ) : null}
+            {exercise !== null ? (
+              <p className="relative">
+                {/* Hung in the margin, as the dot of the low one. */}
+                <span
+                  aria-hidden="true"
+                  className="absolute top-1.5 -left-2.5 size-2 rounded-full bg-activity"
+                />
+                {exercise.map((part, index) =>
+                  part.strong ? (
+                    <strong
+                      key={index}
+                      className="font-semibold text-ink tabular-nums"
+                    >
+                      {part.text}
+                    </strong>
+                  ) : (
+                    part.text
+                  ),
+                )}
+              </p>
             ) : null}
           </div>
         </div>

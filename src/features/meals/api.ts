@@ -411,6 +411,27 @@ export async function fetchDayWorkouts(): Promise<ChartWorkout[]> {
 }
 
 /**
+ * The workouts that cross the window of a meal (M22, UX-141): the ones that
+ * ended after 1 hour before it and started before 4 hours after, oldest
+ * first, of any day. RLS lets each user read only their own.
+ */
+export async function fetchMealWorkouts(
+  eatenAt: string,
+): Promise<ChartWorkout[]> {
+  const { start, end } = mealWindow(Date.parse(eatenAt))
+  const { data, error } = await supabase
+    .from('workouts')
+    .select(
+      'external_id, activity_type, started_at, ended_at, active_kcal, details',
+    )
+    .gt('ended_at', new Date(start).toISOString())
+    .lt('started_at', new Date(end).toISOString())
+    .order('started_at', { ascending: true })
+  if (error) throw error
+  return z.array(chartWorkoutSchema).parse(data as unknown)
+}
+
+/**
  * The saved readings of the window of a meal (UX-56, #121): from 1 hour
  * before it to 4 hours after, both ends included, oldest first. They are
  * kept with the meal (#123), so they are there after the 24 hours too. At

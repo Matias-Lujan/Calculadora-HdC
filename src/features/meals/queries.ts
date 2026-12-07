@@ -24,6 +24,7 @@ import {
   fetchLastBasal,
   fetchMeal,
   fetchMealGlucose,
+  fetchMealWorkouts,
   fetchMealMarksAround,
   fetchLatestGlucose,
   fetchMealsPage,
@@ -356,6 +357,7 @@ export function useMealMarks() {
  */
 export const workoutsKeys = {
   day: ['workouts', 'day'] as const,
+  meal: (eatenAt: string) => ['workouts', 'meal', eatenAt] as const,
 }
 
 /**
@@ -406,6 +408,19 @@ export function useMealGlucose(eatenAt: string) {
   return useQuery({
     queryKey: glucoseKeys.meal(eatenAt),
     queryFn: () => fetchMealGlucose(eatenAt),
+    refetchInterval: () => mealGlucoseRefetchInterval(eatenAt, Date.now()),
+    refetchIntervalInBackground: false,
+  })
+}
+
+/**
+ * The workouts of the window of a meal (M22, UX-141), read again like its
+ * readings: a workout that arrives late shows up in the next one.
+ */
+export function useMealWorkouts(eatenAt: string) {
+  return useQuery({
+    queryKey: workoutsKeys.meal(eatenAt),
+    queryFn: () => fetchMealWorkouts(eatenAt),
     refetchInterval: () => mealGlucoseRefetchInterval(eatenAt, Date.now()),
     refetchIntervalInBackground: false,
   })

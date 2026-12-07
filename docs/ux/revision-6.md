@@ -180,3 +180,29 @@ Las tareas de todos los días (cargar una comida con dos alimentos, agregar un a
 - [W3C, WCAG 2.2, "Understanding Non-text Contrast" (1.4.11)](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html): 3:1 para las partes de un gráfico que hacen falta para entenderlo.
 - [Laws of UX, ley de la región común](https://lawsofux.com/law-of-common-region/).
 - [Nielsen Norman Group, las 10 heurísticas](https://www.nngroup.com/articles/ten-usability-heuristics/): consistencia (4) y reconocer antes que recordar (6).
+
+## 7. Verificación de la tanda 3 (2026-12-07)
+
+Capturas de antes: `scripts/ux-screens/out/m22-t3/`. Después: `scripts/ux-screens/out/m22-t3p3-prueba/` (claro) y `scripts/ux-screens/out/m22-t3-despues-oscuro/` (oscuro).
+
+| Propuesta | Resultado | Dónde se ve |
+|---|---|---|
+| UX-138, telón y cinta | **Cumplida** | `59-glucosa-ejercicio.png` (6 h: telón de arriba abajo, detrás de la franja y de la curva; cinta debajo del piso; zapatilla en la columna de los números). `60-glucosa-ejercicio-24h.png` (24 h: uno que empezó antes del período, dibujado desde el borde; dos seguidos al final, con su cinta cada uno). El piso baja solo con ejercicio: `57-glucosa-comidas-juntas.png` conserva el alto de siempre. En oscuro, el violeta se aclara. |
+| UX-139, el globo | **Cumplida** | `59`: "Correr", "De 10:22 a 11:04 · 42 min" y, en gris, "380 calorías · 5,2 km", encima del gráfico, sin correr nada. VoiceOver de la cinta y del grupo, como dice la propuesta (en el código). |
+| UX-140, al arrastrar | **Cumplida** | `61-glucosa-ejercicio-toque.png`: "168 mg/dL · Correr", con la zapatilla violeta y la hora debajo de la cinta. "durante Correr" y ", 1 ejercicio" en la descripción para VoiceOver (en el código). |
+| UX-141, en "Glucosa antes y después" | **Cumplida** | `62-comida-glucosa-ejercicio-full.png`: el mismo telón y la misma cinta, y el renglón "Ejercicio: Caminar de 09:22 a 10:07" al final del resumen, con el punto violeta colgado como el rojo de la baja. Sin calorías. |
+| UX-142, la medianoche | **Cumplida** | `60` y `57`: la línea de las 00 se ve más firme que las otras horas. En 24 h ahora entra "00 h". |
+| UX-143, lejos de la dosis | **Cumplida** | Nada del ejercicio en la hoja Anotar ni en el cuadro de los hidratos y la dosis; las calorías, solo dentro del globo. `glucosa-comidas-juntas` volvió a funcionar (`57`). |
+
+Nada empeoró en las pantallas comparadas (`54-comida-glucosa-completa` y `57` quedan iguales a antes, salvo la línea de las 00).
+
+**Para corregir (todo Pulido, ninguno bloquea).** Los dos, **hechos** (2026-12-07), vistos en `scripts/ux-screens/out/m22-t3-pulido/62-comida-glucosa-ejercicio-full.png`:
+
+1. **El renglón del ejercicio, con el mismo peso que los otros.** En el resumen, "Al comer" y "Más alta" ponen el dato en negrita y "Ejercicio" no, así que el renglón se lee como una nota al pie. Propuesta: "Ejercicio: **Caminar** de 09:22 a 10:07" (solo el nombre en negrita; con tres o más, el "3"). *Para implementar*: `font-semibold` en el nombre, en `MealGlucose.tsx` (el texto sale de `glucose.ts`, que tendría que devolver las partes en vez de un solo string).
+2. **El punto colgado, demasiado cerca del borde de la tarjeta.** El violeta (y el rojo de la baja, que ya estaba así) queda a unos 4 px del borde: se ve pegado. Propuesta: que quede a mitad de camino entre el borde y el texto. *Para implementar*: `-left-2.5` en vez de `-left-3` en los dos puntos, o sumar 4 px al relleno izquierdo del resumen.
+
+**A probar en el iPhone:**
+
+- El telón en **modo oscuro**: en la captura es muy tenue (`m22-t3-despues-oscuro/59`). Es a propósito (la que informa es la cinta), pero si al sol o con el brillo bajo no se ve, subirlo un punto (`activity-soft` oscuro más claro).
+- Tocar la cinta en **24 h**, donde mide pocos píxeles: que el toque la encuentre al primer intento y que dos entrenamientos seguidos abran un solo globo con los dos.
+- Con un **entrenamiento real** del atajo: el nombre que llega (UX-139) y que aparezca con la relectura al volver a la app.

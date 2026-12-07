@@ -8,6 +8,7 @@ import {
   fetchDayMealMarks,
   fetchDayWorkouts,
   fetchMealGlucose,
+  fetchMealWorkouts,
   fetchMealMarksAround,
   fetchGlucoseDay,
   fetchLastBasal,
@@ -56,6 +57,7 @@ const fake = vi.hoisted(() => {
       'gte',
       'gt',
       'lte',
+      'lt',
       'order',
       'range',
       'limit',
@@ -1485,6 +1487,41 @@ describe('the reads of the chart of a meal', () => {
       const error = { message: 'JWT expired', code: 'PGRST301' }
       fake.state.results = [{ data: null, error }]
       await expect(fetchMealGlucose(EATEN_AT)).rejects.toBe(error)
+    })
+  })
+
+  describe('fetchMealWorkouts (UX-141)', () => {
+    const row = {
+      external_id: 'w1',
+      activity_type: 'walking',
+      started_at: '2026-11-27T14:30:00+00:00',
+      ended_at: '2026-11-27T15:15:00+00:00',
+      active_kcal: null,
+      details: {},
+    }
+
+    it('reads the workouts that cross the window, of any day', async () => {
+      fake.state.results = [{ data: [row], error: null }]
+      await expect(fetchMealWorkouts(EATEN_AT)).resolves.toEqual([row])
+      expect(fake.state.chains[0]?.table).toBe('workouts')
+      expect(methods(0)).toEqual(['select', 'gt', 'lt', 'order'])
+      expect(argsOf(0, 'select')).toEqual([
+        'external_id, activity_type, started_at, ended_at, active_kcal, details',
+      ])
+      // One that started before the window and ended inside it goes too.
+      expect(argsOf(0, 'gt')).toEqual(['ended_at', START])
+      expect(argsOf(0, 'lt')).toEqual(['started_at', END])
+      expect(argsOf(0, 'order')).toEqual(['started_at', { ascending: true }])
+    })
+
+    it('an invalid row throws, and the Supabase error as is', async () => {
+      fake.state.results = [
+        { data: [{ ...row, ended_at: 'ayer' }], error: null },
+      ]
+      await expect(fetchMealWorkouts(EATEN_AT)).rejects.toThrow()
+      const error = { message: 'JWT expired', code: 'PGRST301' }
+      fake.state.results = [{ data: null, error }]
+      await expect(fetchMealWorkouts(EATEN_AT)).rejects.toBe(error)
     })
   })
 

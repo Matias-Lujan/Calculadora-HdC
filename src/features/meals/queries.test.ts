@@ -38,6 +38,7 @@ import {
   scheduleCatchUp,
   useDeleteMeal,
   useDayWorkouts,
+  useMealWorkouts,
   useGlucoseDay,
   useLatestGlucose,
   useMealMarks,
@@ -487,5 +488,15 @@ describe('the glucose of a meal (UX-56)', () => {
     expect(mealGlucoseRefetchInterval(EATEN_AT, EATEN + 4 * 60 * MINUTE)).toBe(
       false,
     )
+  })
+
+  it('its workouts are read again like its readings, outside the meals prefix (UX-141)', () => {
+    expect(workoutsKeys.meal(EATEN_AT)[0]).not.toBe(mealsKeys.all[0])
+    vi.mocked(useQuery).mockClear()
+    useMealWorkouts(EATEN_AT)
+    const options = vi.mocked(useQuery).mock.calls[0]?.[0]
+    expect(options?.queryKey).toEqual(workoutsKeys.meal(EATEN_AT))
+    expect(options?.refetchIntervalInBackground).toBe(false)
+    expect(typeof options?.refetchInterval).toBe('function')
   })
 })
