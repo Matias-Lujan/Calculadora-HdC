@@ -245,6 +245,9 @@ describe('toDoseSettings', () => {
     usage_notice_accepted_at: null,
     chart_default_period: '24',
     chart_show_extremes: true,
+    range_low_mgdl: 80,
+    range_high_mgdl: 170,
+    low_line_mgdl: 70,
   }
 
   it('maps the three values', () => {
@@ -652,6 +655,9 @@ describe('a meal with one item still empty', () => {
         usage_notice_accepted_at: null,
         chart_default_period: '24',
         chart_show_extremes: true,
+        range_low_mgdl: 80,
+        range_high_mgdl: 170,
+        low_line_mgdl: 70,
       }),
     )
     expect(result.ok).toBe(false)
@@ -671,6 +677,9 @@ const row: Settings = {
   usage_notice_accepted_at: null,
   chart_default_period: '24',
   chart_show_extremes: true,
+  range_low_mgdl: 80,
+  range_high_mgdl: 170,
+  low_line_mgdl: 70,
 }
 
 /** The same settings without the dose threshold, to look only at items. */

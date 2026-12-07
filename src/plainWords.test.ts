@@ -72,6 +72,7 @@ import {
 import { CHART_PERIODS, chartPeriodText } from './lib/chartPeriod.ts'
 import {
   HOUR_MS,
+  DEFAULT_GLUCOSE_RANGE,
   chartDescription,
   chartHours,
   mealChartDescription,
@@ -545,7 +546,11 @@ describe('plain words: every code, exhaustively', () => {
       GLUCOSE_STALE_TEXT,
       ...[0, 5, 90].map(glucoseAgoText),
       ...[60, 75, 120, 200, 300].map((mgdl) =>
-        glucoseLevelText(glucoseLevel(mgdl), mgdl),
+        glucoseLevelText(
+          glucoseLevel(mgdl, DEFAULT_GLUCOSE_RANGE),
+          mgdl,
+          DEFAULT_GLUCOSE_RANGE,
+        ),
       ),
       ...(
         ['falling_fast', 'falling', 'steady', 'rising', 'rising_fast'] as const

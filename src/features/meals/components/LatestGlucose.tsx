@@ -21,6 +21,7 @@ import {
   chartPeriodText,
   type ChartPeriod,
 } from '../../../lib/chartPeriod.ts'
+import type { GlucoseRange } from '../glucoseChart.ts'
 import type { GlucoseReading } from '../types.ts'
 import { GlucoseNow } from './GlucoseNow.tsx'
 
@@ -37,6 +38,8 @@ type Props = {
   onPeriodChange: (period: ChartPeriod) => void
   /** Without readings in the 24 hours the period changes nothing (UX-74). */
   periodsShown: boolean
+  /** The user's range: the color of the level follows it (UX-144). */
+  range: GlucoseRange
 }
 
 const LEVEL_BACKGROUNDS: Record<GlucoseLevel, string> = {
@@ -66,12 +69,13 @@ export function LatestGlucose({
   period,
   onPeriodChange,
   periodsShown,
+  range,
 }: Props) {
   const notConfigured =
     error instanceof GlucoseError && error.code === 'GLUCOSE_NOT_CONFIGURED'
   const value = notConfigured || reading === undefined ? null : reading
   const loading = reading === undefined && error === null
-  const level = value === null ? null : headerLevel(value, now)
+  const level = value === null ? null : headerLevel(value, now, range)
   // An old reading while a new one is asked for (M20): "Actualizando…",
   // without the error of the last try.
   const updatingOld =
@@ -153,6 +157,7 @@ export function LatestGlucose({
           reading={value}
           now={now}
           updating={updatingOld}
+          range={range}
           soft={soft}
           corner={corner}
         />

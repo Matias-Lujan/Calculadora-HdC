@@ -6,6 +6,7 @@ import {
   isStaleReading,
   minutesSince,
 } from '../glucose.ts'
+import type { GlucoseRange } from '../glucoseChart.ts'
 import type { GlucoseReading } from '../types.ts'
 import { TREND_ICONS } from './trendIcons.ts'
 
@@ -19,6 +20,8 @@ type Props = {
   soft: string
   /** Configuración, on the top right. */
   corner: ReactNode
+  /** The user's range, for the level VoiceOver says. */
+  range: GlucoseRange
 }
 
 /**
@@ -30,7 +33,14 @@ type Props = {
  * "Actualizando…" while a new one is asked for (M20). Only a reference: it
  * never goes into the calculation.
  */
-export function GlucoseNow({ reading, now, updating, soft, corner }: Props) {
+export function GlucoseNow({
+  reading,
+  now,
+  updating,
+  soft,
+  corner,
+  range,
+}: Props) {
   const minutes = minutesSince(reading.measured_at, now)
   const stale = isStaleReading(minutes)
   const Arrow =
@@ -42,7 +52,9 @@ export function GlucoseNow({ reading, now, updating, soft, corner }: Props) {
       {/* The icons go absolute, on the top right, so the time can go down
           under the number when it does not fit (big letter). */}
       <div className="relative flex min-h-18 flex-wrap items-end gap-x-2.5">
-        <p className="sr-only">{glucoseHeaderLabel(reading, now, updating)}</p>
+        <p className="sr-only">
+          {glucoseHeaderLabel(reading, now, range, updating)}
+        </p>
         <span
           aria-hidden="true"
           className={`font-display text-hero leading-none font-semibold tracking-[-0.03em] tabular-nums ${stale ? 'text-ink-soft' : ''}`}

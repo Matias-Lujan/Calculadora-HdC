@@ -27,6 +27,7 @@ import {
 import {
   CHART_WINDOW_MS,
   chartPoints,
+  glucoseRange,
   periodWindowMs,
   withLatest,
 } from '../glucoseChart.ts'
@@ -75,6 +76,8 @@ export function GlucoseChartPage() {
   useFoods()
   useReferenceFoods()
   const settings = useSettings()
+  // The default range while the settings load (UX-144).
+  const range = glucoseRange(settings.data)
   useRecentMeals()
   // Read on every render: the sheet stores the meal while it is entered.
   const mealInProgress = hasMealDraft()
@@ -166,6 +169,7 @@ export function GlucoseChartPage() {
             today={period === 'day'}
             markState={{ back: 'glucose' }}
             showExtremes={settings.data?.chart_show_extremes ?? true}
+            range={range}
           />
         </div>
       )
@@ -220,6 +224,7 @@ export function GlucoseChartPage() {
         period={period}
         onPeriodChange={setPeriod}
         periodsShown={periodsShown}
+        range={range}
       />
       {/* Floating 12 px over the bar to note (72 px) and the tab bar, in
           reach of the thumb (UX-82): it covers the hours of the chart while

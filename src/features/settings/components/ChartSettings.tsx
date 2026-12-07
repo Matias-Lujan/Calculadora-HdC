@@ -1,5 +1,5 @@
-import { Check } from 'lucide-react'
-import { useEffect, useId, useState } from 'react'
+import { Check, ChevronRight } from 'lucide-react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Notice } from '../../../components/Notice.tsx'
 import {
   group,
@@ -15,7 +15,8 @@ import {
 import { SAVE_ERROR_MESSAGE } from '../../../lib/errors.ts'
 import type { Settings } from '../../../lib/settings.ts'
 import { useUpdateSettings } from '../queries.ts'
-import type { ChartSettingsValues } from '../types.ts'
+import type { ChartSettingsValues, RangeSample } from '../types.ts'
+import { RangeSheet } from './RangeSheet.tsx'
 
 /** How long "✓ Guardado" stays next to the title of the group (UX-145). */
 const SAVED_VISIBLE_MS = 2000
@@ -23,6 +24,8 @@ const SAVED_VISIBLE_MS = 2000
 type Props = {
   /** The settings in effect: the cache of useSettings. */
   saved: Settings
+  /** The chart of example of the sheet of the range (UX-144). */
+  RangeSample: RangeSample
 }
 
 /**
@@ -31,9 +34,11 @@ type Props = {
  * (UX-143). Each one is saved as soon as it is touched, alone (UX-145):
  * while it saves, the control shows what was touched and cannot be touched
  * again; "✓ Guardado" appears only when the server confirms, and if it
- * fails, the control goes back to what was saved.
+ * fails, the control goes back to what was saved. The last row, "Tu
+ * rango", opens its sheet (UX-144), saved with its own button; when it
+ * saves, the sheet closes and "✓ Guardado" appears here too.
  */
-export function ChartSettings({ saved }: Props) {
+export function ChartSettings({ saved, RangeSample }: Props) {
   const updateSettings = useUpdateSettings()
   // What is being saved, shown on the control until the server answers.
   const [sending, setSending] = useState<Partial<ChartSettingsValues>>({})
@@ -44,6 +49,15 @@ export function ChartSettings({ saved }: Props) {
   const radioName = useId()
   const extremesId = useId()
   const extremesNoteId = useId()
+  const rangeId = useId()
+  const rangeNoteId = useId()
+  const [rangeOpen, setRangeOpen] = useState(false)
+  const rangeRowRef = useRef<HTMLButtonElement>(null)
+
+  function closeRange() {
+    setRangeOpen(false)
+    rangeRowRef.current?.focus()
+  }
 
   useEffect(() => {
     if (savedAt === null) return
@@ -151,6 +165,25 @@ export function ChartSettings({ saved }: Props) {
           </span>
           <Switch on={shown.chart_show_extremes} />
         </button>
+        <button
+          ref={rangeRowRef}
+          type="button"
+          aria-labelledby={rangeId}
+          aria-describedby={rangeNoteId}
+          aria-haspopup="dialog"
+          className={`flex min-h-13 w-full items-center gap-3 px-4 py-2.5 text-left ${press}`}
+          onClick={() => setRangeOpen(true)}
+        >
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span id={rangeId} className="text-base text-ink">
+              Tu rango
+            </span>
+            <span id={rangeNoteId} className="text-xs text-ink-soft">
+              {`Franja de ${saved.range_low_mgdl} a ${saved.range_high_mgdl} · roja debajo de ${saved.low_line_mgdl}`}
+            </span>
+          </span>
+          <ChevronRight aria-hidden="true" className="shrink-0 text-ink-soft" />
+        </button>
       </div>
       {updateSettings.isError && (
         <Notice tone="error" role="alert">
@@ -160,6 +193,17 @@ export function ChartSettings({ saved }: Props) {
       <p className="px-4 text-xs text-ink-soft">
         Es solo cómo se ve el gráfico: no cambia la dosis.
       </p>
+      {rangeOpen && (
+        <RangeSheet
+          saved={saved}
+          Sample={RangeSample}
+          onClose={closeRange}
+          onSaved={() => {
+            closeRange()
+            setSavedAt(Date.now())
+          }}
+        />
+      )}
     </section>
   )
 }

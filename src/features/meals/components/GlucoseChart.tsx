@@ -9,10 +9,7 @@ import {
 } from 'react'
 import { GLUCOSE_CHART_LABEL, clockText, isStaleReading } from '../glucose.ts'
 import {
-  BAND_HIGH_MGDL,
-  BAND_LOW_MGDL,
   CHART_HOUR_CLEARANCE,
-  LOW_MGDL,
   MARK_GROUP_PX,
   chartBridges,
   chartDescription,
@@ -32,6 +29,7 @@ import {
   nearestIndex,
   pickAt,
   type ChartReading,
+  type GlucoseRange,
 } from '../glucoseChart.ts'
 import type { DetailBack } from '../history.ts'
 import type { MealMark } from '../types.ts'
@@ -108,14 +106,19 @@ type Props = {
    * point of the last one do not change.
    */
   showExtremes?: boolean
+  /**
+   * The user's range (UX-144): the band and the red line. By props, so a
+   * range not saved yet can be drawn too.
+   */
+  range: GlucoseRange
 }
 
 /**
  * The glucose of a window (spec §6.10, and the one of a meal, UX-56),
  * drawn by hand in SVG. Only props, so it can go on any screen; the picked
- * reading is its own state. A light band from 80 to 170 mg/dL, the same for
- * everybody, with its own color (not the green of "guardado"); the line
- * red under 70 (#119); guides every 50 from 100 (UX-44); the line, cut
+ * reading is its own state. A light band over the user's range (80 to 170
+ * mg/dL for the old accounts), with its own color (not the green of
+ * "guardado"); the line red under the user's red line (#119, UX-144); guides every 50 from 100 (UX-44); the line, cut
  * where readings are missing; the point of now (if the window gets to now)
  * and the lowest and highest values. Over the drawing, the lane of meals
  * (UX-57): a mark for each meal, without carbs nor dose, that opens it;
@@ -143,6 +146,7 @@ export function GlucoseChart({
   compact = false,
   markState,
   showExtremes = true,
+  range,
 }: Props) {
   const [picked, setPicked] = useState<number | null>(null)
   // Whether the pick comes from a finger still down: then the value goes
@@ -207,10 +211,10 @@ export function GlucoseChart({
   const last = points.at(-1)
   const x = (time: number) => LEFT + chartX(time, end, plotW, windowMs)
   const y = (mgdl: number) => TOP + chartY(mgdl, top, plotH)
-  const bandTop = y(BAND_HIGH_MGDL)
-  const bandBottom = y(BAND_LOW_MGDL)
-  // Under 70 the line goes red (#119): drawn twice, each cut at 70.
-  const lowY = y(LOW_MGDL)
+  const bandTop = y(range.high)
+  const bandBottom = y(range.low)
+  // Under the red line it goes red (#119): drawn twice, each cut at it.
+  const lowY = y(range.lowLine)
   // Inside the plot, like everything else of the drawing (UX-51).
   const groups = groupMarks(
     marks.map(x),
@@ -384,14 +388,14 @@ export function GlucoseChart({
             ),
         )
 
-  // On the chart of a meal, the highest and a lowest under 70 only get a
+  // On the chart of a meal, the highest and a lowest under the red line get a
   // point, without number: the text under the chart says them.
   const mealDots =
     !ofMeal || extremes === null || !showExtremes
       ? []
       : [
           extremes.highest,
-          ...(extremes.lowest.mgdl < LOW_MGDL ? [extremes.lowest] : []),
+          ...(extremes.lowest.mgdl < range.lowLine ? [extremes.lowest] : []),
         ]
 
   return (
@@ -475,6 +479,7 @@ export function GlucoseChart({
             y={y}
             bandTop={bandTop}
             bandBottom={bandBottom}
+            range={range}
           />
           <ChartHours
             hours={hours}
@@ -501,6 +506,7 @@ export function GlucoseChart({
             x={x}
             y={y}
             lowY={lowY}
+            lowLine={range.lowLine}
             box={box}
             clipId={clipId}
           />
@@ -513,6 +519,7 @@ export function GlucoseChart({
             y={y}
             plotW={plotW}
             plotH={plotH}
+            lowLine={range.lowLine}
           />
 
           {pick !== null && pickX !== null ? (

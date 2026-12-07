@@ -19,6 +19,7 @@ import {
 import {
   MEAL_WINDOW_MS,
   chartPoints,
+  glucoseRange,
   mealChartDescription,
   mealGlucoseSummary,
   mealGlucoseTiming,
@@ -63,6 +64,7 @@ export function MealGlucose({ meal }: Props) {
   const saved = useMealGlucose(meal.eaten_at)
   const marks = useMealMarksAround(meal.eaten_at)
   const settings = useSettings()
+  const range = glucoseRange(settings.data)
   // While the meal is recent, its readings catch up with the live one (M20).
   useSavedCatchUp(
     glucoseKeys.meal(meal.eaten_at),
@@ -100,7 +102,7 @@ export function MealGlucose({ meal }: Props) {
         : saved.data
     const points = chartPoints(readings, end, MEAL_WINDOW_MS)
     if (points.length > 0) {
-      const summary = mealGlucoseSummary(points, eatenAt)
+      const summary = mealGlucoseSummary(points, eatenAt, range.lowLine)
       const missing = missingReadingsText(
         missingStretches(
           points,
@@ -132,6 +134,7 @@ export function MealGlucose({ meal }: Props) {
               kind: meal.kind,
             }}
             showExtremes={settings.data?.chart_show_extremes ?? true}
+            range={range}
           />
           <div className="flex flex-col gap-1 px-4 text-sm text-ink-soft">
             {summary.only !== null ? (

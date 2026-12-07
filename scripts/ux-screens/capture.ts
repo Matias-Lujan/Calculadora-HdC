@@ -1749,6 +1749,37 @@ function buildStates(
         await center(page.getByRole('heading', { name: 'Gráfico' }))
       },
     },
+
+    // --- Added in batch 3 of M19, part 3 (UX-144). Nothing is saved. ---
+    {
+      name: 'configuracion-rango',
+      description:
+        'Configuración con la hoja «Tu rango» abierta: el gráfico de ejemplo, las dos frases con los números del usuario, «Guardar rango» y «Volver a 80 a 170 y 70».',
+      run: async (page) => {
+        await go(page, '/settings')
+        await page.getByRole('button', { name: 'Tu rango' }).click()
+        await page.getByRole('dialog', { name: 'Tu rango' }).waitFor()
+        await page
+          .getByRole('dialog', { name: 'Tu rango' })
+          .getByRole('slider', { name: 'Lecturas de glucosa' })
+          .waitFor()
+      },
+    },
+    {
+      name: 'configuracion-rango-error',
+      description:
+        'La hoja «Tu rango» con la línea roja en 90, arriba del comienzo de la franja, después de salir del campo: el error debajo y el gráfico de ejemplo como estaba (no se guarda nada).',
+      run: async (page) => {
+        await go(page, '/settings')
+        await page.getByRole('button', { name: 'Tu rango' }).click()
+        const sheet = page.getByRole('dialog', { name: 'Tu rango' })
+        const line = sheet.getByLabel('Línea roja debajo de cuántos mg/dL')
+        await clearField(line)
+        await line.pressSequentially('90')
+        await line.blur()
+        await sheet.getByText(/^Tiene que ser igual o menor que/).waitFor()
+      },
+    },
   ]
 }
 

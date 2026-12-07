@@ -10,6 +10,7 @@ import { EditFoodPage } from './features/foods/pages/EditFoodPage.tsx'
 import { FoodsPage } from './features/foods/pages/FoodsPage.tsx'
 import { NewFoodPage } from './features/foods/pages/NewFoodPage.tsx'
 import { NewLabelFoodPage } from './features/foods/pages/NewLabelFoodPage.tsx'
+import { RangeSampleChart } from './features/meals/components/RangeSampleChart.tsx'
 import { GlucoseChartPage } from './features/meals/pages/GlucoseChartPage.tsx'
 import { HistoryPage } from './features/meals/pages/HistoryPage.tsx'
 import { MealDetailPage } from './features/meals/pages/MealDetailPage.tsx'
@@ -17,7 +18,9 @@ import { MealSheetPage } from './features/meals/pages/MealSheetPage.tsx'
 import { SettingsPage } from './features/settings/pages/SettingsPage.tsx'
 
 // App wiring: the only file outside the features that imports their pages.
-// Protection is done by RequireAuth (component), without loaders.
+// Protection is done by RequireAuth (component), without loaders. It also
+// gives Configuración the chart of example of "Tu rango" (UX-144), which is
+// of features/meals: a feature does not import another one (CLAUDE.md).
 export const router = createBrowserRouter([
   {
     path: '/login',
@@ -80,7 +83,7 @@ export const router = createBrowserRouter([
       },
       {
         path: 'settings',
-        Component: SettingsPage,
+        element: <SettingsPage RangeSample={RangeSampleChart} />,
         ErrorBoundary: RouteErrorBoundary,
       },
     ],

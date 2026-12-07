@@ -23,6 +23,9 @@ const before: Settings = {
   usage_notice_accepted_at: null,
   chart_default_period: '24',
   chart_show_extremes: true,
+  range_low_mgdl: 80,
+  range_high_mgdl: 170,
+  low_line_mgdl: 70,
 }
 const saved: Settings = {
   ...before,

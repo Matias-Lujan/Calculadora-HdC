@@ -45,17 +45,15 @@ export const CHART_BOTTOM_MGDL = 40
 /** The top of the scale when every reading is lower. */
 export const CHART_MIN_TOP_MGDL = 300
 
-/** The band, the same for everybody (spec §6.10, #119). */
-export const BAND_LOW_MGDL = 80
-export const BAND_HIGH_MGDL = 170
+// The user's range lives in lib/, shared with Configuración (features/
+// settings), which draws it before saving it.
+export {
+  DEFAULT_GLUCOSE_RANGE,
+  glucoseRange,
+  type GlucoseRange,
+} from '../../lib/glucoseRange.ts'
 
-/**
- * Under this the line goes red (#119, like LibreLink): a low, apart from
- * the band.
- */
-export const LOW_MGDL = 70
-
-/** Over this, the header of Hoy turns orange (UX-80). */
+/** Over this, the header of Hoy turns orange (UX-80); fixed for all. */
 export const VERY_HIGH_MGDL = 250
 
 /** A reading as the chart reads it: when it was measured (ISO) and mg/dL. */
@@ -314,8 +312,8 @@ export function chartTop(points: readonly ChartPoint[]): number {
  * The horizontal guides (UX-30, UX-44): from 100 up to the top, every 50
  * (every 100 in the small chart of Hoy, UX-54, where the ones of 50 are too
  * close). None at 50: the bottom of the scale is 40, so it would be a
- * second line glued to the axis, and the 70 of the band already marks that
- * zone.
+ * second line glued to the axis, and the band and the red line already
+ * mark that zone.
  */
 export function chartGuides(top: number, step = 50): number[] {
   const guides: number[] = []
@@ -652,7 +650,7 @@ export function mealGlucoseTiming(
  * What the lines under the chart of a meal say (UX-56): the reading
  * closest to the meal, at most CHART_MEAL_NEAR_MS before or after (on a
  * tie, the newer one); the highest; and the lowest, only if it is under
- * LOW_MGDL. On a tie, the newer one, as the points on the chart
+ * the user's red line (`lowLine`). On a tie, the newer one, as the points on the chart
  * (chartExtremes). null where there is none. With one reading in the
  * window, `only` is it, and the text says only that one.
  */
@@ -666,6 +664,7 @@ export type MealGlucoseSummary = {
 export function mealGlucoseSummary(
   points: readonly ChartPoint[],
   eatenAt: number,
+  lowLine: number,
 ): MealGlucoseSummary {
   const index = nearestIndex(points, eatenAt)
   const nearest = index === null ? undefined : points[index]
@@ -684,7 +683,7 @@ export function mealGlucoseSummary(
     only: points.length === 1 ? (points[0] ?? null) : null,
     atMeal,
     highest,
-    low: lowest !== null && lowest.mgdl < LOW_MGDL ? lowest : null,
+    low: lowest !== null && lowest.mgdl < lowLine ? lowest : null,
   }
 }
 

@@ -14,8 +14,7 @@ import { supabase } from './supabase.ts'
 
 /**
  * The settings row, without `updated_at` (the app does not use it) and,
- * for now, without the columns of the glucose range and the insulin names
- * (M19, read when the app uses them).
+ * for now, without the insulin names (M19, read when the app uses them).
  */
 export type Settings = Pick<
   Tables<'user_settings'>,
@@ -25,6 +24,9 @@ export type Settings = Pick<
   | 'max_item_grams_warning'
   | 'usage_notice_accepted_at'
   | 'chart_show_extremes'
+  | 'range_low_mgdl'
+  | 'range_high_mgdl'
+  | 'low_line_mgdl'
 > & { chart_default_period: ChartPeriodSetting }
 
 /** Validates a settings row coming from Supabase (it enters as `unknown`). */
@@ -36,10 +38,13 @@ export const settingsSchema = z.object({
   usage_notice_accepted_at: z.string().nullable(),
   chart_default_period: z.enum(CHART_PERIOD_SETTINGS),
   chart_show_extremes: z.boolean(),
+  range_low_mgdl: z.number(),
+  range_high_mgdl: z.number(),
+  low_line_mgdl: z.number(),
 }) satisfies z.ZodType<Settings>
 
 export const SETTINGS_COLUMNS =
-  'user_id, carb_ratio_g_per_unit, max_dose_warning_units, max_item_grams_warning, usage_notice_accepted_at, chart_default_period, chart_show_extremes'
+  'user_id, carb_ratio_g_per_unit, max_dose_warning_units, max_item_grams_warning, usage_notice_accepted_at, chart_default_period, chart_show_extremes, range_low_mgdl, range_high_mgdl, low_line_mgdl'
 
 // RLS returns only the user's own row (spec §7.3).
 export async function fetchSettings(): Promise<Settings> {

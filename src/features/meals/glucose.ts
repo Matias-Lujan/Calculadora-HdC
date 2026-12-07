@@ -1,11 +1,6 @@
 // glucoseChart.ts imports clockText from here: the cycle is safe because
-// the constants are only read inside the functions.
-import {
-  BAND_HIGH_MGDL,
-  BAND_LOW_MGDL,
-  LOW_MGDL,
-  VERY_HIGH_MGDL,
-} from './glucoseChart.ts'
+// the constant is only read inside the functions.
+import { VERY_HIGH_MGDL, type GlucoseRange } from './glucoseChart.ts'
 import type { ChartPeriod } from '../../lib/chartPeriod.ts'
 import type { GlucoseReading, MealMark } from './types.ts'
 
@@ -45,24 +40,32 @@ export function isStaleReading(minutes: number): boolean {
   return minutes > GLUCOSE_STALE_MINUTES
 }
 
-/** Where a reading falls, for the color of the header of Hoy (UX-80). */
+/**
+ * Where a reading falls, for the color of the header of Hoy (UX-80): under
+ * the user's red line, inside the band, out of it, or over 250 (fixed).
+ */
 export type GlucoseLevel = 'low' | 'out' | 'in' | 'very-high'
 
-export function glucoseLevel(mgdl: number): GlucoseLevel {
-  if (mgdl < LOW_MGDL) return 'low'
+export function glucoseLevel(mgdl: number, range: GlucoseRange): GlucoseLevel {
+  if (mgdl < range.lowLine) return 'low'
   if (mgdl > VERY_HIGH_MGDL) return 'very-high'
-  if (mgdl >= BAND_LOW_MGDL && mgdl <= BAND_HIGH_MGDL) return 'in'
+  if (mgdl >= range.low && mgdl <= range.high) return 'in'
   return 'out'
 }
 
-/** The level in words, for VoiceOver: "debajo de 70", "entre 80 y 170"… */
-export function glucoseLevelText(level: GlucoseLevel, mgdl: number): string {
-  if (level === 'low') return `debajo de ${LOW_MGDL}`
+/**
+ * The level in words, for VoiceOver, with the user's numbers: "debajo de
+ * 70", "entre 80 y 170"…
+ */
+export function glucoseLevelText(
+  level: GlucoseLevel,
+  mgdl: number,
+  range: GlucoseRange,
+): string {
+  if (level === 'low') return `debajo de ${range.lowLine}`
   if (level === 'very-high') return `arriba de ${VERY_HIGH_MGDL}`
-  if (level === 'in') return `entre ${BAND_LOW_MGDL} y ${BAND_HIGH_MGDL}`
-  return mgdl < BAND_LOW_MGDL
-    ? `debajo de ${BAND_LOW_MGDL}`
-    : `arriba de ${BAND_HIGH_MGDL}`
+  if (level === 'in') return `entre ${range.low} y ${range.high}`
+  return mgdl < range.low ? `debajo de ${range.low}` : `arriba de ${range.high}`
 }
 
 /**
@@ -84,6 +87,7 @@ export function glucoseStaleLine(minutes: number, updating = false): string {
 export function glucoseHeaderLabel(
   reading: GlucoseReading,
   now: number,
+  range: GlucoseRange,
   updating = false,
 ): string {
   const minutes = minutesSince(reading.measured_at, now)
@@ -93,7 +97,7 @@ export function glucoseHeaderLabel(
   parts.push(glucoseAgoSpoken(minutes))
   parts.push(
     !stale
-      ? glucoseLevelText(glucoseLevel(reading.mgdl), reading.mgdl)
+      ? glucoseLevelText(glucoseLevel(reading.mgdl, range), reading.mgdl, range)
       : updating
         ? 'actualizando'
         : GLUCOSE_STALE_TEXT,
@@ -109,10 +113,11 @@ export function glucoseHeaderLabel(
 export function headerLevel(
   reading: GlucoseReading,
   now: number,
+  range: GlucoseRange,
 ): GlucoseLevel | null {
   return isStaleReading(minutesSince(reading.measured_at, now))
     ? null
-    : glucoseLevel(reading.mgdl)
+    : glucoseLevel(reading.mgdl, range)
 }
 
 /** glucoseAgoText for VoiceOver: "ahora", "hace 1 minuto", "hace 3 minutos". */

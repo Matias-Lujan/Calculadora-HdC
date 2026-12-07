@@ -18,6 +18,7 @@ import { useSettings } from '../../../lib/settings.ts'
 import { ChartSettings } from '../components/ChartSettings.tsx'
 import { SettingsForm } from '../components/SettingsForm.tsx'
 import { useSignOut } from '../queries.ts'
+import type { RangeSample } from '../types.ts'
 
 /**
  * Configuración (`/settings`, spec §6.8): opens from Hoy (UX-53, UX-71).
@@ -25,8 +26,10 @@ import { useSignOut } from '../queries.ts'
  * numbers of the dose, with its own "Guardar"; below, the groups of the
  * rest (a `section` with its `h2` each, 24 px apart): "Gráfico", saved
  * as soon as it is touched (UX-145), and "Cuenta"; and the foot.
+ * `RangeSample` is the chart of example of "Tu rango" (UX-144): the chart
+ * is of features/meals, so the router gives it.
  */
-export function SettingsPage() {
+export function SettingsPage({ RangeSample }: { RangeSample: RangeSample }) {
   const settings = useSettings()
   const signOut = useSignOut()
 
@@ -68,7 +71,7 @@ export function SettingsPage() {
             </h2>
             <SettingsForm saved={settings.data} />
           </section>
-          <ChartSettings saved={settings.data} />
+          <ChartSettings saved={settings.data} RangeSample={RangeSample} />
         </>
       ) : settings.isError ? (
         <div className="flex flex-col gap-3">

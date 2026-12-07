@@ -11,7 +11,7 @@ import { FROM_MEAL_STATE, fromMealState } from '../../../lib/mealHandoff.ts'
 import type { RecentFood } from '../recentMeals.ts'
 import { pickerResults } from '../tableFoods.ts'
 import type { MealFood } from '../types.ts'
-import { mealSheetPanel, SheetHandle } from './MealSheet.tsx'
+import { sheetPanel, SheetHandle } from '../../../components/Sheet.tsx'
 import { FoodName, PickRow } from './PickRow.tsx'
 import { RecentFoods } from './RecentFoods.tsx'
 
@@ -76,7 +76,7 @@ export function FoodSearchSheet({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`${mealSheetPanel} z-50`}
+        className={`${sheetPanel} z-50`}
         onKeyDown={(event) => {
           if (event.key === 'Escape') onClose()
         }}
