@@ -30,7 +30,7 @@ export function HistoryPage() {
     meals === undefined ? undefined : groupMealsByDay(meals, list.hasNextPage)
   const location = useLocation()
   const navigate = useNavigate()
-  // "Hoy" and "Ayer" are relative to when the list was opened.
+  // The current year of the day titles is the one when the list was opened.
   const [now] = useState(() => new Date())
   // The open days live in the state of this entry of the browser history:
   // going back from a meal finds them as they were, so the scroll restored
@@ -59,7 +59,7 @@ export function HistoryPage() {
           </p>
         ) : (
           <>
-            <ul className="flex flex-col divide-y divide-line">
+            <ul className="flex flex-col">
               {days.map((day) => (
                 <li key={day.day}>
                   <MealDayGroup

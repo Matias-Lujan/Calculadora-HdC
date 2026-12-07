@@ -931,8 +931,11 @@ function buildStates(
   // The open days of the history live in its entry of the browser history,
   // and going to /history while on it keeps them: a day is only toggled if
   // it is closed.
-  const openDay = async (page: Page, day: RegExp) => {
-    const button = page.getByRole('button', { name: day })
+  // The days of the history, by position: 0 is today, 1 yesterday (the demo
+  // data has records on both). Their titles are dates (#186), and only the
+  // days have aria-expanded on that screen.
+  const openDay = async (page: Page, day: number) => {
+    const button = page.locator('button[aria-expanded]').nth(day)
     if ((await button.getAttribute('aria-expanded')) !== 'true') {
       await button.click()
     }
@@ -941,7 +944,7 @@ function buildStates(
   // The most recent meal of today, opened from the history list.
   const todayMeal = async (page: Page) => {
     await go(page, '/history')
-    await openDay(page, /^Hoy\b/)
+    await openDay(page, 0)
     await page.locator('a[href^="/history/"]').first().click()
     // The title is the date (UX-66); its name for VoiceOver starts with "Comida".
     await page
@@ -953,7 +956,7 @@ function buildStates(
   // to yesterday (fakeMealGlucose); "Glucosa antes y después" on top.
   const openMealGlucose = async (page: Page) => {
     await go(page, '/history')
-    await openDay(page, /^Hoy\b/)
+    await openDay(page, 0)
     await page.locator('a[href^="/history/"]').first().click()
     const title = page.getByRole('heading', {
       name: 'Glucosa antes y después',
@@ -1244,10 +1247,10 @@ function buildStates(
     {
       name: 'historial',
       description:
-        'Historial con todos los días plegados (al entrar, «Hoy» y «Ayer» arrancan abiertos: se pliegan a mano).',
+        'Historial con todos los días plegados, como al entrar (#172).',
       run: async (page) => {
         await go(page, '/history')
-        await page.getByRole('button', { name: /^Hoy\b/ }).waitFor()
+        await page.locator('button[aria-expanded]').first().waitFor()
         // Only the days have aria-expanded on this screen.
         const open = page.locator('button[aria-expanded="true"]')
         for (let i = 0; i < 50 && (await open.count()) > 0; i++) {
@@ -1258,11 +1261,11 @@ function buildStates(
     {
       name: 'historial-hoy-ayer',
       description:
-        'Historial con «Hoy» y «Ayer» abiertos, como al entrar desde la barra (UX-11); «Ayer» tiene los tres tipos de registro (M17).',
+        'Historial con hoy y ayer abiertos; ayer tiene los tres tipos de registro (M17).',
       run: async (page) => {
         await go(page, '/history')
-        await openDay(page, /^Hoy\b/)
-        await openDay(page, /^Ayer\b/)
+        await openDay(page, 0)
+        await openDay(page, 1)
       },
     },
     {
@@ -1276,7 +1279,7 @@ function buildStates(
         'Detalle de un registro de solo insulina rápida (de ayer, M17): la dosis, «Insulina rápida, sin comida.», la glucosa y «Borrar insulina».',
       run: async (page) => {
         await go(page, '/history')
-        await openDay(page, /^Ayer\b/)
+        await openDay(page, 1)
         await page
           .locator('a[href^="/history/"][aria-label*=". Insulina rápida. "]')
           .first()
@@ -1295,7 +1298,7 @@ function buildStates(
         'Detalle de una comida sin conteo (de ayer, M17): «Sin conteo», la dosis, «No se calculó la dosis.», la descripción en dos renglones y la glucosa.',
       run: async (page) => {
         await go(page, '/history')
-        await openDay(page, /^Ayer\b/)
+        await openDay(page, 1)
         await page
           .locator('a[href^="/history/"][aria-label*=". Sin conteo. "]')
           .first()

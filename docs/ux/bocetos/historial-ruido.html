@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Historial sin ruido visual (revisión 7, UX-152)</title>
+<!--
+  Boceto de docs/ux/revision-7.md, tercera vuelta (UX-152, con UX-148). Sin
+  dependencias: se abre directo en el navegador. Colores: tokens de
+  src/index.css. Mismos días que la captura del usuario.
+-->
+<style>
+:root{--paper:#f5f4f1;--surface:#fff;--ink:#161a20;--ink-soft:#535862;--line:#e2e1dc;--line-strong:#82868e;--accent:#1d3d6e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#d9d8d3;color:var(--ink);padding:32px}
+.intro{max-width:900px;margin:0 0 32px;line-height:1.5;font-size:16px}
+.intro h1{font-size:24px;margin-bottom:8px}
+.frames{display:flex;flex-wrap:wrap;gap:48px 40px;align-items:flex-start}
+figure{display:flex;flex-direction:column;gap:16px;width:393px}
+figcaption{font-size:15px;line-height:1.4;padding:0 8px}
+figcaption b{display:block;font-size:16px;margin-bottom:2px}
+.phone{position:relative;width:393px;height:852px;overflow:hidden;border-radius:54px;background:var(--paper);
+  box-shadow:0 0 0 10px #1b1b1b,0 24px 60px rgb(0 0 0 / .35);font-size:17px;line-height:24px}
+.statusbar{height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 32px 0 48px;font-weight:600}
+.island{position:absolute;left:50%;top:11px;width:124px;height:36px;margin-left:-62px;border-radius:20px;background:#000}
+.scroll{padding:0 16px}
+h2.t{font-size:28px;line-height:34px;font-weight:700;margin:16px 0 8px}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:84px;background:var(--surface);border-top:1px solid var(--line);
+  display:flex;justify-content:space-around;padding-top:10px;font-size:11px;color:var(--ink-soft)}
+.tabbar span{display:flex;flex-direction:column;align-items:center;gap:4px}
+.tabbar i{width:24px;height:24px;border:2px solid currentColor;border-radius:50%}
+.tabbar .on{color:var(--accent);font-weight:600}
+.chev{width:20px;color:var(--ink-soft);font-size:15px;flex:none}
+/* Hoy */
+.fold{display:flex;gap:8px;align-items:center;min-height:56px;padding:8px 0;border-bottom:1px solid var(--line)}
+.fold b{display:block;font-weight:600}
+.fold small{display:block;font-size:15px;line-height:20px;color:var(--ink-soft)}
+/* UX-152 */
+.day{display:flex;gap:8px;align-items:center;height:48px}
+.day .num{font-variant-numeric:tabular-nums}
+.day .chev{color:var(--line-strong)}
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>Historial: menos ruido visual (UX-152)</h1>
+  <p>A la izquierda, la pantalla de hoy (los días de la captura del iPhone). A la derecha, la misma pantalla, sacándole cosas: el renglón de conteo, las líneas entre días, la negrita y los ceros de las fechas. No se agrega nada.</p>
+</div>
+<div class="frames">
+
+<figure>
+<div class="phone"><div class="island"></div><div class="statusbar"><span>12:41</span><span>●●●</span></div>
+<div class="scroll">
+  <h2 class="t">Historial</h2>
+  <div class="fold"><span class="chev">›</span><div><b>Hoy</b><small>1 dosis</small></div></div>
+  <div class="fold"><span class="chev">›</span><div><b>Ayer</b><small>3 sin conteo · 5 dosis</small></div></div>
+  <div class="fold"><span class="chev">›</span><div><b>Sábado 05/12</b><small>6 dosis</small></div></div>
+  <div class="fold"><span class="chev">›</span><div><b>Viernes 04/12</b><small>1 sin conteo · 2 dosis</small></div></div>
+  <div class="fold"><span class="chev">›</span><div><b>Jueves 03/12</b><small>2 dosis</small></div></div>
+  <div class="fold"><span class="chev">›</span><div><b>Miércoles 02/12</b><small>1 dosis</small></div></div>
+  <div class="fold"><span class="chev">›</span><div><b>Martes 01/12</b><small>3 dosis</small></div></div>
+  <div class="fold"><span class="chev">›</span><div><b>Martes 24/11</b><small>1 comida · 72,3 g de HC</small></div></div>
+  <div class="fold"><span class="chev">›</span><div><b>Domingo 22/11</b><small>1 comida · 34,2 g de HC</small></div></div>
+  <div class="fold"><span class="chev">›</span><div><b>Sábado 21/11</b><small>2 comidas · 109,1 g de HC</small></div></div>
+</div>
+<div class="tabbar"><span><i></i>Hoy</span><span class="on"><i></i>Historial</span><span><i></i>Alimentos</span></div>
+</div>
+<figcaption><b>Hoy</b>Diez días, y cada uno con dos renglones, una línea y negrita.</figcaption>
+</figure>
+
+<figure>
+<div class="phone"><div class="island"></div><div class="statusbar"><span>12:41</span><span>●●●</span></div>
+<div class="scroll">
+  <h2 class="t">Historial</h2>
+  <div class="day"><span class="chev">›</span><span class="num">07/12</span> - Lunes</div>
+  <div class="day"><span class="chev">›</span><span class="num">06/12</span> - Domingo</div>
+  <div class="day"><span class="chev">›</span><span class="num">05/12</span> - Sábado</div>
+  <div class="day"><span class="chev">›</span><span class="num">04/12</span> - Viernes</div>
+  <div class="day"><span class="chev">›</span><span class="num">03/12</span> - Jueves</div>
+  <div class="day"><span class="chev">›</span><span class="num">02/12</span> - Miércoles</div>
+  <div class="day"><span class="chev">›</span><span class="num">01/12</span> - Martes</div>
+  <div class="day"><span class="chev">›</span><span class="num">24/11</span> - Martes</div>
+  <div class="day"><span class="chev">›</span><span class="num">22/11</span> - Domingo</div>
+  <div class="day"><span class="chev">›</span><span class="num">21/11</span> - Sábado</div>
+</div>
+<div class="tabbar"><span><i></i>Hoy</span><span class="on"><i></i>Historial</span><span><i></i>Alimentos</span></div>
+</div>
+<figcaption><b>Propuesta (UX-152)</b>Los mismos diez días, uno por renglón, sin líneas, sin negrita y sin ceros. Todo lo demás, igual.</figcaption>
+</figure>
+
+</div>
+</body>
+</html>

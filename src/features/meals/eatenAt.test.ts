@@ -4,6 +4,7 @@ import {
   eatenAtFromInput,
   eatenDay,
   formatDayTitle,
+  formatHistoryDayTitle,
   formatEatenAt,
   formatEatenTime,
   formatLongDate,
@@ -689,5 +690,33 @@ describe('ofMealDateTime (the name of the title of the detail, UX-66)', () => {
     expect(formatMealDateTime(iso, now)).toBe('Jueves 12/11, 13:05')
     expect(ofMealDateTime(iso, now)).toBe('del jueves 12/11, 13:05')
     expect(ofMealMoment(iso, now)).toBe('del jueves 12/11 13:05')
+  })
+})
+
+describe('formatHistoryDayTitle', () => {
+  // Monday 16/11/2026, 10:00 in Buenos Aires.
+  const now = new Date('2026-11-16T13:00:00Z')
+
+  it('today and yesterday are written like any other day', () => {
+    expect(formatHistoryDayTitle('2026-11-16', now)).toBe('16/11 - Lunes')
+    expect(formatHistoryDayTitle('2026-11-15', now)).toBe('15/11 - Domingo')
+  })
+
+  it('the date keeps its zeros, so every title has the same width', () => {
+    expect(formatHistoryDayTitle('2026-11-09', now)).toBe('09/11 - Lunes')
+    expect(formatHistoryDayTitle('2026-01-01', now)).toBe('01/01 - Jueves')
+  })
+
+  it('another year adds the year', () => {
+    expect(formatHistoryDayTitle('2025-12-31', now)).toBe(
+      '31/12/2025 - Miércoles',
+    )
+  })
+
+  it('the year is the one of Buenos Aires: 1/1 at 01:00 UTC is still 31/12', () => {
+    const newYearUtc = new Date('2027-01-01T01:00:00Z')
+    expect(formatHistoryDayTitle('2026-12-31', newYearUtc)).toBe(
+      '31/12 - Jueves',
+    )
   })
 })
