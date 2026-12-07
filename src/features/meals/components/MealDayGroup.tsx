@@ -15,7 +15,7 @@ type Props = {
 
 /**
  * A day of the history list (spec §6.7): a button with only the date and
- * the day of the week (#182), that unfolds its meals (the same pattern as
+ * the day of the week (#186), that unfolds its meals (the same pattern as
  * "Más opciones").
  */
 export function MealDayGroup({ day, open, onToggle, now }: Props) {

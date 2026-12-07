@@ -1,7 +1,7 @@
 import type { InfiniteData } from '@tanstack/react-query'
 import { z } from 'zod'
 import {
-  formatCarbs,
+  formatCarbsWhole,
   formatDose,
   formatDoseCompact,
   unitsWord,
@@ -221,7 +221,7 @@ function appliedShowsCalculated(meal: MealSummary): boolean {
  * (U+00A0), so the line only breaks at " · ".
  */
 export function mealRowDetailText(meal: MealSummary): string {
-  const carbs = `${formatCarbs(meal.total_carbs_g)} g de HC`
+  const carbs = `${formatCarbsWhole(meal.total_carbs_g)} g de HC`
   // Without an applied dose (since M18 the insulin is its own record,
   // UX-123): "80,8 g de HC · la cuenta daba 5,39", with the same space that
   // does not break.
@@ -306,7 +306,7 @@ export function mealRowLabel(meal: ListedMeal): string {
   const parts = [
     formatEatenTime(meal.eaten_at),
     mealFoodsText(meal),
-    `${formatCarbs(meal.total_carbs_g)} g de HC`,
+    `${formatCarbsWhole(meal.total_carbs_g)} g de HC`,
   ]
   if (meal.applied_dose_units === null) {
     parts.push(

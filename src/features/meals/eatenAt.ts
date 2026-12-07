@@ -196,7 +196,7 @@ export function formatDayTitle(day: string, now: Date): string {
 }
 
 /**
- * The title of a day of the history list (#182): the date, a dash and the
+ * The title of a day of the history list (#186): the date, a dash and the
  * day of the week, for every day, today and yesterday too: "07/12 - Lunes",
  * with the year if it is not the current one ("31/12/2025 - Miércoles").
  * The dates go first and with their zeros, so they line up in a column.

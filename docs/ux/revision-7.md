@@ -8,7 +8,7 @@ Las propuestas siguen desde la última usada (UX-143, revisión 6).
 
 ## 1. Resumen
 
-**Lo que decidió el usuario (2026-12-07):** se hace UX-152, con un cambio en el título de cada día: la fecha primero, con sus ceros, un guión y el día de la semana, en todos los días, también hoy y ayer ("07/12 - Lunes"). "Hoy" y "Ayer" no seguían el formato de los demás y la lista no se entendía. Lo de abrir un día (sacar "la cuenta daba…") queda para más adelante. Decisión #182.
+**Lo que decidió el usuario (2026-12-07):** se hace UX-152, con un cambio en el título de cada día: la fecha primero, con sus ceros, un guión y el día de la semana, en todos los días, también hoy y ayer ("07/12 - Lunes"). "Hoy" y "Ayer" no seguían el formato de los demás y la lista no se entendía. Lo de abrir un día (sacar "la cuenta daba…") queda para más adelante. Decisión #186.
 
 **Tercera vuelta (2026-12-07), la que vale.** El usuario rechazó la segunda: sumaba elementos (una semana, puntos, flechas, tarjetas), o sea más ruido visual. Ruido visual, en su definición de diseño: **todo elemento que no hace falta para lo que la persona vino a hacer**, más las diferencias que no significan nada (altos, pesos y largos que cambian sin motivo). Se baja **sacando**, no agregando. Esta vuelta parte de la pantalla de hoy y solo saca cosas (§3c):
 

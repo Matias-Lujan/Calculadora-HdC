@@ -564,7 +564,7 @@ describe('mealRowDetailText', () => {
           applied_dose_units: 5.5,
         }),
       ),
-    ).toBe('80,8 g de HC · calculada 5,39')
+    ).toBe('81 g de HC · calculada 5,39')
   })
 
   it('applied equal to the calculated one: only the carbs', () => {
@@ -576,7 +576,7 @@ describe('mealRowDetailText', () => {
           applied_dose_units: 7,
         }),
       ),
-    ).toBe('105,0 g de HC')
+    ).toBe('105 g de HC')
   })
 
   it('equal as shown with 2 decimals counts as equal', () => {
@@ -589,7 +589,7 @@ describe('mealRowDetailText', () => {
           applied_dose_units: 8.5,
         }),
       ),
-    ).toBe('127,5 g de HC')
+    ).toBe('127 g de HC')
   })
 
   it('a difference in the second decimal shows the calculated one', () => {
@@ -597,12 +597,12 @@ describe('mealRowDetailText', () => {
       mealRowDetailText(
         meal(0, { calculated_dose_units: 8.54, applied_dose_units: 8.55 }),
       ),
-    ).toBe('30,0 g de HC · calculada 8,54')
+    ).toBe('30 g de HC · calculada 8,54')
   })
 
   it('without an applied dose (M18): what the calculation gave', () => {
     expect(mealRowDetailText(meal(0, { applied_dose_units: null }))).toBe(
-      '30,0 g de HC · la cuenta daba 2,00',
+      '30 g de HC · la cuenta daba 2,00',
     )
     // Even when it gave 0, never a dash.
     expect(
@@ -613,12 +613,12 @@ describe('mealRowDetailText', () => {
           applied_dose_units: null,
         }),
       ),
-    ).toBe('0,0 g de HC · la cuenta daba 0,00')
+    ).toBe('0 g de HC · la cuenta daba 0,00')
   })
 
   it('an old meal with an applied dose keeps "calculada"', () => {
     expect(mealRowDetailText(meal(0, { applied_dose_units: 3 }))).toBe(
-      '30,0 g de HC · calculada 2,00',
+      '30 g de HC · calculada 2,00',
     )
   })
 
@@ -631,7 +631,7 @@ describe('mealRowDetailText', () => {
           applied_dose_units: 0,
         }),
       ),
-    ).toBe('0,0 g de HC')
+    ).toBe('0 g de HC')
   })
 })
 
@@ -651,19 +651,19 @@ describe('mealRowLabel', () => {
         }),
       ),
     ).toBe(
-      '13:05. Arroz largo fino, Pan de campo. 80,8 g de HC. Te aplicaste 5,5 unidades. Calculada: 5,39 unidades.',
+      '13:05. Arroz largo fino, Pan de campo. 81 g de HC. Te aplicaste 5,5 unidades. Calculada: 5,39 unidades.',
     )
   })
 
   it('applied equal to the calculated one: without the calculated dose', () => {
     expect(mealRowLabel(meal(0))).toBe(
-      '13:05. Arroz de prueba. 30,0 g de HC. Te aplicaste 2 unidades.',
+      '13:05. Arroz de prueba. 30 g de HC. Te aplicaste 2 unidades.',
     )
   })
 
   it('without an applied dose (M18): what the calculation gave', () => {
     expect(mealRowLabel(meal(0, { applied_dose_units: null }))).toBe(
-      '13:05. Arroz de prueba. 30,0 g de HC. La cuenta daba 2,00 unidades.',
+      '13:05. Arroz de prueba. 30 g de HC. La cuenta daba 2,00 unidades.',
     )
   })
 

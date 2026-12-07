@@ -932,7 +932,7 @@ function buildStates(
   // and going to /history while on it keeps them: a day is only toggled if
   // it is closed.
   // The days of the history, by position: 0 is today, 1 yesterday (the demo
-  // data has records on both). Their titles are dates (#182), and only the
+  // data has records on both). Their titles are dates (#186), and only the
   // days have aria-expanded on that screen.
   const openDay = async (page: Page, day: number) => {
     const button = page.locator('button[aria-expanded]').nth(day)
