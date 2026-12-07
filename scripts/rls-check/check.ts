@@ -281,6 +281,60 @@ console.log('\nB no puede escribir datos de A')
   )
 }
 {
+  // The preferences (plan M19): B cannot change A's; A can change their own
+  // and then leaves them as they were, so the run can be repeated.
+  const columns =
+    'chart_default_period, chart_show_extremes, range_low_mgdl, range_high_mgdl, low_line_mgdl, rapid_insulin_name, basal_insulin_name'
+  const readOwn = async () =>
+    a.supabase.from('user_settings').select(columns).single()
+  const changed = {
+    chart_default_period: 'day',
+    chart_show_extremes: false,
+    range_low_mgdl: 90,
+    range_high_mgdl: 200,
+    low_line_mgdl: 60,
+    rapid_insulin_name: 'rls-check rápida',
+    basal_insulin_name: 'rls-check lenta',
+  }
+  const before = await readOwn()
+  const { data } = await b.supabase
+    .from('user_settings')
+    .update(changed)
+    .eq('user_id', a.id)
+    .select()
+  const after = await readOwn()
+  check(
+    'user_settings: B no puede cambiar las preferencias de A',
+    (data?.length ?? 0) === 0 &&
+      before.error === null &&
+      after.error === null &&
+      JSON.stringify(after.data) === JSON.stringify(before.data),
+    before.error?.message ?? after.error?.message,
+  )
+  const own = await a.supabase
+    .from('user_settings')
+    .update(changed)
+    .eq('user_id', a.id)
+    .select(columns)
+    .single()
+  check(
+    'user_settings: A sí puede cambiar sus preferencias',
+    own.error === null && JSON.stringify(own.data) === JSON.stringify(changed),
+    own.error?.message,
+  )
+  if (before.data) {
+    const restore = await a.supabase
+      .from('user_settings')
+      .update(before.data)
+      .eq('user_id', a.id)
+    check(
+      'user_settings: A deja sus preferencias como estaban',
+      restore.error === null,
+      restore.error?.message,
+    )
+  }
+}
+{
   const { data } = await b.supabase
     .from('meals')
     .update({ deleted_at: new Date().toISOString() })
@@ -738,6 +792,36 @@ console.log('\nControles de la base (red de seguridad)')
     manualWithoutNote.error === null,
     manualWithoutNote.error?.message,
   )
+  // The preferences (plan M19): each wrong value is rejected, so A's row
+  // does not change.
+  for (const [description, values] of [
+    ['un período del gráfico que no existe', { chart_default_period: '48' }],
+    [
+      'un rango con el primero mayor que el segundo',
+      { range_low_mgdl: 200, range_high_mgdl: 150 },
+    ],
+    [
+      'la línea roja por encima del comienzo de la franja',
+      { range_low_mgdl: 80, range_high_mgdl: 170, low_line_mgdl: 90 },
+    ],
+    ['un rango fuera de 40 a 300', { range_high_mgdl: 301 }],
+    ['un nombre de insulina vacío', { rapid_insulin_name: '' }],
+    [
+      'un nombre de insulina con espacios al principio',
+      { rapid_insulin_name: ' x' },
+    ],
+    ['cambiar updated_at', { updated_at: '2020-01-01T00:00:00Z' }],
+    [
+      'un nombre de insulina de más de 24 caracteres',
+      { basal_insulin_name: 'x'.repeat(25) },
+    ],
+  ] as const) {
+    const wrong = await a.supabase
+      .from('user_settings')
+      .update(values)
+      .eq('user_id', a.id)
+    check(`user_settings: rechaza ${description}`, wrong.error !== null)
+  }
 }
 
 // --- create_meal (spec §7.2) ---------------------------------------------------

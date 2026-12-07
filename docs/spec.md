@@ -398,9 +398,18 @@ Convenciones:
 | `max_dose_warning_units` | numeric null | check > 0 |
 | `max_item_grams_warning` | numeric not null default 500 | check > 0 |
 | `usage_notice_accepted_at` | timestamptz null | Cuándo aceptó el aviso de uso (§10, M7). `null` hasta que lo acepta |
+| `chart_default_period` | text not null default `'24'` | Período con el que abre el gráfico de la glucosa (M19). check in (`'6'`, `'12'`, `'24'`, `'day'`): 6, 12 o 24 h, o "Día" |
+| `chart_show_extremes` | boolean not null default true | Si el gráfico muestra la lectura más alta y la más baja del período (M19) |
+| `range_low_mgdl` | integer not null default 70 | Desde dónde va la franja verde de los gráficos, en mg/dL (M12, #173) |
+| `range_high_mgdl` | integer not null default 180 | Hasta dónde va la franja verde, en mg/dL |
+| `low_line_mgdl` | integer not null default 70 | Debajo de este valor, la línea y los puntos van en rojo, en mg/dL |
+| `rapid_insulin_name` | text null | Marca de la insulina rápida, como texto (de la lista o escrita en "Otra"). `null` es sin marca. check: sin espacios al principio ni al final y de 1 a 24 caracteres |
+| `basal_insulin_name` | text null | Marca de la insulina lenta, igual que la anterior |
 | `updated_at` | timestamptz | |
 
-La fila se crea con un trigger sobre `auth.users` al dar de alta el usuario. El usuario puede actualizar solo las columnas de configuración y `usage_notice_accepted_at` (privilegio por columna); nunca `user_id` ni `updated_at`.
+El rango de glucosa tiene sus propias check: los tres valores entre 40 y 300, `range_low_mgdl < range_high_mgdl` y `low_line_mgdl <= range_low_mgdl`. Una cuenta nueva arranca en 70 a 180 con la línea roja en 70; las filas que ya existían al agregar las columnas quedaron en 80 a 170 y 70, lo que veían hasta entonces (#174).
+
+La fila se crea con un trigger sobre `auth.users` al dar de alta el usuario. El usuario puede actualizar solo las columnas de configuración (el ratio, los dos avisos y las preferencias de M19) y `usage_notice_accepted_at` (privilegio por columna); nunca `user_id` ni `updated_at`.
 
 **`foods`**: el catálogo del usuario.
 
@@ -543,7 +552,7 @@ En las políticas se usa `(select auth.uid())`, que Postgres evalúa una vez por
 
 | Tabla | select | insert | update | delete |
 |---|---|---|---|---|
-| `user_settings` | propias | — (lo hace el trigger) | propias (solo las columnas de configuración y `usage_notice_accepted_at`, por privilegio de columna) | — |
+| `user_settings` | propias | — (lo hace el trigger) | propias (solo las columnas de configuración, con las preferencias del gráfico, el rango de glucosa y las marcas de insulina, y `usage_notice_accepted_at`, por privilegio de columna) | — |
 | `foods` | propias | `with check` propias | propias | — (se archiva) |
 | `reference_foods` | autenticados | — | — | — |
 | `meals` | propias | `with check` propias | propias (solo `deleted_at`, por privilegio de columna) | — |

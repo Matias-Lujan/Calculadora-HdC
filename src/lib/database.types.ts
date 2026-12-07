@@ -329,26 +329,47 @@ export type Database = {
       }
       user_settings: {
         Row: {
+          basal_insulin_name: string | null
           carb_ratio_g_per_unit: number
+          chart_default_period: string
+          chart_show_extremes: boolean
+          low_line_mgdl: number
           max_dose_warning_units: number | null
           max_item_grams_warning: number
+          range_high_mgdl: number
+          range_low_mgdl: number
+          rapid_insulin_name: string | null
           updated_at: string
           usage_notice_accepted_at: string | null
           user_id: string
         }
         ComputedFields: never
         Insert: {
+          basal_insulin_name?: string | null
           carb_ratio_g_per_unit?: number
+          chart_default_period?: string
+          chart_show_extremes?: boolean
+          low_line_mgdl?: number
           max_dose_warning_units?: number | null
           max_item_grams_warning?: number
+          range_high_mgdl?: number
+          range_low_mgdl?: number
+          rapid_insulin_name?: string | null
           updated_at?: string
           usage_notice_accepted_at?: string | null
           user_id: string
         }
         Update: {
+          basal_insulin_name?: string | null
           carb_ratio_g_per_unit?: number
+          chart_default_period?: string
+          chart_show_extremes?: boolean
+          low_line_mgdl?: number
           max_dose_warning_units?: number | null
           max_item_grams_warning?: number
+          range_high_mgdl?: number
+          range_low_mgdl?: number
+          rapid_insulin_name?: string | null
           updated_at?: string
           usage_notice_accepted_at?: string | null
           user_id?: string
