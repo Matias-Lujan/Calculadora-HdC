@@ -856,24 +856,18 @@ describe('itemWarnings', () => {
     ])
   })
 
-  it('an unusual yield warns at any quantity', () => {
+  it('an unusual yield does not warn in the meal (it warns when saving the food)', () => {
     const food = { ...rice, cooking_factor: 4.5 }
     const item = draft(food, '1')
-    expect(itemWarnings(item, calc([item]).items[0], row)).toEqual([
-      {
-        code: 'COOKING_FACTOR_UNUSUAL',
-        foodName: 'Arroz de prueba',
-        cookedGrams: '450',
-      },
-    ])
+    expect(itemWarnings(item, calc([item]).items[0], row)).toEqual([])
   })
 
-  it('both warnings of one item, in the order of calculateMeal', () => {
+  it('with an unusual yield, only the grams above the alert', () => {
     const food = { ...rice, cooking_factor: 0.9, carbs_per_100g: 50 }
     const item = draft(food, '600')
     expect(
       itemWarnings(item, calc([item]).items[0], row).map((w) => w.code),
-    ).toEqual(['ITEM_GRAMS_ABOVE_THRESHOLD', 'COOKING_FACTOR_UNUSUAL'])
+    ).toEqual(['ITEM_GRAMS_ABOVE_THRESHOLD'])
   })
 })
 

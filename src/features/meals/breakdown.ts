@@ -2,6 +2,7 @@ import {
   cookedGramsPer100gRaw,
   foodUnitsWord,
   formatCarbs,
+  formatCarbsWhole,
   formatDose,
   formatGrams,
   formatUserNumber,
@@ -25,19 +26,19 @@ import type { SavedMealItem } from './types.ts'
 // and the calculation, which opens in a bubble from the number (spec §6.6,
 // §14 #52, UX-60).
 
-/** The carbs of a valid item, in sight: "75,0 g de HC". */
+/** The carbs of a valid item, in sight: "75 g de HC". */
 export function itemCarbsText(carbsG: number): string {
-  return `${formatCarbs(carbsG)} g de HC`
+  return `${formatCarbsWhole(carbsG)} g de HC`
 }
 
-/** The meal total, in sight: "HC total 128,2 g". */
+/** The meal total, in sight: "HC total 128 g". */
 export function totalCarbsText(totalCarbsG: number): string {
-  return `HC total ${formatCarbs(totalCarbsG)} g`
+  return `HC total ${formatCarbsWhole(totalCarbsG)} g`
 }
 
-/** The meal total in the dose display, under "Hidratos": "128,2 g". */
+/** The meal total in the dose display, under "Hidratos": "128 g". */
 export function displayCarbsText(totalCarbsG: number): string {
-  return `${formatCarbs(totalCarbsG)} g`
+  return `${formatCarbsWhole(totalCarbsG)} g`
 }
 
 /** The calculated dose, in sight: "Dosis 8,55 unidades". */
@@ -54,7 +55,7 @@ export function ratioText(carbRatioGPerUnit: number): string {
 }
 
 /**
- * Under "Rápida" in the sheet, with a valid meal (M18, UX-125): "104,0 g
+ * Under "Rápida" in the sheet, with a valid meal (M18, UX-125): "104 g
  * de HC · la cuenta da **6,93** unidades", as a reference: the number is
  * never written in the field.
  */
