@@ -901,34 +901,21 @@ describe('daySummaryText', () => {
   })
 })
 
-// "Hoy" and "Ayer" (todayAndYesterday), open when the list opens (UX-11).
-const AT_START = ['2026-11-16', '2026-11-15']
-
 describe('openDaysFromState', () => {
   it('the open days of the entry', () => {
     expect(
-      openDaysFromState({ openDays: ['2026-11-14', '2026-11-12'] }, AT_START),
+      openDaysFromState({ openDays: ['2026-11-14', '2026-11-12'] }),
     ).toEqual(['2026-11-14', '2026-11-12'])
   })
 
   it('after the browser history clones it', () => {
     expect(
-      openDaysFromState(
-        structuredClone({ openDays: ['2026-11-14'] }),
-        AT_START,
-      ),
+      openDaysFromState(structuredClone({ openDays: ['2026-11-14'] })),
     ).toEqual(['2026-11-14'])
   })
 
-  it('the entry with every day folded wins over "Hoy" and "Ayer"', () => {
-    expect(openDaysFromState({ openDays: [] }, AT_START)).toEqual([])
-  })
-
-  it('the days at start are a copy', () => {
-    const atStart = ['2026-11-16']
-    const open = openDaysFromState(null, atStart)
-    open.push('2026-11-14')
-    expect(atStart).toEqual(['2026-11-16'])
+  it('the entry with every day folded', () => {
+    expect(openDaysFromState({ openDays: [] })).toEqual([])
   })
 
   it.each([
@@ -939,8 +926,8 @@ describe('openDaysFromState', () => {
     ['openDays as text', { openDays: '2026-11-14' }],
     ['openDays with a number', { openDays: [1] }],
     ['an array', ['2026-11-14']],
-  ])('%s: "Hoy" and "Ayer" open', (_, state) => {
-    expect(openDaysFromState(state, AT_START)).toEqual(AT_START)
+  ])('%s: every day folded', (_, state) => {
+    expect(openDaysFromState(state)).toEqual([])
   })
 })
 
@@ -982,7 +969,7 @@ describe('the open days with the scroll restoration of react-router', () => {
   type Router = ReturnType<typeof setup>['router']
 
   function toggle(router: Router, day: string) {
-    const open = openDaysFromState(router.state.location.state, AT_START)
+    const open = openDaysFromState(router.state.location.state)
     return router.navigate('/history', {
       replace: true,
       state: { openDays: toggledDays(open, day) },
@@ -996,8 +983,7 @@ describe('the open days with the scroll restoration of react-router', () => {
     await toggle(router, '2026-11-14')
     expect(router.state.historyAction).toBe('REPLACE')
     expect(router.state.preventScrollReset).toBe(true)
-    expect(openDaysFromState(router.state.location.state, AT_START)).toEqual([
-      ...AT_START,
+    expect(openDaysFromState(router.state.location.state)).toEqual([
       '2026-11-14',
     ])
     // Back leaves /history: no entry was added.
@@ -1007,29 +993,29 @@ describe('the open days with the scroll restoration of react-router', () => {
 
   it('back from a meal: the same days open and the same scroll', async () => {
     const { router, scroll } = setup()
-    await toggle(router, '2026-11-16') // folds "Hoy"
+    await toggle(router, '2026-11-16')
+    await toggle(router, '2026-11-15')
+    await toggle(router, '2026-11-16') // folds it again
     await toggle(router, '2026-11-12')
     scroll.y = 2400
     await router.navigate('/history/x', { state: { fromHistory: true } })
     scroll.y = 0
     await router.navigate(-1)
     expect(router.state.location.pathname).toBe('/history')
-    expect(openDaysFromState(router.state.location.state, AT_START)).toEqual([
+    expect(openDaysFromState(router.state.location.state)).toEqual([
       '2026-11-15',
       '2026-11-12',
     ])
     expect(router.state.restoreScrollPosition).toBe(2400)
   })
 
-  it('"Historial" in the bar: "Hoy" and "Ayer" open, at the top', async () => {
+  it('"Historial" in the bar: every day folded, at the top', async () => {
     const { router } = setup()
     await toggle(router, '2026-11-16')
     await toggle(router, '2026-11-15')
     await router.navigate('/history/x', { state: { fromHistory: true } })
     await router.navigate('/history') // the NavLink
-    expect(openDaysFromState(router.state.location.state, AT_START)).toEqual(
-      AT_START,
-    )
+    expect(openDaysFromState(router.state.location.state)).toEqual([])
     expect(router.state.restoreScrollPosition).toBeNull()
   })
 })
