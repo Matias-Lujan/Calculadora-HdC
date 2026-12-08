@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M22 tanda 4 · Instrucciones del atajo · 2 de 2 (alternativas)</title>
+<style>
+  /* Tokens copiados de src/index.css (modo claro). Sin dependencias. */
+  :root {
+    --paper:#f5f4f1; --surface:#fff; --sunken:#eae9e5; --ink:#161a20; --ink-soft:#535862;
+    --line:#e2e1dc; --line-strong:#82868e; --accent:#1d3d6e; --accent-soft:#e7edf6;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { width:390px; background:#d9d7d1; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); font-size:17px; line-height:1.41; }
+  .label { padding:24px 16px 10px; font-size:15px; font-weight:600; color:#2b2f36; }
+  .label small { display:block; font-weight:400; color:#4a4f57; margin-top:2px; }
+  .screen { background:var(--paper); padding:8px 16px 32px; border-top:1px solid #c9c6bf; border-bottom:1px solid #c9c6bf; }
+  .back { display:flex; align-items:center; gap:4px; min-height:44px; color:var(--accent); font-weight:500; }
+  h1 { font-size:28px; line-height:34px; font-weight:700; margin:8px 0 16px; }
+  .card { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:16px; }
+  .card h2 { font-size:20px; line-height:28px; font-weight:600; }
+  .muted { color:var(--ink-soft); font-size:15px; line-height:20px; }
+  .ghost { opacity:.45; }
+  .mini { display:grid; grid-template-columns:24px 1fr; column-gap:10px; padding:12px 0; position:relative; }
+  .mini + .mini::before { content:""; position:absolute; top:0; left:34px; right:0; border-top:1px solid var(--line); }
+  .num { width:24px; height:24px; border-radius:7px; background:var(--accent-soft); color:var(--accent); font-weight:600; font-size:14px; display:flex; align-items:center; justify-content:center; }
+  .mini h3 { font-size:17px; line-height:24px; font-weight:600; }
+  .mini p { color:var(--ink-soft); font-size:15px; line-height:20px; margin-top:2px; }
+  .btn { display:flex; align-items:center; justify-content:center; gap:8px; min-height:48px; border-radius:10px; padding:0 16px; font-size:17px; font-weight:500; margin-top:10px; width:100%; }
+  .btn.primary { background:var(--accent); color:#fff; font-weight:600; min-height:52px; }
+  .btn.secondary { border:1px solid var(--line-strong); color:var(--ink); background:var(--surface); }
+  .key { margin-top:10px; background:var(--sunken); border-radius:10px; padding:8px 12px; font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace; font-size:16px; }
+  .progress { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin:8px 0 6px; }
+  .progress i { height:4px; border-radius:2px; background:var(--line); display:block; }
+  .progress i.on { background:var(--accent); }
+  .big { font-size:48px; line-height:1; font-weight:600; color:var(--accent); font-variant-numeric:tabular-nums; margin:24px 0 8px; }
+  .ios { margin:20px auto 0; width:250px; border-radius:22px; background:#fff; border:1px solid var(--line); padding:16px; font-size:13px; line-height:18px; box-shadow:0 8px 24px rgb(22 26 32 / .12); }
+  .ios .t { font-weight:600; text-align:center; margin-bottom:10px; }
+  .ios .f { border:1px solid var(--line); border-radius:8px; padding:8px; color:#8a8f97; margin:8px 0 12px; }
+  .ios .b { background:#0a84ff; color:#fff; border-radius:10px; text-align:center; padding:9px; font-weight:600; }
+  .textbtn { display:inline-flex; align-items:center; min-height:44px; color:var(--accent); font-weight:500; text-decoration:underline; text-decoration-color:var(--line-strong); text-underline-offset:4px; }
+  .spacer { height:64px; }
+</style>
+</head>
+<body>
+
+<div class="label">Concepto A, el seguro · Los pasos dentro de la tarjeta<small>Todo queda en Configuración, sin pantallas nuevas. La tarjeta crece mucho la primera vez.</small></div>
+<div class="screen">
+  <h1 style="margin-top:0">Configuración</h1>
+  <div class="card ghost"><h2>Alertas</h2></div>
+  <div class="card">
+    <h2>Ejercicio</h2>
+    <p class="muted" style="margin:4px 0 4px">Cada entrenamiento del Apple Watch aparece solo en el gráfico de Hoy.</p>
+    <div class="mini"><div class="num">1</div><div><h3>Instalá la app Actions</h3><p>Es gratis. Abrila una vez y dejala ver tus entrenamientos.</p><div class="btn secondary">Abrir el App Store</div></div></div>
+    <div class="mini"><div class="num">2</div><div><h3>Copiá tu clave</h3><div class="key">k7Qm-2xVa-9PfR-tL4c</div><div class="btn secondary">Copiar</div></div></div>
+    <div class="mini"><div class="num">3</div><div><h3>Agregá el atajo</h3><p>Tocá "Agregar atajo" y pegá la clave.</p><div class="btn primary">Abrir el atajo</div></div></div>
+    <div class="mini"><div class="num">4</div><div><h3>Probalo una vez</h3><p>En Atajos, tocalo y elegí "Permitir siempre".</p></div></div>
+    <div class="mini"><div class="num">5</div><div><h3>Hacé que corra solo</h3><p>Dos automatizaciones con "Ejecutar de inmediato": al terminar un entrenamiento y al abrir WhatsApp.</p></div></div>
+  </div>
+  <div class="card ghost"><h2>Cuenta</h2></div>
+  <p class="muted" style="margin:0 4px">Cuando llega el primero, la tarjeta se achica: "Último: Correr, hoy 18:52", la clave y "Ver los pasos" (en una hoja).</p>
+</div>
+
+<div class="label">Concepto B, el audaz · Un paso por pantalla<small>Como cuando se empareja un reloj o se agrega una tarjeta a la billetera: un paso, un dibujo de lo que vas a ver y un botón que dice qué hiciste.</small></div>
+<div class="screen">
+  <div class="back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M15 18l-6-6 6-6"/></svg>Paso 2</div>
+  <div class="progress"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+  <div class="muted">Paso 3 de 5</div>
+  <div class="big">3</div>
+  <h1 style="margin:0 0 8px">Agregá el atajo</h1>
+  <p class="muted">Se abre la app Atajos. Tocá "Agregar atajo" y, cuando te pida la clave, pegala (ya la copiaste).</p>
+  <div class="ios">
+    <div class="t">Ejercicio a Calculadora HdC</div>
+    <div>Pegá la clave de Configuración → Ejercicio</div>
+    <div class="f">Texto</div>
+    <div class="b">Agregar atajo</div>
+  </div>
+  <div class="spacer"></div>
+  <div class="btn primary">Abrir el atajo</div>
+  <div class="btn secondary">Ya lo agregué</div>
+</div>
+
+<div style="height:24px"></div>
+</body>
+</html>

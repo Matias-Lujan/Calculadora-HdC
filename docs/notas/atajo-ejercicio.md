@@ -33,6 +33,50 @@ Cada corrida dura uno o dos segundos y no queda nada corriendo atrás.
 
 Datos a guardar: el Identifier, el tipo, el inicio, el fin y las calorías activas. Lo demás (distancia, pulso, etc.) queda para decidir en la tanda 2.
 
+## Cómo se arma el atajo que se comparte (tanda 4)
+
+El atajo se arma una sola vez y se comparte con un link de iCloud. Quien lo instala pega su clave cuando Atajos se la pide, y después crea las dos automatizaciones (esas no se pueden compartir). Los nombres de las acciones van como los muestra el iPhone en inglés.
+
+**Antes**: tener instalada la app **Actions** y haberla abierto una vez, con el permiso de Salud para entrenamientos y energía activa.
+
+**El atajo** (app Atajos → "+"), nombre "Ejercicio a Calculadora HdC":
+
+1. **Text**: la clave de Configuración → Ejercicio. Es lo único que cambia de una persona a otra.
+2. **Find Workout** (de Actions): ordenado por fecha de inicio, el más reciente primero (*Sort by Start Date, Latest First*), con límite de 5. Si ofrece un filtro de fecha, "en el último día".
+3. **Repeat with Each** sobre los entrenamientos que encontró. Adentro del bucle:
+   1. **Format Date** con la fecha de inicio del entrenamiento (*Repeat Item → Start Date*), formato **ISO 8601** y con la hora incluida (*Include ISO 8601 Time*). Tiene que dar algo como `2026-12-07T22:30:00-03:00`.
+   2. Otro **Format Date** igual, con la fecha de fin (*End Date*).
+   3. **Get Contents of URL**:
+      - URL: `https://zoxlvutjqolwfjcsbtog.supabase.co/functions/v1/record-workout` (la de `prod`).
+      - Method: **POST**.
+      - Headers: `x-workout-key` = el **Text** del paso 1.
+      - Request Body: **JSON**, con estos campos:
+
+        | Campo | Tipo | Valor |
+        |---|---|---|
+        | `id` | Text | *Repeat Item → Identifier* |
+        | `type` | Text | *Repeat Item → Workout Type* |
+        | `start` | Text | la fecha del primer Format Date |
+        | `end` | Text | la fecha del segundo Format Date |
+        | `active_kcal` | **Number** | *Repeat Item → Active Calories* |
+        | `total_distance` | Text | *Repeat Item → Total Distance* (por ejemplo "5,2 km"; si no está en km, la app no la muestra) |
+
+        `active_kcal` tiene que ir como Number: si va como Text, la app rechaza el entrenamiento.
+4. Correrlo una vez a mano (▶) y aceptar los permisos que pida: leer Salud y conectarse a `supabase.co` (*Always Allow*). Si no se aceptan acá, la automatización falla en silencio.
+
+**Para compartirlo**, sin la clave propia adentro:
+
+1. Duplicar el atajo y, en la copia, borrar la clave del paso 1.
+2. En la copia, en los detalles del atajo (ⓘ), agregar una pregunta al importar (*Import Questions*, *Add Question*) para ese **Text**, con la pregunta "Pegá la clave de Configuración → Ejercicio".
+3. Compartir la copia → **Copy iCloud Link**. Ese link va en Configuración.
+
+**Las dos automatizaciones** (app Atajos → Automation → "+"), las dos con **Run Immediately** y sin *Notify When Run*:
+
+1. **Workout** → *When Any Workout Is Ended* → el atajo.
+2. **App** → *WhatsApp* → *Is Opened* → el atajo. Manda lo que quedó pendiente si el iPhone estaba bloqueado al terminar el entrenamiento.
+
+Prueba rápida de que llega: hacer un entrenamiento corto en el reloj (o correr el atajo a mano) y mirar el gráfico de Hoy.
+
 ## Descartado
 
 - **Solo con Atajos**: guardar la hora de inicio con un disparador al empezar y sumar las calorías hasta el fin, muestra por muestra. Funciona en cualquier duración, pero no trae el entrenamiento: el tipo saldría de armar una automatización por cada tipo.
