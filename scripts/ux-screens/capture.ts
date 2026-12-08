@@ -1837,16 +1837,16 @@ function buildStates(
     {
       name: 'configuracion-rango-error',
       description:
-        'La hoja «Glucosa baja» (UX-176) con 90, arriba del mínimo del rango, después de salir del campo: el error debajo del renglón y el gráfico de ejemplo como estaba (no se guarda nada).',
+        'La hoja «Rango objetivo» (UX-176) con el mínimo en 60, debajo de 70, después de salir del campo: el error debajo del renglón y el gráfico de ejemplo como estaba (no se guarda nada).',
       run: async (page) => {
         await go(page, '/settings')
-        await page.getByRole('button', { name: /^Glucosa baja/ }).click()
-        const sheet = page.getByRole('dialog', { name: 'Glucosa baja' })
-        const line = sheet.getByLabel('Menos de')
-        await clearField(line)
-        await line.pressSequentially('90')
-        await line.blur()
-        await sheet.getByText(/^No puede ser mayor que el mínimo/).waitFor()
+        await page.getByRole('button', { name: /^Rango objetivo/ }).click()
+        const sheet = page.getByRole('dialog', { name: 'Rango objetivo' })
+        const low = sheet.getByLabel('Mínimo')
+        await clearField(low)
+        await low.pressSequentially('60')
+        await low.blur()
+        await sheet.getByText(/^No puede ser menor que 70/).waitFor()
       },
     },
 

@@ -7,7 +7,6 @@ import {
   type ChartPoint,
   type GlucoseRange,
 } from '../glucoseChart.ts'
-import type { RangePart } from '../../../lib/glucoseRange.ts'
 import { ChartScale } from './glucoseChart/ChartScale.tsx'
 import { LEFT, RIGHT, TOP } from './glucoseChart/chartLayout.ts'
 import { GlucoseLine } from './glucoseChart/GlucoseLine.tsx'
@@ -43,22 +42,14 @@ const BRIDGES = chartBridges(POINTS)
 const SCALE_TOP = chartTop(POINTS)
 
 /**
- * The chart of example of "Rango objetivo" and "Glucosa baja" (UX-164,
- * UX-176): the band and the line of the app's chart, 120 px tall, with an
+ * The chart of example of "Rango objetivo" (UX-164, UX-176): the band and the line of the app's chart, 120 px tall, with an
  * invented curve and the range being typed; no hours, no point of now and
  * nothing to touch, so it does not pass for the real glucose. "Ejemplo"
  * goes inside, top right. It lives here because the chart is of this
  * feature; Configuración gets it from the router (src/router.tsx), so
- * neither feature imports the other. In "Glucosa baja" the axis shows only
- * the number of the red line, the one being changed.
+ * neither feature imports the other.
  */
-export function RangeSampleChart({
-  range,
-  marks,
-}: {
-  range: GlucoseRange
-  marks: RangePart
-}) {
+export function RangeSampleChart({ range }: { range: GlucoseRange }) {
   const clipId = useId()
   const [boxRef, box] = useBoxSize<HTMLDivElement>({
     width: 360,
@@ -89,7 +80,6 @@ export function RangeSampleChart({
           bandTop={y(range.high)}
           bandBottom={y(range.low)}
           range={range}
-          marks={marks}
         />
         <GlucoseLine
           segments={SEGMENTS}

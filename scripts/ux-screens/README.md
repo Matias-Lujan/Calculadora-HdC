@@ -44,7 +44,7 @@ Desde la tanda 4 de M11 (UX-53 a UX-55), la app arranca en Hoy (`/`) y la comida
 
 Desde la tanda 3 de M19 (UX-162, UX-163, UX-165), el último es `configuracion-grafico`: elige "Día" en "Abre en" y apaga "Máximo y mínimo". **En el navegador**, cada guardado se responde con la fila guardada más el cambio: nada llega a la base. "✓ Guardado" se va a los 2 segundos, así que puede no salir en la captura.
 
-Desde la parte 3 de esa tanda (UX-164), al final, `configuracion-rango` (la hoja "Tu rango" abierta, con el gráfico de ejemplo) y `configuracion-rango-error` (la línea roja en 90, arriba del comienzo de la franja, con el error al salir del campo). Desde UX-176 (tanda 4), `configuracion-rango` abre la hoja "Rango objetivo" (Mínimo y Máximo) y `configuracion-rango-error` abre "Glucosa baja" con 90, arriba del mínimo del rango. Ninguno guarda nada.
+Desde la parte 3 de esa tanda (UX-164), al final, `configuracion-rango` (la hoja "Tu rango" abierta, con el gráfico de ejemplo) y `configuracion-rango-error` (la línea roja en 90, arriba del comienzo de la franja, con el error al salir del campo). Desde UX-176 (tanda 4), `configuracion-rango` abre la hoja "Rango objetivo" (Mínimo y Máximo) y `configuracion-rango-error` abre "Rango objetivo" con el mínimo en 60, con el error "No puede ser menor que 70" (desde que la glucosa baja quedó fija en 70, decisiones #206). Ninguno guarda nada.
 
 Desde la tanda 4 de M19 (revisión 10, verificación), siguen `configuracion-insulinas-lista`, `configuracion-alerta-dosis`, `configuracion-alerta-alimento` y `configuracion-ratio-error`, sin guardar nada; `configuracion-insulinas` pasó a mostrar la hoja "Otra insulina".
 
