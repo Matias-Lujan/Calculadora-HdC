@@ -128,7 +128,7 @@ export function RangeSheet({ part, saved, Sample, onSaved, onClose }: Props) {
       <h2 id={titleId} className="font-display text-xl font-semibold">
         {partTexts.title}
       </h2>
-      <Sample range={sample} />
+      <Sample range={sample} marks={part} />
       <form
         ref={formRef}
         className="flex flex-col gap-4"

@@ -7,6 +7,7 @@ import {
   type ChartPoint,
   type GlucoseRange,
 } from '../glucoseChart.ts'
+import type { RangePart } from '../../../lib/glucoseRange.ts'
 import { ChartScale } from './glucoseChart/ChartScale.tsx'
 import { LEFT, RIGHT, TOP } from './glucoseChart/chartLayout.ts'
 import { GlucoseLine } from './glucoseChart/GlucoseLine.tsx'
@@ -48,9 +49,16 @@ const SCALE_TOP = chartTop(POINTS)
  * nothing to touch, so it does not pass for the real glucose. "Ejemplo"
  * goes inside, top right. It lives here because the chart is of this
  * feature; Configuración gets it from the router (src/router.tsx), so
- * neither feature imports the other.
+ * neither feature imports the other. In "Glucosa baja" the axis shows only
+ * the number of the red line, the one being changed.
  */
-export function RangeSampleChart({ range }: { range: GlucoseRange }) {
+export function RangeSampleChart({
+  range,
+  marks,
+}: {
+  range: GlucoseRange
+  marks: RangePart
+}) {
   const clipId = useId()
   const [boxRef, box] = useBoxSize<HTMLDivElement>({
     width: 360,
@@ -81,6 +89,7 @@ export function RangeSampleChart({ range }: { range: GlucoseRange }) {
           bandTop={y(range.high)}
           bandBottom={y(range.low)}
           range={range}
+          marks={marks}
         />
         <GlucoseLine
           segments={SEGMENTS}

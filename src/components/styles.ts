@@ -64,7 +64,7 @@ export const valueRow = {
 } as const
 
 /** The note under a group (UX-153): one sentence, only to avoid a mistake. */
-export const groupNote = 'px-4 text-xs text-ink-soft'
+export const groupNote = 'px-4 text-xs text-pretty text-ink-soft'
 
 /** The link back to the previous screen, with a ChevronLeft before its text. */
 export const backLink =

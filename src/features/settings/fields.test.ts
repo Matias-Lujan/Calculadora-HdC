@@ -60,7 +60,10 @@ describe('the settings fields', () => {
 describe('doseRowValues', () => {
   it('says the saved values in words', () => {
     expect(doseRowValues(saved)).toEqual({
-      carb_ratio_g_per_unit: { text: '1 unidad cada 15 g', missing: false },
+      carb_ratio_g_per_unit: {
+        text: '1 unidad cada 15 g de HC',
+        missing: false,
+      },
       max_dose_warning_units: {
         text: 'más de 15 unidades',
         missing: false,
@@ -82,7 +85,7 @@ describe('doseRowValues', () => {
       max_dose_warning_units: 1,
       max_item_grams_warning: 0.25,
     })
-    expect(values.carb_ratio_g_per_unit.text).toBe('1 unidad cada 12,5 g')
+    expect(values.carb_ratio_g_per_unit.text).toBe('1 unidad cada 12,5 g de HC')
     expect(values.max_dose_warning_units.text).toBe('más de 1 unidad')
     expect(values.max_item_grams_warning.text).toBe('más de 0,25 g')
   })

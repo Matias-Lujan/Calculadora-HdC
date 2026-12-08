@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import type { GlucoseRange } from '../../lib/glucoseRange.ts'
+import type { GlucoseRange, RangePart } from '../../lib/glucoseRange.ts'
 import type { Settings } from '../../lib/settings.ts'
 
 /**
@@ -55,4 +55,8 @@ export type SettingsUpdate =
  * UX-156): the chart is of
  * features/meals, so the router gives it to Configuración.
  */
-export type RangeSample = ComponentType<{ range: GlucoseRange }>
+export type RangeSample = ComponentType<{
+  range: GlucoseRange
+  /** The numbers on its axis: the band's, or only the red line's. */
+  marks: RangePart
+}>

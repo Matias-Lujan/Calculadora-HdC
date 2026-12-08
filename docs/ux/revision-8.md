@@ -217,6 +217,8 @@ Capturas nuevas en `scripts/ux-screens/out/m19-t4/`, comparadas con `out/rev8/` 
 
 ### Opcional (elige el usuario)
 
+**Lo que eligió el usuario** (2026-12-08): los tres recomendados (1 a 3) y dejar el 4 como está. Hechos, junto con los cuatro obligatorios.
+
 1. **La nota de "Dosis" deja una palabra sola en el segundo renglón** ("No te / frenan.", `32-configuracion.png`). Recomiendo repartirla parejo en los dos renglones (o acortarla a "Las alertas te marcan lo que pase de estos valores, sin frenarte."). Es un detalle chico, pero es lo primero que se lee debajo de la dosis.
 2. **El ratio se escribe de dos formas**: "1 unidad cada 15 g" en Configuración y "1 unidad cada 15 g de HC" en el detalle de una comida y en la hoja del ratio. Recomiendo "1 unidad cada 15 g de HC" en todos lados: entra en el renglón y es la forma que ya conoce la persona. Cambia el texto de UX-154 para ese renglón.
 3. **En la hoja "Glucosa baja", el gráfico no dice el número que se está cambiando**: marca 80 y 170 (el rango), pero no 70, que es donde empieza el rojo. Recomiendo que en esa hoja el eje muestre solo el valor de la glucosa baja, para que se vea qué parte del dibujo mueve el campo.

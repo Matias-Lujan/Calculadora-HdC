@@ -60,7 +60,7 @@ export const DOSE_FIELDS: DoseField[] = [
 export type DoseRowValue = { text: string; missing: boolean }
 
 /**
- * The saved values of "Dosis", in words (UX-153): "1 unidad cada 15 g",
+ * The saved values of "Dosis", in words (UX-153): "1 unidad cada 15 g de HC",
  * "más de 15 unidades" ("Completar" while there is none) and "más de 500
  * g". Exact, without rounding, as they are typed (formatUserNumber).
  */
@@ -70,7 +70,7 @@ export function doseRowValues(
   const units = saved.max_dose_warning_units
   return {
     carb_ratio_g_per_unit: {
-      text: `1 unidad cada ${formatUserNumber(saved.carb_ratio_g_per_unit)} g`,
+      text: `1 unidad cada ${formatUserNumber(saved.carb_ratio_g_per_unit)} g de HC`,
       missing: false,
     },
     max_dose_warning_units:

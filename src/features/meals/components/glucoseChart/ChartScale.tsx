@@ -1,3 +1,4 @@
+import type { RangePart } from '../../../../lib/glucoseRange.ts'
 import { chartGuides, type GlucoseRange } from '../../glucoseChart.ts'
 import { AxisLabel } from './AxisLabel.tsx'
 import { LABEL_CLEARANCE, LEFT } from './chartLayout.ts'
@@ -12,6 +13,11 @@ type ChartScaleProps = {
   bandBottom: number
   /** The user's range: the numbers of the band. */
   range: GlucoseRange
+  /**
+   * Which numbers go on the axis: the band's (the default), or only the red
+   * line's (the example of "Glucosa baja").
+   */
+  marks?: RangePart
 }
 
 /**
@@ -26,7 +32,15 @@ export function ChartScale({
   bandTop,
   bandBottom,
   range,
+  marks = 'range',
 }: ChartScaleProps) {
+  const labels =
+    marks === 'range'
+      ? [
+          { at: bandTop, mgdl: range.high },
+          { at: bandBottom, mgdl: range.low },
+        ]
+      : [{ at: y(range.lowLine), mgdl: range.lowLine }]
   return (
     <>
       <rect
@@ -52,9 +66,9 @@ export function ChartScale({
         const at = y(mgdl)
         // A guide too close to a number of the band keeps its line, not its label
         // (in the compact one, neither: no line without its number).
-        const labeled =
-          Math.abs(at - bandTop) >= LABEL_CLEARANCE &&
-          Math.abs(at - bandBottom) >= LABEL_CLEARANCE
+        const labeled = labels.every(
+          (label) => Math.abs(at - label.at) >= LABEL_CLEARANCE,
+        )
         if (compact && !labeled) return null
         return (
           <g key={mgdl}>
@@ -70,12 +84,11 @@ export function ChartScale({
           </g>
         )
       })}
-      <AxisLabel soft y={bandTop}>
-        {range.high}
-      </AxisLabel>
-      <AxisLabel soft y={bandBottom}>
-        {range.low}
-      </AxisLabel>
+      {labels.map((label) => (
+        <AxisLabel key={label.mgdl} soft y={label.at}>
+          {label.mgdl}
+        </AxisLabel>
+      ))}
     </>
   )
 }
