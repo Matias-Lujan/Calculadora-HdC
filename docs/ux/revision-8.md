@@ -228,6 +228,6 @@ Capturas en `scripts/ux-screens/out/m22-t4/` (claro) y `m22-t4-oscuro/`, estados
 
 **Pasada de detalle**: márgenes iguales a los dos lados, números de paso alineados con el título, separación pareja entre pasos, explicaciones en chico y gris en toda la pantalla; en oscuro, los cuadraditos de número, los recuadros y el texto gris se leen bien. Nada empeoró en Configuración. Sin arreglos obligatorios.
 
-**Observaciones menores** (no bloquean): `ejercicio-recibido` muestra un entrenamiento recibido sin clave creada, una combinación que en la vida real no pasa (es la demo); conviene que el script cree la clave en ese estado para capturar también "Copiar" y "Generar otra clave", y sumar un estado con el aviso "Llegó.".
+**Observaciones menores** (no bloquean): `ejercicio-recibido` muestra un entrenamiento recibido sin clave creada, una combinación que en la vida real no pasa (es la demo); conviene que el script cree la clave en ese estado para capturar también "Copiar" y "Generar otra clave", y sumar un estado con el aviso "Llegó.". **Arreglado** (2026-12-08): `ejercicio-recibido` muestra una clave inventada en el navegador (sin escribir en la base), con "Copiar" y "Generar otra clave", y el estado nuevo `ejercicio-llego` abre la pantalla sin entrenamientos, hace llegar uno y muestra "Llegó." en el paso 4.
 
 **A probar en el iPhone**: volver de Atajos con la pantalla abierta y ver que aparezca "Llegó." sin tocar nada; "Copiar" y el "Copiada"; la confirmación de "Generar otra clave" con el teclado y VoiceOver; "Abrir el App Store" abre la ficha de Actions.
