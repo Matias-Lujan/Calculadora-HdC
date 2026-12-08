@@ -259,7 +259,7 @@ export function ExercisePage() {
           <Step
             number={3}
             title="Agregá el atajo"
-            text="Tocá “Agregar atajo” y, cuando te pida la clave, pegala."
+            text="Tocá “Configurar atajo” (“Set Up Shortcut” si tu iPhone está en inglés) y, cuando te pida la clave, pegala."
           >
             {WORKOUT_SHORTCUT_URL === '' ? (
               <p className="mt-3 text-sm text-ink-soft">
