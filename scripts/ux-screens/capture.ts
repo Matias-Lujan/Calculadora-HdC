@@ -1373,13 +1373,37 @@ function buildStates(
     {
       name: 'ejercicio-recibido',
       description:
-        'Ejercicio con un entrenamiento inventado ya recibido («Running», hace unas 3 h): arriba, «Último entrenamiento recibido» y de qué hora a qué hora; el paso 4 queda solo con su texto (UX-155).',
+        'Ejercicio con una clave inventada y un entrenamiento inventado ya recibido («Running», hace unas 3 h): arriba, «Último entrenamiento recibido» y de qué hora a qué hora; el paso 2 con la clave, «Copiar» y «Generar otra clave»; el paso 4 queda solo con su texto (UX-155, UX-156).',
       run: async (page) => {
+        await fakeWorkoutKey(page)
         await fakeWorkouts(page, [RUN_WORKOUT])
         await go(page, '/settings/exercise')
         await page.getByText('Último entrenamiento recibido').waitFor()
+        await page.getByRole('button', { name: 'Copiar' }).waitFor()
         // Already on screen: the states that follow read the real ones.
         await page.unroute(WORKOUTS_ROUTE)
+        await page.unroute(WORKOUT_KEY_ROUTE)
+      },
+    },
+    {
+      name: 'ejercicio-llego',
+      description:
+        'Ejercicio abierto sin entrenamientos, con una clave inventada; después llega uno inventado («Running», recién terminado) y, al volver a la app, el paso 4 muestra el aviso verde «Llegó.» (UX-155).',
+      run: async (page) => {
+        await fakeWorkoutKey(page)
+        await fakeWorkouts(page, [])
+        await go(page, '/settings/exercise')
+        await page.getByText('Si entrenaste en las últimas 24 horas').waitFor()
+        // As if the shortcut sent one while the user was in Atajos: the
+        // next read finds it, and going back to the app reads again.
+        await fakeWorkouts(page, [JUST_DONE_WORKOUT])
+        // react-query listens on window, where the browser's bubbles up to.
+        await page.evaluate(
+          "window.dispatchEvent(new Event('visibilitychange'))",
+        )
+        await center(page.getByText('Llegó.'))
+        await page.unroute(WORKOUTS_ROUTE)
+        await page.unroute(WORKOUT_KEY_ROUTE)
       },
     },
 
@@ -2110,6 +2134,27 @@ const RUN_WORKOUT = {
   activeKcal: 380,
   details: { totalDistance: '5.2 km' },
 } satisfies FakeWorkout
+
+// A run that ended a few minutes ago, for the "Llegó." of Ejercicio.
+const JUST_DONE_WORKOUT = {
+  activityType: 'Running',
+  startedMinutesAgo: 50,
+  minutes: 42,
+  activeKcal: 380,
+} satisfies FakeWorkout
+
+// The key of the exercise shortcut (UX-154, UX-156), invented in the
+// browser: the demo user has none, and creating one would write to the
+// base. Only the read is answered.
+const WORKOUT_KEY_ROUTE = '**/rest/v1/workout_keys*'
+
+async function fakeWorkoutKey(page: Page): Promise<void> {
+  await page.route(WORKOUT_KEY_ROUTE, (route) =>
+    route.fulfill({
+      json: [{ key: '3f2a9c4e-7b1d-4e8a-9c6f-1d2e3b4a5c6d' }],
+    }),
+  )
+}
 
 /** The last reading of fakeGlucose, when a state needs a given level. */
 type FakeLatest = {
