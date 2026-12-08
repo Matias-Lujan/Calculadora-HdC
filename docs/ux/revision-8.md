@@ -178,3 +178,63 @@ Las clases de renglón y grupo ya están en `src/components/styles.ts` (revisió
 ## 7. Lo que decidió el usuario
 
 (Pendiente.)
+
+## 8. Verificación de la tanda 4 (M19)
+
+Capturas nuevas en `scripts/ux-screens/out/m19-t4/`, comparadas con `out/rev8/` y `out/m19-t3/`. De 73 estados, fallaron 4: dos ya fallaban antes de la tanda (`04-inicio-falta-rinde` y `36-inicio-alerta-dosis`, también en `rev8`), uno es del gráfico con comidas inventadas y no tiene relación con esta tanda (`57-glucosa-comidas-juntas`), y uno sí es de la tanda: **la hoja de la insulina** (`62-configuracion-insulinas`), porque el script todavía busca el campo "Nombre" en la lista, y ahora está en la hoja "Otra insulina". Esa hoja la revisé en el código.
+
+### Resultado por propuesta
+
+| Propuesta | Resultado | Dónde se ve |
+|---|---|---|
+| UX-153, Configuración como la del iPhone | **Cumplida.** Cuatro grupos de renglones iguales, nombre a la izquierda y valor a la derecha, todos los números en la misma columna; sin el bloque oscuro; el correo en gris y "Cerrar sesión" en "Cuenta"; el período con el menú del iPhone y "✓ Guardado" al lado del título del grupo. | `32-configuracion.png`, `32-configuracion-full.png`, `59-configuracion-grafico.png` |
+| UX-154, Nombres comunes | **Cumplida.** Todos los textos de la tabla, sin segunda persona en los títulos. | Las mismas |
+| UX-155, Ratio y alertas en una hoja | **Parcial.** La hoja, la dosis de ejemplo y la pregunta "¿Cambiar el ratio de 15 a 12?" están bien, pero el rótulo "Gramos de HC por unidad" se corta en dos renglones, y el error del campo queda fuera de la tarjeta, distinto de las hojas del rango (arreglos 1 y 2). | `35-configuracion-cambiar-ratio.png` |
+| UX-156, Rango con "Mínimo" y "Máximo" | **Cumplida.** Un rótulo y un campo por renglón, nada se corta; el gráfico de ejemplo es más bajo, sin horas ni punto de "ahora", con "Ejemplo"; el error, debajo de su campo y dentro de la vista. | `60-configuracion-rango.png`, `61-configuracion-rango-error.png` |
+| UX-157, Elegir la insulina | **Cumplida en el código, sin captura.** Tilde a la derecha, título fijo, "Otra…" en su propia hoja con "‹ Insulina rápida", "Nombre" sin texto de ejemplo y "Hasta 24 letras.". Falta actualizar el script para verla (arreglo 3). | `InsulinSheet.tsx` |
+| UX-158, Los mismos nombres en toda la app | **Cumplida.** "Hoy" como título, "Alimentos" y "‹ Alimentos", "Buscar", "Comida", "Insulina", "Sin contar hidratos" y "Dosis calculada: **8,55** unidades", con el número igual que antes. | `10-hoy-comida-guardada.png`, `11-anotar.png`, `13-hidratos-desconocidos.png`, `14-alimentos.png`, `23-alimento-agregar-a-mano.png`, `27-comida-detalle.png` |
+
+### Qué quedó bien
+
+- **Configuración ya se ve como una pantalla de ajustes del iPhone**: se recorre de un vistazo, cada valor está en palabras a la derecha y no queda ninguna frase con campos en el medio. Los dos arreglos obligatorios de la tanda 3 desaparecieron.
+- **Cambiar el ratio es más seguro que antes**: se cambia solo, viendo qué dosis da ("60 g de HC dan 5 unidades") y con la misma pregunta de confirmación.
+- **Las hojas del rango** se leen sin desplazar, aun con el error abierto, y el gráfico de ejemplo ya no se confunde con la glucosa real.
+- **Los nombres coinciden en toda la app**: el título de cada pantalla es el de su pestaña, y el detalle de una comida dice "Dosis calculada" sin mover el número.
+
+### Hay que arreglar (obligatorio)
+
+1. **El rótulo del ratio se corta en dos renglones** ("Gramos de HC por / unidad", `35-configuracion-cambiar-ratio.png`). Es la hoja del dato que más pesa en la dosis, y un texto cortado se ve descuidado justo ahí. Arreglo: el campo de las hojas de gramos ("Ratio" y "Alerta por alimento") pasa a ser más angosto, porque solo lleva un número corto y "g"; el de "Alerta de dosis" queda como está, porque lleva "unidades".
+2. **El error del campo, siempre dentro de la tarjeta, debajo del campo.** En las hojas del rango va adentro (`61-configuracion-rango-error.png`); en las de "Dosis" va afuera, entre la tarjeta y la nota. Son hojas hermanas: el mismo error tiene que aparecer en el mismo lugar.
+3. **Actualizar el script de capturas** para ver las hojas nuevas: la de la insulina (lista con la tilde y la hoja "Otra insulina" con un nombre escrito) y las de las dos alertas, que hoy no tienen captura. Sin eso, la próxima verificación no puede ver la mitad de lo nuevo.
+4. **Con la letra agrandada, un valor nunca se corta con "…".** Hoy el valor de cada renglón se recorta si no entra; con la letra grande del iPhone, "1 unidad cada 15 g" podría verse "1 unidad cad…" y esconder el número del ratio. El valor tiene que pasar a un segundo renglón entero, como prometía el punto 5 de este informe.
+
+#### Para implementar (obligatorios)
+
+- 1: en `DoseSheet.tsx`, `boxClassName` por campo: `w-24` (96 px) para `carb_ratio_g_per_unit` y `max_item_grams_warning` (entra "1000 g" en `text-xl`); `w-[8.5rem]` para `max_dose_warning_units`. Con 96 px quedan unos 220 px para el rótulo. Se puede sumar `text-pretty` al `label`, para que si igual parte (letra agrandada), parta parejo.
+- 2: en `DoseSheet.tsx`, mover el `FieldMessage` adentro del `div` de `group`, debajo de la fila del campo, con el mismo relleno que en `RangeSheet.tsx` (líneas 147 a 169), y que la nota (`groupNote`) quede fuera de la tarjeta, como en el rango.
+- 3: `scripts/ux-screens/capture.ts`, estado `configuracion-insulinas` (línea 1791): tocar `radio` "Otra…", esperar `dialog` "Otra insulina" y escribir en "Nombre"; agregar `configuracion-insulinas-lista` (la hoja recién abierta, con la tilde) y `configuracion-alerta-dosis` (la hoja abierta con el campo enfocado). Actualizar la descripción (ya no hay "Listo").
+- 4: en `src/components/styles.ts`, `valueRow.value` sin `truncate` (con `break-words`) y `valueRow.label` con `min-w-0` en lugar de `shrink-0` cuando el valor no entra; la regla es que ningún número de "Dosis" se recorte. El correo de "Cuenta" sí puede seguir con `truncate`.
+
+### Opcional (elige el usuario)
+
+1. **La nota de "Dosis" deja una palabra sola en el segundo renglón** ("No te / frenan.", `32-configuracion.png`). Recomiendo repartirla parejo en los dos renglones (o acortarla a "Las alertas te marcan lo que pase de estos valores, sin frenarte."). Es un detalle chico, pero es lo primero que se lee debajo de la dosis.
+2. **El ratio se escribe de dos formas**: "1 unidad cada 15 g" en Configuración y "1 unidad cada 15 g de HC" en el detalle de una comida y en la hoja del ratio. Recomiendo "1 unidad cada 15 g de HC" en todos lados: entra en el renglón y es la forma que ya conoce la persona. Cambia el texto de UX-154 para ese renglón.
+3. **En la hoja "Glucosa baja", el gráfico no dice el número que se está cambiando**: marca 80 y 170 (el rango), pero no 70, que es donde empieza el rojo. Recomiendo que en esa hoja el eje muestre solo el valor de la glucosa baja, para que se vea qué parte del dibujo mueve el campo.
+4. **"Otra insulina" usa el rótulo arriba del campo**, mientras que las demás hojas de Configuración ponen el rótulo a la izquierda, en una tarjeta. Para un nombre largo está bien arriba (el campo necesita todo el ancho), así que recomiendo dejarlo como está.
+
+#### Para implementar (opcionales)
+
+- 1: `text-pretty` en `groupNote` (`styles.ts`), que sirve para todas las notas de grupo.
+- 2: `doseRowValues` en `src/features/settings/fields.ts`, línea 73: sumar " de HC"; revisar que el renglón entre en 393 px sin cortarse (rótulo "Ratio" corto, entra).
+- 3: `RangeSampleChart` con una prop `marks` (`'range' | 'lowLine'`) que pase a `ChartScale` qué rótulos mostrar; en `lowLine`, solo el valor de `range.lowLine` a la altura de la línea roja.
+
+### Nada empeoró
+
+En las demás pantallas (Hoy con lectura, Anotar, Historial, Alimentos, el detalle y las hojas de la glucosa) no hay cambios fuera de los textos de UX-158. El valor nuevo "Completar" (cuenta nueva, sin alerta de dosis) va en el color de advertencia, que contrasta bien sobre blanco (más de 9 a 1); ese estado no tiene captura.
+
+### A probar en el iPhone
+
+- La hoja del ratio con el teclado abierto: que se vean el campo, la dosis de ejemplo y "Guardar" (o la pregunta) sin cerrar el teclado.
+- Con la letra agrandada (Ajustes, Accesibilidad, Tamaño del texto): que los valores de "Dosis" pasen a un segundo renglón sin "…" (después del arreglo 4).
+- Tocar cualquier parte del renglón "Período predeterminado": que se abra el menú del iPhone.
+- La hoja de la insulina: que el título quede fijo al desplazar la lista, y que "‹ Insulina rápida" vuelva con "Otra…" marcado si se guardó un nombre propio.
