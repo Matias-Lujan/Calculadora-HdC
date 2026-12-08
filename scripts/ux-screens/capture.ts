@@ -1790,15 +1790,72 @@ function buildStates(
     {
       name: 'configuracion-insulinas',
       description:
-        'Configuración con la hoja «Insulina rápida» abierta: «Ninguna», las marcas con su nombre genérico debajo y «Otra» elegida, con su campo abierto y un nombre escrito (sin tocar «Listo»: no se guarda nada).',
+        'La hoja «Otra insulina» (UX-157), abierta desde «Otra…» de «Insulina rápida»: «‹ Insulina rápida», «Nombre» con un nombre escrito y «Hasta 24 letras.» (sin tocar «Guardar»: no se guarda nada).',
       run: async (page) => {
         await go(page, '/settings')
         await page.getByRole('button', { name: /^Rápida/ }).click()
-        const sheet = page.getByRole('dialog', { name: 'Insulina rápida' })
-        await sheet.getByRole('radio', { name: /^Otra/ }).click()
+        await page
+          .getByRole('dialog', { name: 'Insulina rápida' })
+          .getByRole('radio', { name: /^Otra/ })
+          .click()
+        const sheet = page.getByRole('dialog', { name: 'Otra insulina' })
         const name = sheet.getByLabel('Nombre', { exact: true })
         await clearField(name)
         await name.pressSequentially('Mi pluma')
+      },
+    },
+
+    // --- Added in batch 4 of M19 (verification, revision 8 §8). Nothing is
+    // saved. ---
+    {
+      name: 'configuracion-insulinas-lista',
+      description:
+        'La hoja «Insulina rápida» recién abierta (UX-157): el título fijo, «Ninguna», las marcas con su nombre genérico debajo, «Otra… ›» y la tilde a la derecha de la elegida.',
+      run: async (page) => {
+        await go(page, '/settings')
+        await page.getByRole('button', { name: /^Rápida/ }).click()
+        await page
+          .getByRole('dialog', { name: 'Insulina rápida' })
+          .getByRole('radio', { name: 'Ninguna' })
+          .waitFor()
+      },
+    },
+    {
+      name: 'configuracion-alerta-dosis',
+      description:
+        'La hoja «Alerta de dosis» recién abierta (UX-155): «Avisar con más de» y el campo con «unidades», enfocado, la nota y «Guardar».',
+      run: async (page) => {
+        await putDoseAlertBack()
+        await go(page, '/settings')
+        await page.getByRole('button', { name: /^Alerta de dosis/ }).click()
+        await page.locator('#settings-max_dose_warning_units:focus').waitFor()
+      },
+    },
+    {
+      name: 'configuracion-alerta-alimento',
+      description:
+        'La hoja «Alerta por alimento» recién abierta (UX-155): «Avisar con más de» y el campo angosto con «g», enfocado, la nota y «Guardar».',
+      run: async (page) => {
+        await go(page, '/settings')
+        await page.getByRole('button', { name: /^Alerta por alimento/ }).click()
+        await page.locator('#settings-max_item_grams_warning:focus').waitFor()
+      },
+    },
+    {
+      name: 'configuracion-ratio-error',
+      description:
+        'La hoja «Ratio» con el campo vacío, después de salir de él: el error dentro de la tarjeta, debajo del campo, como en las hojas del rango (no se guarda nada).',
+      run: async (page) => {
+        await go(page, '/settings')
+        await page.getByRole('button', { name: /^Ratio/ }).click()
+        const field = page.locator('#settings-carb_ratio_g_per_unit')
+        await field.waitFor()
+        await clearField(field)
+        await field.blur()
+        await page
+          .getByRole('dialog', { name: 'Ratio' })
+          .locator('#settings-carb_ratio_g_per_unit-error')
+          .waitFor()
       },
     },
   ]

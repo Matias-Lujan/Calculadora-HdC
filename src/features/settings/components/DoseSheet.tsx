@@ -29,6 +29,14 @@ function settingsFieldId(name: DoseField['name']): string {
 
 const FIELD_TEXT = 'font-display text-xl font-semibold'
 
+// The grams fields take a short number and "g" ("1000 g" fits), so the
+// label keeps one line; the dose alert takes "unidades".
+const FIELD_WIDTH: Record<DoseField['name'], string> = {
+  carb_ratio_g_per_unit: 'w-24',
+  max_item_grams_warning: 'w-24',
+  max_dose_warning_units: 'w-[8.5rem]',
+}
+
 type Props = {
   /** The value of the row that was tapped. */
   field: DoseField
@@ -160,7 +168,10 @@ export function DoseSheet({ field, saved, onSaved, onClose }: Props) {
         <div className="flex flex-col gap-2">
           <div className={group}>
             <div className="flex min-h-14 items-center gap-3 px-4 py-2">
-              <label htmlFor={inputId} className="min-w-0 flex-1 text-ink">
+              <label
+                htmlFor={inputId}
+                className="min-w-0 flex-1 text-pretty text-ink"
+              >
                 {fieldLabel}
                 {accessibleNameRest !== null && (
                   <span className="sr-only"> {accessibleNameRest}</span>
@@ -176,19 +187,22 @@ export function DoseSheet({ field, saved, onSaved, onClose }: Props) {
                   invalid={shownError !== null}
                   describedBy={describedBy === '' ? undefined : describedBy}
                   suffix={suffix}
-                  boxClassName="w-[8.5rem]"
+                  boxClassName={FIELD_WIDTH[name]}
                   className={FIELD_TEXT}
                 />
               </div>
             </div>
+            {/* Inside the card, under the field, as in the range sheets. */}
+            {shownError !== null && (
+              <div className="px-4 pb-3">
+                <FieldMessage id={errorId}>
+                  {isRatio
+                    ? ratioErrorMessage(shownError)
+                    : positiveNumberErrorMessage(shownError)}
+                </FieldMessage>
+              </div>
+            )}
           </div>
-          {shownError !== null && (
-            <FieldMessage id={errorId}>
-              {isRatio
-                ? ratioErrorMessage(shownError)
-                : positiveNumberErrorMessage(shownError)}
-            </FieldMessage>
-          )}
           {noteText !== null && (
             <p id={noteId} className={groupNote}>
               {noteText}

@@ -49,15 +49,17 @@ export const groupRow = `flex min-h-13 w-full items-center px-4 text-left text-b
 /**
  * A row with a value, as in the settings of the iPhone (UX-153): the label
  * on the left in ink, the value on the right in gray and a "›" in the
- * color of the lines if it opens a sheet. No icons.
+ * color of the lines if it opens a sheet. No icons. A value that does not
+ * fit (large text) goes on to a second line, never cut with "…": it can
+ * hide the number of the ratio. The value keeps at least its longest word;
+ * the label gives way first.
  */
 export const valueRow = {
   row: `flex min-h-13 w-full items-center gap-3 px-4 py-2.5 text-left disabled:opacity-60 ${press}`,
-  label: 'shrink-0 text-base text-ink',
-  value: 'min-w-0 flex-1 truncate text-right text-base text-ink-soft',
+  label: 'min-w-0 text-base text-ink',
+  value: 'flex-1 text-right text-base break-words text-ink-soft',
   /** A value that is missing ("Completar"). */
-  missing:
-    'min-w-0 flex-1 truncate text-right text-base font-semibold text-warning',
+  missing: 'flex-1 text-right text-base font-semibold break-words text-warning',
   chevron: 'shrink-0 text-line-strong',
 } as const
 
