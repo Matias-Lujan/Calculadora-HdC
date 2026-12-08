@@ -5,8 +5,9 @@ import { Notice } from '../../../components/Notice.tsx'
 import {
   backLink,
   button,
-  card,
-  cardTitle,
+  group,
+  groupRow,
+  groupTitle,
   pageTitle,
 } from '../../../components/styles.ts'
 import {
@@ -14,14 +15,26 @@ import {
   SIGN_OUT_ERROR_MESSAGE,
 } from '../../../lib/errors.ts'
 import { useSettings } from '../../../lib/settings.ts'
-import { SettingsForm } from '../components/SettingsForm.tsx'
+import { useSession } from '../../../lib/useSession.ts'
+import { ChartSettings } from '../components/ChartSettings.tsx'
+import { DoseSettings } from '../components/DoseSettings.tsx'
+import { InsulinSettings } from '../components/InsulinSettings.tsx'
 import { WorkoutKeyCard } from '../components/WorkoutKeyCard.tsx'
 import { useSignOut } from '../queries.ts'
+import type { RangeSample } from '../types.ts'
 
-/** Configuración (`/settings`, spec §6.8): opens from Hoy (UX-53, UX-71). */
-export function SettingsPage() {
+/**
+ * Configuración (`/settings`, spec §6.8): opens from Hoy (UX-53, UX-71).
+ * A list of groups of rows, as the settings of the iPhone (UX-173), each a
+ * `section` with its `h2`, 24 px apart: "Dosis", "Insulinas", "Gráfico"
+ * and "Cuenta"; and the foot.
+ * `RangeSample` is the chart of example of the range (UX-164): the chart
+ * is of features/meals, so the router gives it.
+ */
+export function SettingsPage({ RangeSample }: { RangeSample: RangeSample }) {
   const settings = useSettings()
   const signOut = useSignOut()
+  const email = useSession()?.user.email
 
   return (
     <section className="flex flex-col gap-6">
@@ -37,7 +50,11 @@ export function SettingsPage() {
           the user is editing is not lost. The data takes the row of each
           save right away (afterSettingsSaved). */}
       {settings.data !== undefined ? (
-        <SettingsForm saved={settings.data} />
+        <>
+          <DoseSettings saved={settings.data} />
+          <InsulinSettings saved={settings.data} />
+          <ChartSettings saved={settings.data} RangeSample={RangeSample} />
+        </>
       ) : settings.isError ? (
         <div className="flex flex-col gap-3">
           <Notice tone="error" role="alert">
@@ -53,23 +70,37 @@ export function SettingsPage() {
           </button>
         </div>
       ) : (
-        // "Ratio" and "Alertas".
-        <LoadingShapes shapes={['h-40', 'h-56']} />
+        // One shape for each group that needs the settings: "Dosis",
+        // "Insulinas" and "Gráfico".
+        <LoadingShapes shapes={['h-48', 'h-32', 'h-60']} />
       )}
 
       <WorkoutKeyCard />
 
       {/* SIGNED_OUT reaches RequireAuth, which goes to the login. */}
-      <section className={`flex flex-col gap-3 ${card}`}>
-        <h2 className={cardTitle}>Cuenta</h2>
-        <button
-          type="button"
-          className={button.secondary}
-          disabled={signOut.isPending}
-          onClick={() => signOut.mutate()}
-        >
-          Cerrar sesión
-        </button>
+      <section
+        aria-labelledby="settings-account"
+        className="flex flex-col gap-2"
+      >
+        <h2 id="settings-account" className={groupTitle}>
+          Cuenta
+        </h2>
+        <div className={group}>
+          {/* The email the user signed in with (UX-173), only to read. */}
+          {email !== undefined && email !== '' && (
+            <p className="truncate px-4 py-3.5 text-base text-ink-soft">
+              {email}
+            </p>
+          )}
+          <button
+            type="button"
+            className={groupRow}
+            disabled={signOut.isPending}
+            onClick={() => signOut.mutate()}
+          >
+            Cerrar sesión
+          </button>
+        </div>
         {signOut.isError && (
           <Notice tone="error" role="alert">
             <p>{SIGN_OUT_ERROR_MESSAGE}</p>
@@ -77,10 +108,10 @@ export function SettingsPage() {
         )}
       </section>
 
-      {/* At the foot, in small (UX-25): the USDA attribution for the table
-          of foods (spec §5.2, §14 #50) and the reminder of what the app is
-          not. */}
-      <footer className="flex flex-col gap-2 text-xs text-ink-soft">
+      {/* At the foot, in small (UX-25), 16 px in like the titles of the
+          groups (UX-166): the USDA attribution for the table of foods
+          (spec §5.2, §14 #50) and the reminder of what the app is not. */}
+      <footer className="flex flex-col gap-2 px-4 text-xs text-ink-soft">
         <p>
           Los valores de la tabla de alimentos son de{' '}
           <a

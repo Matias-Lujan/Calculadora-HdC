@@ -1,4 +1,3 @@
-import { LOW_MGDL } from '../../glucoseChart.ts'
 import type { MealMark } from '../../types.ts'
 
 // The drawing, in real px (UX-37): its box grows with the free height of
@@ -32,7 +31,7 @@ export const SHOE = 14
 // whose areas would touch go together.
 export const WORKOUT_TAP = 44
 export const FONT = 13
-// The 11 px step of the scale (revision 3, UX-72): 80 and 170, smaller and
+// The 11 px step of the scale (revision 3, UX-72): the band's numbers, smaller and
 // lighter than the other numbers of the axis (#116; the light ink at 70 %
 // keeps about 3.4:1 on the light panel and 4.5:1 on the dark one), and the
 // numbers of the lowest and the highest, so they do not compete with the
@@ -41,7 +40,7 @@ export const SMALL_FONT = 11
 export const BAND_OPACITY = 0.7
 // Half the 28 px circle of a meal mark (UX-57).
 export const MARK_R = 14
-// A guide closer than this to 80 or 170 keeps its line, not its number
+// A guide closer than this to a number of the band keeps its line, not its number
 // (UX-44): 11 px of air with 13 px text, so they read as two.
 export const LABEL_CLEARANCE = 24
 // The bubble keeps this far from the sides of the drawing.
@@ -81,6 +80,6 @@ export const KEY_STEPS: Record<string, number> = {
   PageUp: 4,
 }
 
-/** The fill of a point: red under 70 (#119). */
-export const pointFill = (mgdl: number) =>
-  mgdl < LOW_MGDL ? 'fill-glucose-low' : 'fill-glucose-line'
+/** The fill of a point: red under the user's red line (#119). */
+export const pointFill = (mgdl: number, lowLine: number) =>
+  mgdl < lowLine ? 'fill-glucose-low' : 'fill-glucose-line'

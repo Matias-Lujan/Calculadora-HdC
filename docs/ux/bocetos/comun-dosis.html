@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Revisión 10 · Cambiar el ratio y las alertas</title>
+<link rel="stylesheet" href="config-base.css"><link rel="stylesheet" href="comun-base.css">
+</head><body>
+<h1>Cambiar el ratio y las alertas (UX-175)</h1>
+<p class="intro">Lo que cambia la dosis no se guarda solo: se cambia en una hoja, se ve qué dosis da y se toca <b>"Guardar"</b>. Si el ratio cambió, la app pregunta antes, como hoy. El ⓘ desaparece: la explicación queda escrita debajo, en una frase.</p>
+<div class="row">
+
+<div class="col">
+  <div class="cap"><span class="vs despues">Después</span>Ratio</div>
+  <div class="capsub">El número grande, a la derecha de su rótulo, y debajo qué dosis da con un plato de ejemplo, mientras escribís.</div>
+  <div class="phone mid"><div class="sheet">
+    <div class="grab"></div>
+    <div class="sheethead"><b>Ratio</b><span class="x">✕</span></div>
+    <div class="group">
+      <div class="item"><span class="lbl">Gramos de HC por unidad</span><span class="in focus">12 <small>g</small></span></div>
+    </div>
+    <div class="note">1 unidad cada 12 g de HC: 60 g de HC dan 5 unidades.</div>
+    <div class="btn">Guardar</div>
+  </div></div>
+</div>
+
+<div class="col">
+  <div class="cap"><span class="vs despues">Después</span>Al tocar "Guardar"</div>
+  <div class="capsub">La misma pregunta de hoy, en el lugar del botón. Las comidas guardadas no cambian.</div>
+  <div class="phone mid"><div class="sheet">
+    <div class="grab"></div>
+    <div class="sheethead"><b>Ratio</b><span class="x">✕</span></div>
+    <div class="group">
+      <div class="item"><span class="lbl">Gramos de HC por unidad</span><span class="in">12 <small>g</small></span></div>
+    </div>
+    <div class="amber">
+      <b>⚠ ¿Cambiar el ratio de 15 a 12?</b>
+      <div>Desde ahora, 60 g de HC van a dar 5 unidades en lugar de 4. Las comidas ya guardadas no cambian.</div>
+      <div class="btn">Cambiar el ratio</div>
+      <div class="btn ghost">No cambiar</div>
+    </div>
+  </div></div>
+</div>
+
+<div class="col">
+  <div class="cap"><span class="vs despues">Después</span>Alerta de dosis</div>
+  <div class="capsub">Lo que hoy esconde el ⓘ queda escrito debajo, en dos frases. "Alerta por alimento" es igual, en gramos.</div>
+  <div class="phone mid"><div class="sheet">
+    <div class="grab"></div>
+    <div class="sheethead"><b>Alerta de dosis</b><span class="x">✕</span></div>
+    <div class="group">
+      <div class="item"><span class="lbl">Avisar con más de</span><span class="in focus">15 <small>unidades</small></span></div>
+    </div>
+    <div class="note">Si anotás más rápida que esto, la app te lo marca debajo del campo. No te frena. La lenta no avisa.</div>
+    <div class="btn">Guardar</div>
+  </div></div>
+</div>
+
+<div class="col">
+  <div class="cap"><span class="vs despues">Después</span>Cuenta nueva</div>
+  <div class="capsub">Mientras falte la alerta de dosis, el renglón lo dice en ámbar y arriba queda el aviso de hoy.</div>
+  <div class="phone mid"><div class="scroll" style="padding-top:16px;padding-bottom:0">
+    <div class="amber" style="background:var(--warning-soft)"><div>Para empezar, completá hasta cuántas unidades de rápida avisar.</div></div>
+    <div class="zone">
+      <div class="zone-h">Dosis</div>
+      <div class="group">
+        <div class="item"><span class="lbl">Ratio</span><span class="val">1 unidad cada 15 g</span><span class="chev">›</span></div>
+        <div class="item"><span class="lbl">Alerta de dosis</span><span class="val warn">Completar</span><span class="chev">›</span></div>
+        <div class="item"><span class="lbl">Alerta por alimento</span><span class="val">más de 500 g</span><span class="chev">›</span></div>
+      </div>
+    </div>
+  </div></div>
+</div>
+
+</div>
+</body></html>

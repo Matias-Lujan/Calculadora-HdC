@@ -3,6 +3,7 @@ import { InfoTip } from '../../../components/InfoTip.tsx'
 import { LoadingShapes } from '../../../components/LoadingShapes.tsx'
 import { button, card, cardTitle } from '../../../components/styles.ts'
 import { GlucoseError } from '../../../lib/errors.ts'
+import { useSettings } from '../../../lib/settings.ts'
 import {
   INSULIN_GLUCOSE_EMPTY_TEXT,
   INSULIN_GLUCOSE_INFO,
@@ -19,6 +20,7 @@ import {
 import {
   MEAL_WINDOW_MS,
   chartPoints,
+  glucoseRange,
   mealChartDescription,
   mealGlucoseSummary,
   mealGlucoseTiming,
@@ -63,6 +65,8 @@ export function MealGlucose({ meal }: Props) {
   const latest = useLatestGlucose({ live: timing !== 'complete' })
   const saved = useMealGlucose(meal.eaten_at)
   const marks = useMealMarksAround(meal.eaten_at)
+  const settings = useSettings()
+  const range = glucoseRange(settings.data)
   // Optional, as on Hoy: without them, the chart shows anyway (UX-141).
   const workouts = useMealWorkouts(meal.eaten_at)
   // While the meal is recent, its readings catch up with the live one (M20).
@@ -102,7 +106,7 @@ export function MealGlucose({ meal }: Props) {
         : saved.data
     const points = chartPoints(readings, end, MEAL_WINDOW_MS)
     if (points.length > 0) {
-      const summary = mealGlucoseSummary(points, eatenAt)
+      const summary = mealGlucoseSummary(points, eatenAt, range.lowLine)
       const missing = missingReadingsText(
         missingStretches(
           points,
@@ -135,6 +139,8 @@ export function MealGlucose({ meal }: Props) {
               eatenAt: meal.eaten_at,
               kind: meal.kind,
             }}
+            showExtremes={settings.data?.chart_show_extremes ?? true}
+            range={range}
           />
           <div className="flex flex-col gap-1 px-4 text-sm text-ink-soft">
             {summary.only !== null ? (

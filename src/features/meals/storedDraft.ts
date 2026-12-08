@@ -90,7 +90,7 @@ export type StoredEntryDraft = {
    * key does not save it twice. Each new entry gets a new one.
    */
   clientKey: string
-  /** "No sé cuántos hidratos tiene" on, only without items; or null. */
+  /** "Sin contar hidratos" on, only without items; or null. */
   uncounted: UncountedEntryDraft | null
   /** The rows of insulin, as typed: empty is not noted. */
   rapidText: string

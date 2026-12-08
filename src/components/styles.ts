@@ -32,6 +32,40 @@ export const button = {
   danger: `flex min-h-12 items-center justify-center gap-2 rounded-control bg-danger px-4 text-base font-semibold text-on-danger disabled:opacity-60 ${press}`,
 } as const
 
+/**
+ * Configuración in zones (UX-158): the title of a group (13 px, in
+ * capitals, gray), 16 px in from the edge of its list, like the foot.
+ */
+export const groupTitle =
+  'px-4 text-xs font-semibold tracking-wide text-ink-soft uppercase'
+
+/** The white list of a group, with its rows (`groupRow`). */
+export const group =
+  'flex flex-col divide-y divide-line overflow-hidden rounded-card border border-line bg-surface'
+
+/** A row of a group that is a button: 52 px, text in accent. */
+export const groupRow = `flex min-h-13 w-full items-center px-4 text-left text-base text-accent disabled:opacity-60 ${press}`
+
+/**
+ * A row with a value, as in the settings of the iPhone (UX-173): the label
+ * on the left in ink, the value on the right in gray and a "›" in the
+ * color of the lines if it opens a sheet. No icons. A value that does not
+ * fit (large text) goes on to a second line, never cut with "…": it can
+ * hide the number of the ratio. The value keeps at least its longest word;
+ * the label gives way first.
+ */
+export const valueRow = {
+  row: `flex min-h-13 w-full items-center gap-3 px-4 py-2.5 text-left disabled:opacity-60 ${press}`,
+  label: 'min-w-0 text-base text-ink',
+  value: 'flex-1 text-right text-base break-words text-ink-soft',
+  /** A value that is missing ("Completar"). */
+  missing: 'flex-1 text-right text-base font-semibold break-words text-warning',
+  chevron: 'shrink-0 text-line-strong',
+} as const
+
+/** The note under a group (UX-173): one sentence, only to avoid a mistake. */
+export const groupNote = 'px-4 text-xs text-pretty text-ink-soft'
+
 /** The link back to the previous screen, with a ChevronLeft before its text. */
 export const backLink =
   'flex min-h-11 items-center gap-1 self-start font-medium text-accent'

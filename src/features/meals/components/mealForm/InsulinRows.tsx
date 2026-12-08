@@ -63,7 +63,7 @@ const ROWS: { type: InsulinType; name: string; circle: string }[] = [
 const referenceLine = 'pb-3 pl-[38px] text-sm text-ink-soft tabular-nums'
 
 /**
- * "Insulina que te pusiste" (M18, UX-125): a card with two rows, "Rápida"
+ * "Insulina" (M18, UX-125, UX-178): a card with two rows, "Rápida"
  * and "Lenta", one under the other, each with its mark, its name and its
  * number, empty (it is noted only if something is written). The whole row
  * focuses the field. Under "Rápida", what the count of the meal gives, as

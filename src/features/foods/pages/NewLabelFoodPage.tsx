@@ -59,7 +59,7 @@ function uploadedPath(step: Step): string | null {
  * loading the data by hand, with the photo in sight.
  *
  * The buttons that open it ("Con foto" in Comida, "Agregar con
- * una foto" in "Mis alimentos") open the camera or the gallery in the same tap, and the
+ * una foto" in "Alimentos") open the camera or the gallery in the same tap, and the
  * screen starts with that photo (UX-16, src/lib/labelPhotoHandoff.ts).
  * Without one (a reload, a typed URL), it asks for the photo first.
  *
@@ -217,7 +217,7 @@ export function NewLabelFoodPage() {
   const back = (
     <Link to={backTo} className={backLink}>
       <ChevronLeft aria-hidden="true" className="shrink-0" />
-      {fromMeal ? 'Comida' : 'Mis alimentos'}
+      {fromMeal ? 'Comida' : 'Alimentos'}
     </Link>
   )
 

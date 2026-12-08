@@ -9,7 +9,7 @@ type Props = {
 }
 
 /**
- * A row of Mis alimentos (UX-67): the name and the brand on the left and,
+ * A row of Alimentos (UX-67): the name and the brand on the left and,
  * on the right, the carbs ("58,0 g", with "cada 100 g" under it) to check a
  * value without opening it. The whole row goes to its detail.
  */

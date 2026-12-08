@@ -10,14 +10,18 @@ import {
 import {
   GLUCOSE_CHART_PERIODS_LABEL,
   GLUCOSE_CHART_TITLE,
-  chartPeriodText,
   glucoseRetryText,
   headerLevel,
   isStaleReading,
   minutesSince,
   type GlucoseLevel,
 } from '../glucose.ts'
-import { CHART_PERIODS, type ChartPeriod } from '../glucoseChart.ts'
+import {
+  CHART_PERIODS,
+  chartPeriodText,
+  type ChartPeriod,
+} from '../../../lib/chartPeriod.ts'
+import type { GlucoseRange } from '../glucoseChart.ts'
 import type { GlucoseReading } from '../types.ts'
 import { GlucoseNow } from './GlucoseNow.tsx'
 
@@ -34,6 +38,8 @@ type Props = {
   onPeriodChange: (period: ChartPeriod) => void
   /** Without readings in the 24 hours the period changes nothing (UX-74). */
   periodsShown: boolean
+  /** The user's range: the color of the level follows it (UX-164). */
+  range: GlucoseRange
 }
 
 const LEVEL_BACKGROUNDS: Record<GlucoseLevel, string> = {
@@ -49,7 +55,7 @@ const LEVEL_BACKGROUNDS: Record<GlucoseLevel, string> = {
  * last reading, with the value, Configuración and the period of the
  * chart. Neutral (sunken) while loading, with an old reading, without
  * readings or when the sensor is not set up (UX-81, UX-84); then, the
- * title "Glucosa" and, if the sensor fails, its message. With a reading,
+ * title "Hoy" (UX-178) and, if the sensor fails, its message. With a reading,
  * "No se pudo actualizar." under it when the sensor fails, and when it
  * tries again; not while an old one is being updated (M20), which says
  * "Actualizando…". Only a reference: it never goes into the calculation.
@@ -63,12 +69,13 @@ export function LatestGlucose({
   period,
   onPeriodChange,
   periodsShown,
+  range,
 }: Props) {
   const notConfigured =
     error instanceof GlucoseError && error.code === 'GLUCOSE_NOT_CONFIGURED'
   const value = notConfigured || reading === undefined ? null : reading
   const loading = reading === undefined && error === null
-  const level = value === null ? null : headerLevel(value, now)
+  const level = value === null ? null : headerLevel(value, now, range)
   // An old reading while a new one is asked for (M20): "Actualizando…",
   // without the error of the last try.
   const updatingOld =
@@ -150,6 +157,7 @@ export function LatestGlucose({
           reading={value}
           now={now}
           updating={updatingOld}
+          range={range}
           soft={soft}
           corner={corner}
         />

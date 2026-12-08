@@ -387,7 +387,7 @@ export type EntryInput = {
   items: readonly MealItemDraft[]
   /** calculateMeal of the items. */
   result: MealResult
-  /** "No sé cuántos hidratos tiene" on (only without items), or null. */
+  /** "Sin contar hidratos" on (only without items), or null. */
   uncounted: UncountedEntryDraft | null
   rapidText: string
   basalText: string

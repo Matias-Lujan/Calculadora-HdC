@@ -10,6 +10,11 @@ import {
   type QuantityMode,
   type TypedNumberNotice,
 } from '../domain/dose/index.ts'
+import {
+  RANGE_MAX_MGDL,
+  RANGE_MIN_MGDL,
+  type RangeError,
+} from './glucoseRange.ts'
 
 // Single place where error codes become Spanish messages (CLAUDE.md,
 // "Manejo de errores en la UI"). Only codes are inspected, never the raw
@@ -146,6 +151,24 @@ export function ratioErrorMessage(code: PositiveNumberError): string {
     : positiveNumberErrorMessage(code)
 }
 
+/** The error of a field of "Rango objetivo" in Configuración (spec §6.8, UX-164). */
+export function rangeErrorMessage(error: RangeError): string {
+  switch (error.code) {
+    case 'REQUIRED':
+      return POSITIVE_NUMBER_ERRORS.REQUIRED
+    case 'HAS_COMMA':
+      return 'Poné un número sin coma.'
+    case 'OUT_OF_BOUNDS':
+      return `Tiene que estar entre ${RANGE_MIN_MGDL} y ${RANGE_MAX_MGDL}.`
+    case 'LOW_NOT_BELOW_HIGH':
+      return `Tiene que ser mayor que el mínimo, ${error.low}.`
+    case 'LINE_ABOVE_LOW':
+      return `No puede ser mayor que el mínimo del rango, ${error.low}.`
+    case 'LOW_UNDER_LINE':
+      return `No puede ser menor que la glucosa baja, ${error.lowLine}.`
+  }
+}
+
 /**
  * Validation errors of the food form fields (src/features/foods/foodForm.ts).
  * Declared here, and not in the feature, because lib does not import
@@ -224,17 +247,17 @@ export type MealItemFoodError = Exclude<ItemErrorCode, 'INVALID_QUANTITY'>
 
 const MEAL_ITEM_ERRORS: Record<MealItemFoodError, string> = {
   INVALID_CARBS:
-    'Los HC cada 100 g de este alimento no son válidos. Revisalo en “Mis alimentos”.',
+    'Los HC cada 100 g de este alimento no son válidos. Revisalo en “Alimentos”.',
   MISSING_COOKING_FACTOR:
-    'Falta cuánto rinde al cocinarlo. Cargalo en “Mis alimentos” para usar este alimento.',
+    'Falta cuánto rinde al cocinarlo. Cargalo en “Alimentos” para usar este alimento.',
   INVALID_COOKING_FACTOR:
-    'Lo que rinde al cocinarlo no es válido. Revisalo en “Mis alimentos”.',
+    'Lo que rinde al cocinarlo no es válido. Revisalo en “Alimentos”.',
   MISSING_UNIT_WEIGHT:
     'Este alimento no tiene peso por unidad. Cargá la cantidad en gramos.',
   UNITS_NOT_ALLOWED_FOR_RAW_COOKED:
     'Este alimento se carga en gramos cocidos, no en unidades.',
   EFFECTIVE_CARBS_OVER_100:
-    'Con lo que rinde al cocinarlo, este alimento da más de 100 g de HC cada 100 g. Revisá en “Mis alimentos” cuánto rinde.',
+    'Con lo que rinde al cocinarlo, este alimento da más de 100 g de HC cada 100 g. Revisá en “Alimentos” cuánto rinde.',
 }
 
 export function mealItemErrorMessage(code: MealItemFoodError): string {
@@ -421,7 +444,7 @@ export function mealCopySkipMessage(
   const start = `No se pudo traer “${foodName}”: `
   switch (reason) {
     case 'NOT_IN_CATALOG':
-      return `${start}ya no está en Mis alimentos.`
+      return `${start}ya no está en Alimentos.`
     case 'MISSING_COOKING_FACTOR':
       return `${start}falta cuánto rinde al cocinarlo.`
     case 'NO_UNIT_WEIGHT':

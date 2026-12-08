@@ -1,6 +1,10 @@
+import type { ComponentType } from 'react'
+import type { GlucoseRange, RangePart } from '../../lib/glucoseRange.ts'
+import type { Settings } from '../../lib/settings.ts'
+
 /**
- * What the form saves: only the three columns users can update (spec §7.3).
- * The dose threshold is required in the form, so it is never saved as null.
+ * The three dose values users can update (spec §7.3); each sheet of "Dosis"
+ * saves only its own (UX-175). The dose threshold is never saved as null.
  * The settings row (Settings) and its schema live in lib/settings.ts.
  */
 export type SettingsValues = {
@@ -8,3 +12,51 @@ export type SettingsValues = {
   max_dose_warning_units: number
   max_item_grams_warning: number
 }
+
+/**
+ * How the chart looks (UX-162, UX-163): each one is saved alone, as soon
+ * as it is touched (UX-165).
+ */
+export type ChartSettingsValues = Pick<
+  Settings,
+  'chart_default_period' | 'chart_show_extremes'
+>
+
+/**
+ * The user's range (UX-164, UX-176): each sheet saves only its own
+ * numbers, with "Guardar" (UX-165).
+ */
+export type RangeSettingsValues = Pick<
+  Settings,
+  'range_low_mgdl' | 'range_high_mgdl' | 'low_line_mgdl'
+>
+
+/**
+ * The brand of each insulin (UX-160): each one is saved alone, as soon as
+ * it is chosen (UX-165).
+ */
+export type InsulinSettingsValues = Pick<
+  Settings,
+  'rapid_insulin_name' | 'basal_insulin_name'
+>
+
+/**
+ * What a save sends: only the dose value of the sheet, the column of the
+ * chart or of the insulins that changed, or the numbers of a range sheet.
+ */
+export type SettingsUpdate =
+  | Partial<SettingsValues>
+  | Partial<ChartSettingsValues>
+  | Partial<RangeSettingsValues>
+  | Partial<InsulinSettingsValues>
+
+/**
+ * The chart of example of "Rango objetivo" and "Glucosa baja" (UX-164,
+ * UX-176): the chart is of
+ * features/meals, so the router gives it to Configuración.
+ */
+export type RangeSample = ComponentType<{
+  range: GlucoseRange
+  /** The numbers on its axis: the band's, or only the red line's. */
+  marks: RangePart
+}>

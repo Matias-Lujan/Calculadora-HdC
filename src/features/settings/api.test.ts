@@ -14,6 +14,13 @@ const saved: Settings = {
   max_dose_warning_units: 10,
   max_item_grams_warning: 500,
   usage_notice_accepted_at: '2026-11-18T12:00:00+00:00',
+  chart_default_period: '24',
+  chart_show_extremes: true,
+  range_low_mgdl: 80,
+  range_high_mgdl: 170,
+  low_line_mgdl: 70,
+  rapid_insulin_name: null,
+  basal_insulin_name: null,
 }
 
 describe('updateSettings', () => {
@@ -46,6 +53,79 @@ describe('updateSettings', () => {
       'max_dose_warning_units',
       'max_item_grams_warning',
     ])
+  })
+
+  it.each([
+    [{ chart_default_period: 'day' as const }],
+    [{ chart_show_extremes: false }],
+  ])(
+    'a setting of the chart sends only its column (UX-165): %o',
+    async (values) => {
+      const update = vi.fn()
+      const builder = {
+        update: (payload: unknown) => {
+          update(payload)
+          return builder
+        },
+        eq: () => builder,
+        select: () => builder,
+        single: () => Promise.resolve({ data: saved, error: null }),
+      }
+      vi.mocked(supabase.from).mockReturnValue(builder as never)
+
+      await expect(
+        updateSettings({ userId: saved.user_id, values }),
+      ).resolves.toEqual(saved)
+      expect(update).toHaveBeenCalledWith(values)
+    },
+  )
+
+  it('the range sends its three columns together, and only them (UX-164)', async () => {
+    const update = vi.fn()
+    const builder = {
+      update: (payload: unknown) => {
+        update(payload)
+        return builder
+      },
+      eq: () => builder,
+      select: () => builder,
+      single: () => Promise.resolve({ data: saved, error: null }),
+    }
+    vi.mocked(supabase.from).mockReturnValue(builder as never)
+    // An extra key, as an object with more than its type could carry.
+    const values = {
+      range_low_mgdl: 70,
+      range_high_mgdl: 180,
+      low_line_mgdl: 65,
+      user_id: 'someone-else',
+    }
+
+    await expect(
+      updateSettings({ userId: saved.user_id, values }),
+    ).resolves.toEqual(saved)
+    expect(update).toHaveBeenCalledWith({
+      range_low_mgdl: 70,
+      range_high_mgdl: 180,
+      low_line_mgdl: 65,
+    })
+  })
+
+  it('fails when the server does not save, so nothing says "Guardado"', async () => {
+    const failure = { message: 'network', code: '' }
+    const builder = {
+      update: () => builder,
+      eq: () => builder,
+      select: () => builder,
+      single: () => Promise.resolve({ data: null, error: failure }),
+    }
+    vi.mocked(supabase.from).mockReturnValue(builder as never)
+
+    await expect(
+      updateSettings({
+        userId: saved.user_id,
+        values: { chart_show_extremes: false },
+      }),
+    ).rejects.toBe(failure)
   })
 })
 

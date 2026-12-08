@@ -1042,11 +1042,11 @@ function buildStates(
     {
       name: 'inicio-items',
       description:
-        'Anotar con tres alimentos y sus cantidades (uno en unidades, uno cocido y uno de la tabla), cada uno con sus hidratos, «Agregar alimento», «Insulina que te pusiste» con «la cuenta da…» bajo «Rápida», y «Guardar» (M18).',
+        'Anotar con tres alimentos y sus cantidades (uno en unidades, uno cocido y uno de la tabla), cada uno con sus hidratos, «Agregar alimento», «Insulina» con «la cuenta da…» bajo «Rápida», y «Guardar» (M18).',
       run: async (page) => {
         await buildMeal(page)
         await page
-          .getByRole('heading', { name: 'Qué comiste', exact: true })
+          .getByRole('heading', { name: 'Comida', exact: true })
           .scrollIntoViewIfNeeded()
       },
     },
@@ -1124,7 +1124,7 @@ function buildStates(
     {
       name: 'anotar',
       description:
-        'La hoja «Anotar», desde el botón de Hoy (M18, UX-125): «Qué comiste» con «Buscar alimento» y la casilla «No sé cuántos hidratos tiene», e «Insulina que te pusiste» con «Rápida» y «Lenta» vacías; nada enfocado y sin el teclado.',
+        'La hoja «Anotar», desde el botón de Hoy (M18, UX-125): «Comida» con «Buscar alimento» y la casilla «Sin contar hidratos», e «Insulina» con «Rápida» y «Lenta» vacías; nada enfocado y sin el teclado.',
       run: async (page) => {
         await go(page, '/')
         await page.getByRole('button', { name: /^Anotar/ }).click()
@@ -1146,20 +1146,20 @@ function buildStates(
     {
       name: 'hidratos-desconocidos',
       description:
-        'Anotar con «No sé cuántos hidratos tiene» tildada (M18): el buscador deja su lugar al campo «Qué comiste (opcional)», sin teclado, y la insulina debajo.',
+        'Anotar con «Sin contar hidratos» tildada (M18): el buscador deja su lugar al campo «Qué comiste (opcional)», sin teclado, y la insulina debajo.',
       run: async (page) => {
         await emptyMeal(page)
         await page
-          .getByRole('checkbox', { name: 'No sé cuántos hidratos tiene' })
+          .getByRole('checkbox', { name: 'Sin contar hidratos' })
           .click()
         await page.getByLabel('Qué comiste (opcional)').waitFor()
       },
     },
 
-    // --- Mis alimentos (spec §6.5) ---
+    // --- Alimentos (spec §6.5) ---
     {
       name: 'alimentos',
-      description: 'Mis alimentos sin búsqueda: la lista completa, a la vista.',
+      description: 'Alimentos sin búsqueda: la lista completa, a la vista.',
       run: async (page) => {
         await go(page, '/foods')
         await page.locator('li a[href^="/foods/"]').first().waitFor()
@@ -1167,7 +1167,7 @@ function buildStates(
     },
     {
       name: 'alimentos-busqueda',
-      description: `Mis alimentos buscando «${breadQuery}», con resultados.`,
+      description: `Alimentos buscando «${breadQuery}», con resultados.`,
       run: async (page) => {
         await go(page, '/foods')
         await page.locator('#food-search').fill(breadQuery)
@@ -1175,7 +1175,7 @@ function buildStates(
     },
     {
       name: 'alimentos-sin-resultados',
-      description: 'Mis alimentos buscando «milanesa», sin resultados.',
+      description: 'Alimentos buscando «milanesa», sin resultados.',
       run: async (page) => {
         await go(page, '/foods')
         await page.locator('#food-search').fill('milanesa')
@@ -1424,13 +1424,13 @@ function buildStates(
     {
       name: 'configuracion-sin-alerta',
       description:
-        'Configuración sin la alerta de dosis máxima: el aviso «Para empezar, completá la alerta de dosis máxima.» y el campo vacío.',
+        'Configuración sin la alerta de dosis máxima: el aviso «Para empezar, completá hasta cuántas unidades de rápida avisar…» arriba de «Dosis» y «Completar» en el renglón «Alerta de dosis».',
       omitted: args['sin-alerta'] ? undefined : 'Se captura con --sin-alerta.',
       run: async (page) => {
         await clearDoseAlert()
         await go(page, '/settings')
         await page
-          .getByText('Para empezar, completá la alerta de dosis máxima.')
+          .getByText(/^Para empezar, completá hasta cuántas unidades/)
           .waitFor()
       },
     },
@@ -1440,10 +1440,11 @@ function buildStates(
     {
       name: 'configuracion-cambiar-ratio',
       description:
-        'Configuración después de escribir otro ratio y tocar «Guardar»: el recuadro «¿Cambiar el ratio…?», en lugar de «Guardar», con «Cambiar el ratio» y «No cambiar», sin confirmar (no se guarda nada; al salir de la pantalla, el campo vuelve al ratio guardado).',
+        'La hoja «Ratio» después de escribir otro ratio y tocar «Guardar»: el recuadro «¿Cambiar el ratio…?», en lugar de «Guardar», con «Cambiar el ratio» y «No cambiar», sin confirmar (no se guarda nada).',
       run: async (page) => {
         await putDoseAlertBack()
         await go(page, '/settings')
+        await page.getByRole('button', { name: /^Ratio/ }).click()
         const field = page.locator('#settings-carb_ratio_g_per_unit')
         await field.waitFor()
         await clearField(field)
@@ -1666,7 +1667,7 @@ function buildStates(
     {
       name: 'glucosa-sin-lecturas',
       description:
-        'Hoy sin sensor configurado (el usuario de demo no tiene): la franja neutra con «Glucosa» y, en el panel, «Todavía no conectaste tu sensor.» (UX-81, UX-84).',
+        'Hoy sin sensor configurado (el usuario de demo no tiene): la franja neutra con «Hoy» y, en el panel, «Todavía no conectaste tu sensor.» (UX-81, UX-84).',
       run: async (page) => {
         await realGlucose(page)
         await go(page, '/')
@@ -1706,6 +1707,7 @@ function buildStates(
     {
       name: 'configuracion-info',
       description: 'Configuración con su primer ⓘ abierto (UX-42).',
+      omitted: 'Configuración ya no tiene ⓘ (UX-173).',
       run: async (page) => {
         await go(page, '/settings')
         await page.getByRole('button', { name: 'Cerrar sesión' }).waitFor()
@@ -1788,6 +1790,136 @@ function buildStates(
           .getByRole('slider', { name: 'Lecturas de glucosa' })
           .waitFor()
         await toTop(page)
+      },
+    },
+
+    // --- Added in batch 3 of M19 (UX-162, UX-163, UX-165), at the end so
+    // the numbers above do not move. Nothing is saved: the browser answers
+    // each change with the saved row plus the change. ---
+    {
+      name: 'configuracion-grafico',
+      description:
+        'Configuración, grupo «Gráfico», después de elegir «Día» en «Período predeterminado» y apagar «Mostrar máximo y mínimo»: «Día» en el renglón, el interruptor apagado y «✓ Guardado» junto al título (se va a los 2 segundos; no se guarda nada).',
+      run: async (page) => {
+        await fakeSettingsSave(page)
+        await go(page, '/settings')
+        await page
+          .getByRole('combobox', { name: 'Período predeterminado' })
+          .selectOption('day')
+        const toggle = page.getByRole('switch', {
+          name: 'Mostrar máximo y mínimo',
+        })
+        await toggle.click()
+        await page
+          .getByRole('switch', {
+            name: 'Mostrar máximo y mínimo',
+            checked: false,
+          })
+          .waitFor()
+        await center(page.getByRole('heading', { name: 'Gráfico' }))
+      },
+    },
+
+    // --- Added in batch 3 of M19, part 3 (UX-164). Nothing is saved. ---
+    {
+      name: 'configuracion-rango',
+      description:
+        'Configuración con la hoja «Rango objetivo» abierta (UX-176): el gráfico de ejemplo de 120 px sin horas, «Mínimo» y «Máximo» con los números del usuario, la nota y «Guardar».',
+      run: async (page) => {
+        await go(page, '/settings')
+        await page.getByRole('button', { name: /^Rango objetivo/ }).click()
+        await page
+          .getByRole('dialog', { name: 'Rango objetivo' })
+          .getByRole('img', { name: /^Ejemplo/ })
+          .waitFor()
+      },
+    },
+    {
+      name: 'configuracion-rango-error',
+      description:
+        'La hoja «Glucosa baja» (UX-176) con 90, arriba del mínimo del rango, después de salir del campo: el error debajo del renglón y el gráfico de ejemplo como estaba (no se guarda nada).',
+      run: async (page) => {
+        await go(page, '/settings')
+        await page.getByRole('button', { name: /^Glucosa baja/ }).click()
+        const sheet = page.getByRole('dialog', { name: 'Glucosa baja' })
+        const line = sheet.getByLabel('Menos de')
+        await clearField(line)
+        await line.pressSequentially('90')
+        await line.blur()
+        await sheet.getByText(/^No puede ser mayor que el mínimo/).waitFor()
+      },
+    },
+
+    // --- Added in batch 3 of M19, part 4 (UX-160). Nothing is saved. ---
+    {
+      name: 'configuracion-insulinas',
+      description:
+        'La hoja «Otra insulina» (UX-177), abierta desde «Otra…» de «Insulina rápida»: «‹ Insulina rápida», «Nombre» con un nombre escrito y «Hasta 24 letras.» (sin tocar «Guardar»: no se guarda nada).',
+      run: async (page) => {
+        await go(page, '/settings')
+        await page.getByRole('button', { name: /^Rápida/ }).click()
+        await page
+          .getByRole('dialog', { name: 'Insulina rápida' })
+          .getByRole('radio', { name: /^Otra/ })
+          .click()
+        const sheet = page.getByRole('dialog', { name: 'Otra insulina' })
+        const name = sheet.getByLabel('Nombre', { exact: true })
+        await clearField(name)
+        await name.pressSequentially('Mi pluma')
+      },
+    },
+
+    // --- Added in batch 4 of M19 (verification, revision 8 §8). Nothing is
+    // saved. ---
+    {
+      name: 'configuracion-insulinas-lista',
+      description:
+        'La hoja «Insulina rápida» recién abierta (UX-177): el título fijo, «Ninguna», las marcas con su nombre genérico debajo, «Otra… ›» y la tilde a la derecha de la elegida.',
+      run: async (page) => {
+        await go(page, '/settings')
+        await page.getByRole('button', { name: /^Rápida/ }).click()
+        await page
+          .getByRole('dialog', { name: 'Insulina rápida' })
+          .getByRole('radio', { name: 'Ninguna' })
+          .waitFor()
+      },
+    },
+    {
+      name: 'configuracion-alerta-dosis',
+      description:
+        'La hoja «Alerta de dosis» recién abierta (UX-175): «Avisar con más de» y el campo con «unidades», enfocado, la nota y «Guardar».',
+      run: async (page) => {
+        await putDoseAlertBack()
+        await go(page, '/settings')
+        await page.getByRole('button', { name: /^Alerta de dosis/ }).click()
+        await page.locator('#settings-max_dose_warning_units:focus').waitFor()
+      },
+    },
+    {
+      name: 'configuracion-alerta-alimento',
+      description:
+        'La hoja «Alerta por alimento» recién abierta (UX-175): «Avisar con más de» y el campo angosto con «g», enfocado, la nota y «Guardar».',
+      run: async (page) => {
+        await go(page, '/settings')
+        await page.getByRole('button', { name: /^Alerta por alimento/ }).click()
+        await page.locator('#settings-max_item_grams_warning:focus').waitFor()
+      },
+    },
+    {
+      name: 'configuracion-ratio-error',
+      description:
+        'La hoja «Ratio» con el campo vacío, después de salir de él: el error dentro de la tarjeta, debajo del campo, como en las hojas del rango (no se guarda nada).',
+      run: async (page) => {
+        await go(page, '/settings')
+        await page.getByRole('button', { name: /^Ratio/ }).click()
+        const field = page.locator('#settings-carb_ratio_g_per_unit')
+        await field.waitFor()
+        await clearField(field)
+        await field.blur()
+        await page
+          .getByRole('dialog', { name: 'Ratio' })
+          .locator('#settings-carb_ratio_g_per_unit-error')
+          .waitFor()
       },
     },
 
@@ -1881,6 +2013,24 @@ function buildStates(
       },
     },
   ]
+}
+
+/**
+ * Answers each save of the settings with the saved row plus the change,
+ * without saving it: the row is read with the same request as a GET.
+ */
+async function fakeSettingsSave(page: Page): Promise<void> {
+  await page.route('**/rest/v1/user_settings*', async (route) => {
+    const request = route.request()
+    if (request.method() !== 'PATCH') {
+      await route.fallback()
+      return
+    }
+    const current = await route.fetch({ method: 'GET', postData: '' })
+    const row = (await current.json()) as Record<string, unknown>
+    const change = request.postDataJSON() as Record<string, unknown>
+    await route.fulfill({ response: current, json: { ...row, ...change } })
+  })
 }
 
 // The meals of the glucose charts (UX-56, UX-57): the requests of the

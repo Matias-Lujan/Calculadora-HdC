@@ -55,11 +55,11 @@ describe('typographic quotes in the texts of the app', () => {
 
   it('the check itself finds them', () => {
     const source = [
-      `const a = 'Revisalo en "Mis alimentos".'`,
+      `const a = 'Revisalo en "Alimentos".'`,
       'const b = `Guardaste "${name}".`',
       'const f = items.map((item) => `"${item}"`)',
       `const c = <p>Tocá «Editar» arriba</p>`,
-      `const d = 'Revisalo en “Mis alimentos”.'`,
+      `const d = 'Revisalo en “Alimentos”.'`,
       `const e = '[aria-invalid="true"]'`,
       `// A comment with "quotes"`,
     ].join('\n')

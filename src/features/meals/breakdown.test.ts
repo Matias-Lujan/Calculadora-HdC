@@ -752,6 +752,13 @@ describe('savedItemLines: the same lines the meal screen showed', () => {
     max_dose_warning_units: null,
     max_item_grams_warning: 500,
     usage_notice_accepted_at: null,
+    chart_default_period: '24',
+    chart_show_extremes: true,
+    range_low_mgdl: 80,
+    range_high_mgdl: 170,
+    low_line_mgdl: 70,
+    rapid_insulin_name: null,
+    basal_insulin_name: null,
   }
 
   function draftOf(input: MealItemInput, key: number): MealItemDraft {

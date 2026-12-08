@@ -21,6 +21,9 @@ import {
   workoutMarkLabel,
   workoutSpanText,
 } from './glucose.ts'
+import { DEFAULT_GLUCOSE_RANGE, type GlucoseRange } from './glucoseChart.ts'
+
+const RANGE = DEFAULT_GLUCOSE_RANGE
 
 const MEASURED = '2026-11-27T15:00:00.000Z'
 const AT = Date.parse(MEASURED)
@@ -59,7 +62,7 @@ describe('glucoseAgoText', () => {
 })
 
 describe('glucoseLevel', () => {
-  it('cambia en cada borde', () => {
+  it('cambia en cada borde (80 a 170, línea roja en 70)', () => {
     const cases = [
       [69, 'low', 'debajo de 70'],
       [70, 'out', 'debajo de 80'],
@@ -71,9 +74,39 @@ describe('glucoseLevel', () => {
       [251, 'very-high', 'arriba de 250'],
     ] as const
     for (const [mgdl, level, text] of cases) {
-      expect(glucoseLevel(mgdl)).toBe(level)
-      expect(glucoseLevelText(level, mgdl)).toBe(text)
+      expect(glucoseLevel(mgdl, RANGE)).toBe(level)
+      expect(glucoseLevelText(level, mgdl, RANGE)).toBe(text)
     }
+  })
+
+  it('sigue al rango del usuario (70 a 180, línea roja en 65)', () => {
+    const range: GlucoseRange = { low: 70, high: 180, lowLine: 65 }
+    const cases = [
+      [64, 'low', 'debajo de 65'],
+      [65, 'out', 'debajo de 70'],
+      [66, 'out', 'debajo de 70'],
+      [70, 'in', 'entre 70 y 180'],
+      [175, 'in', 'entre 70 y 180'],
+      [180, 'in', 'entre 70 y 180'],
+      [181, 'out', 'arriba de 180'],
+      [251, 'very-high', 'arriba de 250'],
+    ] as const
+    for (const [mgdl, level, text] of cases) {
+      expect(glucoseLevel(mgdl, range)).toBe(level)
+      expect(glucoseLevelText(level, mgdl, range)).toBe(text)
+    }
+  })
+
+  it('con la línea roja en el borde de abajo de la franja, no hay "fuera" abajo', () => {
+    const range: GlucoseRange = { low: 70, high: 180, lowLine: 70 }
+    expect(glucoseLevel(69, range)).toBe('low')
+    expect(glucoseLevel(70, range)).toBe('in')
+  })
+
+  it('más de 250 es siempre muy alta, aunque la franja llegue más arriba', () => {
+    const range: GlucoseRange = { low: 100, high: 280, lowLine: 70 }
+    expect(glucoseLevel(250, range)).toBe('in')
+    expect(glucoseLevel(251, range)).toBe('very-high')
   })
 })
 
@@ -203,36 +236,61 @@ describe('the header of the glucose on Hoy', () => {
       glucoseHeaderLabel(
         { ...reading, mgdl: 212, trend: 'rising' },
         AT + 60_000,
+        RANGE,
       ),
     ).toBe(
       'Glucosa del sensor: 212 mg/dL, subiendo, hace 1 minuto, arriba de 170. No cambia la dosis.',
     )
     expect(
-      glucoseHeaderLabel(reading, AT + (GLUCOSE_STALE_MINUTES + 5) * 60_000),
+      glucoseHeaderLabel(
+        reading,
+        AT + (GLUCOSE_STALE_MINUTES + 5) * 60_000,
+        RANGE,
+      ),
     ).toBe(
       'Glucosa del sensor: 135 mg/dL, hace 20 minutos, puede no ser la actual. No cambia la dosis.',
     )
     expect(glucoseStaleLine(22)).toBe('Hace 22 min · puede no ser la actual')
   })
 
+  it("the header says the numbers of the user's range", () => {
+    const range: GlucoseRange = { low: 70, high: 180, lowLine: 65 }
+    expect(
+      glucoseHeaderLabel(
+        { ...reading, mgdl: 212, trend: 'rising' },
+        AT + 60_000,
+        range,
+      ),
+    ).toBe(
+      'Glucosa del sensor: 212 mg/dL, subiendo, hace 1 minuto, arriba de 180. No cambia la dosis.',
+    )
+    expect(
+      glucoseHeaderLabel({ ...reading, mgdl: 66 }, AT + 60_000, range),
+    ).toBe(
+      'Glucosa del sensor: 66 mg/dL, estable, hace 1 minuto, debajo de 70. No cambia la dosis.',
+    )
+    expect(headerLevel({ ...reading, mgdl: 66 }, AT, range)).toBe('out')
+    expect(headerLevel({ ...reading, mgdl: 175 }, AT, range)).toBe('in')
+  })
+
   it('while a new one is asked for, an old one says it is updating (M20)', () => {
     const old = AT + (GLUCOSE_STALE_MINUTES + 5) * 60_000
-    expect(glucoseHeaderLabel(reading, old, true)).toBe(
+    expect(glucoseHeaderLabel(reading, old, RANGE, true)).toBe(
       'Glucosa del sensor: 135 mg/dL, hace 20 minutos, actualizando. No cambia la dosis.',
     )
     expect(glucoseStaleLine(22, true)).toBe('Actualizando…')
     // A recent one says the same while updating: there is nothing to warn.
-    expect(glucoseHeaderLabel(reading, AT + 60_000, true)).toBe(
-      glucoseHeaderLabel(reading, AT + 60_000),
+    expect(glucoseHeaderLabel(reading, AT + 60_000, RANGE, true)).toBe(
+      glucoseHeaderLabel(reading, AT + 60_000, RANGE),
     )
   })
 
   it('an old reading never gets the color of its level (UX-81)', () => {
     const low = { ...reading, mgdl: 62 }
     const at = (minutes: number) => AT + minutes * 60_000
-    expect(headerLevel(low, at(GLUCOSE_STALE_MINUTES))).toBe('low')
-    expect(headerLevel(low, at(GLUCOSE_STALE_MINUTES + 1))).toBeNull()
-    expect(headerLevel(reading, at(0))).toBe('in')
+    expect(headerLevel(low, at(GLUCOSE_STALE_MINUTES), RANGE)).toBe('low')
+    expect(headerLevel(low, at(GLUCOSE_STALE_MINUTES + 1), RANGE)).toBeNull()
+    expect(headerLevel(reading, at(0), RANGE)).toBe('in')
   })
 })
 

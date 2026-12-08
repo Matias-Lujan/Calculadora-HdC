@@ -36,6 +36,8 @@ import {
   pickAt,
   savedReachLatest,
   withLatest,
+  DEFAULT_GLUCOSE_RANGE,
+  glucoseRange,
   type ChartPoint,
   type ChartXY,
 } from './glucoseChart.ts'
@@ -328,6 +330,23 @@ describe('mealMarkName (M17)', () => {
     expect(insulin(1)).toBe('Insulina r\u00e1pida, 1\u00a0unidad')
     expect(insulin(2.5)).toBe('Insulina r\u00e1pida, 2,5\u00a0unidades')
     expect(insulin(20, 'basal')).toBe('Insulina lenta, 20\u00a0unidades')
+  })
+
+  it('insulin alone with a brand chosen: the brand in place of the type (#193)', () => {
+    const names = { rapid_insulin_name: null, basal_insulin_name: 'Tresiba' }
+    const mark = (type: 'rapid' | 'basal') =>
+      mealMarkName(
+        {
+          kind: 'insulin_only',
+          id: 'b',
+          eaten_at: at,
+          applied_dose_units: 18,
+          insulin_type: type,
+        },
+        names,
+      )
+    expect(mark('basal')).toBe('Tresiba, 18\u00a0unidades')
+    expect(mark('rapid')).toBe('Insulina r\u00e1pida, 18\u00a0unidades')
   })
 
   it('a meal not counted: its description, or "Comida sin conteo"', () => {
@@ -966,6 +985,7 @@ describe('mealGlucoseSummary', () => {
           afterMeal(180, 105),
         ],
         MEAL,
+        70,
       ),
     ).toEqual({
       only: null,
@@ -976,18 +996,19 @@ describe('mealGlucoseSummary', () => {
   })
 
   it('at the meal: 15 minutes away still counts, 16 does not', () => {
-    expect(mealGlucoseSummary([afterMeal(15, 100)], MEAL).atMeal).toEqual(
+    expect(mealGlucoseSummary([afterMeal(15, 100)], MEAL, 70).atMeal).toEqual(
       afterMeal(15, 100),
     )
-    expect(mealGlucoseSummary([afterMeal(-15, 100)], MEAL).atMeal).toEqual(
+    expect(mealGlucoseSummary([afterMeal(-15, 100)], MEAL, 70).atMeal).toEqual(
       afterMeal(-15, 100),
     )
-    expect(mealGlucoseSummary([afterMeal(16, 100)], MEAL).atMeal).toBeNull()
+    expect(mealGlucoseSummary([afterMeal(16, 100)], MEAL, 70).atMeal).toBeNull()
   })
 
   it('at the meal, on a tie, the newer one', () => {
     expect(
-      mealGlucoseSummary([afterMeal(-5, 100), afterMeal(5, 110)], MEAL).atMeal,
+      mealGlucoseSummary([afterMeal(-5, 100), afterMeal(5, 110)], MEAL, 70)
+        .atMeal,
     ).toEqual(afterMeal(5, 110))
   })
 
@@ -996,19 +1017,20 @@ describe('mealGlucoseSummary', () => {
       mealGlucoseSummary(
         [afterMeal(0, 100), afterMeal(60, 69), afterMeal(90, 69)],
         MEAL,
+        70,
       ).low,
     ).toEqual(afterMeal(90, 69))
     expect(
-      mealGlucoseSummary([afterMeal(0, 100), afterMeal(60, 70)], MEAL).low,
+      mealGlucoseSummary([afterMeal(0, 100), afterMeal(60, 70)], MEAL, 70).low,
     ).toBeNull()
   })
 
   it('the highest, on a tie, the newer one; with one reading, that one, also as the only one', () => {
     expect(
-      mealGlucoseSummary([afterMeal(30, 150), afterMeal(60, 150)], MEAL)
+      mealGlucoseSummary([afterMeal(30, 150), afterMeal(60, 150)], MEAL, 70)
         .highest,
     ).toEqual(afterMeal(60, 150))
-    expect(mealGlucoseSummary([afterMeal(30, 62)], MEAL)).toEqual({
+    expect(mealGlucoseSummary([afterMeal(30, 62)], MEAL, 70)).toEqual({
       only: afterMeal(30, 62),
       atMeal: null,
       highest: afterMeal(30, 62),
@@ -1017,12 +1039,21 @@ describe('mealGlucoseSummary', () => {
   })
 
   it('without readings, nothing', () => {
-    expect(mealGlucoseSummary([], MEAL)).toEqual({
+    expect(mealGlucoseSummary([], MEAL, 70)).toEqual({
       only: null,
       atMeal: null,
       highest: null,
       low: null,
     })
+  })
+
+  it("the lowest follows the user's red line", () => {
+    expect(
+      mealGlucoseSummary([afterMeal(0, 100), afterMeal(60, 66)], MEAL, 65).low,
+    ).toBeNull()
+    expect(
+      mealGlucoseSummary([afterMeal(0, 100), afterMeal(60, 64)], MEAL, 65).low,
+    ).toEqual(afterMeal(60, 64))
   })
 })
 
@@ -1175,6 +1206,20 @@ describe('chartDescription of the day', () => {
     expect(chartDescription([], 0, 5.5 * HOUR_MS, true)).toBe(
       'Glucosa de hoy: sin lecturas, sin comidas guardadas.',
     )
+  })
+})
+
+describe('glucoseRange', () => {
+  it('takes the range of the settings, or the old one while they load', () => {
+    expect(glucoseRange(undefined)).toEqual({ low: 80, high: 170, lowLine: 70 })
+    expect(glucoseRange(undefined)).toBe(DEFAULT_GLUCOSE_RANGE)
+    expect(
+      glucoseRange({
+        range_low_mgdl: 70,
+        range_high_mgdl: 180,
+        low_line_mgdl: 65,
+      }),
+    ).toEqual({ low: 70, high: 180, lowLine: 65 })
   })
 })
 
