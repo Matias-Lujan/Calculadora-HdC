@@ -23,14 +23,15 @@ function exampleDose(carbRatioGPerUnit: number): string | null {
 }
 
 /**
- * Under the ratio while a valid one is typed: "Con este ratio, 60 g de HC
- * dan 4 unidades.". null if the dose cannot be calculated (a ratio so small
- * that it overflows): then there is no example.
+ * Under the ratio while a valid one is typed (UX-155): "1 unidad cada 12 g
+ * de HC: 60 g de HC dan 5 unidades.", with the ratio exact. null if the
+ * dose cannot be calculated (a ratio so small that it overflows): then
+ * there is no example.
  */
 export function ratioExampleText(carbRatioGPerUnit: number): string | null {
   const dose = exampleDose(carbRatioGPerUnit)
   if (dose === null) return null
-  return `Con este ratio, ${EXAMPLE_CARBS_G} g de HC dan ${withUnitsWord(dose)}.`
+  return `1 unidad cada ${formatUserNumber(carbRatioGPerUnit)} g de HC: ${EXAMPLE_CARBS_G} g de HC dan ${withUnitsWord(dose)}.`
 }
 
 /**

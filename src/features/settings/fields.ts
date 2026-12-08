@@ -2,46 +2,55 @@ import { formatUserNumber, withUnitsWord } from '../../domain/dose/index.ts'
 import type { Settings } from '../../lib/settings.ts'
 import type { SettingsValues } from './types.ts'
 
-/** What the dose alert explains, under its field (spec §6.8). */
+/** What the dose alert explains, under its field (spec §6.8, UX-155). */
 export const DOSE_WARNING_INFO =
-  'Si escribís más unidades de rápida que esto, la app te lo marca en el momento, debajo del campo. No te frena: es para que lo mires dos veces. La lenta no avisa.'
+  'Si anotás más rápida que esto, la app te lo marca debajo del campo. No te frena. La lenta no avisa.'
 
-/** What the grams alert explains, under its field (spec §6.8). */
+/** What the grams alert explains, under its field (spec §6.8, UX-155). */
 export const GRAMS_WARNING_INFO =
-  'Si cargás más gramos que esto de un solo alimento, la app te lo marca en el momento. Sirve para detectar un error de tipeo.'
+  'Si anotás más gramos de un alimento que esto, la app te lo marca debajo del campo. No te frena.'
+
+/** One of the three values of "Dosis": its row and its sheet. */
+export type DoseField = {
+  name: keyof SettingsValues
+  /** The label of the row and the title of its sheet. */
+  label: string
+  /** The label of the field, left of it in the sheet. */
+  fieldLabel: string
+  /** The rest of the name screen readers get, when the label is not enough. */
+  accessibleNameRest: string | null
+  /** The unit written inside the field. */
+  suffix: string
+  /** Under the field, for the alerts: what it does. */
+  note: string | null
+}
 
 /**
- * The three values of "Dosis" (spec §6.8, UX-153, UX-154), in order: the
- * rows of the list and the fields of their sheet. Each has its label, the
- * rest of the name screen readers get for the field (the label alone does
- * not say what to type), the unit written inside the field and, for the
- * alerts, the note under it.
+ * The three values of "Dosis" (spec §6.8, UX-153 to UX-155), in order: the
+ * rows of the list, each opening its own sheet with its one field.
  */
-export const DOSE_FIELDS: {
-  name: keyof SettingsValues
-  label: string
-  accessibleNameRest: string
-  suffix: string
-  note: string | null
-}[] = [
+export const DOSE_FIELDS: DoseField[] = [
   {
     name: 'carb_ratio_g_per_unit',
     label: 'Ratio',
-    accessibleNameRest: 'gramos de HC por unidad',
-    suffix: 'g de HC',
+    fieldLabel: 'Gramos de HC por unidad',
+    accessibleNameRest: null,
+    suffix: 'g',
     note: null,
   },
   {
     name: 'max_dose_warning_units',
     label: 'Alerta de dosis',
-    accessibleNameRest: 'más de cuántas unidades',
+    fieldLabel: 'Avisar con más de',
+    accessibleNameRest: 'cuántas unidades',
     suffix: 'unidades',
     note: DOSE_WARNING_INFO,
   },
   {
     name: 'max_item_grams_warning',
     label: 'Alerta por alimento',
-    accessibleNameRest: 'más de cuántos gramos',
+    fieldLabel: 'Avisar con más de',
+    accessibleNameRest: 'cuántos gramos',
     suffix: 'g',
     note: GRAMS_WARNING_INFO,
   },

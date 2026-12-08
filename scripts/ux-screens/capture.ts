@@ -1376,7 +1376,7 @@ function buildStates(
     {
       name: 'configuracion-cambiar-ratio',
       description:
-        'La hoja «Dosis» (abierta desde «Ratio») después de escribir otro ratio y tocar «Guardar»: el recuadro «¿Cambiar el ratio…?», en lugar de «Guardar», con «Cambiar el ratio» y «No cambiar», sin confirmar (no se guarda nada).',
+        'La hoja «Ratio» después de escribir otro ratio y tocar «Guardar»: el recuadro «¿Cambiar el ratio…?», en lugar de «Guardar», con «Cambiar el ratio» y «No cambiar», sin confirmar (no se guarda nada).',
       run: async (page) => {
         await putDoseAlertBack()
         await go(page, '/settings')

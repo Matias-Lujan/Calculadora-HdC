@@ -441,12 +441,15 @@ describe('plain words on the screen', () => {
       max_item_grams_warning: 500,
     }
     expectPlain([
-      ...DOSE_FIELDS.flatMap(({ label, accessibleNameRest, suffix, note }) => [
-        label,
-        accessibleNameRest,
-        suffix,
-        note,
-      ]),
+      ...DOSE_FIELDS.flatMap(
+        ({ label, fieldLabel, accessibleNameRest, suffix, note }) => [
+          label,
+          fieldLabel,
+          accessibleNameRest,
+          suffix,
+          note,
+        ],
+      ),
       ...Object.values(doseRowValues(saved)).map(({ text }) => text),
       ...Object.values(
         rangeRowValues({

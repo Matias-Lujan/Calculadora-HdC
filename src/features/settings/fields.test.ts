@@ -30,9 +30,18 @@ describe('the settings fields', () => {
   })
 
   it('units are written out, never "U"', () => {
-    for (const { label, suffix } of DOSE_FIELDS) {
+    for (const { label, fieldLabel, suffix } of DOSE_FIELDS) {
       expect(label).not.toMatch(/\bU\b/)
+      expect(fieldLabel).not.toMatch(/\bU\b/)
       expect(suffix).not.toMatch(/\bU\b/)
+    }
+  })
+
+  it('a field whose label says "más de" tells screen readers how much of what', () => {
+    for (const { fieldLabel, accessibleNameRest } of DOSE_FIELDS) {
+      if (fieldLabel.endsWith('más de')) {
+        expect(accessibleNameRest).toMatch(/^cuánt/)
+      }
     }
   })
 
