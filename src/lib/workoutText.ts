@@ -150,3 +150,62 @@ export function workoutExtraText(
   if (km !== null) parts.push(`${KM.format(km)} km`)
   return parts.length === 0 ? null : parts.join(' · ')
 }
+
+const TIME_ZONE = 'America/Argentina/Buenos_Aires'
+const DAY_MS = 86_400_000
+
+// "2026-12-05": the calendar day in Buenos Aires.
+const DAY_KEY = new Intl.DateTimeFormat('en-CA', {
+  timeZone: TIME_ZONE,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+})
+const TIME = new Intl.DateTimeFormat('es-AR', {
+  timeZone: TIME_ZONE,
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+})
+
+/** The day before a "YYYY-MM-DD", as the calendar says it. */
+function previousDayKey(key: string): string {
+  return new Date(Date.parse(`${key}T00:00:00Z`) - DAY_MS)
+    .toISOString()
+    .slice(0, 10)
+}
+
+/** "hoy", "ayer" or "05/12", by the day of `at` in Buenos Aires. */
+export function workoutDayText(at: string, now: number): string {
+  const time = Date.parse(at)
+  const day = DAY_KEY.format(time)
+  const today = DAY_KEY.format(now)
+  if (day === today) return 'hoy'
+  if (day === previousDayKey(today)) return 'ayer'
+  // "05/12" from the key: es-AR drops the leading zero of the day.
+  return `${day.slice(8, 10)}/${day.slice(5, 7)}`
+}
+
+/** "18:52", in Buenos Aires. */
+export function workoutTimeText(at: string): string {
+  return TIME.format(Date.parse(at))
+}
+
+/** "Correr, hoy 18:52": the name and when it ended (UX-153). */
+export function workoutEndText(
+  workout: { activity_type: string; ended_at: string },
+  now: number,
+): string {
+  return `${workoutName(workout.activity_type)}, ${workoutDayText(workout.ended_at, now)} ${workoutTimeText(workout.ended_at)}`
+}
+
+/**
+ * "Correr, hoy de 18:10 a 18:52" (UX-155): the day is the one it ended,
+ * also when it started the day before.
+ */
+export function workoutSpanText(
+  workout: { activity_type: string; started_at: string; ended_at: string },
+  now: number,
+): string {
+  return `${workoutName(workout.activity_type)}, ${workoutDayText(workout.ended_at, now)} de ${workoutTimeText(workout.started_at)} a ${workoutTimeText(workout.ended_at)}`
+}

@@ -1358,6 +1358,30 @@ function buildStates(
         await page.getByRole('button', { name: 'Cerrar sesión' }).waitFor()
       },
     },
+    {
+      name: 'ejercicio',
+      description:
+        'Ejercicio (desde Configuración): los cinco pasos para armar el atajo, con la clave si ya hay una.',
+      run: async (page) => {
+        await go(page, '/settings/exercise')
+        await page.getByText('Hacé que corra solo').waitFor()
+        await page
+          .getByRole('button', { name: /^(Copiar|Crear clave)$/ })
+          .waitFor()
+      },
+    },
+    {
+      name: 'ejercicio-recibido',
+      description:
+        'Ejercicio con un entrenamiento inventado ya recibido («Running», hace unas 3 h): arriba, «Último entrenamiento recibido» y de qué hora a qué hora; el paso 4 queda solo con su texto (UX-155).',
+      run: async (page) => {
+        await fakeWorkouts(page, [RUN_WORKOUT])
+        await go(page, '/settings/exercise')
+        await page.getByText('Último entrenamiento recibido').waitFor()
+        // Already on screen: the states that follow read the real ones.
+        await page.unroute(WORKOUTS_ROUTE)
+      },
+    },
 
     // --- Without the dose alert (--sin-alerta), last so numbers do not move ---
     {

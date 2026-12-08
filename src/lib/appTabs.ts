@@ -15,7 +15,7 @@ function backOf(state: unknown): unknown {
 
 /**
  * The tab marked at `pathname` with the location state `state`, or null if
- * none is. Configuración, the 24-hour chart and the sheet of the meal
+ * none is. Configuración (and its Ejercicio), the 24-hour chart and the sheet of the meal
  * (`/meal`, over Hoy) mark Hoy; a meal opened from the marks of the 24-hour
  * chart marks Hoy, and any other one, Historial.
  */
@@ -23,6 +23,7 @@ export function markedTab(pathname: string, state: unknown): TabPath | null {
   if (
     pathname === '/' ||
     pathname === '/settings' ||
+    pathname === '/settings/exercise' ||
     pathname === '/glucose' ||
     pathname === '/meal'
   )

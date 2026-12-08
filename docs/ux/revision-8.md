@@ -213,3 +213,21 @@ Notas sobre los textos:
 - Sindre Sorhus, [Actions](https://sindresorhus.com/actions) (App Store, precio y versión mínima de iOS).
 - Apple, [Manual de uso de Atajos: automatizaciones](https://support.apple.com/es-lamr/guide/shortcuts/apdfbdbd7123/9.0/ios/26) (confirma "Automatización" y "Crear automatización personal"; no publica los nombres de las opciones de ejecución).
 - `docs/notas/atajo-ejercicio.md` (tanda 1 y "Cómo se arma el atajo que se comparte").
+
+## 7. Verificación (tanda 4, 2026-12-07)
+
+Capturas en `scripts/ux-screens/out/m22-t4/` (claro) y `m22-t4-oscuro/`, estados `configuracion`, `ejercicio` y `ejercicio-recibido`, comparadas con `m22-instrucciones-1.html`.
+
+| Propuesta | Resultado | Dónde se ve |
+|---|---|---|
+| UX-153 | Cumplida | `32-configuracion-full.png`: "Ejercicio" es un renglón con flecha ("Tus entrenamientos del reloj, en el gráfico"), antes de "Cuenta". `33-ejercicio-full.png`: pantalla propia con "‹ Configuración", título y la frase de presentación. |
+| UX-154 | Cumplida | `33-ejercicio-full.png`: los cinco pasos numerados, con los textos del informe; paso 2 sin clave con "Primero creá tu clave." y "Crear clave"; paso 3 con "Pronto vas a poder agregarlo desde acá." (esperado: el link todavía no existe); recuadros del paso 5. Lista ordenada y títulos de paso en el código. |
+| UX-155 | Cumplida (lo capturable) | `34-ejercicio-recibido-full.png`: tarjeta con tilde verde "Último entrenamiento recibido · Correr, hoy de 19:49 a 20:31" y el paso 4 sin la línea del relojito. El aviso "Llegó." (con `role="status"`) y el renglón "Último: …" de Configuración están en el código; no hay estado de captura para ellos. |
+| UX-156 | Cumplida (en el código) | "Generar otra clave" como botón de texto fuera de la tarjeta y la confirmación con el texto exacto. El usuario de demo no tiene clave, así que no se ve en las capturas. |
+| UX-157 | Cumplida | `32-configuracion.png`: "Ratio". |
+
+**Pasada de detalle**: márgenes iguales a los dos lados, números de paso alineados con el título, separación pareja entre pasos, explicaciones en chico y gris en toda la pantalla; en oscuro, los cuadraditos de número, los recuadros y el texto gris se leen bien. Nada empeoró en Configuración. Sin arreglos obligatorios.
+
+**Observaciones menores** (no bloquean): `ejercicio-recibido` muestra un entrenamiento recibido sin clave creada, una combinación que en la vida real no pasa (es la demo); conviene que el script cree la clave en ese estado para capturar también "Copiar" y "Generar otra clave", y sumar un estado con el aviso "Llegó.".
+
+**A probar en el iPhone**: volver de Atajos con la pantalla abierta y ver que aparezca "Llegó." sin tocar nada; "Copiar" y el "Copiada"; la confirmación de "Generar otra clave" con el teclado y VoiceOver; "Abrir el App Store" abre la ficha de Actions.

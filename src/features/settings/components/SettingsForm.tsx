@@ -201,7 +201,7 @@ export function SettingsForm({ saved }: Props) {
       {/* The ratio, in its own card and written as a phrase of one line
           (spec §6.8, UX-71); with the letter bigger, it goes to two. */}
       <section className={`flex flex-col gap-2 ${card}`}>
-        <h2 className={cardTitle}>Tu ratio</h2>
+        <h2 className={cardTitle}>Ratio</h2>
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <label htmlFor={RATIO_ID}>
             {RATIO_PHRASE_START}

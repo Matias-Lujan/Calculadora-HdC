@@ -53,7 +53,7 @@ export function SettingsPage() {
           </button>
         </div>
       ) : (
-        // "Tu ratio" and "Alertas".
+        // "Ratio" and "Alertas".
         <LoadingShapes shapes={['h-40', 'h-56']} />
       )}
 
