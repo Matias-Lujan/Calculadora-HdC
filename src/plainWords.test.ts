@@ -89,7 +89,7 @@ import {
 import {
   DOSE_FIELDS,
   doseRowValues,
-  rangeRowValues,
+  rangeRowValue,
 } from './features/settings/fields.ts'
 import {
   ratioChangeTexts,
@@ -451,13 +451,7 @@ describe('plain words on the screen', () => {
         ],
       ),
       ...Object.values(doseRowValues(saved)).map(({ text }) => text),
-      ...Object.values(
-        rangeRowValues({
-          range_low_mgdl: 80,
-          range_high_mgdl: 170,
-          low_line_mgdl: 70,
-        }),
-      ),
+      rangeRowValue({ range_low_mgdl: 80, range_high_mgdl: 170 }),
     ])
   })
 

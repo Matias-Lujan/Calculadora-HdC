@@ -1210,16 +1210,15 @@ describe('chartDescription of the day', () => {
 })
 
 describe('glucoseRange', () => {
-  it('takes the range of the settings, or the old one while they load', () => {
+  it('takes the band of the settings, or the old one while they load; the red line is always 70', () => {
     expect(glucoseRange(undefined)).toEqual({ low: 80, high: 170, lowLine: 70 })
     expect(glucoseRange(undefined)).toBe(DEFAULT_GLUCOSE_RANGE)
     expect(
       glucoseRange({
         range_low_mgdl: 70,
         range_high_mgdl: 180,
-        low_line_mgdl: 65,
       }),
-    ).toEqual({ low: 70, high: 180, lowLine: 65 })
+    ).toEqual({ low: 70, high: 180, lowLine: 70 })
   })
 })
 

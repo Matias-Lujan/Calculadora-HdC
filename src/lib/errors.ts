@@ -12,6 +12,7 @@ import {
 } from '../domain/dose/index.ts'
 import {
   RANGE_MAX_MGDL,
+  LOW_LINE_MGDL,
   RANGE_MIN_MGDL,
   type RangeError,
 } from './glucoseRange.ts'
@@ -162,10 +163,8 @@ export function rangeErrorMessage(error: RangeError): string {
       return `Tiene que estar entre ${RANGE_MIN_MGDL} y ${RANGE_MAX_MGDL}.`
     case 'LOW_NOT_BELOW_HIGH':
       return `Tiene que ser mayor que el mínimo, ${error.low}.`
-    case 'LINE_ABOVE_LOW':
-      return `No puede ser mayor que el mínimo del rango, ${error.low}.`
     case 'LOW_UNDER_LINE':
-      return `No puede ser menor que la glucosa baja, ${error.lowLine}.`
+      return `No puede ser menor que ${LOW_LINE_MGDL}.`
   }
 }
 

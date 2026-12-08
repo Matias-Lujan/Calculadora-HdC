@@ -2,36 +2,40 @@ import { parseUserNumber } from '../domain/dose/index.ts'
 import type { Settings } from './settings.ts'
 
 /**
+ * The red line: under 70 mg/dL the line goes red (#119, like LibreLink), a
+ * low apart from the band. It is the same for everybody, not a setting:
+ * the column low_line_mgdl stays in the base, but the app does not read it.
+ */
+export const LOW_LINE_MGDL = 70
+
+/**
  * The user's range (spec §6.10, UX-164): the band, from `low` to `high`
- * mg/dL, and the red line: under `lowLine` the line goes red (#119, like
- * LibreLink), a low apart from the band. The base checks lowLine <= low <
- * high. Shared by the charts (features/meals) and Configuración
- * (features/settings), which edits it.
+ * mg/dL, and the red line, always LOW_LINE_MGDL. Shared by the charts
+ * (features/meals) and Configuración (features/settings), which edits the
+ * band.
  */
 export type GlucoseRange = { low: number; high: number; lowLine: number }
 
 /**
- * The range of the accounts from before M19 (80 to 170, red line at 70):
- * while the settings load and for the tests.
+ * The range of the accounts from before M19 (80 to 170): while the
+ * settings load and for the tests.
  */
 export const DEFAULT_GLUCOSE_RANGE: GlucoseRange = {
   low: 80,
   high: 170,
-  lowLine: 70,
+  lowLine: LOW_LINE_MGDL,
 }
 
 /** The user's range, from the settings row; the default while it loads. */
 export function glucoseRange(
-  settings:
-    | Pick<Settings, 'range_low_mgdl' | 'range_high_mgdl' | 'low_line_mgdl'>
-    | undefined,
+  settings: Pick<Settings, 'range_low_mgdl' | 'range_high_mgdl'> | undefined,
 ): GlucoseRange {
   return settings === undefined
     ? DEFAULT_GLUCOSE_RANGE
     : {
         low: settings.range_low_mgdl,
         high: settings.range_high_mgdl,
-        lowLine: settings.low_line_mgdl,
+        lowLine: LOW_LINE_MGDL,
       }
 }
 
@@ -39,38 +43,23 @@ export function glucoseRange(
 export const RANGE_MIN_MGDL = 40
 export const RANGE_MAX_MGDL = 300
 
-/** The three fields of "Rango objetivo" (UX-164). */
-export type RangeField = keyof GlucoseRange
+/** The two fields of "Rango objetivo" (UX-164). */
+export type RangeField = 'low' | 'high'
 
 /** What each field has typed, as NumberInput leaves it. */
 export type RangeTexts = Record<RangeField, string>
 
 /**
- * What a sheet edits (UX-176): "Rango objetivo", the band (low and high),
- * or "Glucosa baja", the red line. The other part keeps what was saved.
- */
-export type RangePart = 'range' | 'lowLine'
-
-/** The fields of each sheet, in order. */
-export const RANGE_PART_FIELDS: Record<RangePart, readonly RangeField[]> = {
-  range: ['low', 'high'],
-  lowLine: ['lowLine'],
-}
-
-/**
- * Why a range cannot be saved (UX-164, UX-176). The first three are of one
- * field; LOW_NOT_BELOW_HIGH goes on the end of the band, with its start.
- * A red line above the start of the band goes on the field of the sheet
- * open, the one to change: LINE_ABOVE_LOW on the red line, with the start
- * of the band; LOW_UNDER_LINE on the start of the band, with the red line.
+ * Why a range cannot be saved (UX-164). The first three are of one field;
+ * LOW_NOT_BELOW_HIGH goes on the end of the band, with its start, and
+ * LOW_UNDER_LINE on the start of the band, under the red line (70).
  */
 export type RangeError =
   | { code: 'REQUIRED' }
   | { code: 'HAS_COMMA' }
   | { code: 'OUT_OF_BOUNDS' }
   | { code: 'LOW_NOT_BELOW_HIGH'; low: number }
-  | { code: 'LINE_ABOVE_LOW'; low: number }
-  | { code: 'LOW_UNDER_LINE'; lowLine: number }
+  | { code: 'LOW_UNDER_LINE' }
 
 type RangeNumber = { value: number } | { error: RangeError }
 
@@ -104,63 +93,51 @@ export type RangeCheck = {
 }
 
 /**
- * Checks the three fields like the base (the checks of user_settings):
- * each one from 40 to 300, low < high and lowLine <= low. The order of the
- * band is checked only when both numbers are valid, and the red line only
- * when it and the start of the band are; that error goes on the field of
- * `part`, the sheet open (UX-176).
+ * Checks the two fields like the base (the checks of user_settings): each
+ * one from 40 to 300, the start of the band not under the red line (70)
+ * and low < high. The order of the band is checked only when both numbers
+ * are valid.
  */
-export function checkRange(texts: RangeTexts, part: RangePart): RangeCheck {
+export function checkRange(texts: RangeTexts): RangeCheck {
   const low = parseRangeNumber(texts.low)
   const high = parseRangeNumber(texts.high)
-  const lowLine = parseRangeNumber(texts.lowLine)
   const errors: RangeCheck['errors'] = {
     low: 'error' in low ? low.error : null,
     high: 'error' in high ? high.error : null,
-    lowLine: 'error' in lowLine ? lowLine.error : null,
+  }
+  if ('value' in low && low.value < LOW_LINE_MGDL) {
+    errors.low = { code: 'LOW_UNDER_LINE' }
   }
   if ('value' in low && 'value' in high && low.value >= high.value) {
     errors.high = { code: 'LOW_NOT_BELOW_HIGH', low: low.value }
   }
-  if ('value' in low && 'value' in lowLine && lowLine.value > low.value) {
-    if (part === 'lowLine') {
-      errors.lowLine = { code: 'LINE_ABOVE_LOW', low: low.value }
-    } else {
-      errors.low = { code: 'LOW_UNDER_LINE', lowLine: lowLine.value }
-    }
-  }
   const range =
     errors.low === null &&
     errors.high === null &&
-    errors.lowLine === null &&
     'value' in low &&
-    'value' in high &&
-    'value' in lowLine
-      ? { low: low.value, high: high.value, lowLine: lowLine.value }
+    'value' in high
+      ? { low: low.value, high: high.value, lowLine: LOW_LINE_MGDL }
       : null
   return { range, errors }
 }
 
 /**
  * The errors to show (errors go out when leaving a field, CLAUDE.md): the
- * one of a field once it was left; the order of the band once either of
- * its two numbers was left; the red line above the band once the line or
- * the start of the band was left. Saving leaves all three.
+ * one of a field once it was left, and the order of the band once either
+ * of its two numbers was left. Saving leaves both.
  */
 export function shownRangeErrors(
   check: RangeCheck,
   left: ReadonlySet<RangeField>,
 ): RangeCheck['errors'] {
-  const shown = (field: RangeField, partner: RangeField) => {
-    const error = check.errors[field]
-    if (error === null) return null
-    const crossed =
-      error.code === 'LOW_NOT_BELOW_HIGH' || error.code === 'LINE_ABOVE_LOW'
-    return left.has(field) || (crossed && left.has(partner)) ? error : null
-  }
+  const high = check.errors.high
   return {
-    low: shown('low', 'low'),
-    high: shown('high', 'low'),
-    lowLine: shown('lowLine', 'low'),
+    low: left.has('low') ? check.errors.low : null,
+    high:
+      high !== null &&
+      (left.has('high') ||
+        (high.code === 'LOW_NOT_BELOW_HIGH' && left.has('low')))
+        ? high
+        : null,
   }
 }

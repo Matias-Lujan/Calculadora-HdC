@@ -88,14 +88,11 @@ export function doseRowValues(
 }
 
 /**
- * The two rows of the range in "Gráfico" (UX-174): "80–170 mg/dL", with an
- * en dash and no spaces, and "menos de 70 mg/dL".
+ * The row of the range in "Gráfico" (UX-174): "80–170 mg/dL", with an en
+ * dash and no spaces.
  */
-export function rangeRowValues(
-  saved: Pick<Settings, 'range_low_mgdl' | 'range_high_mgdl' | 'low_line_mgdl'>,
-): { range: string; lowLine: string } {
-  return {
-    range: `${saved.range_low_mgdl}–${saved.range_high_mgdl} mg/dL`,
-    lowLine: `menos de ${saved.low_line_mgdl} mg/dL`,
-  }
+export function rangeRowValue(
+  saved: Pick<Settings, 'range_low_mgdl' | 'range_high_mgdl'>,
+): string {
+  return `${saved.range_low_mgdl}–${saved.range_high_mgdl} mg/dL`
 }

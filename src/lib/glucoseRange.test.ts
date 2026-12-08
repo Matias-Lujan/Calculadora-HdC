@@ -36,79 +36,49 @@ describe('parseRangeNumber', () => {
 })
 
 describe('checkRange', () => {
-  it('a valid range is returned as numbers', () => {
-    expect(
-      checkRange({ low: '80', high: '170', lowLine: '70' }, 'range'),
-    ).toEqual({
+  it('a valid range is returned as numbers, with the red line at 70', () => {
+    expect(checkRange({ low: '80', high: '170' })).toEqual({
       range: { low: 80, high: 170, lowLine: 70 },
-      errors: { low: null, high: null, lowLine: null },
+      errors: { low: null, high: null },
     })
   })
 
-  it('the edges are valid: 40 and 300, and the red line at the start of the band', () => {
-    for (const part of ['range', 'lowLine'] as const) {
-      expect(
-        checkRange({ low: '40', high: '300', lowLine: '40' }, part).range,
-      ).toEqual({ low: 40, high: 300, lowLine: 40 })
-    }
+  it('the edges are valid: the start of the band at 70 and the end at 300', () => {
+    expect(checkRange({ low: '70', high: '300' }).range).toEqual({
+      low: 70,
+      high: 300,
+      lowLine: 70,
+    })
   })
 
   it('the start of the band equal to its end goes on the end, with the start', () => {
-    expect(
-      checkRange({ low: '120', high: '120', lowLine: '70' }, 'range'),
-    ).toEqual({
+    expect(checkRange({ low: '120', high: '120' })).toEqual({
       range: null,
       errors: {
         low: null,
         high: { code: 'LOW_NOT_BELOW_HIGH', low: 120 },
-        lowLine: null,
       },
     })
   })
 
-  it('in "Glucosa baja", a red line above the start of the band goes on the line', () => {
-    expect(
-      checkRange({ low: '80', high: '170', lowLine: '81' }, 'lowLine'),
-    ).toEqual({
+  it('a start of the band under 70 goes on the start', () => {
+    expect(checkRange({ low: '69', high: '170' })).toEqual({
       range: null,
-      errors: {
-        low: null,
-        high: null,
-        lowLine: { code: 'LINE_ABOVE_LOW', low: 80 },
-      },
+      errors: { low: { code: 'LOW_UNDER_LINE' }, high: null },
     })
-  })
-
-  it('in "Rango objetivo", a start of the band under the red line goes on the start', () => {
-    expect(
-      checkRange({ low: '69', high: '170', lowLine: '70' }, 'range'),
-    ).toEqual({
-      range: null,
-      errors: {
-        low: { code: 'LOW_UNDER_LINE', lowLine: 70 },
-        high: null,
-        lowLine: null,
-      },
+    expect(checkRange({ low: '40', high: '170' }).errors.low).toEqual({
+      code: 'LOW_UNDER_LINE',
     })
   })
 
   it('the order is not checked against a field with an error of its own', () => {
-    expect(
-      checkRange({ low: '', high: '170', lowLine: '200' }, 'lowLine'),
-    ).toEqual({
+    expect(checkRange({ low: '', high: '170' })).toEqual({
       range: null,
-      errors: {
-        low: { code: 'REQUIRED' },
-        high: null,
-        lowLine: null,
-      },
+      errors: { low: { code: 'REQUIRED' }, high: null },
     })
-    expect(
-      checkRange({ low: '200', high: '301', lowLine: '80,5' }, 'range').errors,
-    ).toEqual({
-      low: null,
+    expect(checkRange({ low: '80,5', high: '301' }).errors).toEqual({
+      low: { code: 'HAS_COMMA' },
       high: { code: 'OUT_OF_BOUNDS' },
-      lowLine: { code: 'HAS_COMMA' },
     })
   })
 })
@@ -117,47 +87,35 @@ describe('shownRangeErrors', () => {
   const left = (...fields: RangeField[]) => new Set(fields)
 
   it('the error of a field shows only once it was left', () => {
-    const check = checkRange({ low: '39', high: '', lowLine: '70' }, 'range')
-    expect(shownRangeErrors(check, left())).toEqual({
-      low: null,
-      high: null,
-      lowLine: null,
-    })
+    const check = checkRange({ low: '39', high: '' })
+    expect(shownRangeErrors(check, left())).toEqual({ low: null, high: null })
     expect(shownRangeErrors(check, left('low'))).toEqual({
       low: { code: 'OUT_OF_BOUNDS' },
       high: null,
-      lowLine: null,
     })
   })
 
   it('leaving the start of the band shows the order of the band on the end', () => {
-    const check = checkRange(
-      { low: '200', high: '170', lowLine: '70' },
-      'range',
-    )
+    const check = checkRange({ low: '200', high: '170' })
     expect(shownRangeErrors(check, left('low')).high).toEqual({
       code: 'LOW_NOT_BELOW_HIGH',
       low: 200,
     })
   })
 
-  it('leaving the start does not show what is wrong in the others alone', () => {
-    const check = checkRange({ low: '80', high: '', lowLine: '30' }, 'range')
+  it('leaving the start does not show what is wrong in the end alone', () => {
+    const check = checkRange({ low: '80', high: '' })
     expect(shownRangeErrors(check, left('low'))).toEqual({
       low: null,
       high: null,
-      lowLine: null,
     })
   })
 })
 
 describe('rangeErrorMessage', () => {
-  it('says the number of the other sheet in the crossed errors', () => {
-    expect(rangeErrorMessage({ code: 'LINE_ABOVE_LOW', low: 80 })).toBe(
-      'No puede ser mayor que el mínimo del rango, 80.',
-    )
-    expect(rangeErrorMessage({ code: 'LOW_UNDER_LINE', lowLine: 70 })).toBe(
-      'No puede ser menor que la glucosa baja, 70.',
+  it('says the number to compare with', () => {
+    expect(rangeErrorMessage({ code: 'LOW_UNDER_LINE' })).toBe(
+      'No puede ser menor que 70.',
     )
     expect(rangeErrorMessage({ code: 'LOW_NOT_BELOW_HIGH', low: 80 })).toBe(
       'Tiene que ser mayor que el mínimo, 80.',
