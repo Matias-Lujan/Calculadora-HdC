@@ -55,7 +55,7 @@ const LEVEL_BACKGROUNDS: Record<GlucoseLevel, string> = {
  * last reading, with the value, Configuración and the period of the
  * chart. Neutral (sunken) while loading, with an old reading, without
  * readings or when the sensor is not set up (UX-81, UX-84); then, the
- * title "Glucosa" and, if the sensor fails, its message. With a reading,
+ * title "Hoy" (UX-158) and, if the sensor fails, its message. With a reading,
  * "No se pudo actualizar." under it when the sensor fails, and when it
  * tries again; not while an old one is being updated (M20), which says
  * "Actualizando…". Only a reference: it never goes into the calculation.

@@ -1026,11 +1026,11 @@ function buildStates(
     {
       name: 'inicio-items',
       description:
-        'Anotar con tres alimentos y sus cantidades (uno en unidades, uno cocido y uno de la tabla), cada uno con sus hidratos, «Agregar alimento», «Insulina que te pusiste» con «la cuenta da…» bajo «Rápida», y «Guardar» (M18).',
+        'Anotar con tres alimentos y sus cantidades (uno en unidades, uno cocido y uno de la tabla), cada uno con sus hidratos, «Agregar alimento», «Insulina» con «la cuenta da…» bajo «Rápida», y «Guardar» (M18).',
       run: async (page) => {
         await buildMeal(page)
         await page
-          .getByRole('heading', { name: 'Qué comiste', exact: true })
+          .getByRole('heading', { name: 'Comida', exact: true })
           .scrollIntoViewIfNeeded()
       },
     },
@@ -1108,7 +1108,7 @@ function buildStates(
     {
       name: 'anotar',
       description:
-        'La hoja «Anotar», desde el botón de Hoy (M18, UX-125): «Qué comiste» con «Buscar alimento» y la casilla «No sé cuántos hidratos tiene», e «Insulina que te pusiste» con «Rápida» y «Lenta» vacías; nada enfocado y sin el teclado.',
+        'La hoja «Anotar», desde el botón de Hoy (M18, UX-125): «Comida» con «Buscar alimento» y la casilla «Sin contar hidratos», e «Insulina» con «Rápida» y «Lenta» vacías; nada enfocado y sin el teclado.',
       run: async (page) => {
         await go(page, '/')
         await page.getByRole('button', { name: /^Anotar/ }).click()
@@ -1130,20 +1130,20 @@ function buildStates(
     {
       name: 'hidratos-desconocidos',
       description:
-        'Anotar con «No sé cuántos hidratos tiene» tildada (M18): el buscador deja su lugar al campo «Qué comiste (opcional)», sin teclado, y la insulina debajo.',
+        'Anotar con «Sin contar hidratos» tildada (M18): el buscador deja su lugar al campo «Qué comiste (opcional)», sin teclado, y la insulina debajo.',
       run: async (page) => {
         await emptyMeal(page)
         await page
-          .getByRole('checkbox', { name: 'No sé cuántos hidratos tiene' })
+          .getByRole('checkbox', { name: 'Sin contar hidratos' })
           .click()
         await page.getByLabel('Qué comiste (opcional)').waitFor()
       },
     },
 
-    // --- Mis alimentos (spec §6.5) ---
+    // --- Alimentos (spec §6.5) ---
     {
       name: 'alimentos',
-      description: 'Mis alimentos sin búsqueda: la lista completa, a la vista.',
+      description: 'Alimentos sin búsqueda: la lista completa, a la vista.',
       run: async (page) => {
         await go(page, '/foods')
         await page.locator('li a[href^="/foods/"]').first().waitFor()
@@ -1151,7 +1151,7 @@ function buildStates(
     },
     {
       name: 'alimentos-busqueda',
-      description: `Mis alimentos buscando «${breadQuery}», con resultados.`,
+      description: `Alimentos buscando «${breadQuery}», con resultados.`,
       run: async (page) => {
         await go(page, '/foods')
         await page.locator('#food-search').fill(breadQuery)
@@ -1159,7 +1159,7 @@ function buildStates(
     },
     {
       name: 'alimentos-sin-resultados',
-      description: 'Mis alimentos buscando «milanesa», sin resultados.',
+      description: 'Alimentos buscando «milanesa», sin resultados.',
       run: async (page) => {
         await go(page, '/foods')
         await page.locator('#food-search').fill('milanesa')
@@ -1603,7 +1603,7 @@ function buildStates(
     {
       name: 'glucosa-sin-lecturas',
       description:
-        'Hoy sin sensor configurado (el usuario de demo no tiene): la franja neutra con «Glucosa» y, en el panel, «Todavía no conectaste tu sensor.» (UX-81, UX-84).',
+        'Hoy sin sensor configurado (el usuario de demo no tiene): la franja neutra con «Hoy» y, en el panel, «Todavía no conectaste tu sensor.» (UX-81, UX-84).',
       run: async (page) => {
         await realGlucose(page)
         await go(page, '/')

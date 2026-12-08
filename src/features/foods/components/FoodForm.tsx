@@ -30,7 +30,7 @@ type Props =
       mode: 'create'
       /** The name the form starts with (what was searched in Inicio). */
       initialName?: string
-      /** Where "Cancelar" goes; by default, Mis alimentos. */
+      /** Where "Cancelar" goes; by default, Alimentos. */
       cancelTo?: string
       /** What happens after saving; by default, the food's detail. */
       onSaved?: (food: Food) => void

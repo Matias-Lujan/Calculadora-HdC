@@ -12,8 +12,7 @@ export type GlucoseRange = { low: number; high: number; lowLine: number }
 
 /**
  * The range of the accounts from before M19 (80 to 170, red line at 70):
- * while the settings load, for the tests, and the one "Volver a…" of
- * Configuración fills in.
+ * while the settings load and for the tests.
  */
 export const DEFAULT_GLUCOSE_RANGE: GlucoseRange = {
   low: 80,

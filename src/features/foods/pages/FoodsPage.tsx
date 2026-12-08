@@ -13,7 +13,7 @@ import { FoodListItem } from '../components/FoodListItem.tsx'
 import { newFoodNameState } from '../newFoodName.ts'
 
 /**
- * "Mis alimentos" (`/foods`, spec §6.5, UX-67): the title, the search, "Con
+ * "Alimentos" (`/foods`, spec §6.5, UX-67): the title, the search, "Con
  * foto" and "A mano" side by side, and the whole list in sight, which the
  * search narrows down. Without matches, only the message: "Con foto" and
  * "A mano" are already above, and "A mano" opens the new food with what
@@ -37,12 +37,12 @@ export function FoodsPage() {
 
   return (
     <section className="flex flex-col gap-4">
-      <h1 className={pageTitle}>Mis alimentos</h1>
+      <h1 className={pageTitle}>Alimentos</h1>
 
       {showSearch && (
         <div className="relative">
           <label htmlFor="food-search" className="sr-only">
-            Buscar en mis alimentos
+            Buscar
           </label>
           <Search
             aria-hidden="true"
@@ -51,7 +51,7 @@ export function FoodsPage() {
           <input
             id="food-search"
             type="search"
-            placeholder="Buscar en mis alimentos"
+            placeholder="Buscar"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             enterKeyHint="search"

@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-// The photo of a label picked in Inicio or in "Mis alimentos" (spec §6.1,
+// The photo of a label picked in Inicio or in "Alimentos" (spec §6.1,
 // UX-16): the button opens the camera or the gallery in the same tap, and
 // the photo screen starts with the photo already picked. A File does not go
 // in the navigation state (it would be kept in the browser history, and a

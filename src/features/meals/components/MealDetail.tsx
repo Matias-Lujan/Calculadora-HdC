@@ -131,14 +131,15 @@ function SummaryNote({ children }: { children: string }) {
 
 /**
  * What the calculation of a meal gave, when it has no applied dose (M18,
- * UX-123): "La cuenta daba **6,93** unidades" and, small, the ratio saved.
+ * UX-123, UX-158): "Dosis calculada: **6,93** unidades" and, small, the
+ * ratio saved.
  */
 function CalculatedDose({ units, ratio }: { units: number; ratio: number }) {
   const dose = formatDose(units)
   return (
     <>
       <p className="text-base tabular-nums">
-        La cuenta daba{' '}
+        Dosis calculada:{' '}
         <strong className="font-display text-2xl font-semibold">{dose}</strong>
         {` ${unitsWord(dose)}`}
       </p>

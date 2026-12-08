@@ -15,8 +15,8 @@ import { newFoodName } from '../newFoodName.ts'
  * name, "‹ Comida" and "Cancelar" go back there, and saving goes to
  * Comida with the food, which Comida adds to the meal (like the photo,
  * src/lib/mealHandoff.ts). Opened from the search of
- * Mis alimentos without matches, it starts with what was searched too
- * (UX-67), and stays in Mis alimentos.
+ * Alimentos without matches, it starts with what was searched too
+ * (UX-67), and stays in Alimentos.
  */
 export function NewFoodPage() {
   const state: unknown = useLocation().state
@@ -26,7 +26,7 @@ export function NewFoodPage() {
     <section className="flex flex-col gap-4">
       <Link to={fromMeal ? '/meal' : '/foods'} className={backLink}>
         <ChevronLeft aria-hidden="true" className="shrink-0" />
-        {fromMeal ? 'Comida' : 'Mis alimentos'}
+        {fromMeal ? 'Comida' : 'Alimentos'}
       </Link>
       {fromMeal ? (
         <FoodForm

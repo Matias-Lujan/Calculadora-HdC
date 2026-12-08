@@ -3,8 +3,8 @@ import type { GlucoseRange } from '../../lib/glucoseRange.ts'
 import type { Settings } from '../../lib/settings.ts'
 
 /**
- * What the form saves: only the three columns users can update (spec §7.3).
- * The dose threshold is required in the form, so it is never saved as null.
+ * The three dose values users can update (spec §7.3); each sheet of "Dosis"
+ * saves only its own (UX-155). The dose threshold is never saved as null.
  * The settings row (Settings) and its schema live in lib/settings.ts.
  */
 export type SettingsValues = {
@@ -41,11 +41,11 @@ export type InsulinSettingsValues = Pick<
 >
 
 /**
- * What a save sends: the three of the form together, only the column of
- * the chart or of the insulins that changed, or the three of the range.
+ * What a save sends: only the dose value of the sheet, the column of the
+ * chart or of the insulins that changed, or the numbers of a range sheet.
  */
 export type SettingsUpdate =
-  | SettingsValues
+  | Partial<SettingsValues>
   | Partial<ChartSettingsValues>
   | Partial<RangeSettingsValues>
   | Partial<InsulinSettingsValues>
