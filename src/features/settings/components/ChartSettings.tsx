@@ -12,6 +12,7 @@ import {
   type ChartPeriodSetting,
 } from '../../../lib/chartPeriod.ts'
 import { SAVE_ERROR_MESSAGE } from '../../../lib/errors.ts'
+import type { RangePart } from '../../../lib/glucoseRange.ts'
 import type { Settings } from '../../../lib/settings.ts'
 import { rangeRowValues } from '../fields.ts'
 import { useUpdateSettings } from '../queries.ts'
@@ -23,12 +24,12 @@ import { RangeSheet } from './RangeSheet.tsx'
 type Props = {
   /** The settings in effect: the cache of useSettings. */
   saved: Settings
-  /** The chart of example of the sheet of the range (UX-144). */
+  /** The chart of example of the sheets of the range (UX-144, UX-156). */
   RangeSample: RangeSample
 }
 
-/** The row of the range that opened its sheet, to give it the focus back. */
-type RangeRow = 'range' | 'lowLine'
+/** The row that opened its sheet, to give it the focus back. */
+type RangeRow = RangePart
 
 function isPeriodSetting(value: string): value is ChartPeriodSetting {
   return (CHART_PERIOD_SETTINGS as readonly string[]).includes(value)
@@ -41,8 +42,8 @@ function isPeriodSetting(value: string): value is ChartPeriodSetting {
  * it is touched, alone (UX-145): while it saves, the control shows what was
  * touched and cannot be touched again; "✓ Guardado" appears only when the
  * server confirms, and if it fails, the control goes back to what was
- * saved. The last two rows, "Rango objetivo" and "Glucosa baja", open the
- * sheet of the range (UX-144), saved with its own button; when it saves,
+ * saved. The last two rows, "Rango objetivo" and "Glucosa baja", open each
+ * its sheet (UX-144, UX-156), saved with its own button; when it saves,
  * the sheet closes and "✓ Guardado" appears here too.
  */
 export function ChartSettings({ saved, RangeSample }: Props) {
@@ -157,6 +158,7 @@ export function ChartSettings({ saved, RangeSample }: Props) {
       </p>
       {rangeOpen !== null && (
         <RangeSheet
+          part={rangeOpen}
           saved={saved}
           Sample={RangeSample}
           onClose={closeRange}

@@ -1760,30 +1760,29 @@ function buildStates(
     {
       name: 'configuracion-rango',
       description:
-        'Configuración con la hoja «Rango objetivo» abierta: el gráfico de ejemplo, las dos frases con los números del usuario, «Guardar rango» y «Volver a 80 a 170 y 70».',
+        'Configuración con la hoja «Rango objetivo» abierta (UX-156): el gráfico de ejemplo de 120 px sin horas, «Mínimo» y «Máximo» con los números del usuario, la nota y «Guardar».',
       run: async (page) => {
         await go(page, '/settings')
         await page.getByRole('button', { name: /^Rango objetivo/ }).click()
-        await page.getByRole('dialog', { name: 'Rango objetivo' }).waitFor()
         await page
           .getByRole('dialog', { name: 'Rango objetivo' })
-          .getByRole('slider', { name: 'Lecturas de glucosa' })
+          .getByRole('img', { name: /^Ejemplo/ })
           .waitFor()
       },
     },
     {
       name: 'configuracion-rango-error',
       description:
-        'La hoja «Rango objetivo» con la línea roja en 90, arriba del comienzo de la franja, después de salir del campo: el error debajo y el gráfico de ejemplo como estaba (no se guarda nada).',
+        'La hoja «Glucosa baja» (UX-156) con 90, arriba del mínimo del rango, después de salir del campo: el error debajo del renglón y el gráfico de ejemplo como estaba (no se guarda nada).',
       run: async (page) => {
         await go(page, '/settings')
-        await page.getByRole('button', { name: /^Rango objetivo/ }).click()
-        const sheet = page.getByRole('dialog', { name: 'Rango objetivo' })
-        const line = sheet.getByLabel('Línea roja debajo de cuántos mg/dL')
+        await page.getByRole('button', { name: /^Glucosa baja/ }).click()
+        const sheet = page.getByRole('dialog', { name: 'Glucosa baja' })
+        const line = sheet.getByLabel('Menos de')
         await clearField(line)
         await line.pressSequentially('90')
         await line.blur()
-        await sheet.getByText(/^Tiene que ser igual o menor que/).waitFor()
+        await sheet.getByText(/^No puede ser mayor que el mínimo/).waitFor()
       },
     },
 

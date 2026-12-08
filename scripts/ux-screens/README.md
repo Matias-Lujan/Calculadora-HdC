@@ -44,7 +44,7 @@ Desde la tanda 4 de M11 (UX-53 a UX-55), la app arranca en Hoy (`/`) y la comida
 
 Desde la tanda 3 de M19 (UX-142, UX-143, UX-145), el último es `configuracion-grafico`: elige "Día" en "Abre en" y apaga "Máximo y mínimo". **En el navegador**, cada guardado se responde con la fila guardada más el cambio: nada llega a la base. "✓ Guardado" se va a los 2 segundos, así que puede no salir en la captura.
 
-Desde la parte 3 de esa tanda (UX-144), al final, `configuracion-rango` (la hoja "Tu rango" abierta, con el gráfico de ejemplo) y `configuracion-rango-error` (la línea roja en 90, arriba del comienzo de la franja, con el error al salir del campo). Ninguno guarda nada.
+Desde la parte 3 de esa tanda (UX-144), al final, `configuracion-rango` (la hoja "Tu rango" abierta, con el gráfico de ejemplo) y `configuracion-rango-error` (la línea roja en 90, arriba del comienzo de la franja, con el error al salir del campo). Desde UX-156 (tanda 4), `configuracion-rango` abre la hoja "Rango objetivo" (Mínimo y Máximo) y `configuracion-rango-error` abre "Glucosa baja" con 90, arriba del mínimo del rango. Ninguno guarda nada.
 
 ## Lo que no puede imitar
 

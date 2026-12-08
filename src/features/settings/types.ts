@@ -23,8 +23,8 @@ export type ChartSettingsValues = Pick<
 >
 
 /**
- * The user's range (UX-144): the three go together, with "Guardar rango"
- * (UX-145).
+ * The user's range (UX-144, UX-156): each sheet saves only its own
+ * numbers, with "Guardar" (UX-145).
  */
 export type RangeSettingsValues = Pick<
   Settings,
@@ -47,11 +47,12 @@ export type InsulinSettingsValues = Pick<
 export type SettingsUpdate =
   | SettingsValues
   | Partial<ChartSettingsValues>
-  | RangeSettingsValues
+  | Partial<RangeSettingsValues>
   | Partial<InsulinSettingsValues>
 
 /**
- * The chart of example of "Rango objetivo" (UX-144): the chart is of
+ * The chart of example of "Rango objetivo" and "Glucosa baja" (UX-144,
+ * UX-156): the chart is of
  * features/meals, so the router gives it to Configuración.
  */
 export type RangeSample = ComponentType<{ range: GlucoseRange }>

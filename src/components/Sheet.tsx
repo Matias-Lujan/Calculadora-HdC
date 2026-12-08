@@ -25,6 +25,11 @@ type Props = {
   labelledBy: string
   /** The id of the part that scrolls, for who needs to reach it. */
   scrollId?: string
+  /**
+   * What stays on top while the rest scrolls, under the handle: the title
+   * of a list (UX-157). Without it, the title scrolls with the content.
+   */
+  header?: ReactNode
   /** The ✕, Escape or a tap on the veil. */
   onClose: () => void
   children: ReactNode
@@ -39,7 +44,13 @@ type Props = {
  * Without transforms: the search of a meal opens in its place from inside
  * it.
  */
-export function Sheet({ labelledBy, scrollId, onClose, children }: Props) {
+export function Sheet({
+  labelledBy,
+  scrollId,
+  header,
+  onClose,
+  children,
+}: Props) {
   const dialogRef = useRef<HTMLDivElement>(null)
 
   // The bar at the bottom is outside: aria-modal alone does not keep the
@@ -99,6 +110,9 @@ export function Sheet({ labelledBy, scrollId, onClose, children }: Props) {
             <X aria-hidden="true" className="size-6" />
           </button>
         </div>
+        {header !== undefined && (
+          <div className="shrink-0 px-4 pb-3">{header}</div>
+        )}
         <div
           id={scrollId}
           className="flex flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-4 pb-[calc(24px+env(safe-area-inset-bottom))]"

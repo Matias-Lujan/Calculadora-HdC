@@ -4,16 +4,17 @@ import { focusFirstInvalid } from '../../../components/focusProblem.ts'
 import { Notice } from '../../../components/Notice.tsx'
 import { NumberInput } from '../../../components/NumberInput.tsx'
 import { Sheet } from '../../../components/Sheet.tsx'
-import { button, card } from '../../../components/styles.ts'
+import { button, group, groupNote } from '../../../components/styles.ts'
 import { SAVE_ERROR_MESSAGE, rangeErrorMessage } from '../../../lib/errors.ts'
 import {
-  DEFAULT_GLUCOSE_RANGE,
+  RANGE_PART_FIELDS,
   checkRange,
   glucoseRange,
   shownRangeErrors,
   type GlucoseRange,
   type RangeCheck,
   type RangeField,
+  type RangePart,
   type RangeTexts,
 } from '../../../lib/glucoseRange.ts'
 import type { Settings } from '../../../lib/settings.ts'
@@ -24,6 +25,23 @@ const FIELD_TEXT = 'font-display text-xl font-semibold'
 
 const NO_ERRORS: RangeCheck['errors'] = { low: null, high: null, lowLine: null }
 
+/** What each sheet says: its title, the label of each field and its note. */
+const PART_TEXTS: Record<
+  RangePart,
+  { title: string; note: string; labels: Partial<Record<RangeField, string>> }
+> = {
+  range: {
+    title: 'Rango objetivo',
+    note: 'La franja verde del gráfico.',
+    labels: { low: 'Mínimo', high: 'Máximo' },
+  },
+  lowLine: {
+    title: 'Glucosa baja',
+    note: 'La línea se pinta de rojo debajo de este valor.',
+    labels: { lowLine: 'Menos de' },
+  },
+}
+
 function rangeTexts(range: GlucoseRange): RangeTexts {
   return {
     low: String(range.low),
@@ -33,6 +51,8 @@ function rangeTexts(range: GlucoseRange): RangeTexts {
 }
 
 type Props = {
+  /** Which part it edits: the band, or the red line (UX-156). */
+  part: RangePart
   /** The settings in effect: the cache of useSettings. */
   saved: Settings
   /** The chart of example, drawn with the range being typed. */
@@ -44,14 +64,15 @@ type Props = {
 }
 
 /**
- * "Rango objetivo" (spec §6.8, UX-144, form A; "Tu rango" until UX-154): a sheet with a chart of example
- * on top, which follows what is typed while it is valid (with an error, it
- * stays as it was), and two phrases with the numbers in the middle, like
- * the ratio. Saved with "Guardar rango" (UX-145): "Guardado" only when the
- * server confirms, and then the sheet closes; if it fails, the sheet keeps
- * what was typed. "Volver a…" only fills the fields.
+ * "Rango objetivo" or "Glucosa baja" (spec §6.8, UX-144, UX-156): a sheet
+ * with a chart of example on top, which follows what is typed while it is
+ * valid (with an error, it stays as it was), and one row per number. The
+ * other part keeps what was saved, and the rules between the two are
+ * checked anyway, with the error on the field of this sheet. Saved with
+ * "Guardar" (UX-145): "Guardado" only when the server confirms, and then
+ * the sheet closes; if it fails, the sheet keeps what was typed.
  */
-export function RangeSheet({ saved, Sample, onSaved, onClose }: Props) {
+export function RangeSheet({ part, saved, Sample, onSaved, onClose }: Props) {
   const updateSettings = useUpdateSettings()
   const [texts, setTexts] = useState(() => rangeTexts(glucoseRange(saved)))
   // The last valid range typed: what the chart of example draws.
@@ -62,19 +83,16 @@ export function RangeSheet({ saved, Sample, onSaved, onClose }: Props) {
   const [shown, setShown] = useState(NO_ERRORS)
   const formRef = useRef<HTMLFormElement>(null)
   const titleId = useId()
-  const lowId = useId()
-  const highId = useId()
-  const lineId = useId()
-  const lowErrorId = useId()
-  const highErrorId = useId()
-  const lineErrorId = useId()
+  const fieldId = useId()
+  const fields = RANGE_PART_FIELDS[part]
+  const partTexts = PART_TEXTS[part]
 
-  const check = checkRange(texts)
+  const check = checkRange(texts, part)
 
   function edit(name: RangeField, value: string) {
     const next = { ...texts, [name]: value }
     setTexts(next)
-    const range = checkRange(next).range
+    const range = checkRange(next, part).range
     if (range !== null) setSample(range)
   }
 
@@ -88,121 +106,75 @@ export function RangeSheet({ saved, Sample, onSaved, onClose }: Props) {
     event.preventDefault()
     if (updateSettings.isPending) return
     if (check.range === null) {
-      setLeft(new Set(['low', 'high', 'lowLine']))
+      setLeft(new Set(fields))
       setShown(check.errors)
       // After the render that marks the fields.
       requestAnimationFrame(() => focusFirstInvalid(formRef.current))
       return
     }
+    // Only this sheet's numbers: the others are the saved ones.
+    const values =
+      part === 'range'
+        ? { range_low_mgdl: check.range.low, range_high_mgdl: check.range.high }
+        : { low_line_mgdl: check.range.lowLine }
     updateSettings.mutate(
-      {
-        userId: saved.user_id,
-        values: {
-          range_low_mgdl: check.range.low,
-          range_high_mgdl: check.range.high,
-          low_line_mgdl: check.range.lowLine,
-        },
-      },
+      { userId: saved.user_id, values },
       { onSuccess: onSaved },
     )
   }
 
-  function reset() {
-    setTexts(rangeTexts(DEFAULT_GLUCOSE_RANGE))
-    setSample(DEFAULT_GLUCOSE_RANGE)
-    setLeft(new Set())
-    setShown(NO_ERRORS)
-  }
-
-  const field = (
-    id: string,
-    name: RangeField,
-    errorId: string,
-    invalid: boolean,
-  ) => (
-    <NumberInput
-      id={id}
-      name={name}
-      value={texts[name]}
-      onValueChange={(value) => edit(name, value)}
-      onBlur={() => leave(name)}
-      invalid={invalid}
-      describedBy={invalid ? errorId : undefined}
-      boxClassName="w-[5.5rem]"
-      className={FIELD_TEXT}
-    />
-  )
-  const reference = DEFAULT_GLUCOSE_RANGE
-
   return (
     <Sheet labelledBy={titleId} onClose={onClose}>
       <h2 id={titleId} className="font-display text-xl font-semibold">
-        Rango objetivo
+        {partTexts.title}
       </h2>
-      <div className="flex flex-col gap-1">
-        <Sample range={sample} />
-        <p aria-hidden="true" className="px-1 text-xs text-ink-soft">
-          Ejemplo
-        </p>
-      </div>
+      <Sample range={sample} />
       <form
         ref={formRef}
         className="flex flex-col gap-4"
         onSubmit={handleSubmit}
         noValidate
       >
-        <div className={`${card} flex flex-col gap-3`}>
-          <div className="flex flex-col gap-2">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <label htmlFor={lowId}>
-                Franja verde de
-                <span className="sr-only"> cuántos mg/dL</span>
-              </label>
-              <div className="flex flex-col">
-                {field(lowId, 'low', lowErrorId, shown.low !== null)}
-              </div>
-              <label htmlFor={highId}>
-                a<span className="sr-only"> cuántos mg/dL</span>
-              </label>
-              <div className="flex flex-col">
-                {field(highId, 'high', highErrorId, shown.high !== null)}
-              </div>
-              <span aria-hidden="true">mg/dL</span>
-            </div>
-            {shown.low !== null && (
-              <FieldMessage id={lowErrorId}>
-                {rangeErrorMessage(shown.low)}
-              </FieldMessage>
-            )}
-            {shown.high !== null && (
-              <FieldMessage id={highErrorId}>
-                {rangeErrorMessage(shown.high)}
-              </FieldMessage>
-            )}
+        <div className="flex flex-col gap-2">
+          <div className={group}>
+            {fields.map((name) => {
+              const id = `${fieldId}-${name}`
+              const errorId = `${id}-error`
+              const error = shown[name]
+              return (
+                <div key={name} className="flex flex-col">
+                  <div className="flex min-h-14 items-center gap-3 px-4 py-2">
+                    <label htmlFor={id} className="min-w-0 flex-1 text-ink">
+                      {partTexts.labels[name]}
+                    </label>
+                    <div className="flex flex-col">
+                      <NumberInput
+                        id={id}
+                        name={name}
+                        value={texts[name]}
+                        onValueChange={(value) => edit(name, value)}
+                        onBlur={() => leave(name)}
+                        invalid={error !== null}
+                        describedBy={error !== null ? errorId : undefined}
+                        suffix="mg/dL"
+                        boxClassName="w-[8.5rem]"
+                        className={FIELD_TEXT}
+                      />
+                    </div>
+                  </div>
+                  {error !== null && (
+                    <div className="px-4 pb-3">
+                      <FieldMessage id={errorId}>
+                        {rangeErrorMessage(error)}
+                      </FieldMessage>
+                    </div>
+                  )}
+                </div>
+              )
+            })}
           </div>
-          <hr className="border-line" />
-          <div className="flex flex-col gap-2">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <label htmlFor={lineId}>
-                Línea roja debajo de
-                <span className="sr-only"> cuántos mg/dL</span>
-              </label>
-              <div className="flex flex-col">
-                {field(lineId, 'lowLine', lineErrorId, shown.lowLine !== null)}
-              </div>
-              <span aria-hidden="true">mg/dL</span>
-            </div>
-            {shown.lowLine !== null && (
-              <FieldMessage id={lineErrorId}>
-                {rangeErrorMessage(shown.lowLine)}
-              </FieldMessage>
-            )}
-          </div>
+          <p className={groupNote}>{partTexts.note}</p>
         </div>
-        <p className="px-1 text-sm text-ink-soft">
-          Es solo cómo se ve el gráfico y el color de arriba de Hoy. No cambia
-          la dosis.
-        </p>
         {updateSettings.isError && (
           <Notice tone="error" role="alert">
             <p>{SAVE_ERROR_MESSAGE}</p>
@@ -213,15 +185,7 @@ export function RangeSheet({ saved, Sample, onSaved, onClose }: Props) {
           className={button.primary}
           disabled={updateSettings.isPending}
         >
-          {updateSettings.isPending ? 'Guardando…' : 'Guardar rango'}
-        </button>
-        <button
-          type="button"
-          className={`${button.text} self-center`}
-          disabled={updateSettings.isPending}
-          onClick={reset}
-        >
-          {`Volver a ${reference.low} a ${reference.high} y ${reference.lowLine}`}
+          {updateSettings.isPending ? 'Guardando…' : 'Guardar'}
         </button>
       </form>
     </Sheet>

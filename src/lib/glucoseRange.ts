@@ -47,16 +47,31 @@ export type RangeField = keyof GlucoseRange
 export type RangeTexts = Record<RangeField, string>
 
 /**
- * Why a range cannot be saved (UX-144). The first three are of one field;
- * LOW_NOT_BELOW_HIGH goes on the second number of the band, and
- * LINE_ABOVE_LOW on the red line, with the start of the band.
+ * What a sheet edits (UX-156): "Rango objetivo", the band (low and high),
+ * or "Glucosa baja", the red line. The other part keeps what was saved.
+ */
+export type RangePart = 'range' | 'lowLine'
+
+/** The fields of each sheet, in order. */
+export const RANGE_PART_FIELDS: Record<RangePart, readonly RangeField[]> = {
+  range: ['low', 'high'],
+  lowLine: ['lowLine'],
+}
+
+/**
+ * Why a range cannot be saved (UX-144, UX-156). The first three are of one
+ * field; LOW_NOT_BELOW_HIGH goes on the end of the band, with its start.
+ * A red line above the start of the band goes on the field of the sheet
+ * open, the one to change: LINE_ABOVE_LOW on the red line, with the start
+ * of the band; LOW_UNDER_LINE on the start of the band, with the red line.
  */
 export type RangeError =
   | { code: 'REQUIRED' }
   | { code: 'HAS_COMMA' }
   | { code: 'OUT_OF_BOUNDS' }
-  | { code: 'LOW_NOT_BELOW_HIGH' }
+  | { code: 'LOW_NOT_BELOW_HIGH'; low: number }
   | { code: 'LINE_ABOVE_LOW'; low: number }
+  | { code: 'LOW_UNDER_LINE'; lowLine: number }
 
 type RangeNumber = { value: number } | { error: RangeError }
 
@@ -93,9 +108,10 @@ export type RangeCheck = {
  * Checks the three fields like the base (the checks of user_settings):
  * each one from 40 to 300, low < high and lowLine <= low. The order of the
  * band is checked only when both numbers are valid, and the red line only
- * when it and the start of the band are.
+ * when it and the start of the band are; that error goes on the field of
+ * `part`, the sheet open (UX-156).
  */
-export function checkRange(texts: RangeTexts): RangeCheck {
+export function checkRange(texts: RangeTexts, part: RangePart): RangeCheck {
   const low = parseRangeNumber(texts.low)
   const high = parseRangeNumber(texts.high)
   const lowLine = parseRangeNumber(texts.lowLine)
@@ -105,10 +121,14 @@ export function checkRange(texts: RangeTexts): RangeCheck {
     lowLine: 'error' in lowLine ? lowLine.error : null,
   }
   if ('value' in low && 'value' in high && low.value >= high.value) {
-    errors.high = { code: 'LOW_NOT_BELOW_HIGH' }
+    errors.high = { code: 'LOW_NOT_BELOW_HIGH', low: low.value }
   }
   if ('value' in low && 'value' in lowLine && lowLine.value > low.value) {
-    errors.lowLine = { code: 'LINE_ABOVE_LOW', low: low.value }
+    if (part === 'lowLine') {
+      errors.lowLine = { code: 'LINE_ABOVE_LOW', low: low.value }
+    } else {
+      errors.low = { code: 'LOW_UNDER_LINE', lowLine: lowLine.value }
+    }
   }
   const range =
     errors.low === null &&

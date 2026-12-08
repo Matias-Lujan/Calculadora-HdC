@@ -161,9 +161,11 @@ export function rangeErrorMessage(error: RangeError): string {
     case 'OUT_OF_BOUNDS':
       return `Tiene que estar entre ${RANGE_MIN_MGDL} y ${RANGE_MAX_MGDL}.`
     case 'LOW_NOT_BELOW_HIGH':
-      return 'El primer número tiene que ser menor que el segundo.'
+      return `Tiene que ser mayor que el mínimo, ${error.low}.`
     case 'LINE_ABOVE_LOW':
-      return `Tiene que ser igual o menor que ${error.low}.`
+      return `No puede ser mayor que el mínimo del rango, ${error.low}.`
+    case 'LOW_UNDER_LINE':
+      return `No puede ser menor que la glucosa baja, ${error.lowLine}.`
   }
 }
 
