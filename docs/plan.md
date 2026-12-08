@@ -60,7 +60,7 @@ Incluye, en tandas (cada una en una sesión nueva):
 4. **Instrucciones**: los pasos para configurar el atajo, en Configuración. El usuario eligió (2026-12-07) un **link de iCloud** al atajo ya armado, que pide la clave al instalarlo; los pasos para armarlo, en [docs/notas/atajo-ejercicio.md](notas/atajo-ejercicio.md). Propuestas en [docs/ux/revision-8.md](ux/revision-8.md): **eligió el concepto C** (el más fácil para el usuario), UX-153 a UX-156. **Implementada** (2026-12-07, #192): el renglón "Ejercicio" en Configuración con el último recibido, la pantalla `/settings/exercise` con los cinco pasos, el aviso "Llegó.", la confirmación de "Generar otra clave" y "Ratio"; revisada por el reviewer. Falta: el link de iCloud (va en `WORKOUT_SHORTCUT_URL`, `src/lib/workoutShortcut.ts`; mientras esté vacío, el paso 3 dice "Pronto…" y la pantalla no va a `prod`), las capturas del `ux-designer` y confirmar en un iPhone en español los nombres de Atajos (revisión 8, §5).
 
 Terminada cuando:
-- [ ] Un entrenamiento terminado en el Apple Watch aparece solo en el gráfico de Hoy, en `prod`, sin abrir el atajo a mano.
+- [x] Un entrenamiento terminado en el Apple Watch aparece solo en el gráfico de Hoy, en `prod`, sin abrir el atajo a mano (probado el 2026-12-08, con el iPhone desbloqueado y bloqueado + WhatsApp).
 - [x] Otro usuario no ve ni puede mandar ejercicios de otro (`scripts/rls-check/`).
 - [ ] El cálculo de la dosis no cambia.
 - [ ] Las instrucciones del atajo están en Configuración y se probaron siguiéndolas en el iPhone.
