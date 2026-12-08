@@ -4,7 +4,7 @@ import {
   DOSE_WARNING_INFO,
   GRAMS_WARNING_INFO,
   doseRowValues,
-  rangeRowValues,
+  rangeRowValue,
 } from './fields.ts'
 import type { SettingsValues } from './types.ts'
 
@@ -91,14 +91,10 @@ describe('doseRowValues', () => {
   })
 })
 
-describe('rangeRowValues', () => {
-  it('the range with an en dash and no spaces, and the low line', () => {
-    expect(
-      rangeRowValues({
-        range_low_mgdl: 80,
-        range_high_mgdl: 170,
-        low_line_mgdl: 70,
-      }),
-    ).toEqual({ range: '80–170 mg/dL', lowLine: 'menos de 70 mg/dL' })
+describe('rangeRowValue', () => {
+  it('the range with an en dash and no spaces', () => {
+    expect(rangeRowValue({ range_low_mgdl: 80, range_high_mgdl: 170 })).toBe(
+      '80–170 mg/dL',
+    )
   })
 })

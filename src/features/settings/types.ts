@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import type { GlucoseRange, RangePart } from '../../lib/glucoseRange.ts'
+import type { GlucoseRange } from '../../lib/glucoseRange.ts'
 import type { Settings } from '../../lib/settings.ts'
 
 /**
@@ -23,8 +23,8 @@ export type ChartSettingsValues = Pick<
 >
 
 /**
- * The user's range (UX-164, UX-176): each sheet saves only its own
- * numbers, with "Guardar" (UX-165).
+ * The user's range (UX-164, UX-176), saved with "Guardar" (UX-165): the
+ * band, and the red line always at 70 (it is not a setting).
  */
 export type RangeSettingsValues = Pick<
   Settings,
@@ -51,12 +51,7 @@ export type SettingsUpdate =
   | Partial<InsulinSettingsValues>
 
 /**
- * The chart of example of "Rango objetivo" and "Glucosa baja" (UX-164,
- * UX-176): the chart is of
- * features/meals, so the router gives it to Configuración.
+ * The chart of example of "Rango objetivo" (UX-164, UX-176): the chart is
+ * of features/meals, so the router gives it to Configuración.
  */
-export type RangeSample = ComponentType<{
-  range: GlucoseRange
-  /** The numbers on its axis: the band's, or only the red line's. */
-  marks: RangePart
-}>
+export type RangeSample = ComponentType<{ range: GlucoseRange }>

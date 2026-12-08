@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react'
-import type { RangePart } from '../../../../lib/glucoseRange.ts'
 import { chartGuides, type GlucoseRange } from '../../glucoseChart.ts'
 import { AxisLabel } from './AxisLabel.tsx'
 import { LABEL_CLEARANCE, LEFT } from './chartLayout.ts'
@@ -14,11 +13,6 @@ type ChartScaleProps = {
   bandBottom: number
   /** The user's range: the numbers of the band. */
   range: GlucoseRange
-  /**
-   * Which numbers go on the axis: the band's (the default), or only the red
-   * line's (the example of "Glucosa baja").
-   */
-  marks?: RangePart
   /** Drawn over the fill of the band and under its lines (UX-138). */
   curtain?: ReactNode
 }
@@ -36,16 +30,12 @@ export function ChartScale({
   bandTop,
   bandBottom,
   range,
-  marks = 'range',
   curtain,
 }: ChartScaleProps) {
-  const labels =
-    marks === 'range'
-      ? [
-          { at: bandTop, mgdl: range.high },
-          { at: bandBottom, mgdl: range.low },
-        ]
-      : [{ at: y(range.lowLine), mgdl: range.lowLine }]
+  const labels = [
+    { at: bandTop, mgdl: range.high },
+    { at: bandBottom, mgdl: range.low },
+  ]
   return (
     <>
       <rect

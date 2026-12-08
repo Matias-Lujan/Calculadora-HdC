@@ -12,9 +12,8 @@ import {
   type ChartPeriodSetting,
 } from '../../../lib/chartPeriod.ts'
 import { SAVE_ERROR_MESSAGE } from '../../../lib/errors.ts'
-import type { RangePart } from '../../../lib/glucoseRange.ts'
 import type { Settings } from '../../../lib/settings.ts'
-import { rangeRowValues } from '../fields.ts'
+import { rangeRowValue } from '../fields.ts'
 import { useUpdateSettings } from '../queries.ts'
 import type { ChartSettingsValues, RangeSample } from '../types.ts'
 import { useSavedAt } from '../useSavedAt.ts'
@@ -28,9 +27,6 @@ type Props = {
   RangeSample: RangeSample
 }
 
-/** The row that opened its sheet, to give it the focus back. */
-type RangeRow = RangePart
-
 function isPeriodSetting(value: string): value is ChartPeriodSetting {
   return (CHART_PERIOD_SETTINGS as readonly string[]).includes(value)
 }
@@ -42,9 +38,9 @@ function isPeriodSetting(value: string): value is ChartPeriodSetting {
  * it is touched, alone (UX-165): while it saves, the control shows what was
  * touched and cannot be touched again; "✓ Guardado" appears only when the
  * server confirms, and if it fails, the control goes back to what was
- * saved. The last two rows, "Rango objetivo" and "Glucosa baja", open each
- * its sheet (UX-164, UX-176), saved with its own button; when it saves,
- * the sheet closes and "✓ Guardado" appears here too.
+ * saved. The last row, "Rango objetivo", opens its sheet (UX-164, UX-176),
+ * saved with its own button; when it saves, the sheet closes and
+ * "✓ Guardado" appears here too. The red line (70) is not a setting.
  */
 export function ChartSettings({ saved, RangeSample }: Props) {
   const updateSettings = useUpdateSettings()
@@ -53,14 +49,12 @@ export function ChartSettings({ saved, RangeSample }: Props) {
   const { savedAt, markSaved } = useSavedAt()
   const titleId = useId()
   const extremesId = useId()
-  const [rangeOpen, setRangeOpen] = useState<RangeRow | null>(null)
+  const [rangeOpen, setRangeOpen] = useState(false)
   const rangeRowRef = useRef<HTMLButtonElement>(null)
-  const lowLineRowRef = useRef<HTMLButtonElement>(null)
 
   function closeRange() {
-    const row = rangeOpen === 'lowLine' ? lowLineRowRef : rangeRowRef
-    setRangeOpen(null)
-    row.current?.focus()
+    setRangeOpen(false)
+    rangeRowRef.current?.focus()
   }
 
   const shown: ChartSettingsValues = {
@@ -72,7 +66,7 @@ export function ChartSettings({ saved, RangeSample }: Props) {
   const period = chartPeriodText(
     chartPeriodFromSetting(shown.chart_default_period),
   )
-  const range = rangeRowValues(saved)
+  const range = rangeRowValue(saved)
 
   function save(values: Partial<ChartSettingsValues>) {
     setSending(values)
@@ -138,14 +132,8 @@ export function ChartSettings({ saved, RangeSample }: Props) {
         <ValueRow
           ref={rangeRowRef}
           label="Rango objetivo"
-          value={range.range}
-          onClick={() => setRangeOpen('range')}
-        />
-        <ValueRow
-          ref={lowLineRowRef}
-          label="Glucosa baja"
-          value={range.lowLine}
-          onClick={() => setRangeOpen('lowLine')}
+          value={range}
+          onClick={() => setRangeOpen(true)}
         />
       </div>
       {updateSettings.isError && (
@@ -156,9 +144,8 @@ export function ChartSettings({ saved, RangeSample }: Props) {
       <p className={groupNote}>
         Solo cambian cómo se ve el gráfico, no la dosis.
       </p>
-      {rangeOpen !== null && (
+      {rangeOpen && (
         <RangeSheet
-          part={rangeOpen}
           saved={saved}
           Sample={RangeSample}
           onClose={closeRange}
