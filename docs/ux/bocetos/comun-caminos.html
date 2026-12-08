@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Revisión 8 · Tres caminos para Configuración</title>
+<link rel="stylesheet" href="config-base.css"><link rel="stylesheet" href="comun-base.css">
+</head><body>
+<h1>Tres caminos para que Configuración se vea "de app normal" (UX-153)</h1>
+<p class="intro">A cambia solo las palabras. <b>B (recomendado)</b> cambia las palabras y la forma: la lista de Configuración del iPhone. C es B, y además Configuración pasa a ser una pestaña de la barra.</p>
+<div class="row">
+
+<div class="col">
+  <div class="cap">A · Solo los nombres</div>
+  <div class="capsub">Queda el bloque oscuro y los campos a la vista; cambian los títulos y los rótulos. Poco trabajo, pero sigue siendo una pantalla "hecha a medida".</div>
+  <div class="phone mid"><div class="scroll" style="padding-top:16px;padding-bottom:0">
+    <div class="title">Configuración</div>
+    <div class="dosezone">
+      <div class="zone-h">Dosis</div>
+      <div style="display:flex;align-items:center;justify-content:space-between"><span>Ratio</span><span class="field" style="width:150px">15 <small>g por unidad</small></span></div>
+      <div style="border-top:1px solid #34435c"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 12px">
+        <div class="lab">Alerta de dosis <span class="i">i</span></div><div class="lab">Alerta por alimento <span class="i">i</span></div>
+        <span class="field">15 <small>unidades</small></span><span class="field">500 <small>g</small></span>
+      </div>
+      <div class="btn light">Guardar</div>
+    </div>
+    <div class="zone"><div class="zone-h">Insulinas</div><div class="group">
+      <div class="item"><span class="lbl">Rápida</span><span class="val">Fiasp</span><span class="chev">›</span></div>
+    </div></div>
+  </div></div>
+</div>
+
+<div class="col">
+  <div class="cap">B · Como Configuración del iPhone <span class="tag">Recomendado</span></div>
+  <div class="capsub">Todo en renglones iguales: nombre a la izquierda, valor a la derecha, "›" si abre algo. Lo que cambia la dosis se edita en una hoja con "Guardar".</div>
+  <div class="phone mid"><div class="scroll" style="padding-top:16px;padding-bottom:0">
+    <div class="title">Configuración</div>
+    <div class="zone"><div class="zone-h">Dosis</div><div class="group">
+      <div class="item"><span class="lbl">Ratio</span><span class="val">1 unidad cada 15 g</span><span class="chev">›</span></div>
+      <div class="item"><span class="lbl">Alerta de dosis</span><span class="val">más de 15 unidades</span><span class="chev">›</span></div>
+      <div class="item"><span class="lbl">Alerta por alimento</span><span class="val">más de 500 g</span><span class="chev">›</span></div>
+    </div></div>
+    <div class="zone"><div class="zone-h">Insulinas</div><div class="group">
+      <div class="item"><span class="lbl">Rápida</span><span class="val">Fiasp</span><span class="chev">›</span></div>
+    </div></div>
+  </div></div>
+</div>
+
+<div class="col">
+  <div class="cap">C · Una pestaña más</div>
+  <div class="capsub">La lista de B, pero se llega desde la barra de abajo y sale el engranaje de Hoy. Fácil de encontrar; ocupa un lugar de la barra para algo que se toca una vez por mes.</div>
+  <div class="phone mid" style="padding-bottom:0"><div class="scroll" style="padding-top:16px;padding-bottom:16px">
+    <div class="title">Configuración</div>
+    <div class="zone"><div class="zone-h">Dosis</div><div class="group">
+      <div class="item"><span class="lbl">Ratio</span><span class="val">1 unidad cada 15 g</span><span class="chev">›</span></div>
+      <div class="item"><span class="lbl">Alerta de dosis</span><span class="val">más de 15 unidades</span><span class="chev">›</span></div>
+    </div></div>
+  </div>
+  <div class="tabbar flat"><span><i class="tico"></i>Hoy</span><span><i class="tico"></i>Historial</span><span><i class="tico"></i>Alimentos</span><b><span><i class="tico"></i>Configuración</span></b></div>
+  </div>
+</div>
+
+</div>
+</body></html>

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Revisión 8 · Configuración: antes y después</title>
+<link rel="stylesheet" href="config-base.css"><link rel="stylesheet" href="comun-base.css">
+</head><body>
+<h1>Configuración, como la de cualquier app (UX-153, camino B)</h1>
+<p class="intro">Mismos ajustes, mismos datos. A la izquierda, cómo está hoy; a la derecha, cómo queda: una lista con <b>el nombre a la izquierda y el valor a la derecha</b>, como Configuración del iPhone. Cada renglón se toca y abre una hoja para cambiarlo.</p>
+<div class="row">
+
+<div class="col">
+  <div class="cap"><span class="vs antes">Antes</span>Hoy</div>
+  <div class="capsub">Títulos propios ("Para la dosis", "Tus insulinas", "Abre en", "Tu rango"), frases con campos en el medio, un bloque oscuro que no se usa en ninguna otra pantalla de ajustes y la frase de las alertas partida en tres renglones.</div>
+  <div class="phone tall">
+    <div class="status"><span>20:51</span><span>●●● ▮</span></div>
+    <div class="scroll">
+      <div class="back">‹ Hoy</div>
+      <div class="title">Configuración</div>
+      <div class="dosezone">
+        <div class="zone-h">Para la dosis</div>
+        <div class="phrase">1 unidad cada <span class="field" style="width:92px">15</span> g de HC</div>
+        <div class="soft">Con este ratio, 60 g de HC dan 4 unidades.</div>
+        <div style="border-top:1px solid #34435c"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end">
+          <div class="bad"><div class="lab" style="flex-wrap:wrap">Avisar si la rápida pasa<br>de<br><span class="i">i</span></div></div>
+          <div class="lab">o un alimento de <span class="i">i</span></div>
+          <span class="field">15 <small>unidades</small></span>
+          <span class="field">500 <small>g</small></span>
+        </div>
+        <div class="btn light">Guardar</div>
+      </div>
+      <div class="zone">
+        <div class="zone-h">Tus insulinas</div>
+        <div class="group">
+          <div class="item"><span class="ico">✎</span><span class="lbl">Rápida</span><span class="val">Sin nombre</span><span class="chev">›</span></div>
+          <div class="item"><span class="ico fill">✎</span><span class="lbl">Lenta</span><span class="val">Sin nombre</span><span class="chev">›</span></div>
+        </div>
+      </div>
+      <div class="zone">
+        <div class="zone-h">Gráfico</div>
+        <div class="group">
+          <div class="item" style="flex-direction:column;align-items:stretch;gap:10px"><span>Abre en</span><div class="seg"><span>6 h</span><span>12 h</span><span class="on">24 h</span><span>Día</span></div></div>
+          <div class="item"><span class="lbl">Máximo y mínimo<span class="sub">El número de la más alta y la más baja</span></span><span class="sw accent"></span></div>
+          <div class="item"><span class="lbl">Tu rango<span class="sub">Franja de 80 a 170 · roja debajo de 70</span></span><span class="chev">›</span></div>
+        </div>
+        <div class="zone-f">Es solo cómo se ve el gráfico: no cambia la dosis.</div>
+      </div>
+      <div class="zone">
+        <div class="zone-h">Cuenta</div>
+        <div class="group"><div class="item link"><span class="lbl">Cerrar sesión</span></div></div>
+      </div>
+      <div class="zone-f">Los valores de la tabla de alimentos son de USDA FoodData Central, del Departamento de Agricultura de EE. UU. (dominio público).<br><br>No es un dispositivo médico.</div>
+    </div>
+  </div>
+</div>
+
+<div class="col">
+  <div class="cap"><span class="vs despues">Después</span>Recomendado</div>
+  <div class="capsub">Cuatro grupos con nombres de todos los días: <b>Dosis, Insulinas, Gráfico, Cuenta</b>. Todos los renglones son iguales, cada número se lee a la derecha y no hay nada que explicar. El ratio y las alertas se cambian en una hoja con "Guardar".</div>
+  <div class="phone tall">
+    <div class="status"><span>20:51</span><span>●●● ▮</span></div>
+    <div class="scroll">
+      <div class="back">‹ Hoy</div>
+      <div class="title">Configuración</div>
+      <div class="zone">
+        <div class="zone-h">Dosis</div>
+        <div class="group">
+          <div class="item"><span class="lbl">Ratio</span><span class="val">1 unidad cada 15 g</span><span class="chev">›</span></div>
+          <div class="item"><span class="lbl">Alerta de dosis</span><span class="val">más de 15 unidades</span><span class="chev">›</span></div>
+          <div class="item"><span class="lbl">Alerta por alimento</span><span class="val">más de 500 g</span><span class="chev">›</span></div>
+        </div>
+        <div class="zone-f">Las alertas te marcan lo que pase de estos valores. No te frenan.</div>
+      </div>
+      <div class="zone">
+        <div class="zone-h">Insulinas</div>
+        <div class="group">
+          <div class="item"><span class="lbl">Rápida</span><span class="val">Fiasp</span><span class="chev">›</span></div>
+          <div class="item"><span class="lbl">Lenta</span><span class="val">Ninguna</span><span class="chev">›</span></div>
+        </div>
+      </div>
+      <div class="zone">
+        <div class="zone-h">Gráfico</div>
+        <div class="group">
+          <div class="item"><span class="lbl">Período predeterminado</span><span class="val">24 h<svg class="updown" width="10" height="16" viewBox="0 0 10 16"><path d="M1 6l4-4 4 4M1 10l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span></div>
+          <div class="item"><span class="lbl">Mostrar máximo y mínimo</span><span class="sw accent"></span></div>
+          <div class="item"><span class="lbl">Rango objetivo</span><span class="val">80–170 mg/dL</span><span class="chev">›</span></div>
+          <div class="item"><span class="lbl">Glucosa baja</span><span class="val">menos de 70 mg/dL</span><span class="chev">›</span></div>
+        </div>
+        <div class="zone-f">Solo cambian cómo se ve el gráfico, no la dosis.</div>
+      </div>
+      <div class="zone">
+        <div class="zone-h">Cuenta</div>
+        <div class="group">
+          <div class="item muted"><span class="lbl">demo@ejemplo.com</span></div>
+          <div class="item link"><span class="lbl">Cerrar sesión</span></div>
+        </div>
+      </div>
+      <div class="zone-f">Los valores de la tabla de alimentos son de USDA FoodData Central, del Departamento de Agricultura de EE. UU. (dominio público).<br><br>No es un dispositivo médico.</div>
+    </div>
+  </div>
+</div>
+
+</div>
+</body></html>
