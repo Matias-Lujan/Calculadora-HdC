@@ -3,6 +3,7 @@ import {
   calculateMeal,
   cookedGramsPer100gRaw,
   formatCarbs,
+  formatCarbsWhole,
   formatDose,
   formatGrams,
   formatUserNumber,
@@ -99,7 +100,7 @@ describe('the breakdown of spec §8.3, line by line', () => {
       'Cocido: 78,0 × 100 ÷ 260 = 30,0 g de HC cada 100 g',
       '250 g cocidos × 30,0 ÷ 100 = 75,0 g de HC',
     ])
-    expect(itemCarbsText(success(rice).carbsG)).toBe('75,0 g de HC')
+    expect(itemCarbsText(success(rice).carbsG)).toBe('75 g de HC')
   })
 
   it('banana (as eaten, grams)', () => {
@@ -111,7 +112,7 @@ describe('the breakdown of spec §8.3, line by line', () => {
       }),
     ).toEqual(['20,2 g de HC cada 100 g'])
     expect(lines(banana)).toEqual(['120 g × 20,2 ÷ 100 = 24,2 g de HC'])
-    expect(itemCarbsText(success(banana).carbsG)).toBe('24,2 g de HC')
+    expect(itemCarbsText(success(banana).carbsG)).toBe('24 g de HC')
   })
 
   it('alfajor (1 unit of 50 g)', () => {
@@ -125,7 +126,7 @@ describe('the breakdown of spec §8.3, line by line', () => {
     const result = calculateMeal([rice, banana, alfajor], settings)
     expect(result.ok).toBe(true)
     if (!result.ok) return
-    expect(totalCarbsText(result.totalCarbsG)).toBe('HC total 128,2 g')
+    expect(totalCarbsText(result.totalCarbsG)).toBe('HC total 128 g')
     expect(doseText(result.doseUnits)).toBe('Dosis 8,55\u00a0unidades')
     expect(doseLine(result.totalCarbsG, 15, result.doseUnits)).toBe(
       'Dosis = 128,2 ÷ 15 = 8,55\u00a0unidades',
@@ -289,19 +290,21 @@ describe('foodYieldLine', () => {
 
 describe('the texts in sight', () => {
   it.each([
-    [75, '75,0 g de HC'],
-    [0, '0,0 g de HC'],
-    [24.24, '24,2 g de HC'],
-    [0.05, '0,1 g de HC'],
-    [1500.25, '1500,3 g de HC'],
+    [75, '75 g de HC'],
+    [0, '0 g de HC'],
+    [24.24, '24 g de HC'],
+    [12.9, '13 g de HC'],
+    [0.05, '0 g de HC'],
+    [1500.25, '1500 g de HC'],
   ])('itemCarbsText(%s) → %j', (carbs, text) => {
     expect(itemCarbsText(carbs)).toBe(text)
   })
 
   it.each([
-    [128.24, 'HC total 128,2 g'],
-    [0, 'HC total 0,0 g'],
-    [15.05, 'HC total 15,1 g'],
+    [128.24, 'HC total 128 g'],
+    [0, 'HC total 0 g'],
+    [15.05, 'HC total 15 g'],
+    [127.5, 'HC total 128 g'],
   ])('totalCarbsText(%s) → %j', (total, text) => {
     expect(totalCarbsText(total)).toBe(text)
   })
@@ -320,11 +323,11 @@ describe('the texts in sight', () => {
   })
 
   it.each([
-    [128.24, '128,2 g'],
-    [0, '0,0 g'],
-    [-0, '0,0 g'],
-    [15.05, '15,1 g'],
-    [1234.56, '1234,6 g'],
+    [128.24, '128 g'],
+    [0, '0 g'],
+    [-0, '0 g'],
+    [15.05, '15 g'],
+    [1234.56, '1235 g'],
   ])('displayCarbsText(%s) → %j', (total, text) => {
     expect(displayCarbsText(total)).toBe(text)
   })
@@ -420,7 +423,7 @@ describe('the lines show the numbers of calculateMeal', () => {
     expect(result.ok).toBe(true)
     if (!result.ok) return
     expect(totalCarbsText(result.totalCarbsG)).toBe(
-      `HC total ${formatCarbs(result.totalCarbsG)} g`,
+      `HC total ${formatCarbsWhole(result.totalCarbsG)} g`,
     )
     expect(doseText(result.doseUnits)).toBe(
       `Dosis ${formatDose(result.doseUnits)}\u00a0unidades`,
@@ -927,8 +930,8 @@ describe('savedItemLines: the same lines the meal screen showed', () => {
 
 describe('the texts in sight: -0', () => {
   it('never show "-0"', () => {
-    expect(itemCarbsText(-0)).toBe('0,0 g de HC')
-    expect(totalCarbsText(-0)).toBe('HC total 0,0 g')
+    expect(itemCarbsText(-0)).toBe('0 g de HC')
+    expect(totalCarbsText(-0)).toBe('HC total 0 g')
     expect(doseText(-0)).toBe('Dosis 0,00\u00a0unidades')
   })
 })
@@ -1018,9 +1021,9 @@ describe('savedDoseNoteLines', () => {
 describe('the line under "Rápida" (M18)', () => {
   it.each([
     // The space before the word does not break (U+00A0).
-    [104, 6.933333, '104,0 g de HC · la cuenta da ', '6,93', ' unidades'],
-    [15, 1, '15,0 g de HC · la cuenta da ', '1,00', ' unidades'],
-    [0, 0, '0,0 g de HC · la cuenta da ', '0,00', ' unidades'],
+    [104, 6.933333, '104 g de HC · la cuenta da ', '6,93', ' unidades'],
+    [15, 1, '15 g de HC · la cuenta da ', '1,00', ' unidades'],
+    [0, 0, '0 g de HC · la cuenta da ', '0,00', ' unidades'],
   ])('countedDoseLine(%s, %s)', (total, dose, before, strong, after) => {
     expect(countedDoseLine(total, dose)).toEqual({ before, strong, after })
   })

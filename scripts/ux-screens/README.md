@@ -46,6 +46,10 @@ Desde la tanda 3 de M19 (UX-162, UX-163, UX-165), el último es `configuracion-g
 
 Desde la parte 3 de esa tanda (UX-164), al final, `configuracion-rango` (la hoja "Tu rango" abierta, con el gráfico de ejemplo) y `configuracion-rango-error` (la línea roja en 90, arriba del comienzo de la franja, con el error al salir del campo). Desde UX-176 (tanda 4), `configuracion-rango` abre la hoja "Rango objetivo" (Mínimo y Máximo) y `configuracion-rango-error` abre "Glucosa baja" con 90, arriba del mínimo del rango. Ninguno guarda nada.
 
+Desde la tanda 4 de M19 (revisión 10, verificación), siguen `configuracion-insulinas-lista`, `configuracion-alerta-dosis`, `configuracion-alerta-alimento` y `configuracion-ratio-error`, sin guardar nada; `configuracion-insulinas` pasó a mostrar la hoja "Otra insulina".
+
+Desde la tanda 3 de M22 (UX-138 a UX-141), los cuatro últimos son del ejercicio, con entrenamientos inventados **en el navegador** (tipos en inglés, como los manda HealthKit, para que se vea la traducción; cada pedido recibe los que piden sus filtros) y las comidas reales del usuario de demo: `glucosa-ejercicio` (el gráfico en 6 horas con la cinta de "Running" tocada y su globo abierto), `glucosa-ejercicio-24h` (el gráfico de 24 horas con una caminata que empezó antes del período y dos entrenamientos a 10 minutos, juntos en un botón), `glucosa-ejercicio-toque` (en 6 horas, el dedo apoyado sobre la línea durante la carrera: "· Correr" junto al valor) y `comida-glucosa-ejercicio` (el detalle de una comida de hace 6 horas con una caminata dentro de su ventana y su renglón en el resumen). Nada llega a la base. En la misma tanda se arregló `glucosa-comidas-juntas`: el script no reconocía el pedido nuevo de las marcas (desde M17 lee todos los tipos de registro), así que no inventaba las comidas y aparecían las del usuario de demo, con dos marcas "2".
+
 ## Lo que no puede imitar
 
 - **Es WebKit, no Safari de iOS**: cambian algunos detalles de dibujo y las fuentes pueden no ser las del iPhone.

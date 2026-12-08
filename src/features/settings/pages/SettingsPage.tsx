@@ -19,6 +19,7 @@ import { useSession } from '../../../lib/useSession.ts'
 import { ChartSettings } from '../components/ChartSettings.tsx'
 import { DoseSettings } from '../components/DoseSettings.tsx'
 import { InsulinSettings } from '../components/InsulinSettings.tsx'
+import { WorkoutKeyCard } from '../components/WorkoutKeyCard.tsx'
 import { useSignOut } from '../queries.ts'
 import type { RangeSample } from '../types.ts'
 
@@ -73,6 +74,8 @@ export function SettingsPage({ RangeSample }: { RangeSample: RangeSample }) {
         // "Insulinas" and "Gráfico".
         <LoadingShapes shapes={['h-48', 'h-32', 'h-60']} />
       )}
+
+      <WorkoutKeyCard />
 
       {/* SIGNED_OUT reaches RequireAuth, which goes to the login. */}
       <section

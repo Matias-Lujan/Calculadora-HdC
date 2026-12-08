@@ -1,5 +1,7 @@
 # CLAUDE.md
 
+**Respuestas en el chat: cortas, siempre.** Una o dos frases; como mucho 3 a 5 renglones. Solo lo que el usuario tiene que saber o decidir, sin listas de detalle, sin términos técnicos ni códigos (UX-xx, #N) sin explicar. El detalle va en los docs o el PR, no en el chat.
+
 App web para contar hidratos de carbono y calcular el bolo de insulina rápida (diabetes tipo 1). Es mobile-first: se usa desde Safari en iPhone, agregada a la pantalla de inicio. **No es un dispositivo médico.**
 
 ## Dónde está cada cosa
@@ -108,6 +110,7 @@ npx supabase migration list --remote                        # qué migraciones e
 npx supabase gen types typescript --project-id xyolhiklqqoejkapqbxt > src/lib/database.types.ts
 npx supabase functions deploy transcribe-label --use-api
 npx supabase functions deploy glucose-latest --use-api --no-verify-jwt
+npx supabase functions deploy record-workout --use-api --no-verify-jwt
 npx supabase secrets set GEMINI_API_KEY=... GEMINI_MODEL=...
 ```
 
@@ -136,7 +139,7 @@ Vercel corre `npm test && npm run build` (en `vercel.json`): si fallan los tests
 - **Componentes**: funciones con named exports, en archivos `PascalCase.tsx`. El resto de los archivos va en `camelCase.ts`, los hooks son `useSomething.ts` y los tests van junto al archivo que prueban, como `something.test.ts`.
 - **Números**: ningún valor se redondea en la lógica ni al guardar. Solo se redondea al mostrar, con los helpers de formato de `src/domain/dose/`. No uses `toFixed` suelto en componentes.
 - **Fechas**: en la base son `timestamptz`, y en la UI se muestran en `America/Argentina/Buenos_Aires` con `Intl.DateTimeFormat`.
-- **Estilos**: clases de Tailwind en el componente, diseño mobile-first. Los elementos táctiles tienen que tener un tamaño cómodo para el dedo (44 px como mínimo). **Los colores se usan por su token** (`bg-paper`, `text-ink`, `bg-accent`…, definidos en `src/index.css` y explicados en `docs/ux/revision-1.md` §2), nunca por el nombre de Tailwind (`slate-500`): la paleta de Tailwind está anulada. Rojo, ámbar y verde (`danger`, `warning`, `success`) se usan solo para error, advertencia y guardado; la única excepción es la familia de la glucosa (`glucose-*`): en los gráficos, la franja verde agua de 80 a 170 mg/dL y la línea roja debajo de 70 (`docs/ux/revision-3.md` §2.3, UX-58, y decisiones #125), y como fondo según el nivel de la lectura (`glucose-level-*`), en el encabezado de Hoy y de `/glucose`; nunca en Comida ni cerca de la dosis (UX-80). Las clases que comparten varios componentes (botones, campos, tarjetas) están en `src/components/styles.ts`.
+- **Estilos**: clases de Tailwind en el componente, diseño mobile-first. Los elementos táctiles tienen que tener un tamaño cómodo para el dedo (44 px como mínimo). **Los colores se usan por su token** (`bg-paper`, `text-ink`, `bg-accent`…, definidos en `src/index.css` y explicados en `docs/ux/revision-1.md` §2), nunca por el nombre de Tailwind (`slate-500`): la paleta de Tailwind está anulada. Rojo, ámbar y verde (`danger`, `warning`, `success`) se usan solo para error, advertencia y guardado; la única excepción es la familia de la glucosa (`glucose-*`): en los gráficos, la franja verde agua de 80 a 170 mg/dL y la línea roja debajo de 70 (`docs/ux/revision-3.md` §2.3, UX-58, y decisiones #125), y como fondo según el nivel de la lectura (`glucose-level-*`), en el encabezado de Hoy y de `/glucose`; nunca en Comida ni cerca de la dosis (UX-80). Lo mismo con la familia del ejercicio (`activity-*`, violeta): solo en los gráficos de la glucosa, nunca en la hoja Anotar ni cerca de la dosis (`docs/ux/revision-6.md`, UX-143). Las clases que comparten varios componentes (botones, campos, tarjetas) están en `src/components/styles.ts`.
 - **SQL**: `snake_case`. En las políticas se usa `(select auth.uid())` y no `auth.uid()` suelto. Las funciones son `security invoker`, salvo que haya un motivo documentado.
 - **Edge Function**: `provider.ts` es el único archivo que conoce a Gemini (spec §9.2). Recibe la configuración y `fetch` por parámetro, sin leer `Deno.env` adentro, para que se pueda testear con Vitest. En `glucose-latest`, su `provider.ts` es el único que conoce LibreLinkUp (spec §9.8), con la misma regla.
 - No se loguean datos de salud (HC, dosis, alimentos) en la consola ni en los logs de la Edge Function.

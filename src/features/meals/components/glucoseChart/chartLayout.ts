@@ -15,6 +15,21 @@ export const RIGHT = 16
 // Air over the plot, for the number of the highest reading.
 export const TOP = 12
 export const BOTTOM = 26
+// With a workout in the period (UX-138), 12 px more under the axis for its
+// ribbon, between the axis and the hours; without one, nothing is lost.
+export const BOTTOM_WITH_ACTIVITY = 38
+// The curtain of a workout goes 4 px over the top of the plot, and is at
+// least 3 px wide; the ribbon, 4 px under the axis, 6 px high, round
+// corners of 3 and at least 6 px wide; the shoe, 14 px.
+export const CURTAIN_OVER = 4
+export const CURTAIN_MIN = 3
+export const RIBBON_GAP = 4
+export const RIBBON_HEIGHT = 6
+export const RIBBON_MIN = 6
+export const SHOE = 14
+// The tap area of a ribbon (UX-139): 44 px high and at least 44 wide; two
+// whose areas would touch go together.
+export const WORKOUT_TAP = 44
 export const FONT = 13
 // The 11 px step of the scale (revision 3, UX-72): the band's numbers, smaller and
 // lighter than the other numbers of the axis (#116; the light ink at 70 %

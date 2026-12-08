@@ -428,6 +428,33 @@ export const savedGlucoseReadingSchema = z.object({
 export type SavedGlucoseReading = z.infer<typeof savedGlucoseReadingSchema>
 
 /**
+ * A workout of the watch (M22, spec §7), as the glucose chart reads it: its
+ * span (drawn behind the curve, UX-138), what it was and its details. Only
+ * shown on the charts of the glucose: never in the calculation nor near the
+ * dose (UX-143).
+ */
+export const chartWorkoutSchema = z.object({
+  external_id: z.string(),
+  activity_type: z.string(),
+  started_at: z.iso.datetime({ offset: true }),
+  ended_at: z.iso.datetime({ offset: true }),
+  active_kcal: z.number().nullable(),
+  details: z.record(z.string(), z.json()),
+}) satisfies z.ZodType<
+  Pick<
+    Tables<'workouts'>,
+    | 'external_id'
+    | 'activity_type'
+    | 'started_at'
+    | 'ended_at'
+    | 'active_kcal'
+    | 'details'
+  >
+>
+
+export type ChartWorkout = z.infer<typeof chartWorkoutSchema>
+
+/**
  * A saved record as its mark on a glucose chart reads it (spec §6.10,
  * UX-57), by its kind (M17, #145): when it was eaten, its id (the mark opens
  * it) and what names it (for the bubble of grouped marks and VoiceOver): the

@@ -1,31 +1,25 @@
-import { Fragment, useId } from 'react'
+import { useId } from 'react'
 import { DisclosureIcon } from '../../../components/DisclosureIcon.tsx'
 import { enter } from '../../../components/styles.ts'
-import { formatDayTitle } from '../eatenAt.ts'
-import {
-  DAY_SUMMARY_SEPARATOR,
-  daySummaryText,
-  type MealDay,
-} from '../history.ts'
+import { formatHistoryDayTitle } from '../eatenAt.ts'
+import type { MealDay } from '../history.ts'
 import { MealListItem } from './MealListItem.tsx'
 
 type Props = {
   day: MealDay
   open: boolean
   onToggle: () => void
-  /** The moment "Hoy" and "Ayer" are relative to. */
+  /** The moment the current year is taken from. */
   now: Date
 }
 
 /**
- * A day of the history list (spec §6.7): a button with the day, how many
- * meals and the carbs of the day, that unfolds its meals (the same pattern
- * as "Más opciones"). A day the next page can still add meals to shows
- * only its name.
+ * A day of the history list (spec §6.7): a button with only the date and
+ * the day of the week (#186), that unfolds its meals (the same pattern as
+ * "Más opciones").
  */
 export function MealDayGroup({ day, open, onToggle, now }: Props) {
   const id = useId()
-  const summary = daySummaryText(day)
   return (
     <div className="flex flex-col">
       <button
@@ -38,20 +32,8 @@ export function MealDayGroup({ day, open, onToggle, now }: Props) {
         <span className="text-ink-soft">
           <DisclosureIcon open={open} />
         </span>
-        <span className="flex flex-col">
-          <span className="font-semibold">{formatDayTitle(day.day, now)}</span>
-          {summary !== null && (
-            // Each part never breaks ("120,0 g de HC"): if it does not
-            // fit, it goes whole to the next line, with its "·" (UX-110).
-            <span className="text-sm text-ink-soft tabular-nums">
-              {summary.split(DAY_SUMMARY_SEPARATOR).map((part, index) => (
-                <Fragment key={part}>
-                  {index > 0 && ' · '}
-                  <span className="whitespace-nowrap">{part}</span>
-                </Fragment>
-              ))}
-            </span>
-          )}
+        <span className="tabular-nums">
+          {formatHistoryDayTitle(day.day, now)}
         </span>
       </button>
       {open && (

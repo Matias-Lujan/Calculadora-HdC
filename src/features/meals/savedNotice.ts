@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import {
-  formatCarbs,
+  formatCarbsWhole,
   formatDoseCompact,
   unitsWord,
 } from '../../domain/dose/index.ts'
@@ -133,7 +133,7 @@ export function entryNoticePartText(
   switch (part.kind) {
     case 'counted':
       return {
-        before: `${formatCarbs(part.totalCarbsG)} g de HC`,
+        before: `${formatCarbsWhole(part.totalCarbsG)} g de HC`,
         strong: '',
         after: '',
       }

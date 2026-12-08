@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import type { RangePart } from '../../../../lib/glucoseRange.ts'
 import { chartGuides, type GlucoseRange } from '../../glucoseChart.ts'
 import { AxisLabel } from './AxisLabel.tsx'
@@ -18,10 +19,13 @@ type ChartScaleProps = {
    * line's (the example of "Glucosa baja").
    */
   marks?: RangePart
+  /** Drawn over the fill of the band and under its lines (UX-138). */
+  curtain?: ReactNode
 }
 
 /**
- * The user's band with its two lines, the guides with their
+ * The user's band with its two lines (and, between its fill and its lines,
+ * the curtain of the workouts), the guides with their
  * numbers and the numbers of the band, smaller.
  */
 export function ChartScale({
@@ -33,6 +37,7 @@ export function ChartScale({
   bandBottom,
   range,
   marks = 'range',
+  curtain,
 }: ChartScaleProps) {
   const labels =
     marks === 'range'
@@ -50,6 +55,7 @@ export function ChartScale({
         height={bandBottom - bandTop}
         className="fill-glucose-range"
       />
+      {curtain}
       {[bandTop, bandBottom].map((at) => (
         <line
           key={at}

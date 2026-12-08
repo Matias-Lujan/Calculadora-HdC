@@ -196,6 +196,25 @@ export function formatDayTitle(day: string, now: Date): string {
 }
 
 /**
+ * The title of a day of the history list (#186): the date, a dash and the
+ * day of the week, for every day, today and yesterday too: "07/12 - Lunes",
+ * with the year if it is not the current one ("31/12/2025 - Miércoles").
+ * The dates go first and with their zeros, so they line up in a column.
+ * `day` is "YYYY-MM-DD" (eatenDay); the current year is the one of `now`
+ * in Buenos Aires.
+ */
+export function formatHistoryDayTitle(day: string, now: Date): string {
+  const [today] = todayAndYesterday(now)
+  const [year = NaN, month = NaN, dayOfMonth = NaN] = day.split('-').map(Number)
+  const weekday =
+    WEEKDAYS[new Date(Date.UTC(year, month - 1, dayOfMonth)).getUTCDay()] ?? ''
+  const date = `${pad(dayOfMonth, 2)}/${pad(month, 2)}`
+  const fullDate =
+    year === Number(today.slice(0, 4)) ? date : `${date}/${pad(year, 4)}`
+  return `${fullDate} - ${weekday}`
+}
+
+/**
  * A day inside a phrase, always with its weekday and date, in lowercase:
  * "el lunes 09/11" (also for yesterday; "el viernes 31/12/2027" in another
  * year). For "Está en el historial, el…" (UX-59).

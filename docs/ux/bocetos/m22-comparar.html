@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>M22 · El ejercicio en el gráfico: los tres conceptos</title></head>
+<body><script src="m22-base.js"></script><script>
+M.page({
+  h1: 'El ejercicio en el gráfico de Hoy: hoy y los tres conceptos',
+  intro: `<p>El mismo día (6 horas, una corrida de 18:10 a 18:52 y una baja después) dibujado de cuatro formas. Detalle de cada uno: <a href="m22-a-carril.html">A</a>, <a href="m22-b-telon.html">B (recomendado)</a> y <a href="m22-c-segundo-piso.html">C</a>.</p>`,
+  frames: [
+    M.hoy({ concept: 'actual', period: '6 h', title: 'Hoy (sin el ejercicio)', text: 'La bajada después de las 18 no tiene explicación en la pantalla.' }),
+    M.hoy({ concept: 'A', period: '6 h', title: 'A · En el carril de arriba', text: 'Reusa lo que ya existe; queda lejos de la curva.' }),
+    M.hoy({ concept: 'B', period: '6 h', title: 'B · Telón y cinta (recomendado)', text: 'El ejercicio y lo que hizo la glucosa, en el mismo lugar.' }),
+    M.hoy({ concept: 'C', period: '6 h', title: 'C · Segundo piso', text: 'Se lee sin tocar; le saca alto a la glucosa.' }),
+  ],
+})
+</script></body></html>

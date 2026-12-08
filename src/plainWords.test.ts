@@ -39,7 +39,11 @@ import {
   initialLabelFormTexts,
   nameNote,
 } from './features/foods/labelForm.ts'
-import { formatDayTitle, formatMealDateTime } from './features/meals/eatenAt.ts'
+import {
+  formatDayTitle,
+  formatHistoryDayTitle,
+  formatMealDateTime,
+} from './features/meals/eatenAt.ts'
 import {
   GLUCOSE_CHART_EMPTY_HINT,
   GLUCOSE_CHART_EMPTY_TEXT,
@@ -79,7 +83,6 @@ import {
 } from './features/meals/glucoseChart.ts'
 import {
   appliedDoseText,
-  daySummaryText,
   mealRowDetailText,
   mealRowLabel,
 } from './features/meals/history.ts'
@@ -422,14 +425,11 @@ describe('plain words on the screen', () => {
       formatMealDateTime(meal.eaten_at, now),
       ...savedDoseNoteLines(8.55, 15),
       ...Object.values(countedDoseLine(104, 6.93)),
-      daySummaryText({ day: '2026-11-14', meals: [meal], complete: true }),
-      daySummaryText({
-        day: '2026-11-14',
-        meals: [meal, meal],
-        complete: true,
-      }),
       ...['2026-11-16', '2026-11-15', '2026-11-14', '2025-11-14'].map((day) =>
         formatDayTitle(day, now),
+      ),
+      ...['2026-11-16', '2025-11-14'].map((day) =>
+        formatHistoryDayTitle(day, now),
       ),
     ])
   })
