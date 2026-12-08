@@ -44,7 +44,7 @@ type Props = {
 }
 
 /**
- * "Tu rango" (spec §6.8, UX-144, form A): a sheet with a chart of example
+ * "Rango objetivo" (spec §6.8, UX-144, form A; "Tu rango" until UX-154): a sheet with a chart of example
  * on top, which follows what is typed while it is valid (with an error, it
  * stays as it was), and two phrases with the numbers in the middle, like
  * the ratio. Saved with "Guardar rango" (UX-145): "Guardado" only when the
@@ -137,7 +137,7 @@ export function RangeSheet({ saved, Sample, onSaved, onClose }: Props) {
   return (
     <Sheet labelledBy={titleId} onClose={onClose}>
       <h2 id={titleId} className="font-display text-xl font-semibold">
-        Tu rango
+        Rango objetivo
       </h2>
       <div className="flex flex-col gap-1">
         <Sample range={sample} />

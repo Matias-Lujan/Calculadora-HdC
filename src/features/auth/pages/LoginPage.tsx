@@ -10,7 +10,7 @@ import {
 } from '../../../components/styles.ts'
 import { authErrorMessage } from '../../../lib/errors.ts'
 import { useSignIn } from '../queries.ts'
-import { useSession } from '../useSession.ts'
+import { useSession } from '../../../lib/useSession.ts'
 
 export function LoginPage() {
   const session = useSession()

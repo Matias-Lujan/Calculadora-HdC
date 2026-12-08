@@ -1360,13 +1360,13 @@ function buildStates(
     {
       name: 'configuracion-sin-alerta',
       description:
-        'Configuración sin la alerta de dosis máxima: el aviso «Para empezar, completá la alerta de dosis máxima.» y el campo vacío.',
+        'Configuración sin la alerta de dosis máxima: el aviso «Para empezar, completá hasta cuántas unidades de rápida avisar…» arriba de «Dosis» y «Completar» en el renglón «Alerta de dosis».',
       omitted: args['sin-alerta'] ? undefined : 'Se captura con --sin-alerta.',
       run: async (page) => {
         await clearDoseAlert()
         await go(page, '/settings')
         await page
-          .getByText('Para empezar, completá la alerta de dosis máxima.')
+          .getByText(/^Para empezar, completá hasta cuántas unidades/)
           .waitFor()
       },
     },
@@ -1376,10 +1376,11 @@ function buildStates(
     {
       name: 'configuracion-cambiar-ratio',
       description:
-        'Configuración después de escribir otro ratio y tocar «Guardar»: el recuadro «¿Cambiar el ratio…?», en lugar de «Guardar», con «Cambiar el ratio» y «No cambiar», sin confirmar (no se guarda nada; al salir de la pantalla, el campo vuelve al ratio guardado).',
+        'La hoja «Dosis» (abierta desde «Ratio») después de escribir otro ratio y tocar «Guardar»: el recuadro «¿Cambiar el ratio…?», en lugar de «Guardar», con «Cambiar el ratio» y «No cambiar», sin confirmar (no se guarda nada).',
       run: async (page) => {
         await putDoseAlertBack()
         await go(page, '/settings')
+        await page.getByRole('button', { name: /^Ratio/ }).click()
         const field = page.locator('#settings-carb_ratio_g_per_unit')
         await field.waitFor()
         await clearField(field)
@@ -1642,6 +1643,7 @@ function buildStates(
     {
       name: 'configuracion-info',
       description: 'Configuración con su primer ⓘ abierto (UX-42).',
+      omitted: 'Configuración ya no tiene ⓘ (UX-153).',
       run: async (page) => {
         await go(page, '/settings')
         await page.getByRole('button', { name: 'Cerrar sesión' }).waitFor()
@@ -1733,18 +1735,22 @@ function buildStates(
     {
       name: 'configuracion-grafico',
       description:
-        'Configuración, grupo «Gráfico», después de elegir «Día» en «Abre en» y apagar «Máximo y mínimo»: la nota de «Día», el interruptor apagado y «✓ Guardado» junto al título (se va a los 2 segundos; no se guarda nada).',
+        'Configuración, grupo «Gráfico», después de elegir «Día» en «Período predeterminado» y apagar «Mostrar máximo y mínimo»: «Día» en el renglón, el interruptor apagado y «✓ Guardado» junto al título (se va a los 2 segundos; no se guarda nada).',
       run: async (page) => {
         await fakeSettingsSave(page)
         await go(page, '/settings')
-        await page.getByRole('radio', { name: 'Hoy, desde las 0' }).click()
         await page
-          .getByText('Desde las 0 h de hoy. Temprano a la mañana se ve poco.')
-          .waitFor()
-        const toggle = page.getByRole('switch', { name: 'Máximo y mínimo' })
+          .getByRole('combobox', { name: 'Período predeterminado' })
+          .selectOption('day')
+        const toggle = page.getByRole('switch', {
+          name: 'Mostrar máximo y mínimo',
+        })
         await toggle.click()
         await page
-          .getByRole('switch', { name: 'Máximo y mínimo', checked: false })
+          .getByRole('switch', {
+            name: 'Mostrar máximo y mínimo',
+            checked: false,
+          })
           .waitFor()
         await center(page.getByRole('heading', { name: 'Gráfico' }))
       },
@@ -1754,13 +1760,13 @@ function buildStates(
     {
       name: 'configuracion-rango',
       description:
-        'Configuración con la hoja «Tu rango» abierta: el gráfico de ejemplo, las dos frases con los números del usuario, «Guardar rango» y «Volver a 80 a 170 y 70».',
+        'Configuración con la hoja «Rango objetivo» abierta: el gráfico de ejemplo, las dos frases con los números del usuario, «Guardar rango» y «Volver a 80 a 170 y 70».',
       run: async (page) => {
         await go(page, '/settings')
-        await page.getByRole('button', { name: 'Tu rango' }).click()
-        await page.getByRole('dialog', { name: 'Tu rango' }).waitFor()
+        await page.getByRole('button', { name: /^Rango objetivo/ }).click()
+        await page.getByRole('dialog', { name: 'Rango objetivo' }).waitFor()
         await page
-          .getByRole('dialog', { name: 'Tu rango' })
+          .getByRole('dialog', { name: 'Rango objetivo' })
           .getByRole('slider', { name: 'Lecturas de glucosa' })
           .waitFor()
       },
@@ -1768,11 +1774,11 @@ function buildStates(
     {
       name: 'configuracion-rango-error',
       description:
-        'La hoja «Tu rango» con la línea roja en 90, arriba del comienzo de la franja, después de salir del campo: el error debajo y el gráfico de ejemplo como estaba (no se guarda nada).',
+        'La hoja «Rango objetivo» con la línea roja en 90, arriba del comienzo de la franja, después de salir del campo: el error debajo y el gráfico de ejemplo como estaba (no se guarda nada).',
       run: async (page) => {
         await go(page, '/settings')
-        await page.getByRole('button', { name: 'Tu rango' }).click()
-        const sheet = page.getByRole('dialog', { name: 'Tu rango' })
+        await page.getByRole('button', { name: /^Rango objetivo/ }).click()
+        const sheet = page.getByRole('dialog', { name: 'Rango objetivo' })
         const line = sheet.getByLabel('Línea roja debajo de cuántos mg/dL')
         await clearField(line)
         await line.pressSequentially('90')
@@ -1785,13 +1791,13 @@ function buildStates(
     {
       name: 'configuracion-insulinas',
       description:
-        'Configuración con la hoja «Insulina rápida» abierta: «Sin nombre», las marcas con su nombre genérico debajo y «Otra» elegida, con su campo abierto y un nombre escrito (sin tocar «Listo»: no se guarda nada).',
+        'Configuración con la hoja «Insulina rápida» abierta: «Ninguna», las marcas con su nombre genérico debajo y «Otra» elegida, con su campo abierto y un nombre escrito (sin tocar «Listo»: no se guarda nada).',
       run: async (page) => {
         await go(page, '/settings')
         await page.getByRole('button', { name: /^Rápida/ }).click()
         const sheet = page.getByRole('dialog', { name: 'Insulina rápida' })
         await sheet.getByRole('radio', { name: /^Otra/ }).click()
-        const name = sheet.getByLabel('Nombre de la insulina')
+        const name = sheet.getByLabel('Nombre', { exact: true })
         await clearField(name)
         await name.pressSequentially('Mi pluma')
       },

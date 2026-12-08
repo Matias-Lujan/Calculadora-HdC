@@ -31,7 +31,7 @@ type Props = {
 }
 
 /**
- * A sheet over the screen (M17, the one of the meal; also "Tu rango" of
+ * A sheet over the screen (M17, the one of the meal; also the range of
  * Configuración): fixed at the bottom, over everything (also the tab bar,
  * which is inert while it is open), from about 150 px under the top, with
  * its content scrolling inside. A veil covers the rest, also the band of

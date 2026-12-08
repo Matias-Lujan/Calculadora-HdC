@@ -30,10 +30,6 @@ export const button = {
   dangerText: `inline-flex min-h-11 items-center gap-2 font-medium text-danger underline decoration-danger/50 decoration-1 underline-offset-4 disabled:opacity-60 ${press}`,
   /** Delete or archive, inside the confirmation. */
   danger: `flex min-h-12 items-center justify-center gap-2 rounded-control bg-danger px-4 text-base font-semibold text-on-danger disabled:opacity-60 ${press}`,
-  /** The main action inside the dark display (UX-138): light, 52 px. */
-  onDisplay: `flex min-h-13 items-center justify-center gap-2 rounded-control bg-on-display px-4 text-base font-semibold text-display disabled:opacity-60 ${press}`,
-  /** A secondary action inside the dark display. */
-  onDisplaySecondary: `flex min-h-12 items-center justify-center gap-2 rounded-control border border-on-display-soft px-4 text-base font-medium text-on-display disabled:opacity-60 ${press}`,
 } as const
 
 /**
@@ -49,6 +45,24 @@ export const group =
 
 /** A row of a group that is a button: 52 px, text in accent. */
 export const groupRow = `flex min-h-13 w-full items-center px-4 text-left text-base text-accent disabled:opacity-60 ${press}`
+
+/**
+ * A row with a value, as in the settings of the iPhone (UX-153): the label
+ * on the left in ink, the value on the right in gray and a "›" in the
+ * color of the lines if it opens a sheet. No icons.
+ */
+export const valueRow = {
+  row: `flex min-h-13 w-full items-center gap-3 px-4 py-2.5 text-left disabled:opacity-60 ${press}`,
+  label: 'shrink-0 text-base text-ink',
+  value: 'min-w-0 flex-1 truncate text-right text-base text-ink-soft',
+  /** A value that is missing ("Completar"). */
+  missing:
+    'min-w-0 flex-1 truncate text-right text-base font-semibold text-warning',
+  chevron: 'shrink-0 text-line-strong',
+} as const
+
+/** The note under a group (UX-153): one sentence, only to avoid a mistake. */
+export const groupNote = 'px-4 text-xs text-ink-soft'
 
 /** The link back to the previous screen, with a ChevronLeft before its text. */
 export const backLink =
@@ -123,12 +137,6 @@ export const segmented = {
    */
   filled:
     'aria-pressed:bg-accent aria-pressed:font-semibold aria-pressed:text-on-accent',
-  /**
-   * The chosen option of the selector of the header of Hoy, in a group of
-   * labels that hold a radio: "Abre en" of Configuración (UX-142).
-   */
-  filledChecked:
-    'cursor-pointer has-checked:bg-accent has-checked:font-semibold has-checked:text-on-accent has-disabled:opacity-60 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent',
   /** The chosen option, in a group of buttons with aria-pressed. */
   pressed:
     'aria-pressed:border-line-strong aria-pressed:bg-surface aria-pressed:font-semibold aria-pressed:text-ink',

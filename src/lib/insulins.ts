@@ -58,7 +58,7 @@ export function insulinBrand(
 
 /**
  * What "Otra" saves: the text without spaces around it; empty, `null`
- * ("Sin nombre"); and with the form of the list if it is one of its brands
+ * ("Ninguna"); and with the form of the list if it is one of its brands
  * ("fiasp" saves "Fiasp").
  */
 export function normalizeInsulinName(

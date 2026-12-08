@@ -40,7 +40,7 @@ export function glucoseRange(
 export const RANGE_MIN_MGDL = 40
 export const RANGE_MAX_MGDL = 300
 
-/** The three fields of "Tu rango" (UX-144). */
+/** The three fields of "Rango objetivo" (UX-144). */
 export type RangeField = keyof GlucoseRange
 
 /** What each field has typed, as NumberInput leaves it. */

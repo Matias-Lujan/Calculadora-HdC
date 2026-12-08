@@ -51,7 +51,7 @@ export type SettingsUpdate =
   | Partial<InsulinSettingsValues>
 
 /**
- * The chart of example of "Tu rango" (UX-144): the chart is of
+ * The chart of example of "Rango objetivo" (UX-144): the chart is of
  * features/meals, so the router gives it to Configuración.
  */
 export type RangeSample = ComponentType<{ range: GlucoseRange }>

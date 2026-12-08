@@ -84,10 +84,9 @@ import {
   mealRowLabel,
 } from './features/meals/history.ts'
 import {
-  ALERT_FIELDS,
-  RATIO_LABEL_REST,
-  RATIO_PHRASE_END,
-  RATIO_PHRASE_START,
+  DOSE_FIELDS,
+  doseRowValues,
+  rangeRowValues,
 } from './features/settings/fields.ts'
 import {
   ratioChangeTexts,
@@ -435,12 +434,27 @@ describe('plain words on the screen', () => {
     ])
   })
 
-  it('the settings labels and their ⓘ', () => {
+  it('the settings labels, their notes and the values of their rows', () => {
+    const saved = {
+      carb_ratio_g_per_unit: 15,
+      max_dose_warning_units: 15,
+      max_item_grams_warning: 500,
+    }
     expectPlain([
-      RATIO_PHRASE_START,
-      RATIO_LABEL_REST,
-      RATIO_PHRASE_END,
-      ...ALERT_FIELDS.flatMap(({ label, info }) => [label, info]),
+      ...DOSE_FIELDS.flatMap(({ label, accessibleNameRest, suffix, note }) => [
+        label,
+        accessibleNameRest,
+        suffix,
+        note,
+      ]),
+      ...Object.values(doseRowValues(saved)).map(({ text }) => text),
+      ...Object.values(
+        rangeRowValues({
+          range_low_mgdl: 80,
+          range_high_mgdl: 170,
+          low_line_mgdl: 70,
+        }),
+      ),
     ])
   })
 

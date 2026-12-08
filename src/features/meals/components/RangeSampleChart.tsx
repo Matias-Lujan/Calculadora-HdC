@@ -16,7 +16,7 @@ const SAMPLE_MGDL = [
 ]
 
 /**
- * The chart of example of "Tu rango" (UX-144): the same chart of the app,
+ * The chart of example of "Rango objetivo" (UX-144): the same chart of the app,
  * 180 px tall, with an invented curve and the range being typed. It lives
  * here because the chart is of this feature; Configuración gets it from the
  * router (src/router.tsx), so neither feature imports the other.

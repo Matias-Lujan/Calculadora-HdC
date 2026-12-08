@@ -26,12 +26,12 @@ type Props = {
 }
 
 /**
- * The brand of an insulin (spec §6.8, UX-140, form A): a sheet with "Sin
- * nombre" first, the brands of its type in alphabetical order with the
+ * The brand of an insulin (spec §6.8, UX-140, form A): a sheet with
+ * "Ninguna" first, the brands of its type in alphabetical order with the
  * drug in small under each, and "Otra" last. Tapping one saves it, alone
  * (UX-145), and the sheet closes when the server confirms; if it fails,
  * the sheet stays with the error and the choice saved before. "Otra" opens
- * a field right there, saved with "Listo" (empty, "Sin nombre").
+ * a field right there, saved with "Listo" (empty, "Ninguna").
  */
 export function InsulinSheet({ kind, saved, onSaved, onClose }: Props) {
   const updateSettings = useUpdateSettings()
@@ -43,6 +43,7 @@ export function InsulinSheet({ kind, saved, onSaved, onClose }: Props) {
   const [otherOpen, setOtherOpen] = useState(false)
   const [otherText, setOtherText] = useState(savedIsOther ? savedName : '')
   const titleId = useId()
+  const otherFieldId = useId()
   const otherFieldRef = useRef<HTMLInputElement>(null)
   const busy = updateSettings.isPending
 
@@ -99,7 +100,7 @@ export function InsulinSheet({ kind, saved, onSaved, onClose }: Props) {
               className={row}
               checked={!otherChosen && chosen === null}
               disabled={busy}
-              name="Sin nombre"
+              name="Ninguna"
               note={`Se ve “${insulinDisplayName(kind, undefined)}”`}
               onClick={() => choose(null)}
             />
@@ -133,11 +134,17 @@ export function InsulinSheet({ kind, saved, onSaved, onClose }: Props) {
               onSubmit={handleOther}
               noValidate
             >
+              {/* Labelled, without a text of example (UX-154). */}
+              <label
+                htmlFor={otherFieldId}
+                className="shrink-0 text-base text-ink"
+              >
+                Nombre
+              </label>
               <input
                 ref={otherFieldRef}
+                id={otherFieldId}
                 type="text"
-                aria-label="Nombre de la insulina"
-                placeholder="Escribí el nombre"
                 maxLength={INSULIN_NAME_MAX_LENGTH}
                 autoComplete="off"
                 enterKeyHint="done"

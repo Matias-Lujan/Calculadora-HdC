@@ -151,7 +151,7 @@ export function ratioErrorMessage(code: PositiveNumberError): string {
     : positiveNumberErrorMessage(code)
 }
 
-/** The error of a field of "Tu rango" in Configuración (spec §6.8, UX-144). */
+/** The error of a field of "Rango objetivo" in Configuración (spec §6.8, UX-144). */
 export function rangeErrorMessage(error: RangeError): string {
   switch (error.code) {
     case 'REQUIRED':

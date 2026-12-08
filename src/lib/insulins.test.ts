@@ -22,7 +22,7 @@ describe('normalizeInsulinName ("Otra")', () => {
     expect(normalizeInsulinName('rapid', '  Mi pluma  ')).toBe('Mi pluma')
   })
 
-  it('saves nothing ("Sin nombre") when it is empty or only spaces', () => {
+  it('saves nothing ("Ninguna") when it is empty or only spaces', () => {
     expect(normalizeInsulinName('rapid', '')).toBeNull()
     expect(normalizeInsulinName('basal', '   ')).toBeNull()
   })

@@ -1,72 +1,92 @@
 import { describe, expect, it } from 'vitest'
 import {
-  ALERT_FIELDS,
+  DOSE_FIELDS,
   DOSE_WARNING_INFO,
   GRAMS_WARNING_INFO,
-  RATIO_LABEL_REST,
-  RATIO_PHRASE_END,
-  RATIO_PHRASE_START,
+  doseRowValues,
+  rangeRowValues,
 } from './fields.ts'
 import type { SettingsValues } from './types.ts'
 
+const saved = {
+  carb_ratio_g_per_unit: 15,
+  max_dose_warning_units: 15,
+  max_item_grams_warning: 500,
+}
+
 describe('the settings fields', () => {
-  it('the ratio goes apart, then the two alerts, each once and in order', () => {
-    const alerts: Record<
-      Exclude<keyof SettingsValues, 'carb_ratio_g_per_unit'>,
-      true
-    > = {
+  it('the three values of "Dosis", each once and in order', () => {
+    const fields: Record<keyof SettingsValues, true> = {
+      carb_ratio_g_per_unit: true,
       max_dose_warning_units: true,
       max_item_grams_warning: true,
     }
-    expect(ALERT_FIELDS.map((field) => field.name)).toEqual(Object.keys(alerts))
+    expect(DOSE_FIELDS.map((field) => field.name)).toEqual(Object.keys(fields))
+    expect(DOSE_FIELDS.map((field) => field.label)).toEqual([
+      'Ratio',
+      'Alerta de dosis',
+      'Alerta por alimento',
+    ])
   })
 
-  it('the alerts read as one phrase, with the unit in the field and without "U"', () => {
-    expect(
-      ALERT_FIELDS.map(({ label, suffix }) => `${label} [ ] ${suffix}`).join(
-        ' ',
-      ),
-    ).toBe('Avisar si la rápida pasa de [ ] unidades o un alimento de [ ] g')
-    for (const { label, suffix } of ALERT_FIELDS) {
+  it('units are written out, never "U"', () => {
+    for (const { label, suffix } of DOSE_FIELDS) {
       expect(label).not.toMatch(/\bU\b/)
       expect(suffix).not.toMatch(/\bU\b/)
     }
   })
 
-  it('screen readers get the whole name of each alert, not only its half', () => {
-    expect(ALERT_FIELDS.map((field) => field.accessibleName)).toEqual([
-      'Avisar si la rápida pasa de cuántas unidades',
-      'Avisar si un alimento pasa de cuántos gramos',
-    ])
-  })
-
-  it('each alert has its own ⓘ', () => {
-    expect(ALERT_FIELDS.map((field) => field.info)).toEqual([
+  it('each alert explains itself under its field, without asking to confirm', () => {
+    expect(DOSE_FIELDS.map((field) => field.note)).toEqual([
+      null,
       DOSE_WARNING_INFO,
       GRAMS_WARNING_INFO,
     ])
-    expect(DOSE_WARNING_INFO).not.toBe(GRAMS_WARNING_INFO)
-  })
-
-  it('the ⓘ of the alerts say they mark it right away, without asking to confirm', () => {
-    expect(DOSE_WARNING_INFO).toBe(
-      'Si escribís más unidades de rápida que esto, la app te lo marca en el momento, debajo del campo. No te frena: es para que lo mires dos veces. La lenta no avisa.',
-    )
-    expect(GRAMS_WARNING_INFO).toBe(
-      'Si cargás más gramos que esto de un solo alimento, la app te lo marca en el momento. Sirve para detectar un error de tipeo.',
-    )
     for (const info of [DOSE_WARNING_INFO, GRAMS_WARNING_INFO]) {
       expect(info).not.toMatch(/confirm/)
     }
   })
+})
 
-  it('the ratio is a phrase, and its field is named with all of it', () => {
-    expect(`${RATIO_PHRASE_START} [ 15 ] ${RATIO_PHRASE_END}`).toBe(
-      '1 unidad cada [ 15 ] g de HC',
-    )
-    // The accessible name starts with the visible text (WCAG 2.5.3).
-    expect(`${RATIO_PHRASE_START} ${RATIO_LABEL_REST}`).toBe(
-      '1 unidad cada cuántos gramos de HC',
-    )
+describe('doseRowValues', () => {
+  it('says the saved values in words', () => {
+    expect(doseRowValues(saved)).toEqual({
+      carb_ratio_g_per_unit: { text: '1 unidad cada 15 g', missing: false },
+      max_dose_warning_units: {
+        text: 'más de 15 unidades',
+        missing: false,
+      },
+      max_item_grams_warning: { text: 'más de 500 g', missing: false },
+    })
+  })
+
+  it('without a dose alert, asks to complete it', () => {
+    expect(
+      doseRowValues({ ...saved, max_dose_warning_units: null })
+        .max_dose_warning_units,
+    ).toEqual({ text: 'Completar', missing: true })
+  })
+
+  it('exact, with a decimal comma, and "unidad" for 1', () => {
+    const values = doseRowValues({
+      carb_ratio_g_per_unit: 12.5,
+      max_dose_warning_units: 1,
+      max_item_grams_warning: 0.25,
+    })
+    expect(values.carb_ratio_g_per_unit.text).toBe('1 unidad cada 12,5 g')
+    expect(values.max_dose_warning_units.text).toBe('más de 1 unidad')
+    expect(values.max_item_grams_warning.text).toBe('más de 0,25 g')
+  })
+})
+
+describe('rangeRowValues', () => {
+  it('the range with an en dash and no spaces, and the low line', () => {
+    expect(
+      rangeRowValues({
+        range_low_mgdl: 80,
+        range_high_mgdl: 170,
+        low_line_mgdl: 70,
+      }),
+    ).toEqual({ range: '80–170 mg/dL', lowLine: 'menos de 70 mg/dL' })
   })
 })

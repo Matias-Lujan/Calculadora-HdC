@@ -1,25 +1,24 @@
-import { Check, ChevronRight } from 'lucide-react'
-import { useEffect, useId, useRef, useState } from 'react'
+import { ChevronsUpDown } from 'lucide-react'
+import { useId, useRef, useState } from 'react'
 import { Notice } from '../../../components/Notice.tsx'
-import {
-  group,
-  groupTitle,
-  press,
-  segmented,
-} from '../../../components/styles.ts'
+import { ValueRow } from '../../../components/ValueRow.tsx'
+import { group, groupNote, valueRow } from '../../../components/styles.ts'
 import {
   CHART_PERIODS,
+  CHART_PERIOD_SETTINGS,
+  chartPeriodFromSetting,
   chartPeriodSetting,
   chartPeriodText,
+  type ChartPeriodSetting,
 } from '../../../lib/chartPeriod.ts'
 import { SAVE_ERROR_MESSAGE } from '../../../lib/errors.ts'
 import type { Settings } from '../../../lib/settings.ts'
+import { rangeRowValues } from '../fields.ts'
 import { useUpdateSettings } from '../queries.ts'
 import type { ChartSettingsValues, RangeSample } from '../types.ts'
+import { useSavedAt } from '../useSavedAt.ts'
+import { GroupHeader } from './GroupHeader.tsx'
 import { RangeSheet } from './RangeSheet.tsx'
-
-/** How long "✓ Guardado" stays next to the title of the group (UX-145). */
-const SAVED_VISIBLE_MS = 2000
 
 type Props = {
   /** The settings in effect: the cache of useSettings. */
@@ -28,42 +27,40 @@ type Props = {
   RangeSample: RangeSample
 }
 
+/** The row of the range that opened its sheet, to give it the focus back. */
+type RangeRow = 'range' | 'lowLine'
+
+function isPeriodSetting(value: string): value is ChartPeriodSetting {
+  return (CHART_PERIOD_SETTINGS as readonly string[]).includes(value)
+}
+
 /**
- * The group "Gráfico" of Configuración (spec §6.8): the period the chart
- * opens with (UX-142) and whether it shows the highest and the lowest
- * (UX-143). Each one is saved as soon as it is touched, alone (UX-145):
- * while it saves, the control shows what was touched and cannot be touched
- * again; "✓ Guardado" appears only when the server confirms, and if it
- * fails, the control goes back to what was saved. The last row, "Tu
- * rango", opens its sheet (UX-144), saved with its own button; when it
- * saves, the sheet closes and "✓ Guardado" appears here too.
+ * The group "Gráfico" of Configuración (spec §6.8, UX-153): the period the
+ * chart opens with (UX-142), in the menu of the iPhone, and whether it
+ * shows the highest and the lowest (UX-143). Each one is saved as soon as
+ * it is touched, alone (UX-145): while it saves, the control shows what was
+ * touched and cannot be touched again; "✓ Guardado" appears only when the
+ * server confirms, and if it fails, the control goes back to what was
+ * saved. The last two rows, "Rango objetivo" and "Glucosa baja", open the
+ * sheet of the range (UX-144), saved with its own button; when it saves,
+ * the sheet closes and "✓ Guardado" appears here too.
  */
 export function ChartSettings({ saved, RangeSample }: Props) {
   const updateSettings = useUpdateSettings()
   // What is being saved, shown on the control until the server answers.
   const [sending, setSending] = useState<Partial<ChartSettingsValues>>({})
-  // When the last save was confirmed: "✓ Guardado" while it is not null.
-  const [savedAt, setSavedAt] = useState<number | null>(null)
+  const { savedAt, markSaved } = useSavedAt()
   const titleId = useId()
-  const periodId = useId()
-  const radioName = useId()
   const extremesId = useId()
-  const extremesNoteId = useId()
-  const rangeId = useId()
-  const rangeNoteId = useId()
-  const [rangeOpen, setRangeOpen] = useState(false)
+  const [rangeOpen, setRangeOpen] = useState<RangeRow | null>(null)
   const rangeRowRef = useRef<HTMLButtonElement>(null)
+  const lowLineRowRef = useRef<HTMLButtonElement>(null)
 
   function closeRange() {
-    setRangeOpen(false)
-    rangeRowRef.current?.focus()
+    const row = rangeOpen === 'lowLine' ? lowLineRowRef : rangeRowRef
+    setRangeOpen(null)
+    row.current?.focus()
   }
-
-  useEffect(() => {
-    if (savedAt === null) return
-    const timer = setTimeout(() => setSavedAt(null), SAVED_VISIBLE_MS)
-    return () => clearTimeout(timer)
-  }, [savedAt])
 
   const shown: ChartSettingsValues = {
     chart_default_period: saved.chart_default_period,
@@ -71,14 +68,17 @@ export function ChartSettings({ saved, RangeSample }: Props) {
     ...sending,
   }
   const busy = updateSettings.isPending
+  const period = chartPeriodText(
+    chartPeriodFromSetting(shown.chart_default_period),
+  )
+  const range = rangeRowValues(saved)
 
   function save(values: Partial<ChartSettingsValues>) {
     setSending(values)
-    setSavedAt(null)
     updateSettings.mutate(
       { userId: saved.user_id, values },
       {
-        onSuccess: () => setSavedAt(Date.now()),
+        onSuccess: markSaved,
         onSettled: () => setSending({}),
       },
     )
@@ -86,121 +86,83 @@ export function ChartSettings({ saved, RangeSample }: Props) {
 
   return (
     <section aria-labelledby={titleId} className="flex flex-col gap-2">
-      <div className="flex items-baseline justify-between">
-        <h2 id={titleId} className={groupTitle}>
-          Gráfico
-        </h2>
-        <p role="status" className="px-4 text-xs text-success">
-          {savedAt !== null && (
-            <span
-              key={savedAt}
-              className="inline-flex items-center gap-1 motion-safe:animate-fade"
-            >
-              <Check aria-hidden="true" className="size-3.5" />
-              Guardado
-            </span>
-          )}
-        </p>
-      </div>
+      <GroupHeader id={titleId} title="Gráfico" savedAt={savedAt} />
       <div className={group}>
-        <div className="flex flex-col gap-2.5 px-4 pt-3 pb-3.5">
-          <span id={periodId} className="text-base text-ink">
-            Abre en
+        {/* The menu of the iPhone (UX-153): the native select covers the
+            whole row, invisible; the row shows its value and the ↕. */}
+        <label
+          className={`relative ${valueRow.row} cursor-pointer has-disabled:opacity-60 has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-accent`}
+        >
+          <span className={valueRow.label}>Período predeterminado</span>
+          <span aria-hidden="true" className={valueRow.value}>
+            {period.short}
           </span>
-          {/* The control of the header of the chart (UX-142), on surface. */}
-          <div
-            role="radiogroup"
-            aria-labelledby={periodId}
-            className={segmented.bare}
+          <ChevronsUpDown aria-hidden="true" className={valueRow.chevron} />
+          <select
+            className="absolute inset-0 size-full cursor-pointer appearance-none opacity-0"
+            value={shown.chart_default_period}
+            disabled={busy}
+            onChange={(event) => {
+              const value = event.target.value
+              if (isPeriodSetting(value)) save({ chart_default_period: value })
+            }}
           >
-            {CHART_PERIODS.map((option) => {
-              const value = chartPeriodSetting(option)
-              const text = chartPeriodText(option)
-              return (
-                <label
-                  key={value}
-                  className={`${segmented.bareOption} ${segmented.filledChecked} text-ink tabular-nums`}
-                >
-                  <input
-                    type="radio"
-                    name={radioName}
-                    value={value}
-                    className="sr-only"
-                    checked={shown.chart_default_period === value}
-                    disabled={busy}
-                    onChange={() => save({ chart_default_period: value })}
-                  />
-                  <span aria-hidden="true">{text.short}</span>
-                  <span className="sr-only">{text.spoken}</span>
-                </label>
-              )
-            })}
-          </div>
-          {shown.chart_default_period === 'day' && (
-            <p className="text-xs text-ink-soft">
-              Desde las 0 h de hoy. Temprano a la mañana se ve poco.
-            </p>
-          )}
-        </div>
+            {CHART_PERIODS.map((option) => (
+              <option
+                key={chartPeriodSetting(option)}
+                value={chartPeriodSetting(option)}
+              >
+                {chartPeriodText(option).short}
+              </option>
+            ))}
+          </select>
+        </label>
         {/* The whole row is the switch (UX-143), as in the iPhone. */}
         <button
           type="button"
           role="switch"
           aria-checked={shown.chart_show_extremes}
           aria-labelledby={extremesId}
-          aria-describedby={extremesNoteId}
           disabled={busy}
-          className={`flex min-h-13 w-full items-center gap-3 px-4 py-2.5 text-left disabled:opacity-60 ${press}`}
+          className={valueRow.row}
           onClick={() =>
             save({ chart_show_extremes: !shown.chart_show_extremes })
           }
         >
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span id={extremesId} className="text-base text-ink">
-              Máximo y mínimo
-            </span>
-            <span id={extremesNoteId} className="text-xs text-ink-soft">
-              El número de la más alta y la más baja
-            </span>
+          <span id={extremesId} className="min-w-0 flex-1 text-base text-ink">
+            Mostrar máximo y mínimo
           </span>
           <Switch on={shown.chart_show_extremes} />
         </button>
-        <button
+        <ValueRow
           ref={rangeRowRef}
-          type="button"
-          aria-labelledby={rangeId}
-          aria-describedby={rangeNoteId}
-          aria-haspopup="dialog"
-          className={`flex min-h-13 w-full items-center gap-3 px-4 py-2.5 text-left ${press}`}
-          onClick={() => setRangeOpen(true)}
-        >
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span id={rangeId} className="text-base text-ink">
-              Tu rango
-            </span>
-            <span id={rangeNoteId} className="text-xs text-ink-soft">
-              {`Franja de ${saved.range_low_mgdl} a ${saved.range_high_mgdl} · roja debajo de ${saved.low_line_mgdl}`}
-            </span>
-          </span>
-          <ChevronRight aria-hidden="true" className="shrink-0 text-ink-soft" />
-        </button>
+          label="Rango objetivo"
+          value={range.range}
+          onClick={() => setRangeOpen('range')}
+        />
+        <ValueRow
+          ref={lowLineRowRef}
+          label="Glucosa baja"
+          value={range.lowLine}
+          onClick={() => setRangeOpen('lowLine')}
+        />
       </div>
       {updateSettings.isError && (
         <Notice tone="error" role="alert">
           <p>{SAVE_ERROR_MESSAGE}</p>
         </Notice>
       )}
-      <p className="px-4 text-xs text-ink-soft">
-        Es solo cómo se ve el gráfico: no cambia la dosis.
+      <p className={groupNote}>
+        Solo cambian cómo se ve el gráfico, no la dosis.
       </p>
-      {rangeOpen && (
+      {rangeOpen !== null && (
         <RangeSheet
           saved={saved}
           Sample={RangeSample}
           onClose={closeRange}
           onSaved={() => {
             closeRange()
-            setSavedAt(Date.now())
+            markSaved()
           }}
         />
       )}

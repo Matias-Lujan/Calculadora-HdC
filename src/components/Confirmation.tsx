@@ -7,8 +7,6 @@ type Props = {
    * when the box opens.
    */
   focusRef: RefObject<HTMLButtonElement | null>
-  /** Inside the dark display (UX-138): amber border, light text. */
-  onDisplay?: boolean
   children: ReactNode
 }
 
@@ -20,7 +18,7 @@ type Props = {
  * safe button without scrolling again. Whoever closes it gives the focus
  * back to "Guardar".
  */
-export function Confirmation({ focusRef, onDisplay = false, children }: Props) {
+export function Confirmation({ focusRef, children }: Props) {
   const boxRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     boxRef.current?.scrollIntoView({ block: 'center' })
@@ -28,7 +26,7 @@ export function Confirmation({ focusRef, onDisplay = false, children }: Props) {
   }, [focusRef])
   return (
     <div ref={boxRef}>
-      <Notice tone={onDisplay ? 'warningOnDisplay' : 'warning'} role="alert">
+      <Notice tone="warning" role="alert">
         {children}
       </Notice>
     </div>
