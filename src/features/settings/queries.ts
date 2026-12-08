@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { afterSettingsSaved, settingsKeys } from '../../lib/settings.ts'
 import {
+  fetchLastWorkout,
   fetchWorkoutKey,
   regenerateWorkoutKey,
   signOut,
@@ -10,6 +11,8 @@ import {
 // Only the settings screen reads the key of the exercise shortcut.
 export const workoutKeyKeys = {
   detail: [...settingsKeys.all, 'workoutKey'] as const,
+  // The last workout that arrived, for the row and the screen Ejercicio.
+  lastWorkout: [...settingsKeys.all, 'lastWorkout'] as const,
 }
 
 // settingsKeys, useSettings (the read) and afterSettingsSaved live in
@@ -33,6 +36,18 @@ export function useWorkoutKey() {
   return useQuery({
     queryKey: workoutKeyKeys.detail,
     queryFn: fetchWorkoutKey,
+  })
+}
+
+/**
+ * The last workout that arrived (UX-153, UX-155), read again when going
+ * back to the app (refetchOnWindowFocus, on by default, listens to
+ * visibilitychange), as after trying the shortcut.
+ */
+export function useLastWorkout() {
+  return useQuery({
+    queryKey: workoutKeyKeys.lastWorkout,
+    queryFn: fetchLastWorkout,
   })
 }
 

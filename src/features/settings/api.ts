@@ -66,3 +66,27 @@ export async function regenerateWorkoutKey(): Promise<string> {
   if (error) throw error
   return workoutKeySchema.parse(data as unknown)
 }
+
+// The last workout that arrived from the shortcut (UX-153, UX-155): the one
+// that ended last, or null if none arrived yet. RLS returns only the user's
+// own.
+const lastWorkoutSchema = z
+  .object({
+    activity_type: z.string(),
+    started_at: z.iso.datetime({ offset: true }),
+    ended_at: z.iso.datetime({ offset: true }),
+  })
+  .nullable()
+
+export type LastWorkout = NonNullable<z.infer<typeof lastWorkoutSchema>>
+
+export async function fetchLastWorkout(): Promise<LastWorkout | null> {
+  const { data, error } = await supabase
+    .from('workouts')
+    .select('activity_type, started_at, ended_at')
+    .order('ended_at', { ascending: false })
+    .limit(1)
+    .maybeSingle()
+  if (error) throw error
+  return lastWorkoutSchema.parse(data as unknown)
+}

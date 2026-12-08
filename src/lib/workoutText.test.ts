@@ -2,10 +2,14 @@ import { describe, expect, it } from 'vitest'
 import {
   durationSpokenText,
   durationText,
+  workoutDayText,
   workoutDistanceKm,
+  workoutEndText,
   workoutExtraText,
   workoutMinutes,
   workoutName,
+  workoutSpanText,
+  workoutTimeText,
 } from './workoutText.ts'
 
 describe('workoutName', () => {
@@ -80,5 +84,54 @@ describe('workoutExtraText', () => {
     expect(workoutExtraText(null, { total_distance: '12 km' })).toBe('12,0 km')
     expect(workoutExtraText(null, {})).toBeNull()
     expect(workoutExtraText(0.2, {})).toBeNull()
+  })
+})
+
+describe('the day and time of a workout', () => {
+  // 7 Dec 2026, 21:00 in Buenos Aires (UTC-3).
+  const now = Date.parse('2026-12-08T00:00:00Z')
+
+  it('says "hoy", "ayer" or the date, by the day in Buenos Aires', () => {
+    expect(workoutDayText('2026-12-07T21:52:00Z', now)).toBe('hoy')
+    // 00:30 of the 7th in Buenos Aires.
+    expect(workoutDayText('2026-12-07T03:30:00Z', now)).toBe('hoy')
+    // 23:59 of the 6th in Buenos Aires, already the 7th in UTC.
+    expect(workoutDayText('2026-12-07T02:59:00Z', now)).toBe('ayer')
+    expect(workoutDayText('2026-12-06T03:00:00Z', now)).toBe('ayer')
+    expect(workoutDayText('2026-12-06T02:59:00Z', now)).toBe('05/12')
+    expect(workoutDayText('2025-12-07T21:52:00Z', now)).toBe('07/12')
+  })
+
+  it('crosses a month and a year', () => {
+    const newYear = Date.parse('2027-01-01T15:00:00Z')
+    expect(workoutDayText('2026-12-31T20:00:00Z', newYear)).toBe('ayer')
+    expect(workoutDayText('2026-12-30T20:00:00Z', newYear)).toBe('30/12')
+    const march = Date.parse('2027-03-01T15:00:00Z')
+    expect(workoutDayText('2027-02-28T20:00:00Z', march)).toBe('ayer')
+  })
+
+  it('writes the time in 24 hours, in Buenos Aires', () => {
+    expect(workoutTimeText('2026-12-07T21:52:00Z')).toBe('18:52')
+    expect(workoutTimeText('2026-12-07T03:05:00Z')).toBe('00:05')
+  })
+
+  it('writes the row and the span, by the day it ended', () => {
+    const workout = {
+      activity_type: 'Running',
+      started_at: '2026-12-07T21:10:00Z',
+      ended_at: '2026-12-07T21:52:00Z',
+    }
+    expect(workoutEndText(workout, now)).toBe('Correr, hoy 18:52')
+    expect(workoutSpanText(workout, now)).toBe('Correr, hoy de 18:10 a 18:52')
+    expect(
+      workoutSpanText(
+        {
+          activity_type: 'Walking',
+          started_at: '2026-12-07T02:40:00Z',
+          ended_at: '2026-12-07T03:20:00Z',
+        },
+        now,
+      ),
+    ).toBe('Caminar, hoy de 23:40 a 00:20')
   })
 })

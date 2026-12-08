@@ -1,5 +1,7 @@
 # CLAUDE.md
 
+**Respuestas en el chat: cortas, siempre.** Una o dos frases; como mucho 3 a 5 renglones. Solo lo que el usuario tiene que saber o decidir, sin listas de detalle, sin términos técnicos ni códigos (UX-xx, #N) sin explicar. El detalle va en los docs o el PR, no en el chat.
+
 App web para contar hidratos de carbono y calcular el bolo de insulina rápida (diabetes tipo 1). Es mobile-first: se usa desde Safari en iPhone, agregada a la pantalla de inicio. **No es un dispositivo médico.**
 
 ## Dónde está cada cosa
