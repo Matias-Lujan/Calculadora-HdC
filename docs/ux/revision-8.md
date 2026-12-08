@@ -12,6 +12,8 @@ Las propuestas siguen desde la última usada (UX-152, revisión 7).
 
 ## 1. Resumen
 
+**Decisión del usuario (2026-12-07)**: "El que sea más fácil para el usuario": el **concepto C**, con UX-153 a UX-156.
+
 1. **UX-153, Ejercicio con su propia pantalla**: en Configuración, "Ejercicio" pasa a ser un solo renglón que dice cómo está ("Último: Correr, hoy 18:52") y abre una pantalla con los pasos. Configuración no se alarga por algo que se hace una sola vez.
 2. **UX-154, Cinco pasos numerados, cada uno con su botón**: instalar Actions, copiar la clave, agregar el atajo, probarlo y dejarlo andando solo. Todos a la vista, en orden, con un solo botón principal: "Abrir el atajo".
 3. **UX-155, La app avisa cuando funcionó**: al volver de Atajos después de probarlo, el paso 4 dice "Llegó. Correr, hoy de 18:10 a 18:52". La persona no tiene que ir a buscar al gráfico si salió bien.
