@@ -44,7 +44,7 @@ El atajo se arma una sola vez y se comparte con un link de iCloud. Quien lo inst
 1. **Text**: la clave de Configuración → Ejercicio. Es lo único que cambia de una persona a otra.
 2. **Find Workout** (de Actions): ordenado por fecha de inicio, el más reciente primero (*Sort by Start Date, Latest First*), con límite de 5. Si ofrece un filtro de fecha, "en el último día".
 3. **Repeat with Each** sobre los entrenamientos que encontró. Adentro del bucle:
-   1. **Format Date** con la fecha de inicio del entrenamiento (*Repeat Item → Start Date*), formato **ISO 8601** y con la hora incluida (*Include ISO 8601 Time*). Tiene que dar algo como `2026-12-07T22:30:00-03:00`.
+   1. **Format Date** con la fecha de inicio del entrenamiento (*Repeat Item → Start Date*, con el ícono 🔁; si se elige la de *Find Workout*, toma la de toda la lista y la app rechaza el pedido), formato **ISO 8601** y con la hora incluida (*Include ISO 8601 Time*). Tiene que dar algo como `2026-12-07T22:30:00-03:00`.
    2. Otro **Format Date** igual, con la fecha de fin (*End Date*).
    3. **Get Contents of URL**:
       - URL: `https://zoxlvutjqolwfjcsbtog.supabase.co/functions/v1/record-workout` (la de `prod`).
@@ -61,7 +61,7 @@ El atajo se arma una sola vez y se comparte con un link de iCloud. Quien lo inst
         | `active_kcal` | **Number** | *Repeat Item → Active Calories* |
         | `total_distance` | Text | *Repeat Item → Total Distance* (por ejemplo "5,2 km"; si no está en km, la app no la muestra) |
 
-        `active_kcal` tiene que ir como Number: si va como Text, la app rechaza el entrenamiento.
+        `active_kcal` tiene que ir como Number (sin el 0 que el campo trae escrito): si va como Text, la app rechaza el entrenamiento. Probado el 2026-12-08: con estos campos, la app responde `{"ok": true}`.
 4. Correrlo una vez a mano (▶) y aceptar los permisos que pida: leer Salud y conectarse a `supabase.co` (*Always Allow*). Si no se aceptan acá, la automatización falla en silencio.
 
 **Para compartirlo**, sin la clave propia adentro:
