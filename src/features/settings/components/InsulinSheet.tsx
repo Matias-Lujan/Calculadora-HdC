@@ -43,11 +43,11 @@ type Props = {
 }
 
 /**
- * The brand of an insulin (spec §6.8, UX-140, UX-157), as in the settings
+ * The brand of an insulin (spec §6.8, UX-160, UX-177), as in the settings
  * of the iPhone: the title fixed on top and a list with "Ninguna", the
  * brands of its type in alphabetical order with the drug under each, and
  * "Otra… ›"; the chosen one with a tick on the right. Tapping one saves
- * it, alone (UX-145), and the sheet closes when the server confirms; if it
+ * it, alone (UX-165), and the sheet closes when the server confirms; if it
  * fails, the sheet stays with the error and the choice saved before.
  * "Otra…" opens, in the same sheet, a field "Nombre" saved with "Guardar"
  * (empty, "Ninguna").
@@ -132,7 +132,7 @@ export function InsulinSheet({ kind, saved, onSaved, onClose }: Props) {
       >
         <form className="flex flex-col gap-4" onSubmit={handleOther} noValidate>
           <div className="flex flex-col gap-2">
-            {/* Labelled, without a text of example (UX-154). */}
+            {/* Labelled, without a text of example (UX-174). */}
             <label htmlFor={otherFieldId} className={fieldLabel}>
               Nombre
             </label>

@@ -24,7 +24,7 @@ import { RangeSheet } from './RangeSheet.tsx'
 type Props = {
   /** The settings in effect: the cache of useSettings. */
   saved: Settings
-  /** The chart of example of the sheets of the range (UX-144, UX-156). */
+  /** The chart of example of the sheets of the range (UX-164, UX-176). */
   RangeSample: RangeSample
 }
 
@@ -36,14 +36,14 @@ function isPeriodSetting(value: string): value is ChartPeriodSetting {
 }
 
 /**
- * The group "Gráfico" of Configuración (spec §6.8, UX-153): the period the
- * chart opens with (UX-142), in the menu of the iPhone, and whether it
- * shows the highest and the lowest (UX-143). Each one is saved as soon as
- * it is touched, alone (UX-145): while it saves, the control shows what was
+ * The group "Gráfico" of Configuración (spec §6.8, UX-173): the period the
+ * chart opens with (UX-162), in the menu of the iPhone, and whether it
+ * shows the highest and the lowest (UX-163). Each one is saved as soon as
+ * it is touched, alone (UX-165): while it saves, the control shows what was
  * touched and cannot be touched again; "✓ Guardado" appears only when the
  * server confirms, and if it fails, the control goes back to what was
  * saved. The last two rows, "Rango objetivo" and "Glucosa baja", open each
- * its sheet (UX-144, UX-156), saved with its own button; when it saves,
+ * its sheet (UX-164, UX-176), saved with its own button; when it saves,
  * the sheet closes and "✓ Guardado" appears here too.
  */
 export function ChartSettings({ saved, RangeSample }: Props) {
@@ -89,7 +89,7 @@ export function ChartSettings({ saved, RangeSample }: Props) {
     <section aria-labelledby={titleId} className="flex flex-col gap-2">
       <GroupHeader id={titleId} title="Gráfico" savedAt={savedAt} />
       <div className={group}>
-        {/* The menu of the iPhone (UX-153): the native select covers the
+        {/* The menu of the iPhone (UX-173): the native select covers the
             whole row, invisible; the row shows its value and the ↕. */}
         <label
           className={`relative ${valueRow.row} cursor-pointer has-disabled:opacity-60 has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-accent`}
@@ -118,7 +118,7 @@ export function ChartSettings({ saved, RangeSample }: Props) {
             ))}
           </select>
         </label>
-        {/* The whole row is the switch (UX-143), as in the iPhone. */}
+        {/* The whole row is the switch (UX-163), as in the iPhone. */}
         <button
           type="button"
           role="switch"

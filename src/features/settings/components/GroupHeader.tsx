@@ -11,7 +11,7 @@ type Props = {
 
 /**
  * The title of a group of Configuración with its "✓ Guardado" on the right
- * (UX-145): small, in the green of a save, with a short fade (none with
+ * (UX-165): small, in the green of a save, with a short fade (none with
  * "Reducir movimiento").
  */
 export function GroupHeader({ id, title, savedAt }: Props) {

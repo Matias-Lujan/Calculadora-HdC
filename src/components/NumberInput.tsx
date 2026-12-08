@@ -39,7 +39,7 @@ type NumberInputProps = {
   suffix?: string
   /**
    * The color of the line of notice under the field: ink-soft, or a light
-   * one inside the dark display (UX-138).
+   * one inside the dark display (UX-158).
    */
   noticeClassName?: string
   /** Classes for the box of the field and its suffix: its width. */

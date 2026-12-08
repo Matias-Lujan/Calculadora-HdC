@@ -27,7 +27,7 @@ type Props = {
   scrollId?: string
   /**
    * What stays on top while the rest scrolls, under the handle: the title
-   * of a list (UX-157). Without it, the title scrolls with the content.
+   * of a list (UX-177). Without it, the title scrolls with the content.
    */
   header?: ReactNode
   /** The ✕, Escape or a tap on the veil. */

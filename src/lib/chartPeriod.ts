@@ -1,6 +1,6 @@
 // The periods of the glucose chart (spec §6.10), shared by the chart
 // (features/meals) and the period it opens with in Configuración
-// (features/settings, UX-142): a feature does not import another feature's
+// (features/settings, UX-162): a feature does not import another feature's
 // internals (CLAUDE.md).
 
 /**
@@ -12,7 +12,7 @@ export type ChartPeriod = 6 | 12 | 24 | 'day'
 /** The periods to choose on the chart, in the order of the selector. */
 export const CHART_PERIODS: readonly ChartPeriod[] = [6, 12, 24, 'day']
 
-/** The period the chart opens with when nothing else says (UX-142). */
+/** The period the chart opens with when nothing else says (UX-162). */
 export const DEFAULT_CHART_PERIOD: ChartPeriod = 24
 
 /** A period of the selector (UX-31): what it shows and what is heard. */

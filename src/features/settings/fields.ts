@@ -2,11 +2,11 @@ import { formatUserNumber, withUnitsWord } from '../../domain/dose/index.ts'
 import type { Settings } from '../../lib/settings.ts'
 import type { SettingsValues } from './types.ts'
 
-/** What the dose alert explains, under its field (spec §6.8, UX-155). */
+/** What the dose alert explains, under its field (spec §6.8, UX-175). */
 export const DOSE_WARNING_INFO =
   'Si anotás más rápida que esto, la app te lo marca debajo del campo. No te frena. La lenta no avisa.'
 
-/** What the grams alert explains, under its field (spec §6.8, UX-155). */
+/** What the grams alert explains, under its field (spec §6.8, UX-175). */
 export const GRAMS_WARNING_INFO =
   'Si anotás más gramos de un alimento que esto, la app te lo marca debajo del campo. No te frena.'
 
@@ -26,7 +26,7 @@ export type DoseField = {
 }
 
 /**
- * The three values of "Dosis" (spec §6.8, UX-153 to UX-155), in order: the
+ * The three values of "Dosis" (spec §6.8, UX-173 to UX-175), in order: the
  * rows of the list, each opening its own sheet with its one field.
  */
 export const DOSE_FIELDS: DoseField[] = [
@@ -60,7 +60,7 @@ export const DOSE_FIELDS: DoseField[] = [
 export type DoseRowValue = { text: string; missing: boolean }
 
 /**
- * The saved values of "Dosis", in words (UX-153): "1 unidad cada 15 g de HC",
+ * The saved values of "Dosis", in words (UX-173): "1 unidad cada 15 g de HC",
  * "más de 15 unidades" ("Completar" while there is none) and "más de 500
  * g". Exact, without rounding, as they are typed (formatUserNumber).
  */
@@ -88,7 +88,7 @@ export function doseRowValues(
 }
 
 /**
- * The two rows of the range in "Gráfico" (UX-154): "80–170 mg/dL", with an
+ * The two rows of the range in "Gráfico" (UX-174): "80–170 mg/dL", with an
  * en dash and no spaces, and "menos de 70 mg/dL".
  */
 export function rangeRowValues(

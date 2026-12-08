@@ -33,7 +33,7 @@ export const button = {
 } as const
 
 /**
- * Configuración in zones (UX-138): the title of a group (13 px, in
+ * Configuración in zones (UX-158): the title of a group (13 px, in
  * capitals, gray), 16 px in from the edge of its list, like the foot.
  */
 export const groupTitle =
@@ -47,7 +47,7 @@ export const group =
 export const groupRow = `flex min-h-13 w-full items-center px-4 text-left text-base text-accent disabled:opacity-60 ${press}`
 
 /**
- * A row with a value, as in the settings of the iPhone (UX-153): the label
+ * A row with a value, as in the settings of the iPhone (UX-173): the label
  * on the left in ink, the value on the right in gray and a "›" in the
  * color of the lines if it opens a sheet. No icons. A value that does not
  * fit (large text) goes on to a second line, never cut with "…": it can
@@ -63,7 +63,7 @@ export const valueRow = {
   chevron: 'shrink-0 text-line-strong',
 } as const
 
-/** The note under a group (UX-153): one sentence, only to avoid a mistake. */
+/** The note under a group (UX-173): one sentence, only to avoid a mistake. */
 export const groupNote = 'px-4 text-xs text-pretty text-ink-soft'
 
 /** The link back to the previous screen, with a ChevronLeft before its text. */

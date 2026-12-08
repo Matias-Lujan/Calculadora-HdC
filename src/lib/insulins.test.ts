@@ -7,7 +7,7 @@ import {
 
 const none = { rapid_insulin_name: null, basal_insulin_name: null }
 
-describe('the lists of brands (UX-140)', () => {
+describe('the lists of brands (UX-160)', () => {
   it('are in alphabetical order, with names that fit the column', () => {
     for (const brands of Object.values(INSULIN_BRANDS)) {
       const names = brands.map((brand) => brand.name)
@@ -39,7 +39,7 @@ describe('normalizeInsulinName ("Otra")', () => {
   })
 })
 
-describe('insulinDisplayName (#174)', () => {
+describe('insulinDisplayName (#193)', () => {
   it('shows the brand saved in place of the type', () => {
     const names = { rapid_insulin_name: 'Fiasp', basal_insulin_name: 'Tresiba' }
     expect(insulinDisplayName('rapid', names)).toBe('Fiasp')

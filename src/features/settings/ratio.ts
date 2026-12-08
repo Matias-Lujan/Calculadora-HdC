@@ -23,7 +23,7 @@ function exampleDose(carbRatioGPerUnit: number): string | null {
 }
 
 /**
- * Under the ratio while a valid one is typed (UX-155): "1 unidad cada 12 g
+ * Under the ratio while a valid one is typed (UX-175): "1 unidad cada 12 g
  * de HC: 60 g de HC dan 5 unidades.", with the ratio exact. null if the
  * dose cannot be calculated (a ratio so small that it overflows): then
  * there is no example.

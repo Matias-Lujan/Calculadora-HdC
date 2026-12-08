@@ -38,7 +38,7 @@ type Props = {
   onPeriodChange: (period: ChartPeriod) => void
   /** Without readings in the 24 hours the period changes nothing (UX-74). */
   periodsShown: boolean
-  /** The user's range: the color of the level follows it (UX-144). */
+  /** The user's range: the color of the level follows it (UX-164). */
   range: GlucoseRange
 }
 
@@ -55,7 +55,7 @@ const LEVEL_BACKGROUNDS: Record<GlucoseLevel, string> = {
  * last reading, with the value, Configuración and the period of the
  * chart. Neutral (sunken) while loading, with an old reading, without
  * readings or when the sensor is not set up (UX-81, UX-84); then, the
- * title "Hoy" (UX-158) and, if the sensor fails, its message. With a reading,
+ * title "Hoy" (UX-178) and, if the sensor fails, its message. With a reading,
  * "No se pudo actualizar." under it when the sensor fails, and when it
  * tries again; not while an old one is being updated (M20), which says
  * "Actualizando…". Only a reference: it never goes into the calculation.

@@ -1,4 +1,4 @@
-/* Bocetos de la revisión 8 (Configuración con nombres y formas comunes).
+/* Bocetos de la revisión 10 (Configuración con nombres y formas comunes).
    Se apoya en config-base.css (tokens de src/index.css, modo claro) y suma lo que falta. */
 body{padding:24px 16px 40px}
 .row{align-items:flex-start}

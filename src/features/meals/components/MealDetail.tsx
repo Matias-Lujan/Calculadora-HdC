@@ -47,7 +47,7 @@ type Props = {
 export function MealDetail({ meal }: Props) {
   // "Hoy" and "Ayer" are relative to when the detail was opened.
   const [now] = useState(() => new Date())
-  // The brand of each insulin, if chosen (#174); while it loads, without it.
+  // The brand of each insulin, if chosen (#193); while it loads, without it.
   const names = useSettings().data
   return (
     <article className="flex flex-col gap-4">
@@ -131,7 +131,7 @@ function SummaryNote({ children }: { children: string }) {
 
 /**
  * What the calculation of a meal gave, when it has no applied dose (M18,
- * UX-123, UX-158): "Dosis calculada: **6,93** unidades" and, small, the
+ * UX-123, UX-178): "Dosis calculada: **6,93** unidades" and, small, the
  * ratio saved.
  */
 function CalculatedDose({ units, ratio }: { units: number; ratio: number }) {

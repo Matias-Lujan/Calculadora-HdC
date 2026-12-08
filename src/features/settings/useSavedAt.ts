@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 
-/** How long "✓ Guardado" stays next to the title of a group (UX-145). */
+/** How long "✓ Guardado" stays next to the title of a group (UX-165). */
 const SAVED_VISIBLE_MS = 2000
 
 /**
  * When the last save of a group was confirmed, for its "✓ Guardado"
- * (UX-145): not null for 2 seconds after `markSaved`.
+ * (UX-165): not null for 2 seconds after `markSaved`.
  */
 export function useSavedAt(): {
   savedAt: number | null

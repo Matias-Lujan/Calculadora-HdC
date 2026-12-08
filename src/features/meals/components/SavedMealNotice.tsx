@@ -65,7 +65,7 @@ export function SavedMealNotice({
     )
   }
   const elsewhere = savedElsewhereText(notice, now)
-  // The brand of each insulin, if chosen (#174).
+  // The brand of each insulin, if chosen (#193).
   const names = settings.data
   const [firstId] = notice.ids
   return (

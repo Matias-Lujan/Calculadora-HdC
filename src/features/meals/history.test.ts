@@ -1171,7 +1171,7 @@ describe('the three kinds of record in the list (M17)', () => {
     expect(recordName('counted', undefined)).toBe('Comida')
   })
 
-  it('with a brand chosen, it replaces the type, also in old records (#174)', () => {
+  it('with a brand chosen, it replaces the type, also in old records (#193)', () => {
     const names = { rapid_insulin_name: 'Fiasp', basal_insulin_name: 'Lantus' }
     expect(mealRowTitle(insulin(0), names)).toBe('Fiasp')
     expect(mealRowLabel(insulin(0, 4), names)).toBe(

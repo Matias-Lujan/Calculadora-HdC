@@ -57,7 +57,7 @@ describe('updateSettings', () => {
     [{ chart_default_period: 'day' as const }],
     [{ chart_show_extremes: false }],
   ])(
-    'a setting of the chart sends only its column (UX-145): %o',
+    'a setting of the chart sends only its column (UX-165): %o',
     async (values) => {
       const update = vi.fn()
       const builder = {
@@ -78,7 +78,7 @@ describe('updateSettings', () => {
     },
   )
 
-  it('the range sends its three columns together, and only them (UX-144)', async () => {
+  it('the range sends its three columns together, and only them (UX-164)', async () => {
     const update = vi.fn()
     const builder = {
       update: (payload: unknown) => {

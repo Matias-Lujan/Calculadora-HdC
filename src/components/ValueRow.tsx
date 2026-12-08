@@ -12,7 +12,7 @@ type Props = {
 }
 
 /**
- * A row of a group that opens a sheet (UX-153): "Alerta de dosis · más de
+ * A row of a group that opens a sheet (UX-173): "Alerta de dosis · más de
  * 15 unidades ›". VoiceOver reads the label and the value ("Alerta de
  * dosis, más de 15 unidades, botón").
  */

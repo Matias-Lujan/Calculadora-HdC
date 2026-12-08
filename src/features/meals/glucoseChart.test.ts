@@ -328,7 +328,7 @@ describe('mealMarkName (M17)', () => {
     expect(insulin(20, 'basal')).toBe('Insulina lenta, 20\u00a0unidades')
   })
 
-  it('insulin alone with a brand chosen: the brand in place of the type (#174)', () => {
+  it('insulin alone with a brand chosen: the brand in place of the type (#193)', () => {
     const names = { rapid_insulin_name: null, basal_insulin_name: 'Tresiba' }
     const mark = (type: 'rapid' | 'basal') =>
       mealMarkName(

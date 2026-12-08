@@ -2,7 +2,7 @@ import { parseUserNumber } from '../domain/dose/index.ts'
 import type { Settings } from './settings.ts'
 
 /**
- * The user's range (spec §6.10, UX-144): the band, from `low` to `high`
+ * The user's range (spec §6.10, UX-164): the band, from `low` to `high`
  * mg/dL, and the red line: under `lowLine` the line goes red (#119, like
  * LibreLink), a low apart from the band. The base checks lowLine <= low <
  * high. Shared by the charts (features/meals) and Configuración
@@ -39,14 +39,14 @@ export function glucoseRange(
 export const RANGE_MIN_MGDL = 40
 export const RANGE_MAX_MGDL = 300
 
-/** The three fields of "Rango objetivo" (UX-144). */
+/** The three fields of "Rango objetivo" (UX-164). */
 export type RangeField = keyof GlucoseRange
 
 /** What each field has typed, as NumberInput leaves it. */
 export type RangeTexts = Record<RangeField, string>
 
 /**
- * What a sheet edits (UX-156): "Rango objetivo", the band (low and high),
+ * What a sheet edits (UX-176): "Rango objetivo", the band (low and high),
  * or "Glucosa baja", the red line. The other part keeps what was saved.
  */
 export type RangePart = 'range' | 'lowLine'
@@ -58,7 +58,7 @@ export const RANGE_PART_FIELDS: Record<RangePart, readonly RangeField[]> = {
 }
 
 /**
- * Why a range cannot be saved (UX-144, UX-156). The first three are of one
+ * Why a range cannot be saved (UX-164, UX-176). The first three are of one
  * field; LOW_NOT_BELOW_HIGH goes on the end of the band, with its start.
  * A red line above the start of the band goes on the field of the sheet
  * open, the one to change: LINE_ABOVE_LOW on the red line, with the start
@@ -108,7 +108,7 @@ export type RangeCheck = {
  * each one from 40 to 300, low < high and lowLine <= low. The order of the
  * band is checked only when both numbers are valid, and the red line only
  * when it and the start of the band are; that error goes on the field of
- * `part`, the sheet open (UX-156).
+ * `part`, the sheet open (UX-176).
  */
 export function checkRange(texts: RangeTexts, part: RangePart): RangeCheck {
   const low = parseRangeNumber(texts.low)

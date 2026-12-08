@@ -102,13 +102,13 @@ type Props = {
   markState: DetailBack
   /**
    * Whether the highest and the lowest get their point and their number
-   * (UX-143, a setting of the user): off, neither is drawn, and the
+   * (UX-163, a setting of the user): off, neither is drawn, and the
    * description for VoiceOver still says them. The picked reading and the
    * point of the last one do not change.
    */
   showExtremes?: boolean
   /**
-   * The user's range (UX-144): the band and the red line. By props, so a
+   * The user's range (UX-164): the band and the red line. By props, so a
    * range not saved yet can be drawn too.
    */
   range: GlucoseRange
@@ -119,7 +119,7 @@ type Props = {
  * drawn by hand in SVG. Only props, so it can go on any screen; the picked
  * reading is its own state. A light band over the user's range (80 to 170
  * mg/dL for the old accounts), with its own color (not the green of
- * "guardado"); the line red under the user's red line (#119, UX-144); guides every 50 from 100 (UX-44); the line, cut
+ * "guardado"); the line red under the user's red line (#119, UX-164); guides every 50 from 100 (UX-44); the line, cut
  * where readings are missing; the point of now (if the window gets to now)
  * and the lowest and highest values. Over the drawing, the lane of meals
  * (UX-57): a mark for each meal, without carbs nor dose, that opens it;
@@ -149,7 +149,7 @@ export function GlucoseChart({
   showExtremes = true,
   range,
 }: Props) {
-  // The brand of each insulin, for the names of the marks (#174).
+  // The brand of each insulin, for the names of the marks (#193).
   const insulinNames = useSettings().data
   const [picked, setPicked] = useState<number | null>(null)
   // Whether the pick comes from a finger still down: then the value goes

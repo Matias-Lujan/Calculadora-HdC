@@ -54,7 +54,7 @@ import { useNow } from '../useNow.ts'
  * Only a reference: it never goes into the calculation (CLAUDE.md, rule
  * 7). On top, the current value (as on Hoy); then the period (6, 12 or 24
  * hours, or the day since 00:00, starting at the one of Configuración,
- * UX-142) and the chart: the
+ * UX-162) and the chart: the
  * saved readings, plus the live one when it is newer and they reach it, and
  * a mark for each meal saved in those hours. When they do not reach it, they
  * are read again a few times (M20).
@@ -76,7 +76,7 @@ export function GlucoseChartPage() {
   useFoods()
   useReferenceFoods()
   const settings = useSettings()
-  // The default range while the settings load (UX-144).
+  // The default range while the settings load (UX-164).
   const range = glucoseRange(settings.data)
   useRecentMeals()
   // Read on every render: the sheet stores the meal while it is entered.
@@ -112,7 +112,7 @@ export function GlucoseChartPage() {
     // The focus goes to the row of the value (UX-78).
     document.getElementById(TOP_ROW_ID)?.focus()
   }
-  // The period of Configuración (UX-142), or 24 h while it has not arrived;
+  // The period of Configuración (UX-162), or 24 h while it has not arrived;
   // once the user picks one here, that one stays (it does not jump when the
   // settings arrive), and it does not change the setting.
   const [picked, setPeriod] = useState<ChartPeriod | null>(null)

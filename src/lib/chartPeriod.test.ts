@@ -6,7 +6,7 @@ import {
   chartPeriodSetting,
 } from './chartPeriod.ts'
 
-describe('the period of the chart in the settings (UX-142)', () => {
+describe('the period of the chart in the settings (UX-162)', () => {
   it('goes to the column and back without changing', () => {
     for (const period of CHART_PERIODS) {
       expect(chartPeriodFromSetting(chartPeriodSetting(period))).toBe(period)

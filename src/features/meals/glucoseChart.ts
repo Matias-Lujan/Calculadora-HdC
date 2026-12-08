@@ -383,7 +383,7 @@ export function chartMeals<T extends { eaten_at: string }>(
 /**
  * What names the mark of a record (UX-57), by its kind (M17): the foods of
  * a counted meal ("Milanesa, Puré"), "Insulina rápida, 4 unidades" (or
- * "Insulina lenta", M18; "Fiasp, 4 unidades" with a brand, #174) for
+ * "Insulina lenta", M18; "Fiasp, 4 unidades" with a brand, #193) for
  * insulin alone, and the description of a meal not counted or, without
  * one, "Comida sin conteo". Never carbs (#102).
  */

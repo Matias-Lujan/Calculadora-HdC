@@ -53,7 +53,7 @@ type Props = {
 }
 
 /**
- * One value of "Dosis" (spec §6.8, UX-155) in its own sheet: the field to
+ * One value of "Dosis" (spec §6.8, UX-175) in its own sheet: the field to
  * the right of its label, with the focus when it opens; under it, for the
  * ratio, the dose of example while it is valid, and for an alert, what it
  * does. "Guardar" saves only this value; a new ratio asks first, in the

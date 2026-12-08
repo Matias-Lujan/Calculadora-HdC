@@ -1,4 +1,4 @@
-// The brands of each insulin (M19, UX-140, #174): Configuración lists them
+// The brands of each insulin (M19, UX-160, #193): Configuración lists them
 // to choose from, and the screens of meals show the one chosen in place of
 // "Insulina rápida" or "Insulina lenta".
 
@@ -71,7 +71,7 @@ export function normalizeInsulinName(
 }
 
 /**
- * The name shown for an insulin (#174): the brand saved, which replaces
+ * The name shown for an insulin (#193): the brand saved, which replaces
  * "Insulina rápida" or "Insulina lenta"; without one (or while the
  * settings load), those.
  */

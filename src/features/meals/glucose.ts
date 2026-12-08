@@ -162,7 +162,7 @@ export function glucoseRetryText(retryAt: string): string | null {
   return `Se vuelve a probar a las ${retryClock.format(time)}`
 }
 
-// The screen of the glucose chart (spec §6.10): its title is the one of its tab (UX-158).
+// The screen of the glucose chart (spec §6.10): its title is the one of its tab (UX-178).
 
 export const GLUCOSE_CHART_TITLE = 'Hoy'
 

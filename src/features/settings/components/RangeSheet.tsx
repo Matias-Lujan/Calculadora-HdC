@@ -51,7 +51,7 @@ function rangeTexts(range: GlucoseRange): RangeTexts {
 }
 
 type Props = {
-  /** Which part it edits: the band, or the red line (UX-156). */
+  /** Which part it edits: the band, or the red line (UX-176). */
   part: RangePart
   /** The settings in effect: the cache of useSettings. */
   saved: Settings
@@ -64,12 +64,12 @@ type Props = {
 }
 
 /**
- * "Rango objetivo" or "Glucosa baja" (spec §6.8, UX-144, UX-156): a sheet
+ * "Rango objetivo" or "Glucosa baja" (spec §6.8, UX-164, UX-176): a sheet
  * with a chart of example on top, which follows what is typed while it is
  * valid (with an error, it stays as it was), and one row per number. The
  * other part keeps what was saved, and the rules between the two are
  * checked anyway, with the error on the field of this sheet. Saved with
- * "Guardar" (UX-145): "Guardado" only when the server confirms, and then
+ * "Guardar" (UX-165): "Guardado" only when the server confirms, and then
  * the sheet closes; if it fails, the sheet keeps what was typed.
  */
 export function RangeSheet({ part, saved, Sample, onSaved, onClose }: Props) {

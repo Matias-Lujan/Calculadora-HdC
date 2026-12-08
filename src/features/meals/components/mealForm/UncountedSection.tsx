@@ -14,7 +14,7 @@ type Props = {
 const NOTES_LABEL = 'Qué comiste (opcional)'
 
 /**
- * "Sin contar hidratos" (M18, spec §6.6, UX-158): something eaten without
+ * "Sin contar hidratos" (M18, spec §6.6, UX-178): something eaten without
  * counting it. A real checkbox, the whole row of 44 px checks it; checked,
  * the search goes away (in MealForm) and a single optional field shows up
  * under it, in the same place. Checking it focuses nothing and opens no

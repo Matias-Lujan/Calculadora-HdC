@@ -80,7 +80,7 @@ describe('the notice of "Anotar" (M18)', () => {
       { before: 'Insulina rápida ', strong: '7', after: '\u00a0unidades' },
       { before: 'Insulina lenta ', strong: '18', after: '\u00a0unidades' },
     ])
-    // With a brand chosen, it replaces the type (#174).
+    // With a brand chosen, it replaces the type (#193).
     const names = { rapid_insulin_name: 'Fiasp', basal_insulin_name: null }
     expect(
       notice.parts.map((part) => entryNoticePartText(part, names))[1],

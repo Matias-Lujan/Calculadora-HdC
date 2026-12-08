@@ -27,7 +27,7 @@ type Props = {
 export function MealListItem({ meal, className = '' }: Props) {
   const applied = appliedDoseParts(meal.applied_dose_units)
   const subtitle = mealRowSubtitle(meal)
-  // The brand of each insulin, if chosen (#174); while it loads, without it.
+  // The brand of each insulin, if chosen (#193); while it loads, without it.
   const names = useSettings().data
   return (
     <Link

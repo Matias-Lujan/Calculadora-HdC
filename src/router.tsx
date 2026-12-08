@@ -19,7 +19,7 @@ import { SettingsPage } from './features/settings/pages/SettingsPage.tsx'
 
 // App wiring: the only file outside the features that imports their pages.
 // Protection is done by RequireAuth (component), without loaders. It also
-// gives Configuración the chart of example of "Rango objetivo" (UX-144), which is
+// gives Configuración the chart of example of "Rango objetivo" (UX-164), which is
 // of features/meals: a feature does not import another one (CLAUDE.md).
 export const router = createBrowserRouter([
   {

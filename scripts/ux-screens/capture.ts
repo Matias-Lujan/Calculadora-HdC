@@ -1643,7 +1643,7 @@ function buildStates(
     {
       name: 'configuracion-info',
       description: 'Configuración con su primer ⓘ abierto (UX-42).',
-      omitted: 'Configuración ya no tiene ⓘ (UX-153).',
+      omitted: 'Configuración ya no tiene ⓘ (UX-173).',
       run: async (page) => {
         await go(page, '/settings')
         await page.getByRole('button', { name: 'Cerrar sesión' }).waitFor()
@@ -1729,7 +1729,7 @@ function buildStates(
       },
     },
 
-    // --- Added in batch 3 of M19 (UX-142, UX-143, UX-145), at the end so
+    // --- Added in batch 3 of M19 (UX-162, UX-163, UX-165), at the end so
     // the numbers above do not move. Nothing is saved: the browser answers
     // each change with the saved row plus the change. ---
     {
@@ -1756,11 +1756,11 @@ function buildStates(
       },
     },
 
-    // --- Added in batch 3 of M19, part 3 (UX-144). Nothing is saved. ---
+    // --- Added in batch 3 of M19, part 3 (UX-164). Nothing is saved. ---
     {
       name: 'configuracion-rango',
       description:
-        'Configuración con la hoja «Rango objetivo» abierta (UX-156): el gráfico de ejemplo de 120 px sin horas, «Mínimo» y «Máximo» con los números del usuario, la nota y «Guardar».',
+        'Configuración con la hoja «Rango objetivo» abierta (UX-176): el gráfico de ejemplo de 120 px sin horas, «Mínimo» y «Máximo» con los números del usuario, la nota y «Guardar».',
       run: async (page) => {
         await go(page, '/settings')
         await page.getByRole('button', { name: /^Rango objetivo/ }).click()
@@ -1773,7 +1773,7 @@ function buildStates(
     {
       name: 'configuracion-rango-error',
       description:
-        'La hoja «Glucosa baja» (UX-156) con 90, arriba del mínimo del rango, después de salir del campo: el error debajo del renglón y el gráfico de ejemplo como estaba (no se guarda nada).',
+        'La hoja «Glucosa baja» (UX-176) con 90, arriba del mínimo del rango, después de salir del campo: el error debajo del renglón y el gráfico de ejemplo como estaba (no se guarda nada).',
       run: async (page) => {
         await go(page, '/settings')
         await page.getByRole('button', { name: /^Glucosa baja/ }).click()
@@ -1786,11 +1786,11 @@ function buildStates(
       },
     },
 
-    // --- Added in batch 3 of M19, part 4 (UX-140). Nothing is saved. ---
+    // --- Added in batch 3 of M19, part 4 (UX-160). Nothing is saved. ---
     {
       name: 'configuracion-insulinas',
       description:
-        'La hoja «Otra insulina» (UX-157), abierta desde «Otra…» de «Insulina rápida»: «‹ Insulina rápida», «Nombre» con un nombre escrito y «Hasta 24 letras.» (sin tocar «Guardar»: no se guarda nada).',
+        'La hoja «Otra insulina» (UX-177), abierta desde «Otra…» de «Insulina rápida»: «‹ Insulina rápida», «Nombre» con un nombre escrito y «Hasta 24 letras.» (sin tocar «Guardar»: no se guarda nada).',
       run: async (page) => {
         await go(page, '/settings')
         await page.getByRole('button', { name: /^Rápida/ }).click()
@@ -1810,7 +1810,7 @@ function buildStates(
     {
       name: 'configuracion-insulinas-lista',
       description:
-        'La hoja «Insulina rápida» recién abierta (UX-157): el título fijo, «Ninguna», las marcas con su nombre genérico debajo, «Otra… ›» y la tilde a la derecha de la elegida.',
+        'La hoja «Insulina rápida» recién abierta (UX-177): el título fijo, «Ninguna», las marcas con su nombre genérico debajo, «Otra… ›» y la tilde a la derecha de la elegida.',
       run: async (page) => {
         await go(page, '/settings')
         await page.getByRole('button', { name: /^Rápida/ }).click()
@@ -1823,7 +1823,7 @@ function buildStates(
     {
       name: 'configuracion-alerta-dosis',
       description:
-        'La hoja «Alerta de dosis» recién abierta (UX-155): «Avisar con más de» y el campo con «unidades», enfocado, la nota y «Guardar».',
+        'La hoja «Alerta de dosis» recién abierta (UX-175): «Avisar con más de» y el campo con «unidades», enfocado, la nota y «Guardar».',
       run: async (page) => {
         await putDoseAlertBack()
         await go(page, '/settings')
@@ -1834,7 +1834,7 @@ function buildStates(
     {
       name: 'configuracion-alerta-alimento',
       description:
-        'La hoja «Alerta por alimento» recién abierta (UX-155): «Avisar con más de» y el campo angosto con «g», enfocado, la nota y «Guardar».',
+        'La hoja «Alerta por alimento» recién abierta (UX-175): «Avisar con más de» y el campo angosto con «g», enfocado, la nota y «Guardar».',
       run: async (page) => {
         await go(page, '/settings')
         await page.getByRole('button', { name: /^Alerta por alimento/ }).click()

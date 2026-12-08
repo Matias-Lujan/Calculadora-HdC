@@ -13,10 +13,10 @@ const KINDS: readonly { kind: InsulinKind; label: string }[] = [
 ]
 
 /**
- * The group "Insulinas" of Configuración (spec §6.8, UX-140, UX-153): a
+ * The group "Insulinas" of Configuración (spec §6.8, UX-160, UX-173): a
  * row for each insulin, "Rápida · Fiasp ›" ("Ninguna" without a brand),
  * that opens the sheet with its list of brands. Choosing one saves it,
- * alone (UX-145); when the server confirms, the sheet closes and
+ * alone (UX-165); when the server confirms, the sheet closes and
  * "✓ Guardado" appears next to the title.
  */
 export function InsulinSettings({ saved }: { saved: Settings }) {

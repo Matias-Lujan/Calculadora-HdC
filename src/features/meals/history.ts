@@ -68,7 +68,7 @@ const detailBackSchema = z.union([
  * VoiceOver and in the link back to it (#150): "Comida", "Insulina" or
  * "Comida sin conteo"; with the type of insulin alone, when it is known
  * (M18), its name (insulinName: "Insulina rápida", "Insulina lenta" or the
- * brand chosen, #174).
+ * brand chosen, #193).
  */
 export function recordName(
   kind: RecordKind,
@@ -243,7 +243,7 @@ export const INSULIN_ONLY_TITLE = 'Insulina'
 /**
  * The name of a record of insulin alone, by its type (M18, #152): the
  * brand chosen in Configuración, which replaces "Insulina rápida" or
- * "Insulina lenta" (#174); without one, or while the settings load, those.
+ * "Insulina lenta" (#193); without one, or while the settings load, those.
  * The brand of today, also for the records saved before choosing it.
  */
 export function insulinName(type: InsulinType, names?: InsulinNames): string {

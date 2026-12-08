@@ -18,7 +18,7 @@ function onSessionChange(
 
 /**
  * The session of Supabase Auth, shared by the login, the guard of the
- * routes and Configuración (the email of "Cuenta", UX-153).
+ * routes and Configuración (the email of "Cuenta", UX-173).
  * undefined: not known yet (supabase-js is still reading the stored session).
  * null: no session.
  */

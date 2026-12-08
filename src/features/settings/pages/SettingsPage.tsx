@@ -24,10 +24,10 @@ import type { RangeSample } from '../types.ts'
 
 /**
  * Configuración (`/settings`, spec §6.8): opens from Hoy (UX-53, UX-71).
- * A list of groups of rows, as the settings of the iPhone (UX-153), each a
+ * A list of groups of rows, as the settings of the iPhone (UX-173), each a
  * `section` with its `h2`, 24 px apart: "Dosis", "Insulinas", "Gráfico"
  * and "Cuenta"; and the foot.
- * `RangeSample` is the chart of example of the range (UX-144): the chart
+ * `RangeSample` is the chart of example of the range (UX-164): the chart
  * is of features/meals, so the router gives it.
  */
 export function SettingsPage({ RangeSample }: { RangeSample: RangeSample }) {
@@ -83,7 +83,7 @@ export function SettingsPage({ RangeSample }: { RangeSample: RangeSample }) {
           Cuenta
         </h2>
         <div className={group}>
-          {/* The email the user signed in with (UX-153), only to read. */}
+          {/* The email the user signed in with (UX-173), only to read. */}
           {email !== undefined && email !== '' && (
             <p className="truncate px-4 py-3.5 text-base text-ink-soft">
               {email}
@@ -106,7 +106,7 @@ export function SettingsPage({ RangeSample }: { RangeSample: RangeSample }) {
       </section>
 
       {/* At the foot, in small (UX-25), 16 px in like the titles of the
-          groups (UX-146): the USDA attribution for the table of foods
+          groups (UX-166): the USDA attribution for the table of foods
           (spec §5.2, §14 #50) and the reminder of what the app is not. */}
       <footer className="flex flex-col gap-2 px-4 text-xs text-ink-soft">
         <p>

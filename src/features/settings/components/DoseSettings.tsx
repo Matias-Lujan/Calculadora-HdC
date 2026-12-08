@@ -13,9 +13,9 @@ import { GroupHeader } from './GroupHeader.tsx'
 type FieldName = keyof SettingsValues
 
 /**
- * The group "Dosis" of Configuración (spec §6.8, UX-153): the ratio and the
+ * The group "Dosis" of Configuración (spec §6.8, UX-173): the ratio and the
  * two alerts, each a row with its value in words that opens its own sheet
- * (UX-155). When the server confirms, the sheet closes, the row shows the
+ * (UX-175). When the server confirms, the sheet closes, the row shows the
  * new value and "✓ Guardado" appears next to the title; a new ratio also
  * says so under the list, until a sheet opens again.
  */
@@ -35,7 +35,7 @@ export function DoseSettings({ saved }: { saved: Settings }) {
 
   return (
     <section aria-labelledby={titleId} className="flex flex-col gap-2">
-      {/* Above the group (UX-153). It goes as soon as the server confirms
+      {/* Above the group (UX-173). It goes as soon as the server confirms
           the save. */}
       {saved.max_dose_warning_units === null && (
         <Notice tone="warning">

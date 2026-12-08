@@ -16,7 +16,7 @@ import { useBoxSize } from './glucoseChart/useBoxSize.ts'
 /** Every 15 minutes, like the sensor. */
 const STEP_MS = 15 * 60 * 1000
 
-/** The height of the example (UX-156), lower than the real charts. */
+/** The height of the example (UX-176), lower than the real charts. */
 const HEIGHT = 120
 
 /** Air under the plot: there is no axis of hours. */
@@ -43,8 +43,8 @@ const BRIDGES = chartBridges(POINTS)
 const SCALE_TOP = chartTop(POINTS)
 
 /**
- * The chart of example of "Rango objetivo" and "Glucosa baja" (UX-144,
- * UX-156): the band and the line of the app's chart, 120 px tall, with an
+ * The chart of example of "Rango objetivo" and "Glucosa baja" (UX-164,
+ * UX-176): the band and the line of the app's chart, 120 px tall, with an
  * invented curve and the range being typed; no hours, no point of now and
  * nothing to touch, so it does not pass for the real glucose. "Ejemplo"
  * goes inside, top right. It lives here because the chart is of this
