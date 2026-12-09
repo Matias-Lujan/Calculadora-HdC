@@ -9,7 +9,7 @@ import {
 } from '../../../../components/styles.ts'
 import { mealGroupLabel, mealMarkLabel, mealMarkText } from '../../glucose.ts'
 import type { DetailBack } from '../../history.ts'
-import type { LaneMeal } from './chartLayout.ts'
+import { isMixedMark, type LaneMeal } from './chartLayout.ts'
 
 type LaneMarkProps = {
   /** Its center across, in px of the chart. */
@@ -22,14 +22,39 @@ type LaneMarkProps = {
   hidden: boolean
 }
 
-// The 44 × 44 tap area of a mark, centered on its place across (UX-57).
+// The tap area of a mark, centered on its place across (UX-57): 44 × 44,
+// or as wide as the mark of meals with insulin (48 px, UX-179).
 const markArea =
-  'absolute top-1/2 flex size-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-accent'
+  'absolute top-1/2 flex h-11 min-w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-accent'
+
+/**
+ * The icon of a mark (UX-179): the fork and knife for meals, the syringe
+ * for insulin alone (M17), as on Hoy, filled when all of it is basal (M18).
+ * Meals with insulin: both, in one wider frame, the syringe not filled.
+ */
+function markIcon(meals: readonly LaneMeal[]) {
+  if (isMixedMark(meals)) {
+    return (
+      <span className="flex h-7 w-12 shrink-0 items-center justify-center gap-1 rounded-md border border-accent bg-surface text-accent">
+        <Utensils aria-hidden="true" className="size-4" strokeWidth={2} />
+        <Syringe aria-hidden="true" className="size-4" strokeWidth={2} />
+      </span>
+    )
+  }
+  const insulin = meals.every((meal) => meal.kind === 'insulin_only')
+  const basal = insulin && meals.every((meal) => meal.basal)
+  const Icon = insulin ? Syringe : Utensils
+  return (
+    <span className={basal ? basalCircle : markCircle}>
+      <Icon aria-hidden="true" className="size-4" strokeWidth={2} />
+    </span>
+  )
+}
 
 /**
  * A mark of the lane of meals (UX-57): the fork and knife in a circle,
  * the syringe for insulin alone (filled for a basal one, M18); several
- * meals close together, the circle with how many they are. A tap opens a
+ * close together, one mark of what they were (UX-179). A tap opens a
  * bubble (#111) with a row for each meal, which opens it: also with one
  * meal, so it says what it was before leaving the chart. The mark of the
  * meal of the detail opens nothing (UX-56).
@@ -48,14 +73,7 @@ export function LaneMark({
   const [only] = meals
   if (only === undefined) return null
 
-  // One meal: its icon, the syringe for insulin alone (M17), as on its
-  // button on Hoy.
-  const Icon = only.kind === 'insulin_only' ? Syringe : Utensils
-  const icon = (
-    <span className={only.basal ? basalCircle : markCircle}>
-      <Icon aria-hidden="true" className="size-4" strokeWidth={2} />
-    </span>
-  )
+  const icon = markIcon(meals)
   // The meal already open: only the mark, nothing to open.
   if (meals.length === 1 && only.id === currentMealId) {
     return (
@@ -77,7 +95,7 @@ export function LaneMark({
         aria-label={
           meals.length === 1
             ? mealMarkLabel(only.time, only.name, only.kind)
-            : mealGroupLabel(meals.map((meal) => meal.time))
+            : mealGroupLabel(meals)
         }
         aria-expanded={open}
         aria-controls={id}
@@ -85,15 +103,7 @@ export function LaneMark({
         className={`${markArea} ${press} ${seen}`}
         style={{ left: x }}
       >
-        {meals.length === 1 ? (
-          icon
-        ) : (
-          <span className={markCircle}>
-            <span className="text-xs font-semibold tabular-nums">
-              {meals.length}
-            </span>
-          </span>
-        )}
+        {icon}
       </button>
       <Bubble
         id={id}

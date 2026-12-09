@@ -308,12 +308,28 @@ export function mealMarkLabel(
     : `Comida de las ${clockText(time)}: ${name}. Abrir.`
 }
 
-/** What VoiceOver says of a mark of several meals: "2 comidas: 13:05 y 13:25. Elegir una." */
-export function mealGroupLabel(times: readonly number[]): string {
-  const clocks = times.map(clockText)
-  const last = clocks.pop() ?? ''
-  const list = clocks.length === 0 ? last : `${clocks.join(', ')} y ${last}`
-  return `${times.length} comidas: ${list}. Elegir una.`
+/**
+ * What VoiceOver says of a mark of several records (UX-179), each with what
+ * it was and its time: "Comida de las 21:00 e insulina de las 21:06.
+ * Abrir." Insulin alone of the basal type is "insulina lenta", as on the
+ * sheet Anotar.
+ */
+export function mealGroupLabel(
+  records: readonly {
+    time: number
+    kind: MealMark['kind']
+    basal: boolean
+  }[],
+): string {
+  const parts = records.map(
+    (record) =>
+      `${record.kind !== 'insulin_only' ? 'comida' : record.basal ? 'insulina lenta' : 'insulina'} de las ${clockText(record.time)}`,
+  )
+  const last = parts.pop() ?? ''
+  // "e" before a word that starts with the sound of i.
+  const and = last.startsWith('i') ? 'e' : 'y'
+  const list = parts.length === 0 ? last : `${parts.join(', ')} ${and} ${last}`
+  return `${list.charAt(0).toUpperCase()}${list.slice(1)}. Abrir.`
 }
 
 // A workout on the chart (M22, UX-139, UX-140): its bubble and what

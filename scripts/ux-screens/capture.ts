@@ -1770,7 +1770,9 @@ function buildStates(
         await page
           .getByRole('slider', { name: 'Lecturas de glucosa' })
           .waitFor()
-        await page.getByRole('button', { name: /^2 comidas: / }).click()
+        await page
+          .getByRole('button', { name: /^Comida de las .* y comida de las / })
+          .click()
         await page.locator('[popover]:popover-open').waitFor()
       },
     },

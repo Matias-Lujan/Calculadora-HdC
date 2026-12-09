@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Las marcas juntas del gráfico (revisión 11)</title>
+<!--
+  Boceto de docs/ux/revision-11.md (UX-179, sexta vuelta). Sin dependencias: se abre directo.
+  Colores: tokens de src/index.css, tema oscuro. Datos inventados.
+  1) Qué marca corresponde a cada caso, en grande.
+  2) El gráfico de Hoy en 12 h, antes y después, con los momentos de la captura del iPhone.
+  3) El globo al tocar la marca de comida e insulina.
+-->
+<style>
+:root{--paper:#101317;--surface:#1a1e24;--ink:#eef1f5;--ink-soft:#aab1bb;--line:#2f343b;--line-strong:#858c96;--line-raised:#646b75;
+--accent:#9dbbeb;--on-accent:#0f1a2b;--glucose-line:#9dbbeb;--glucose-range:#18332f;--glucose-range-line:#6cc3b4}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#d9d8d3;color:#161a20;padding:32px}
+h1{font-size:24px;margin-bottom:8px}
+h2{font-size:19px;margin:40px 0 16px}
+.intro{max-width:880px;line-height:1.5}
+.frames{display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start}
+figure{width:393px;display:flex;flex-direction:column;gap:12px}
+figcaption{font-size:15px;line-height:1.4}
+figcaption b{display:block;font-size:16px}
+.card{background:var(--paper);border-radius:24px;overflow:hidden;box-shadow:0 12px 32px rgb(0 0 0 / .3)}
+svg{display:block;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;margin-bottom:4px}
+.bad{background:#f3d6d6;color:#7a1f1f}.rec{background:#1d3d6e;color:#fff}
+/* La tabla de casos */
+.cases{background:var(--paper);color:var(--ink);border-radius:24px;padding:8px 24px;max-width:600px;box-shadow:0 12px 32px rgb(0 0 0 / .3)}
+.case{display:grid;grid-template-columns:1fr 120px 1fr;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
+.case:last-child{border-bottom:0}
+.case .what{font-size:16px;line-height:1.35}
+.case .what small{display:block;color:var(--ink-soft);font-size:14px;margin-top:2px}
+.case .note{font-size:14px;color:var(--ink-soft);line-height:1.35}
+.case .new{color:var(--accent);font-weight:600}
+.case .mk{display:flex;justify-content:center}
+/* El globo */
+.bubble{position:absolute;background:var(--surface);border:1px solid var(--line-raised);border-radius:12px;padding:4px 0;width:236px;box-shadow:0 8px 24px rgb(0 0 0 / .5);color:var(--ink);font-size:14px}
+.bubble div{display:flex;align-items:center;min-height:44px;padding:0 12px;gap:8px;font-variant-numeric:tabular-nums}
+.bubble div span{flex:1}
+.bubble div i{font-style:normal;color:var(--ink-soft)}
+</style>
+</head>
+<body>
+<h1>Las marcas juntas del gráfico</h1>
+<p class="intro">Cuando dos cosas pasan muy cerca, no entran dos marcas separadas y se dibuja una sola. Antes, esa marca decía "2". La propuesta: la marca dice <b>qué pasó</b>, con los mismos dibujos de siempre, y lo que hay dentro se ve al tocarla.</p>
+
+<h2>1. Qué marca se ve en cada caso</h2>
+<div class="cases" id="cases"></div>
+
+<h2>2. En el gráfico de Hoy, antes y después</h2>
+<p class="intro" style="margin-bottom:16px">Los mismos momentos que la captura del iPhone: a las 16:40, milanesa con puré y un flan; a las 21:00, pizza y una corrección de insulina; a las 23:15, insulina sola; a las 03:10, la insulina lenta.</p>
+<div class="frames" id="frames"></div>
+
+<h2>3. Al tocar la marca de las 21:00</h2>
+<div class="frames" id="tap"></div>
+
+<script>
+const W = 393, LEFT = 56, RIGHT = 377, T0 = 15.23
+const xAt = h => LEFT + (RIGHT - LEFT) * ((h - T0) / 12)
+const C = getComputedStyle(document.documentElement)
+const v = n => C.getPropertyValue(n).trim()
+
+const FORK = '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>'
+const SYR = '<path d="m18 2 4 4"/><path d="m17 7 3-3"/><path d="M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5"/><path d="m9 11 4 4"/><path d="m5 19-3 3"/><path d="m14 4 6 6"/>'
+const icon = (kind, cx, cy, color) =>
+  `<g transform="translate(${cx - 8},${cy - 8}) scale(${16 / 24})" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${kind === 'meal' ? FORK : SYR}</g>`
+const text = (x, y, t, size, weight, color, anchor) =>
+  `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${color}">${t}</text>`
+const frame = (x, w, cy, filled) =>
+  `<rect x="${x}" y="${cy - 14}" width="${w}" height="28" rx="6" fill="${filled ? v('--accent') : v('--surface')}" stroke="${v('--accent')}" stroke-width="1.2"/>`
+
+// La marca de siempre: un cuadradito con borde y su ícono; la insulina lenta, rellena.
+function mark(kind, cx, cy, filled = false) {
+  return frame(cx - 14, 28, cy, filled) + icon(kind, cx, cy, filled ? v('--on-accent') : v('--accent'))
+}
+// Comida e insulina juntas: el mismo marco, un poco más ancho, con los dos dibujos.
+function mealAndInsulin(cx, cy) {
+  return frame(cx - 24, 48, cy, false) + icon('meal', cx - 10, cy, v('--accent')) + icon('insulin', cx + 10, cy, v('--accent'))
+}
+function countMark(n, cx, cy) {
+  return frame(cx - 14, 28, cy, false) + text(cx, cy + 6, n, 16, 600, v('--accent'), 'middle')
+}
+// Qué marca le toca a un grupo
+function groupMark(g, cx, cy) {
+  const meal = g.some(e => e.k === 'meal'), insulin = g.some(e => e.k === 'insulin')
+  if (meal && insulin) return mealAndInsulin(cx, cy)
+  if (meal) return mark('meal', cx, cy)
+  return mark('insulin', cx, cy, g.every(e => e.basal))
+}
+
+// 1. La tabla de casos, con las marcas al doble de tamaño
+const big = svg => `<svg width="120" height="64" viewBox="0 0 60 32">${svg}</svg>`
+const cases = [
+  ['Una comida', '', [{ k: 'meal' }], 'Como siempre.'],
+  ['Dos comidas juntas', 'Milanesa y, enseguida, un flan', [{ k: 'meal' }, { k: 'meal' }], '<span class="new">Una sola marca de comida.</span> Que fueron dos, al tocar.'],
+  ['Una comida y una insulina juntas', 'Pizza y una corrección', [{ k: 'meal' }, { k: 'insulin' }], '<span class="new">Los dos dibujos en la misma marca.</span>'],
+  ['Una insulina', '', [{ k: 'insulin' }], 'Como siempre.'],
+  ['Dos insulinas juntas', '', [{ k: 'insulin' }, { k: 'insulin' }], '<span class="new">Una sola marca de insulina.</span> Que fueron dos, al tocar.'],
+  ['Insulina lenta', '', [{ k: 'insulin', basal: true }], 'Como siempre.'],
+]
+document.getElementById('cases').innerHTML = cases.map(([t, s, g, note]) =>
+  `<div class="case"><div class="what">${t}${s ? `<small>${s}</small>` : ''}</div><div class="mk">${big(groupMark(g, 30, 16))}</div><div class="note">${note}</div></div>`).join('')
+
+// 2. El gráfico
+const groups = [
+  [{ h: 16.67, k: 'meal' }, { h: 16.75, k: 'meal' }],
+  [{ h: 21.0, k: 'meal' }, { h: 21.1, k: 'insulin' }],
+  [{ h: 23.25, k: 'insulin' }],
+  [{ h: 27.17, k: 'insulin', basal: true }],
+]
+const mid = g => Math.min(RIGHT - 24, g.reduce((a, e) => a + xAt(e.h), 0) / g.length)
+
+function chart(marks) {
+  const laneH = 40, top = laneH + 12, plotH = 150, H = top + plotH + 8
+  const y = g => top + (300 - g) * 0.5
+  let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`
+  s += text(16, laneH / 2 + 5, 'mg/dL', 13, 400, v('--ink-soft'), 'start')
+  s += `<rect x="${LEFT}" y="${y(170)}" width="${RIGHT - LEFT}" height="${(170 - 80) * 0.5}" fill="${v('--glucose-range')}"/>`
+  for (const g of [300, 250, 200]) {
+    s += `<line x1="${LEFT}" x2="${RIGHT}" y1="${y(g)}" y2="${y(g)}" stroke="${v('--line')}"/>`
+    s += text(16, y(g) + 4, g, 12, 400, v('--ink-soft'), 'start')
+  }
+  for (const g of [170, 80]) s += `<line x1="${LEFT}" x2="${RIGHT}" y1="${y(g)}" y2="${y(g)}" stroke="${v('--glucose-range-line')}" stroke-width="1.5"/>`
+  let d = ''
+  for (let i = 0; i <= 120; i++) {
+    const t = i / 120, x = LEFT + (RIGHT - LEFT) * t
+    const gl = 190 + 70 * Math.sin(t * 9 + 0.8) + 20 * Math.sin(t * 23)
+    d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y(gl).toFixed(1)
+  }
+  s += `<path d="${d}" fill="none" stroke="${v('--glucose-line')}" stroke-width="2"/>`
+  for (const g of groups)
+    s += `<line x1="${mid(g)}" x2="${mid(g)}" y1="${laneH / 2 + 14}" y2="${top + plotH}" stroke="${v('--line-strong')}" stroke-dasharray="3 3"/>`
+  return s + marks(laneH / 2) + '</svg>'
+}
+const antes = () => chart(cy => groups.map(g => g.length > 1
+  ? countMark(g.length, mid(g), cy)
+  : mark(g[0].k, mid(g), cy, g[0].basal)).join(''))
+const despues = () => chart(cy => groups.map(g => groupMark(g, mid(g), cy)).join(''))
+
+const frames = [
+  ['bad', 'Antes', 'A las 16:40 y a las 21:00, un "2": dice cuántas cosas hubo, no qué pasó.', antes],
+  ['rec', 'Propuesta', '16:40: una sola marca de comida (fueron dos platos). 21:00: comida e insulina, los dos dibujos en la misma marca. 23:15 y 03:10, como siempre.', despues],
+]
+document.getElementById('frames').innerHTML = frames.map(([cls, t, d, f]) =>
+  `<figure><div class="card">${f()}</div><figcaption><span class="tag ${cls}">${cls === 'rec' ? 'Propuesta' : 'Antes'}</span><b>${t}</b>${d}</figcaption></figure>`).join('')
+
+// 3. El globo al tocar la marca de las 21:00 (el mismo de hoy)
+const x21 = mid(groups[1])
+document.getElementById('tap').innerHTML =
+  `<figure><div class="card" style="position:relative">${despues()}
+    <div class="bubble" style="left:${Math.round(x21 - 118)}px;top:40px">
+      <div><span>21:00 · Pizza</span><i>›</i></div>
+      <div><span>21:06 · Insulina, 2 unidades</span><i>›</i></div>
+    </div></div>
+  <figcaption><b>El detalle, como hoy</b>Un renglón por cada cosa, con su hora. Cada renglón abre su detalle.</figcaption></figure>`
+</script>
+</body>
+</html>

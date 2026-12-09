@@ -607,7 +607,10 @@ describe('plain words: every code, exhaustively', () => {
       ]) ?? '',
       mealMarkText(0, 'Arroz'),
       mealMarkLabel(0, 'Arroz'),
-      mealGroupLabel([0, 1]),
+      mealGroupLabel([
+        { time: 0, kind: 'counted', basal: false },
+        { time: 1, kind: 'insulin_only', basal: true },
+      ]),
       mealChartDescription([{ time: 0, mgdl: 100 }], 0, 1, null),
       ...[
         ...CHART_PERIODS.filter((p) => p !== 'day').map((p) => p * HOUR_MS),
