@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { Notice } from '../../../components/Notice.tsx'
 import { button } from '../../../components/styles.ts'
 import { CORRECTION_DELETE_ERROR_MESSAGE } from '../../../lib/errors.ts'
+import { useSettings } from '../../../lib/settings.ts'
 import {
   entryDeleteOfReplacedFailed,
   entryNoticePartText,
@@ -32,6 +33,7 @@ export function SavedMealNotice({
   now,
   onClose,
 }: SavedMealNoticeProps) {
+  const settings = useSettings()
   const close = (
     <button
       type="button"
@@ -63,6 +65,8 @@ export function SavedMealNotice({
     )
   }
   const elsewhere = savedElsewhereText(notice, now)
+  // The brand of each insulin, if chosen (#193).
+  const names = settings.data
   const [firstId] = notice.ids
   return (
     <div className="relative rounded-card text-success shadow-level-2 ring-1 ring-success/25">
@@ -73,7 +77,7 @@ export function SavedMealNotice({
               (verification of UX-82, so it covers less of the chart). */}
           <p className="flex flex-wrap gap-x-1.5 text-sm">
             {notice.parts.map((part, index) => {
-              const { before, strong, after } = entryNoticePartText(part)
+              const { before, strong, after } = entryNoticePartText(part, names)
               return (
                 <span
                   key={index}

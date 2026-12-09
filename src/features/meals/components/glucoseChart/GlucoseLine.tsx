@@ -11,15 +11,17 @@ type GlucoseLineProps = {
   bridges: readonly ChartBridge[]
   x: (time: number) => number
   y: (mgdl: number) => number
-  /** Where 70 mg/dL is, in px. */
+  /** Where the user's red line is, in px. */
   lowY: number
+  /** The user's red line, in mg/dL. */
+  lowLine: number
   box: BoxSize
   clipId: string
 }
 
 /**
  * The line of the readings, cut where they are missing (a dotted bridge
- * hints at the gap), red under 70 (#119): drawn twice, each cut at 70. A
+ * hints at the gap), red under the user's red line (#119): drawn twice, each cut at it. A
  * piece of a single reading is a point.
  */
 export function GlucoseLine({
@@ -28,6 +30,7 @@ export function GlucoseLine({
   x,
   y,
   lowY,
+  lowLine,
   box,
   clipId,
 }: GlucoseLineProps) {
@@ -92,7 +95,7 @@ export function GlucoseLine({
             cx={x(segment[0].time)}
             cy={y(segment[0].mgdl)}
             r={2.5}
-            className={pointFill(segment[0].mgdl)}
+            className={pointFill(segment[0].mgdl, lowLine)}
           />
         ) : null,
       )}

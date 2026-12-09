@@ -17,7 +17,7 @@ export function EditFoodPage() {
         <div className="flex flex-col gap-3">
           <p>No encontramos este alimento.</p>
           <Link to="/foods" className={`${button.secondary} self-start`}>
-            Ir a mis alimentos
+            Ir a Alimentos
           </Link>
         </div>
       ) : food.data !== undefined ? (

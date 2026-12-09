@@ -32,7 +32,7 @@ function backTarget(
   back: DetailBack | null,
   now: Date,
 ): { to: string; label: string } {
-  if (back?.back === 'glucose') return { to: '/glucose', label: 'Glucosa' }
+  if (back?.back === 'glucose') return { to: '/glucose', label: 'Hoy' }
   if (back?.back === 'meal') {
     return {
       to: `/history/${back.mealId}`,

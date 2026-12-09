@@ -1,5 +1,6 @@
 import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router'
+import { group, valueRow } from '../../../components/styles.ts'
 import { workoutEndText } from '../../../lib/workoutText.ts'
 import type { LastWorkout } from '../api.ts'
 import { useLastWorkout, useWorkoutKey } from '../queries.ts'
@@ -36,24 +37,22 @@ export function WorkoutKeyCard() {
     lastWorkout.dataUpdatedAt,
   )
 
-  // The card without its padding: the link takes all of it.
+  // A group of one row, as the rest of the list (M19, UX-173): the name
+  // in ink, how it is going under it in gray and the "›".
   return (
-    <section className="rounded-card border border-line bg-surface">
+    <section className={group}>
       <Link
         to="/settings/exercise"
         aria-label={detail === null ? 'Ejercicio' : `Ejercicio, ${detail}`}
-        className="flex min-h-14 items-center gap-3 px-4 py-2"
+        className={`${valueRow.row} min-h-14`}
       >
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className="font-display text-xl font-semibold">Ejercicio</span>
+          <span className="text-base text-ink">Ejercicio</span>
           {detail !== null && (
-            <span className="text-sm text-ink-soft">{detail}</span>
+            <span className="text-xs text-ink-soft">{detail}</span>
           )}
         </span>
-        <ChevronRight
-          aria-hidden="true"
-          className="shrink-0 text-line-strong"
-        />
+        <ChevronRight aria-hidden="true" className={valueRow.chevron} />
       </Link>
     </section>
   )

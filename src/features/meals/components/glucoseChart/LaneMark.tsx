@@ -23,12 +23,12 @@ type LaneMarkProps = {
 }
 
 // The tap area of a mark, centered on its place across (UX-57): 44 × 44,
-// or as wide as the mark of meals with insulin (48 px, UX-158).
+// or as wide as the mark of meals with insulin (48 px, UX-179).
 const markArea =
   'absolute top-1/2 flex h-11 min-w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-accent'
 
 /**
- * The icon of a mark (UX-158): the fork and knife for meals, the syringe
+ * The icon of a mark (UX-179): the fork and knife for meals, the syringe
  * for insulin alone (M17), as on Hoy, filled when all of it is basal (M18).
  * Meals with insulin: both, in one wider frame, the syringe not filled.
  */
@@ -54,7 +54,7 @@ function markIcon(meals: readonly LaneMeal[]) {
 /**
  * A mark of the lane of meals (UX-57): the fork and knife in a circle,
  * the syringe for insulin alone (filled for a basal one, M18); several
- * close together, one mark of what they were (UX-158). A tap opens a
+ * close together, one mark of what they were (UX-179). A tap opens a
  * bubble (#111) with a row for each meal, which opens it: also with one
  * meal, so it says what it was before leaving the chart. The mark of the
  * meal of the detail opens nothing (UX-56).

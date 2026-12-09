@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisión 9 · El gráfico a tu gusto: período, máximo y mínimo, rango</title>
+<link rel="stylesheet" href="config-base.css">
+<style>
+  .prev{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 8px 4px}
+  .ax{font-size:11px;fill:var(--ink-soft)}
+  .pm{display:flex;align-items:center;gap:0;border:1.5px solid var(--line-strong);border-radius:10px;overflow:hidden;background:var(--surface);height:48px}
+  .pm span{width:44px;text-align:center;font-size:22px;color:var(--accent)}
+  .pm b{min-width:64px;text-align:center;font-size:20px;border-left:1px solid var(--line);border-right:1px solid var(--line);line-height:48px}
+  .err{font-size:15px;color:var(--danger);display:flex;gap:6px}
+</style>
+</head>
+<body>
+<h1>El gráfico a tu gusto</h1>
+<p class="intro">Tres cosas nuevas en el grupo "Gráfico" de Configuración: <b>con qué período abre</b>, <b>si muestra el máximo y el mínimo</b> y <b>tu rango</b> (la franja verde y el límite de la línea roja). Las dos primeras son un toque; el rango tiene su hoja, porque son números. Para el rango, tres formas; recomendada: <b>A</b>.</p>
+
+<h2 class="part">El período y el máximo y el mínimo</h2>
+<div class="row">
+<div class="col">
+  <p class="cap">"Abre en": el mismo control del gráfico</p>
+  <p class="capsub">Las mismas cuatro opciones y el mismo dibujo que arriba del gráfico: se reconoce sin leer. Se guarda al tocarlo. "Día" lleva una aclaración, porque a la 1 de la mañana muestra una hora sola.</p>
+  <div class="group"><div class="item" style="flex-direction:column;align-items:stretch;gap:10px;padding:12px 16px 14px"><span>Abre en</span><div class="seg"><span>6 h</span><span>12 h</span><span>24 h</span><span class="on">Día</span></div><span class="sub" style="font-size:13px;color:var(--ink-soft)">Desde las 0 h de hoy. Temprano a la mañana se ve poco.</span></div></div>
+</div>
+<div class="col">
+  <p class="cap">"Máximo y mínimo": un interruptor con su ejemplo</p>
+  <p class="capsub">Un interruptor como los del iPhone. Debajo, chico, qué cambia: el número de la más alta y la más baja. Con el interruptor apagado, el gráfico queda sin esos dos números (la línea y la lectura tocada no cambian).</p>
+  <div class="group">
+    <div class="item"><span class="lbl">Máximo y mínimo<span class="sub">El número de la más alta y la más baja</span></span><span class="sw accent"></span></div>
+  </div>
+  <div class="prev" style="margin-top:12px">
+    <svg class="chart" viewBox="0 0 360 120">
+      <rect x="0" y="52" width="360" height="40" fill="var(--g-range)"/><line x1="0" x2="360" y1="52" y2="52" stroke="var(--g-range-line)" stroke-width="1.5"/><line x1="0" x2="360" y1="92" y2="92" stroke="var(--g-range-line)" stroke-width="1.5"/>
+      <path d="M0 70 C40 40 60 30 90 24 S140 70 170 96 S220 104 250 80 S310 60 350 66" fill="none" stroke="var(--g-line)" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="90" cy="24" r="3" fill="var(--g-line)"/><text x="90" y="14" text-anchor="middle" class="ax" font-size="11">197</text>
+      <circle cx="196" cy="101" r="3" fill="var(--g-line)"/><text x="196" y="116" text-anchor="middle" class="ax" font-size="11">71</text>
+      <circle cx="350" cy="66" r="5" fill="var(--g-line)"/>
+    </svg>
+  </div>
+</div>
+</div>
+
+<h2 class="part">Tu rango: tres formas de elegirlo</h2>
+<div class="row">
+
+<div class="col">
+  <p class="cap">A · Dos frases y el gráfico de muestra <span class="tag">Recomendada</span></p>
+  <p class="capsub">Escrito como el ratio: una frase con los números en el medio. Arriba, un gráfico de muestra que cambia mientras escribís. <b>Gana</b>: números exactos con el teclado de siempre; se ve el efecto antes de guardar. <b>Arriesga</b>: hay que tipear (son tres números que se cambian una vez).</p>
+  <div class="phone" style="background:var(--display)">
+    <div class="veil"></div>
+    <div class="sheet">
+      <div class="grab"></div>
+      <div class="shead"><h3>Tu rango</h3><span class="x">✕</span></div>
+      <div class="prev">
+        <svg class="chart" viewBox="0 0 360 180">
+          <text x="4" y="12" class="ax">mg/dL</text>
+          <rect x="34" y="68" width="322" height="62" fill="var(--g-range)"/>
+          <line x1="34" x2="356" y1="68" y2="68" stroke="var(--g-range-line)" stroke-width="2"/><line x1="34" x2="356" y1="130" y2="130" stroke="var(--g-range-line)" stroke-width="2"/>
+          <text x="4" y="72" class="ax">170</text><text x="4" y="134" class="ax">80</text><text x="4" y="146" class="ax" fill="var(--g-low)" style="fill:var(--g-low)">70</text>
+          <line x1="34" x2="356" y1="137" y2="137" stroke="var(--g-low)" stroke-width="1" stroke-dasharray="3 4" opacity=".6"/>
+          <path d="M34 100 C70 60 90 40 120 40 S170 110 200 137" fill="none" stroke="var(--g-line)" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M200 137 C210 150 222 156 236 154 S258 145 264 137" fill="none" stroke="var(--g-low)" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M264 137 C280 120 310 96 350 92" fill="none" stroke="var(--g-line)" stroke-width="2.5" stroke-linecap="round"/>
+          <text x="40" y="172" class="ax">Ejemplo</text>
+        </svg>
+      </div>
+      <div class="card">
+        <div class="phrase">Franja verde de <span class="field">80</span> a <span class="field">170</span> mg/dL</div>
+        <div style="height:1px;background:var(--line)"></div>
+        <div class="phrase">Línea roja debajo de <span class="field">70</span> mg/dL</div>
+      </div>
+      <p class="zone-f">Es solo cómo se ve el gráfico y el color de arriba de Hoy. No cambia la dosis. Si no sabés qué poner, consultalo con tu médico.</p>
+      <div class="btn">Guardar rango</div>
+      <div style="text-align:center;color:var(--accent);font-size:17px;min-height:44px">Volver a 80 a 170 y 70</div>
+    </div>
+  </div>
+</div>
+
+<div class="col">
+  <p class="cap">B · Mover los bordes con el dedo</p>
+  <p class="capsub">El gráfico de muestra, grande, con los dos bordes de la franja y la línea roja que se arrastran; al lado, botones − y + para ajustar de a 5. <b>Gana</b>: muy visual, se entiende jugando. <b>Arriesga</b>: arrastrar para un número exacto es impreciso (por eso los − +), y tres manijas juntas se pisan cuando el 70 y el 80 están cerca.</p>
+  <div class="phone" style="background:var(--display)">
+    <div class="veil"></div>
+    <div class="sheet">
+      <div class="grab"></div>
+      <div class="shead"><h3>Tu rango</h3><span class="x">✕</span></div>
+      <div class="prev">
+        <svg class="chart" viewBox="0 0 360 260">
+          <rect x="0" y="80" width="360" height="100" fill="var(--g-range)"/>
+          <line x1="0" x2="360" y1="80" y2="80" stroke="var(--g-range-line)" stroke-width="3"/><line x1="0" x2="360" y1="180" y2="180" stroke="var(--g-range-line)" stroke-width="3"/>
+          <line x1="0" x2="360" y1="192" y2="192" stroke="var(--g-low)" stroke-width="2" stroke-dasharray="4 4"/>
+          <circle cx="300" cy="80" r="14" fill="#fff" stroke="var(--g-range-line)" stroke-width="3"/><text x="300" y="70" dy="-12" text-anchor="middle" font-size="15" font-weight="700">170</text>
+          <circle cx="300" cy="180" r="14" fill="#fff" stroke="var(--g-range-line)" stroke-width="3"/><text x="270" y="172" text-anchor="end" font-size="15" font-weight="700">80</text>
+          <circle cx="200" cy="192" r="14" fill="#fff" stroke="var(--g-low)" stroke-width="3"/><text x="200" y="230" text-anchor="middle" font-size="15" font-weight="700" fill="var(--g-low)">70</text>
+        </svg>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div class="r" style="display:flex;justify-content:space-between;align-items:center"><span>Arriba de la franja</span><span class="pm"><span>−</span><b>170</b><span>+</span></span></div>
+        <div class="r" style="display:flex;justify-content:space-between;align-items:center"><span>Abajo de la franja</span><span class="pm"><span>−</span><b>80</b><span>+</span></span></div>
+        <div class="r" style="display:flex;justify-content:space-between;align-items:center"><span>Línea roja debajo de</span><span class="pm"><span>−</span><b>70</b><span>+</span></span></div>
+      </div>
+      <div class="btn">Guardar rango</div>
+    </div>
+  </div>
+</div>
+
+<div class="col">
+  <p class="cap">C · Elegir de unas pocas, o a medida</p>
+  <p class="capsub">Rangos armados para elegir con un toque, y "A medida" que abre los campos de A. <b>Gana</b>: un toque. <b>Arriesga</b>: una lista de rangos "recomendados" parece una indicación médica, y casi todos van a terminar en "A medida".</p>
+  <div class="phone" style="background:var(--display)">
+    <div class="veil"></div>
+    <div class="sheet">
+      <div class="grab"></div>
+      <div class="shead"><h3>Tu rango</h3><span class="x">✕</span></div>
+      <div class="group list">
+        <div class="item"><span class="radio"></span><span class="lbl">70 a 180<span class="sub">El más usado por los sensores · roja debajo de 70</span></span></div>
+        <div class="item"><span class="radio"></span><span class="lbl">70 a 140<span class="sub">Más estrecho · roja debajo de 70</span></span></div>
+        <div class="item"><span class="radio on"></span><span class="lbl"><b>A medida</b><span class="sub">80 a 170 · roja debajo de 70</span></span></div>
+      </div>
+      <div class="card">
+        <div class="phrase">Franja verde de <span class="field">80</span> a <span class="field">170</span> mg/dL</div>
+        <div class="phrase">Línea roja debajo de <span class="field">70</span> mg/dL</div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<h2 class="part">A, con un error</h2>
+<div class="row">
+<div class="col">
+  <div class="card">
+    <div class="phrase">Franja verde de <span class="field" style="border:2px solid var(--danger)">180</span> a <span class="field">170</span> mg/dL</div>
+    <div class="err">⚠ El primer número tiene que ser menor que el segundo.</div>
+    <div style="height:1px;background:var(--line)"></div>
+    <div class="phrase">Línea roja debajo de <span class="field">70</span> mg/dL</div>
+  </div>
+  <p class="note" style="margin-top:8px">El error aparece al salir del campo, como en el resto de la app. Mientras hay un error, el gráfico de muestra queda como estaba.</p>
+</div>
+</div>
+</body>
+</html>

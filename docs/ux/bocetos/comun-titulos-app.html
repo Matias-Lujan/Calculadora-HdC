@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Revisión 10 · Títulos comunes en el resto de la app</title>
+<link rel="stylesheet" href="config-base.css"><link rel="stylesheet" href="comun-base.css">
+<style>.phone.mini{height:auto;padding-bottom:16px}.pair{display:flex;gap:16px}.pair .col{width:393px}</style>
+</head><body>
+<h1>Los mismos nombres en toda la app (UX-178)</h1>
+<p class="intro">El título de cada pantalla es el nombre de su pestaña, y los títulos de sección son una o dos palabras, como en cualquier app. Solo cambian palabras; nada se mueve.</p>
+
+<div class="row">
+<div class="col">
+  <div class="cap"><span class="vs antes">Antes</span>Hoy, sin sensor</div>
+  <div class="capsub">La pestaña dice "Hoy" y la pantalla dice "Glucosa".</div>
+  <div class="phone mini"><div class="status"><span>20:51</span></div><div style="background:var(--sunken);padding:12px 16px;display:flex;justify-content:space-between"><span class="title">Glucosa</span><span style="font-size:22px">⚙</span></div><div class="note" style="padding:40px 16px;text-align:center;color:var(--ink)">Todavía no conectaste tu sensor.</div></div>
+</div>
+<div class="col">
+  <div class="cap"><span class="vs despues">Después</span>Hoy, sin sensor</div>
+  <div class="capsub">Pestaña y título dicen lo mismo, y "‹ Hoy" vuelve a "Hoy".</div>
+  <div class="phone mini"><div class="status"><span>20:51</span></div><div style="background:var(--sunken);padding:12px 16px;display:flex;justify-content:space-between"><span class="title">Hoy</span><span style="font-size:22px">⚙</span></div><div class="note" style="padding:40px 16px;text-align:center;color:var(--ink)">Todavía no conectaste tu sensor.</div></div>
+</div>
+</div>
+
+<div class="row" style="margin-top:32px">
+<div class="col">
+  <div class="cap"><span class="vs antes">Antes</span>Alimentos</div>
+  <div class="capsub">"Mis alimentos" en el título y en "‹ Mis alimentos"; la pestaña dice "Alimentos".</div>
+  <div class="phone mini"><div class="scroll" style="padding-top:16px;padding-bottom:0"><div class="title">Mis alimentos</div><span class="field" style="width:100%;font-weight:400;font-size:17px;color:var(--ink-soft)">Buscar en mis alimentos</span></div></div>
+</div>
+<div class="col">
+  <div class="cap"><span class="vs despues">Después</span>Alimentos</div>
+  <div class="capsub">Igual que la pestaña. El buscador, "Buscar".</div>
+  <div class="phone mini"><div class="scroll" style="padding-top:16px;padding-bottom:0"><div class="title">Alimentos</div><span class="field" style="width:100%;font-weight:400;font-size:17px;color:var(--ink-soft)">Buscar</span></div></div>
+</div>
+</div>
+
+<div class="row" style="margin-top:32px">
+<div class="col">
+  <div class="cap"><span class="vs antes">Antes</span>Hoja "Anotar"</div>
+  <div class="capsub">Títulos de sección en forma de pregunta: "Qué comiste", "Insulina que te pusiste".</div>
+  <div class="phone mini"><div class="sheet">
+    <div class="sheethead"><b>Anotar</b><span class="x">✕</span></div>
+    <div class="zone"><div class="zone-h">Qué comiste</div><span class="field" style="width:100%;font-weight:400;font-size:17px;color:var(--ink-soft)">Buscar alimento</span><div class="lab" style="color:var(--ink)"><span class="radio" style="border-radius:5px"></span> No sé cuántos hidratos tiene</div></div>
+    <div class="zone"><div class="zone-h">Insulina que te pusiste</div><div class="group"><div class="item"><span class="lbl">Rápida</span><span class="in"><small>unidades</small></span></div></div></div>
+  </div></div>
+</div>
+<div class="col">
+  <div class="cap"><span class="vs despues">Después</span>Hoja "Anotar"</div>
+  <div class="capsub">"Comida" e "Insulina". La casilla, "Sin contar hidratos", lo mismo que dice el historial ("sin conteo").</div>
+  <div class="phone mini"><div class="sheet">
+    <div class="sheethead"><b>Anotar</b><span class="x">✕</span></div>
+    <div class="zone"><div class="zone-h">Comida</div><span class="field" style="width:100%;font-weight:400;font-size:17px;color:var(--ink-soft)">Buscar alimento</span><div class="lab" style="color:var(--ink)"><span class="radio" style="border-radius:5px"></span> Sin contar hidratos</div></div>
+    <div class="zone"><div class="zone-h">Insulina</div><div class="group"><div class="item"><span class="lbl">Rápida</span><span class="in"><small>unidades</small></span></div></div></div>
+  </div></div>
+</div>
+</div>
+
+<div class="row" style="margin-top:32px">
+<div class="col">
+  <div class="cap"><span class="vs antes">Antes</span>Detalle de una comida</div>
+  <div class="capsub">"La cuenta daba 8,55 unidades": una forma de decirlo que no usa ninguna otra app.</div>
+  <div class="phone mini"><div class="scroll" style="padding-top:16px;padding-bottom:0"><div class="dosezone"><b style="font-size:22px">128,3 g de HC</b><div>La cuenta daba <b style="font-size:24px">8,55</b> unidades</div><div class="soft" style="font-size:13px">Ratio: 1 unidad cada 15 g de HC</div></div></div></div>
+</div>
+<div class="col">
+  <div class="cap"><span class="vs despues">Después</span>Detalle de una comida</div>
+  <div class="capsub">"Dosis calculada". El número, en el mismo lugar y del mismo tamaño.</div>
+  <div class="phone mini"><div class="scroll" style="padding-top:16px;padding-bottom:0"><div class="dosezone"><b style="font-size:22px">128,3 g de HC</b><div>Dosis calculada: <b style="font-size:24px">8,55</b> unidades</div><div class="soft" style="font-size:13px">Ratio: 1 unidad cada 15 g de HC</div></div></div></div>
+</div>
+</div>
+</body></html>

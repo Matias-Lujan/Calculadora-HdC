@@ -20,6 +20,8 @@ type ChartDotsProps = {
   y: (mgdl: number) => number
   plotW: number
   plotH: number
+  /** The user's red line, in mg/dL: the points under it go red. */
+  lowLine: number
 }
 
 /**
@@ -35,6 +37,7 @@ export function ChartDots({
   y,
   plotW,
   plotH,
+  lowLine,
 }: ChartDotsProps) {
   return (
     <>
@@ -66,7 +69,12 @@ export function ChartDots({
             }
         return (
           <g key={above ? 'highest' : 'lowest'}>
-            <circle cx={cx} cy={at} r={2.5} className={pointFill(point.mgdl)} />
+            <circle
+              cx={cx}
+              cy={at}
+              r={2.5}
+              className={pointFill(point.mgdl, lowLine)}
+            />
             <text
               x={text.x}
               y={text.y}
@@ -91,7 +99,7 @@ export function ChartDots({
             cx={x(point.time)}
             cy={y(point.mgdl)}
             r={2.5}
-            className={pointFill(point.mgdl)}
+            className={pointFill(point.mgdl, lowLine)}
           />
         ))}
 
@@ -104,7 +112,7 @@ export function ChartDots({
           className={
             lastStale
               ? 'fill-surface stroke-ink-soft'
-              : `${pointFill(nowPoint.mgdl)} stroke-surface`
+              : `${pointFill(nowPoint.mgdl, lowLine)} stroke-surface`
           }
         />
       ) : null}

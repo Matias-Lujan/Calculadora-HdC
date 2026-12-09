@@ -1,6 +1,7 @@
 import { ChevronRight, Syringe } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
+import { useSettings } from '../../../lib/settings.ts'
 import { card, pageTitle } from '../../../components/styles.ts'
 import { formatDose, unitsWord } from '../../../domain/dose/index.ts'
 import {
@@ -46,13 +47,15 @@ type Props = {
 export function MealDetail({ meal }: Props) {
   // "Hoy" and "Ayer" are relative to when the detail was opened.
   const [now] = useState(() => new Date())
+  // The brand of each insulin, if chosen (#193); while it loads, without it.
+  const names = useSettings().data
   return (
     <article className="flex flex-col gap-4">
       {/* The date is the title; VoiceOver reads "Comida de hoy, 17:39"
           ("Insulina lenta de hoy, 13:05", "Comida sin conteo de hoy, 13:05"). */}
       <h1
         className={`${pageTitle} tabular-nums`}
-        aria-label={`${recordName(meal.kind, meal.kind === 'insulin_only' ? meal.insulin_type : undefined)} ${ofMealDateTime(meal.eaten_at, now)}`}
+        aria-label={`${recordName(meal.kind, meal.kind === 'insulin_only' ? meal.insulin_type : undefined, names)} ${ofMealDateTime(meal.eaten_at, now)}`}
       >
         {formatMealDateTime(meal.eaten_at, now)}
       </h1>
@@ -75,7 +78,7 @@ export function MealDetail({ meal }: Props) {
               >
                 <Syringe className="size-3.5" strokeWidth={2} />
               </span>
-              {insulinName(meal.insulin_type)}
+              {insulinName(meal.insulin_type, names)}
             </p>
             <DoseFigure units={meal.applied_dose_units} />
           </Summary>
@@ -128,14 +131,15 @@ function SummaryNote({ children }: { children: string }) {
 
 /**
  * What the calculation of a meal gave, when it has no applied dose (M18,
- * UX-123): "La cuenta daba **6,93** unidades" and, small, the ratio saved.
+ * UX-123, UX-178): "Dosis calculada: **6,93** unidades" and, small, the
+ * ratio saved.
  */
 function CalculatedDose({ units, ratio }: { units: number; ratio: number }) {
   const dose = formatDose(units)
   return (
     <>
       <p className="text-base tabular-nums">
-        La cuenta daba{' '}
+        Dosis calculada:{' '}
         <strong className="font-display text-2xl font-semibold">{dose}</strong>
         {` ${unitsWord(dose)}`}
       </p>
@@ -158,6 +162,7 @@ function EntryInsulins({
   meal: Exclude<SavedMeal, { kind: 'insulin_only' }>
 }) {
   const insulins = useEntryInsulins(meal.id, meal.eaten_at)
+  const names = useSettings().data
   if (insulins.data === undefined || insulins.data.length === 0) return null
   const back: DetailBack = {
     back: 'meal',
@@ -177,7 +182,7 @@ function EntryInsulins({
             <span className="flex-1">
               <span className="text-ink-soft">Anotada con esta comida: </span>
               <span className="font-semibold">
-                {insulinName(insulin.insulin_type)} ·{' '}
+                {insulinName(insulin.insulin_type, names)} ·{' '}
                 {appliedDoseText(insulin.applied_dose_units)}
               </span>
             </span>

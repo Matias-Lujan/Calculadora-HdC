@@ -12,11 +12,9 @@ type Props = {
 export function FieldMessage({ id, tone = 'error', children }: Props) {
   const error = tone === 'error'
   const Icon = error ? CircleAlert : TriangleAlert
+  const text = error ? 'text-danger' : 'text-warning'
   return (
-    <p
-      id={id}
-      className={`flex items-start gap-1.5 text-sm ${error ? 'text-danger' : 'text-warning'}`}
-    >
+    <p id={id} className={`flex items-start gap-1.5 text-sm ${text}`}>
       <Icon
         aria-hidden="true"
         className={`shrink-0 ${error ? '' : 'text-warning-line'}`}

@@ -75,11 +75,16 @@ describe('the notice of "Anotar" (M18)', () => {
     const notice = entrySavedNoticeOf(saved, { ids, replacedDeleted: null })
     expect(entrySavedTitle(notice)).toBe('Guardado')
     expect(notice.ids).toEqual(ids)
-    expect(notice.parts.map(entryNoticePartText)).toEqual([
+    expect(notice.parts.map((part) => entryNoticePartText(part))).toEqual([
       { before: '104 g de HC', strong: '', after: '' },
       { before: 'Insulina rápida ', strong: '7', after: '\u00a0unidades' },
       { before: 'Insulina lenta ', strong: '18', after: '\u00a0unidades' },
     ])
+    // With a brand chosen, it replaces the type (#193).
+    const names = { rapid_insulin_name: 'Fiasp', basal_insulin_name: null }
+    expect(
+      notice.parts.map((part) => entryNoticePartText(part, names))[1],
+    ).toEqual({ before: 'Fiasp ', strong: '7', after: ' unidades' })
     expect(entryDeleteOfReplacedFailed(notice)).toBe(false)
   })
 
@@ -98,7 +103,7 @@ describe('the notice of "Anotar" (M18)', () => {
       },
       { ids: ids.slice(0, 2), replacedDeleted: null },
     )
-    expect(notice.parts.map(entryNoticePartText)).toEqual([
+    expect(notice.parts.map((part) => entryNoticePartText(part))).toEqual([
       { before: 'Comida sin conteo', strong: '', after: '' },
       { before: 'Insulina rápida ', strong: '1', after: '\u00a0unidad' },
     ])

@@ -6,6 +6,8 @@
 // (CLAUDE.md, rule 7), so none of this is in src/domain/.
 
 import { formatDoseCompact, withUnitsWord } from '../../domain/dose/index.ts'
+import type { ChartPeriod } from '../../lib/chartPeriod.ts'
+import type { InsulinNames } from '../../lib/insulins.ts'
 import { startOfDayAt } from './eatenAt.ts'
 import { clockText } from './glucose.ts'
 import { insulinName, mealFoodsText } from './history.ts'
@@ -16,15 +18,6 @@ export const HOUR_MS = 60 * MINUTE_MS
 
 /** The longest window: only the last 24 hours are kept. */
 export const CHART_WINDOW_MS = 24 * HOUR_MS
-
-/**
- * A period of the chart (UX-31): a number of hours back from now, or 'day',
- * today since 00:00 in Argentina.
- */
-export type ChartPeriod = 6 | 12 | 24 | 'day'
-
-/** The periods to choose on the chart, in the order of the selector. */
-export const CHART_PERIODS: readonly ChartPeriod[] = [6, 12, 24, 'day']
 
 /**
  * How long the window of a period is at `now`, in ms. The day is at least
@@ -53,17 +46,15 @@ export const CHART_BOTTOM_MGDL = 40
 /** The top of the scale when every reading is lower. */
 export const CHART_MIN_TOP_MGDL = 300
 
-/** The band, the same for everybody (spec §6.10, #119). */
-export const BAND_LOW_MGDL = 80
-export const BAND_HIGH_MGDL = 170
+// The user's range lives in lib/, shared with Configuración (features/
+// settings), which draws it before saving it.
+export {
+  DEFAULT_GLUCOSE_RANGE,
+  glucoseRange,
+  type GlucoseRange,
+} from '../../lib/glucoseRange.ts'
 
-/**
- * Under this the line goes red (#119, like LibreLink): a low, apart from
- * the band.
- */
-export const LOW_MGDL = 70
-
-/** Over this, the header of Hoy turns orange (UX-80). */
+/** Over this, the header of Hoy turns orange (UX-80); fixed for all. */
 export const VERY_HIGH_MGDL = 250
 
 /** A reading as the chart reads it: when it was measured (ISO) and mg/dL. */
@@ -322,8 +313,8 @@ export function chartTop(points: readonly ChartPoint[]): number {
  * The horizontal guides (UX-30, UX-44): from 100 up to the top, every 50
  * (every 100 in the small chart of Hoy, UX-54, where the ones of 50 are too
  * close). None at 50: the bottom of the scale is 40, so it would be a
- * second line glued to the axis, and the 70 of the band already marks that
- * zone.
+ * second line glued to the axis, and the band and the red line already
+ * mark that zone.
  */
 export function chartGuides(top: number, step = 50): number[] {
   const guides: number[] = []
@@ -502,15 +493,16 @@ export function chartMeals<T extends { eaten_at: string }>(
 /**
  * What names the mark of a record (UX-57), by its kind (M17): the foods of
  * a counted meal ("Milanesa, Puré"), "Insulina rápida, 4 unidades" (or
- * "Insulina lenta", M18) for insulin alone, and the description of a meal not counted or, without one,
- * "Comida sin conteo". Never carbs (#102).
+ * "Insulina lenta", M18; "Fiasp, 4 unidades" with a brand, #193) for
+ * insulin alone, and the description of a meal not counted or, without
+ * one, "Comida sin conteo". Never carbs (#102).
  */
-export function mealMarkName(mark: MealMark): string {
+export function mealMarkName(mark: MealMark, names?: InsulinNames): string {
   switch (mark.kind) {
     case 'counted':
       return mealFoodsText(mark)
     case 'insulin_only':
-      return `${insulinName(mark.insulin_type)}, ${withUnitsWord(formatDoseCompact(mark.applied_dose_units))}`
+      return `${insulinName(mark.insulin_type, names)}, ${withUnitsWord(formatDoseCompact(mark.applied_dose_units))}`
     case 'unknown_carbs':
       return mark.notes ?? 'Comida sin conteo'
   }
@@ -528,7 +520,7 @@ export type MarkGroup = { x: number; members: number[] }
  * at the average of their places (that is, of their times), with the
  * indexes of their meals in order. Every mark stays between `min` and
  * `max`; two that end up closer than `gap` there go together too. A mark
- * wider than one alone (UX-158, meals with insulin) says by `extra` how
+ * wider than one alone (UX-179, meals with insulin) says by `extra` how
  * many px more it takes on each side: it needs that much more room from
  * the next one, and stays that much further inside.
  */
@@ -800,7 +792,7 @@ export function mealGlucoseTiming(
  * What the lines under the chart of a meal say (UX-56): the reading
  * closest to the meal, at most CHART_MEAL_NEAR_MS before or after (on a
  * tie, the newer one); the highest; and the lowest, only if it is under
- * LOW_MGDL. On a tie, the newer one, as the points on the chart
+ * the user's red line (`lowLine`). On a tie, the newer one, as the points on the chart
  * (chartExtremes). null where there is none. With one reading in the
  * window, `only` is it, and the text says only that one.
  */
@@ -814,6 +806,7 @@ export type MealGlucoseSummary = {
 export function mealGlucoseSummary(
   points: readonly ChartPoint[],
   eatenAt: number,
+  lowLine: number,
 ): MealGlucoseSummary {
   const index = nearestIndex(points, eatenAt)
   const nearest = index === null ? undefined : points[index]
@@ -832,7 +825,7 @@ export function mealGlucoseSummary(
     only: points.length === 1 ? (points[0] ?? null) : null,
     atMeal,
     highest,
-    low: lowest !== null && lowest.mgdl < LOW_MGDL ? lowest : null,
+    low: lowest !== null && lowest.mgdl < lowLine ? lowest : null,
   }
 }
 

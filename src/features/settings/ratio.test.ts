@@ -1,23 +1,27 @@
 import { describe, expect, it } from 'vitest'
-import { doseForCarbs, formatDoseCompact } from '../../domain/dose/index.ts'
+import {
+  doseForCarbs,
+  formatDoseCompact,
+  formatUserNumber,
+} from '../../domain/dose/index.ts'
 import { ratioChangeTexts, ratioExampleText, ratioSavedText } from './ratio.ts'
 
 const NBSP = '\u00a0'
 
 describe('ratioExampleText', () => {
   it.each([
-    [15, `Con este ratio, 60 g de HC dan 4${NBSP}unidades.`],
-    [12, `Con este ratio, 60 g de HC dan 5${NBSP}unidades.`],
-    [14, `Con este ratio, 60 g de HC dan 4,29${NBSP}unidades.`],
-    [12.5, `Con este ratio, 60 g de HC dan 4,8${NBSP}unidades.`],
-    [60, `Con este ratio, 60 g de HC dan 1${NBSP}unidad.`],
-    [120, `Con este ratio, 60 g de HC dan 0,5${NBSP}unidades.`],
-    [1.5, `Con este ratio, 60 g de HC dan 40${NBSP}unidades.`],
-    [0.5, `Con este ratio, 60 g de HC dan 120${NBSP}unidades.`],
+    [15, `1 unidad cada 15 g de HC: 60 g de HC dan 4${NBSP}unidades.`],
+    [12, `1 unidad cada 12 g de HC: 60 g de HC dan 5${NBSP}unidades.`],
+    [14, `1 unidad cada 14 g de HC: 60 g de HC dan 4,29${NBSP}unidades.`],
+    [12.5, `1 unidad cada 12,5 g de HC: 60 g de HC dan 4,8${NBSP}unidades.`],
+    [60, `1 unidad cada 60 g de HC: 60 g de HC dan 1${NBSP}unidad.`],
+    [120, `1 unidad cada 120 g de HC: 60 g de HC dan 0,5${NBSP}unidades.`],
+    [1.5, `1 unidad cada 1,5 g de HC: 60 g de HC dan 40${NBSP}unidades.`],
+    [0.5, `1 unidad cada 0,5 g de HC: 60 g de HC dan 120${NBSP}unidades.`],
     // 60 ÷ 59,9 = 1,0016…: shown as "1", in singular.
-    [59.9, `Con este ratio, 60 g de HC dan 1${NBSP}unidad.`],
+    [59.9, `1 unidad cada 59,9 g de HC: 60 g de HC dan 1${NBSP}unidad.`],
     // 60 ÷ 7 = 8,571…: rounded half up only when shown.
-    [7, `Con este ratio, 60 g de HC dan 8,57${NBSP}unidades.`],
+    [7, `1 unidad cada 7 g de HC: 60 g de HC dan 8,57${NBSP}unidades.`],
   ])('ratio %s → %j', (ratio, text) => {
     expect(ratioExampleText(ratio)).toBe(text)
   })
@@ -27,14 +31,14 @@ describe('ratioExampleText', () => {
       const dose = doseForCarbs(60, ratio)
       if (dose === null) throw new Error('expected a dose')
       expect(ratioExampleText(ratio)).toBe(
-        `Con este ratio, 60 g de HC dan ${formatDoseCompact(dose)}${NBSP}unidades.`,
+        `1 unidad cada ${formatUserNumber(ratio)} g de HC: 60 g de HC dan ${formatDoseCompact(dose)}${NBSP}unidades.`,
       )
     }
   })
 
   it('a ratio so big that the dose rounds to 0 still shows it', () => {
     expect(ratioExampleText(100_000)).toBe(
-      `Con este ratio, 60 g de HC dan 0${NBSP}unidades.`,
+      `1 unidad cada 100.000 g de HC: 60 g de HC dan 0${NBSP}unidades.`,
     )
   })
 

@@ -1,0 +1,45 @@
+/* Bocetos de la revisión 10 (Configuración con nombres y formas comunes).
+   Se apoya en config-base.css (tokens de src/index.css, modo claro) y suma lo que falta. */
+body{padding:24px 16px 40px}
+.row{align-items:flex-start}
+.vs{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-radius:6px;padding:2px 6px;margin-right:6px;vertical-align:2px}
+.vs.antes{background:var(--sunken);color:var(--ink-soft)}
+.vs.despues{background:var(--accent);color:#fff}
+.phone.tall{height:auto;padding-bottom:24px}
+.phone.tall .scroll{padding-bottom:16px}
+.phone.mid{height:auto;min-height:0;padding-bottom:16px}
+/* Renglones de lista con valor a la derecha */
+.item .val{text-align:right}
+.item.link .lbl{color:var(--accent)}
+.item.muted .lbl{color:var(--ink-soft)}
+.item .warn{color:var(--warning);font-weight:600}
+.updown{display:inline-block;vertical-align:-3px;margin-left:4px}
+.ico{width:28px;height:28px;border-radius:7px;border:1.5px solid var(--accent);display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:14px;flex:none}
+.ico.fill{background:var(--accent);color:#fff}
+/* Campo dentro de un renglón (número a la derecha) */
+.in{min-width:96px;height:44px;border:1.5px solid var(--line-strong);border-radius:10px;background:var(--surface);display:flex;align-items:center;justify-content:flex-end;gap:6px;padding:0 12px;font-weight:600;font-size:20px;flex:none}
+.in small{font-weight:400;font-size:15px;color:var(--ink-soft)}
+.in.focus{border:2px solid var(--accent)}
+/* Hojas */
+.sheet{padding:8px 16px 0;display:flex;flex-direction:column;gap:16px}
+.grab{width:36px;height:5px;border-radius:3px;background:#c9c7c1;margin:0 auto}
+.sheethead{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.sheethead b{font-size:22px;line-height:28px}
+.x{font-size:22px;color:var(--ink-soft);width:44px;text-align:right}
+.check{color:var(--accent);font-weight:700;font-size:20px;width:20px;text-align:center}
+.radio{width:22px;height:22px;border-radius:11px;border:2px solid var(--line-strong);flex:none}
+.radio.on{border:7px solid var(--accent)}
+.note{font-size:15px;color:var(--ink-soft);line-height:20px}
+.chart{height:150px;border-radius:12px;background:var(--surface);border:1px solid var(--line);position:relative;overflow:hidden}
+.chart svg{position:absolute;inset:0}
+.tag-ej{position:absolute;right:10px;top:8px;font-size:12px;font-weight:600;color:var(--ink-soft);background:var(--paper);border-radius:6px;padding:2px 6px}
+.amber{border:1.5px solid #b07a12;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--warning-soft)}
+.amber b{color:var(--warning)}
+.btn.ghost{background:transparent;border:1.5px solid var(--line-strong);color:var(--ink)}
+.bad{outline:2px dashed var(--danger);outline-offset:2px;border-radius:6px}
+.badnote{font-size:13px;color:var(--danger);font-weight:600}
+.tabbar.four{justify-content:space-around}
+.tabbar span{display:flex;flex-direction:column;align-items:center;gap:4px}
+.tabbar .tico{width:22px;height:22px;border-radius:11px;border:1.5px solid currentColor}
+.tabbar b .tico{border-color:var(--accent)}
+.flat{position:static;margin-top:16px;border-radius:0 0 38px 38px}

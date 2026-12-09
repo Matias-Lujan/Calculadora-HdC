@@ -18,7 +18,7 @@ export function FoodDetailPage() {
       <div className="flex items-center justify-between gap-4">
         <Link to="/foods" className={backLink}>
           <ChevronLeft aria-hidden="true" className="shrink-0" />
-          Mis alimentos
+          Alimentos
         </Link>
         {food.data !== null && food.data !== undefined && (
           <Link
@@ -34,7 +34,7 @@ export function FoodDetailPage() {
         <div className="flex flex-col gap-3">
           <p>No encontramos este alimento.</p>
           <Link to="/foods" className={`${button.secondary} self-start`}>
-            Ir a mis alimentos
+            Ir a Alimentos
           </Link>
         </div>
       ) : food.data !== undefined ? (

@@ -1,12 +1,7 @@
 // glucoseChart.ts imports clockText from here: the cycle is safe because
-// the constants are only read inside the functions.
-import {
-  BAND_HIGH_MGDL,
-  BAND_LOW_MGDL,
-  LOW_MGDL,
-  VERY_HIGH_MGDL,
-  type ChartPeriod,
-} from './glucoseChart.ts'
+// the constant is only read inside the functions.
+import { VERY_HIGH_MGDL, type GlucoseRange } from './glucoseChart.ts'
+import type { ChartPeriod } from '../../lib/chartPeriod.ts'
 import {
   durationSpokenText,
   durationText,
@@ -51,24 +46,32 @@ export function isStaleReading(minutes: number): boolean {
   return minutes > GLUCOSE_STALE_MINUTES
 }
 
-/** Where a reading falls, for the color of the header of Hoy (UX-80). */
+/**
+ * Where a reading falls, for the color of the header of Hoy (UX-80): under
+ * the user's red line, inside the band, out of it, or over 250 (fixed).
+ */
 export type GlucoseLevel = 'low' | 'out' | 'in' | 'very-high'
 
-export function glucoseLevel(mgdl: number): GlucoseLevel {
-  if (mgdl < LOW_MGDL) return 'low'
+export function glucoseLevel(mgdl: number, range: GlucoseRange): GlucoseLevel {
+  if (mgdl < range.lowLine) return 'low'
   if (mgdl > VERY_HIGH_MGDL) return 'very-high'
-  if (mgdl >= BAND_LOW_MGDL && mgdl <= BAND_HIGH_MGDL) return 'in'
+  if (mgdl >= range.low && mgdl <= range.high) return 'in'
   return 'out'
 }
 
-/** The level in words, for VoiceOver: "debajo de 70", "entre 80 y 170"… */
-export function glucoseLevelText(level: GlucoseLevel, mgdl: number): string {
-  if (level === 'low') return `debajo de ${LOW_MGDL}`
+/**
+ * The level in words, for VoiceOver, with the user's numbers: "debajo de
+ * 70", "entre 80 y 170"…
+ */
+export function glucoseLevelText(
+  level: GlucoseLevel,
+  mgdl: number,
+  range: GlucoseRange,
+): string {
+  if (level === 'low') return `debajo de ${range.lowLine}`
   if (level === 'very-high') return `arriba de ${VERY_HIGH_MGDL}`
-  if (level === 'in') return `entre ${BAND_LOW_MGDL} y ${BAND_HIGH_MGDL}`
-  return mgdl < BAND_LOW_MGDL
-    ? `debajo de ${BAND_LOW_MGDL}`
-    : `arriba de ${BAND_HIGH_MGDL}`
+  if (level === 'in') return `entre ${range.low} y ${range.high}`
+  return mgdl < range.low ? `debajo de ${range.low}` : `arriba de ${range.high}`
 }
 
 /**
@@ -90,6 +93,7 @@ export function glucoseStaleLine(minutes: number, updating = false): string {
 export function glucoseHeaderLabel(
   reading: GlucoseReading,
   now: number,
+  range: GlucoseRange,
   updating = false,
 ): string {
   const minutes = minutesSince(reading.measured_at, now)
@@ -99,7 +103,7 @@ export function glucoseHeaderLabel(
   parts.push(glucoseAgoSpoken(minutes))
   parts.push(
     !stale
-      ? glucoseLevelText(glucoseLevel(reading.mgdl), reading.mgdl)
+      ? glucoseLevelText(glucoseLevel(reading.mgdl, range), reading.mgdl, range)
       : updating
         ? 'actualizando'
         : GLUCOSE_STALE_TEXT,
@@ -115,10 +119,11 @@ export function glucoseHeaderLabel(
 export function headerLevel(
   reading: GlucoseReading,
   now: number,
+  range: GlucoseRange,
 ): GlucoseLevel | null {
   return isStaleReading(minutesSince(reading.measured_at, now))
     ? null
-    : glucoseLevel(reading.mgdl)
+    : glucoseLevel(reading.mgdl, range)
 }
 
 /** glucoseAgoText for VoiceOver: "ahora", "hace 1 minuto", "hace 3 minutos". */
@@ -163,9 +168,9 @@ export function glucoseRetryText(retryAt: string): string | null {
   return `Se vuelve a probar a las ${retryClock.format(time)}`
 }
 
-// The screen of the glucose chart (spec §6.10).
+// The screen of the glucose chart (spec §6.10): its title is the one of its tab (UX-178).
 
-export const GLUCOSE_CHART_TITLE = 'Glucosa'
+export const GLUCOSE_CHART_TITLE = 'Hoy'
 
 export const GLUCOSE_CHART_EMPTY_TEXT = 'Todavía no hay lecturas guardadas.'
 
@@ -184,15 +189,6 @@ export function chartPeriodEmptyText(period: ChartPeriod): string {
 
 /** Under chartPeriodEmptyText: the 24 hours do have readings. */
 export const GLUCOSE_CHART_PERIOD_EMPTY_HINT = 'Probá con un período más largo.'
-
-/** A period of the selector (UX-31): what it shows and what is heard. */
-export function chartPeriodText(period: ChartPeriod): {
-  short: string
-  spoken: string
-} {
-  if (period === 'day') return { short: 'Día', spoken: 'Hoy, desde las 0' }
-  return { short: `${period} h`, spoken: `${period} horas` }
-}
 
 /** The name of the selector, for screen readers. */
 export const GLUCOSE_CHART_PERIODS_LABEL = 'Horas a mostrar'
@@ -313,7 +309,7 @@ export function mealMarkLabel(
 }
 
 /**
- * What VoiceOver says of a mark of several records (UX-158), each with what
+ * What VoiceOver says of a mark of several records (UX-179), each with what
  * it was and its time: "Comida de las 21:00 e insulina de las 21:06.
  * Abrir." Insulin alone of the basal type is "insulina lenta", as on the
  * sheet Anotar.

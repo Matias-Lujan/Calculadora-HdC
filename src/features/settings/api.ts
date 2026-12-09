@@ -5,30 +5,42 @@ import {
 } from '../../lib/settings.ts'
 import { z } from 'zod'
 import { supabase } from '../../lib/supabase.ts'
-import type { SettingsValues } from './types.ts'
+import type { SettingsUpdate } from './types.ts'
 
 // RLS returns only the user's own row (spec §7.3). Reading it
 // (fetchSettings) lives in lib/settings.ts, shared with the meal screen.
 
 export type UpdateSettingsInput = {
   userId: string
-  values: SettingsValues
+  values: SettingsUpdate
 }
 
-// The payload only has the three columns users can update: user_id or
-// updated_at would be rejected (42501). .single() fails if no row was
-// updated, so "saved" is shown only when the server returns the row.
+// The payload only has columns users can update (the dose value of a
+// sheet, the one of the chart or of the insulins that changed, or the
+// numbers of a range sheet): user_id or updated_at would be
+// rejected (42501). .single() fails if no row was updated, so "saved" is
+// shown only when the server returns the row.
 export async function updateSettings({
   userId,
   values,
 }: UpdateSettingsInput): Promise<Settings> {
   const { data, error } = await supabase
     .from('user_settings')
-    .update({
-      carb_ratio_g_per_unit: values.carb_ratio_g_per_unit,
-      max_dose_warning_units: values.max_dose_warning_units,
-      max_item_grams_warning: values.max_item_grams_warning,
-    })
+    .update(
+      'carb_ratio_g_per_unit' in values
+        ? {
+            carb_ratio_g_per_unit: values.carb_ratio_g_per_unit,
+            max_dose_warning_units: values.max_dose_warning_units,
+            max_item_grams_warning: values.max_item_grams_warning,
+          }
+        : 'range_low_mgdl' in values
+          ? {
+              range_low_mgdl: values.range_low_mgdl,
+              range_high_mgdl: values.range_high_mgdl,
+              low_line_mgdl: values.low_line_mgdl,
+            }
+          : values,
+    )
     .eq('user_id', userId)
     .select(SETTINGS_COLUMNS)
     .single()

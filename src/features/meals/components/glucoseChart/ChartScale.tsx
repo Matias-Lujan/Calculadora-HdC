@@ -1,9 +1,5 @@
 import type { ReactNode } from 'react'
-import {
-  BAND_HIGH_MGDL,
-  BAND_LOW_MGDL,
-  chartGuides,
-} from '../../glucoseChart.ts'
+import { chartGuides, type GlucoseRange } from '../../glucoseChart.ts'
 import { AxisLabel } from './AxisLabel.tsx'
 import { LABEL_CLEARANCE, LEFT } from './chartLayout.ts'
 
@@ -15,13 +11,15 @@ type ChartScaleProps = {
   y: (mgdl: number) => number
   bandTop: number
   bandBottom: number
+  /** The user's range: the numbers of the band. */
+  range: GlucoseRange
   /** Drawn over the fill of the band and under its lines (UX-138). */
   curtain?: ReactNode
 }
 
 /**
- * The band from 80 to 170 with its two lines (and, between its fill and
- * its lines, the curtain of the workouts), the guides with their
+ * The user's band with its two lines (and, between its fill and its lines,
+ * the curtain of the workouts), the guides with their
  * numbers and the numbers of the band, smaller.
  */
 export function ChartScale({
@@ -31,8 +29,13 @@ export function ChartScale({
   y,
   bandTop,
   bandBottom,
+  range,
   curtain,
 }: ChartScaleProps) {
+  const labels = [
+    { at: bandTop, mgdl: range.high },
+    { at: bandBottom, mgdl: range.low },
+  ]
   return (
     <>
       <rect
@@ -57,11 +60,11 @@ export function ChartScale({
 
       {chartGuides(top, compact ? 100 : 50).map((mgdl) => {
         const at = y(mgdl)
-        // A guide too close to 80 or 170 keeps its line, not its label
+        // A guide too close to a number of the band keeps its line, not its label
         // (in the compact one, neither: no line without its number).
-        const labeled =
-          Math.abs(at - bandTop) >= LABEL_CLEARANCE &&
-          Math.abs(at - bandBottom) >= LABEL_CLEARANCE
+        const labeled = labels.every(
+          (label) => Math.abs(at - label.at) >= LABEL_CLEARANCE,
+        )
         if (compact && !labeled) return null
         return (
           <g key={mgdl}>
@@ -77,12 +80,11 @@ export function ChartScale({
           </g>
         )
       })}
-      <AxisLabel soft y={bandTop}>
-        {BAND_HIGH_MGDL}
-      </AxisLabel>
-      <AxisLabel soft y={bandBottom}>
-        {BAND_LOW_MGDL}
-      </AxisLabel>
+      {labels.map((label) => (
+        <AxisLabel key={label.mgdl} soft y={label.at}>
+          {label.mgdl}
+        </AxisLabel>
+      ))}
     </>
   )
 }

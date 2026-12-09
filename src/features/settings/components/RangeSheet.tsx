@@ -1,0 +1,174 @@
+import { useId, useRef, useState, type FormEvent } from 'react'
+import { FieldMessage } from '../../../components/FieldMessage.tsx'
+import { focusFirstInvalid } from '../../../components/focusProblem.ts'
+import { Notice } from '../../../components/Notice.tsx'
+import { NumberInput } from '../../../components/NumberInput.tsx'
+import { Sheet } from '../../../components/Sheet.tsx'
+import { button, group, groupNote } from '../../../components/styles.ts'
+import { SAVE_ERROR_MESSAGE, rangeErrorMessage } from '../../../lib/errors.ts'
+import {
+  LOW_LINE_MGDL,
+  checkRange,
+  glucoseRange,
+  shownRangeErrors,
+  type GlucoseRange,
+  type RangeCheck,
+  type RangeField,
+  type RangeTexts,
+} from '../../../lib/glucoseRange.ts'
+import type { Settings } from '../../../lib/settings.ts'
+import { useUpdateSettings } from '../queries.ts'
+import type { RangeSample } from '../types.ts'
+
+const FIELD_TEXT = 'font-display text-xl font-semibold'
+
+const NO_ERRORS: RangeCheck['errors'] = { low: null, high: null }
+
+/** The fields of the sheet, in order. */
+const FIELDS: readonly RangeField[] = ['low', 'high']
+
+/** The label of each field. */
+const LABELS: Record<RangeField, string> = { low: 'Mínimo', high: 'Máximo' }
+
+function rangeTexts(range: GlucoseRange): RangeTexts {
+  return { low: String(range.low), high: String(range.high) }
+}
+
+type Props = {
+  /** The settings in effect: the cache of useSettings. */
+  saved: Settings
+  /** The chart of example, drawn with the range being typed. */
+  Sample: RangeSample
+  /** Once the server confirms the save. */
+  onSaved: () => void
+  /** The ✕, Escape or a tap on the veil: closes without saving. */
+  onClose: () => void
+}
+
+/**
+ * "Rango objetivo" (spec §6.8, UX-164, UX-176): a sheet with a chart of
+ * example on top, which follows what is typed while it is valid (with an
+ * error, it stays as it was), and one row per number. The red line is
+ * always 70, not a setting: the start of the band cannot go under it. Saved with
+ * "Guardar" (UX-165): "Guardado" only when the server confirms, and then
+ * the sheet closes; if it fails, the sheet keeps what was typed.
+ */
+export function RangeSheet({ saved, Sample, onSaved, onClose }: Props) {
+  const updateSettings = useUpdateSettings()
+  const [texts, setTexts] = useState(() => rangeTexts(glucoseRange(saved)))
+  // The last valid range typed: what the chart of example draws.
+  const [sample, setSample] = useState(() => glucoseRange(saved))
+  // The fields left at least once; the errors shown are the ones found
+  // the last time a field was left (or on saving), not while typing.
+  const [left, setLeft] = useState<ReadonlySet<RangeField>>(new Set())
+  const [shown, setShown] = useState(NO_ERRORS)
+  const formRef = useRef<HTMLFormElement>(null)
+  const titleId = useId()
+  const fieldId = useId()
+
+  const check = checkRange(texts)
+
+  function edit(name: RangeField, value: string) {
+    const next = { ...texts, [name]: value }
+    setTexts(next)
+    const range = checkRange(next).range
+    if (range !== null) setSample(range)
+  }
+
+  function leave(name: RangeField) {
+    const nextLeft = new Set(left).add(name)
+    setLeft(nextLeft)
+    setShown(shownRangeErrors(check, nextLeft))
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (updateSettings.isPending) return
+    if (check.range === null) {
+      setLeft(new Set(FIELDS))
+      setShown(check.errors)
+      // After the render that marks the fields.
+      requestAnimationFrame(() => focusFirstInvalid(formRef.current))
+      return
+    }
+    // The red line goes too, at 70: the column stays in the base, and an
+    // old value above the start of the band would break its check.
+    const values = {
+      range_low_mgdl: check.range.low,
+      range_high_mgdl: check.range.high,
+      low_line_mgdl: LOW_LINE_MGDL,
+    }
+    updateSettings.mutate(
+      { userId: saved.user_id, values },
+      { onSuccess: onSaved },
+    )
+  }
+
+  return (
+    <Sheet labelledBy={titleId} onClose={onClose}>
+      <h2 id={titleId} className="font-display text-xl font-semibold">
+        Rango objetivo
+      </h2>
+      <Sample range={sample} />
+      <form
+        ref={formRef}
+        className="flex flex-col gap-4"
+        onSubmit={handleSubmit}
+        noValidate
+      >
+        <div className="flex flex-col gap-2">
+          <div className={group}>
+            {FIELDS.map((name) => {
+              const id = `${fieldId}-${name}`
+              const errorId = `${id}-error`
+              const error = shown[name]
+              return (
+                <div key={name} className="flex flex-col">
+                  <div className="flex min-h-14 items-center gap-3 px-4 py-2">
+                    <label htmlFor={id} className="min-w-0 flex-1 text-ink">
+                      {LABELS[name]}
+                    </label>
+                    <div className="flex flex-col">
+                      <NumberInput
+                        id={id}
+                        name={name}
+                        value={texts[name]}
+                        onValueChange={(value) => edit(name, value)}
+                        onBlur={() => leave(name)}
+                        invalid={error !== null}
+                        describedBy={error !== null ? errorId : undefined}
+                        suffix="mg/dL"
+                        boxClassName="w-[8.5rem]"
+                        className={FIELD_TEXT}
+                      />
+                    </div>
+                  </div>
+                  {error !== null && (
+                    <div className="px-4 pb-3">
+                      <FieldMessage id={errorId}>
+                        {rangeErrorMessage(error)}
+                      </FieldMessage>
+                    </div>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+          <p className={groupNote}>La franja verde del gráfico.</p>
+        </div>
+        {updateSettings.isError && (
+          <Notice tone="error" role="alert">
+            <p>{SAVE_ERROR_MESSAGE}</p>
+          </Notice>
+        )}
+        <button
+          type="submit"
+          className={button.primary}
+          disabled={updateSettings.isPending}
+        >
+          {updateSettings.isPending ? 'Guardando…' : 'Guardar'}
+        </button>
+      </form>
+    </Sheet>
+  )
+}

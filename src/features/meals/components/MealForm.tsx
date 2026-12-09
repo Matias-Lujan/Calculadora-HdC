@@ -115,7 +115,7 @@ const NO_ROW_ERRORS: Record<InsulinType, PositiveNumberError | null> = {
 
 /**
  * The sheet "Anotar" (M18, UX-125, spec §6.6): always the same two groups,
- * in sight and in the same order. "Qué comiste": the items with the carbs of
+ * in sight and in the same order. "Comida": the items with the carbs of
  * each (§8.3), or something eaten without counting it. "Insulina que te
  * pusiste": "Rápida" and "Lenta", each noted only if something is written.
  * "Guardar" saves each part as its own record, at the moment it is tapped,
@@ -176,8 +176,8 @@ export function MealForm({
   const [uncounted, setUncounted] = useState<UncountedEntryDraft | null>(
     initial.uncounted,
   )
-  // What was typed in "Qué comiste" before unchecking "No sé cuántos
-  // hidratos tiene": not saved nor kept in the draft, only here in case it
+  // What was typed in "Qué comiste" before unchecking "Sin contar
+  // hidratos": not saved nor kept in the draft, only here in case it
   // is checked again (M18).
   const [parkedNotes, setParkedNotes] = useState('')
   // The key of the entry in progress (spec §7.2), kept with it: saving it
@@ -566,7 +566,7 @@ export function MealForm({
     save()
   }
 
-  // "No sé cuántos hidratos tiene" (M18): checked, the search gives its
+  // "Sin contar hidratos" (M18): checked, the search gives its
   // place to "Qué comiste", with what was typed before unchecking it;
   // unchecked, that text stays aside and is not saved. Nothing gets the
   // focus.
@@ -655,7 +655,7 @@ export function MealForm({
             className="flex flex-col gap-3"
           >
             <h2 id="entry-meal-title" className={groupTitle}>
-              Qué comiste
+              Comida
             </h2>
             {uncounted === null && (
               <>
@@ -701,7 +701,7 @@ export function MealForm({
             className="flex flex-col gap-3"
           >
             <h2 id="entry-insulin-title" className={groupTitle}>
-              Insulina que te pusiste
+              Insulina
             </h2>
             <InsulinRows
               rapid={{
