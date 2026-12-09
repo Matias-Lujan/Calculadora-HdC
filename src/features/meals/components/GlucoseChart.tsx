@@ -60,7 +60,9 @@ import {
   RIBBON_HEIGHT,
   RIGHT,
   TOP,
+  WIDE_MARK_EXTRA,
   WORKOUT_TAP,
+  isMixedMark,
   type BubbleSpan,
   type LaneMeal,
 } from './glucoseChart/chartLayout.ts'
@@ -239,6 +241,10 @@ export function GlucoseChart({
     MARK_GROUP_PX,
     LEFT + MARK_R,
     LEFT + plotW - MARK_R,
+    (members) =>
+      isMixedMark(members.flatMap((index) => laneMeals[index] ?? []))
+        ? WIDE_MARK_EXTRA
+        : 0,
   )
   const spoken =
     description ??
@@ -330,10 +336,10 @@ export function GlucoseChart({
   const span = pick !== null ? bubbleSpan : null
   // A mark too close to the bubble is not seen: half covered, it reads as a
   // broken drawing. Its line stays.
-  const underBubble = (cx: number) =>
+  const underBubble = (cx: number, half = MARK_R) =>
     span !== null &&
-    cx + MARK_R > span.left - BUBBLE_AIR &&
-    cx - MARK_R < span.left + span.width + BUBBLE_AIR
+    cx + half > span.left - BUBBLE_AIR &&
+    cx - half < span.left + span.width + BUBBLE_AIR
   // While a finger is down, "mg/dL" of the axis goes away (#116).
   const unitHidden = compact || dragging || (span !== null && span.left < LEFT)
 
@@ -414,14 +420,23 @@ export function GlucoseChart({
       : [
           { point: extremes.highest, above: true },
           { point: extremes.lowest, above: false },
-        ].filter(
-          ({ point }) =>
-            nowPoint === undefined ||
-            !(
-              Math.abs(x(point.time) - x(nowPoint.time)) < 24 &&
-              Math.abs(y(point.mgdl) - y(nowPoint.mgdl)) < 20
-            ),
-        )
+        ]
+          .map((label) => {
+            const at = points.indexOf(label.point)
+            return {
+              ...label,
+              before: points[at - 1]?.mgdl,
+              after: points[at + 1]?.mgdl,
+            }
+          })
+          .filter(
+            ({ point }) =>
+              nowPoint === undefined ||
+              !(
+                Math.abs(x(point.time) - x(nowPoint.time)) < 24 &&
+                Math.abs(y(point.mgdl) - y(nowPoint.mgdl)) < 20
+              ),
+          )
 
   // On the chart of a meal, the highest and a lowest under 70 only get a
   // point, without number: the text under the chart says them.
@@ -449,18 +464,26 @@ export function GlucoseChart({
             mg/dL
           </span>
         )}
-        {groups.map((group) => (
-          <LaneMark
-            key={group.members
-              .map((index) => laneMeals[index]?.id ?? index)
-              .join('-')}
-            x={group.x}
-            meals={group.members.flatMap((index) => laneMeals[index] ?? [])}
-            currentMealId={currentMealId}
-            markState={markState}
-            hidden={underBubble(group.x)}
-          />
-        ))}
+        {groups.map((group) => {
+          const groupMeals = group.members.flatMap(
+            (index) => laneMeals[index] ?? [],
+          )
+          const half = isMixedMark(groupMeals)
+            ? MARK_R + WIDE_MARK_EXTRA
+            : MARK_R
+          return (
+            <LaneMark
+              key={group.members
+                .map((index) => laneMeals[index]?.id ?? index)
+                .join('-')}
+              x={group.x}
+              meals={groupMeals}
+              currentMealId={currentMealId}
+              markState={markState}
+              hidden={underBubble(group.x, half)}
+            />
+          )
+        })}
       </div>
       {/* Only the drawing grows, between 228 and 488 px (with the lane, 260
           and 520, UX-37), or has the height given. */}

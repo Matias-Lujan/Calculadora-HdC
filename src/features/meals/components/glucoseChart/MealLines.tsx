@@ -1,5 +1,11 @@
 import type { MarkGroup } from '../../glucoseChart.ts'
-import { MARK_R, TOP, type LaneMeal } from './chartLayout.ts'
+import {
+  MARK_R,
+  TOP,
+  WIDE_MARK_EXTRA,
+  isMixedMark,
+  type LaneMeal,
+} from './chartLayout.ts'
 
 type MealLinesProps = {
   groups: readonly MarkGroup[]
@@ -36,7 +42,7 @@ export function MealLines({
 
   // Under a grouped mark, a stroke at the foot of the lane from the first
   // to the last line of its meals (┬), so the mark sits on them; not for
-  // lines closer than the circle of the mark (28 px): then the bracket and
+  // lines closer than the width of the mark (28 px, 48 px the wide one): then the bracket and
   // the two lines would read as a dashed box.
   const brackets = groups.flatMap((group) => {
     const xs = group.members.flatMap((index) => {
@@ -45,7 +51,11 @@ export function MealLines({
     })
     const from = Math.min(...xs)
     const to = Math.max(...xs)
-    return xs.length > 1 && to - from >= 2 * MARK_R ? [{ from, to }] : []
+    const wide = isMixedMark(
+      group.members.flatMap((index) => laneMeals[index] ?? []),
+    )
+    const width = 2 * (MARK_R + (wide ? WIDE_MARK_EXTRA : 0))
+    return xs.length > 1 && to - from >= width ? [{ from, to }] : []
   })
 
   // A meal line closer than 32 px to the finger's would read as a double

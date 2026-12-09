@@ -173,13 +173,38 @@ describe('the texts of the glucose of a meal', () => {
     )
   })
 
-  it('a mark of several meals', () => {
-    expect(mealGroupLabel([MEAL, MEAL + 20 * MINUTE])).toBe(
-      '2 comidas: 13:05 y 13:25. Elegir una.',
+  it('a mark of several records names each one with its time (UX-158)', () => {
+    const meal = (time: number) => ({
+      time,
+      kind: 'counted' as const,
+      basal: false,
+    })
+    const insulin = (time: number, basal = false) => ({
+      time,
+      kind: 'insulin_only' as const,
+      basal,
+    })
+    expect(mealGroupLabel([meal(MEAL), meal(MEAL + 20 * MINUTE)])).toBe(
+      'Comida de las 13:05 y comida de las 13:25. Abrir.',
     )
-    expect(mealGroupLabel([MEAL, MEAL + 10 * MINUTE, MEAL + 20 * MINUTE])).toBe(
-      '3 comidas: 13:05, 13:15 y 13:25. Elegir una.',
+    expect(
+      mealGroupLabel([
+        meal(MEAL),
+        meal(MEAL + 10 * MINUTE),
+        meal(MEAL + 20 * MINUTE),
+      ]),
+    ).toBe(
+      'Comida de las 13:05, comida de las 13:15 y comida de las 13:25. Abrir.',
     )
+    expect(mealGroupLabel([meal(MEAL), insulin(MEAL + 6 * MINUTE)])).toBe(
+      'Comida de las 13:05 e insulina de las 13:11. Abrir.',
+    )
+    expect(mealGroupLabel([insulin(MEAL, true), meal(MEAL + 6 * MINUTE)])).toBe(
+      'Insulina lenta de las 13:05 y comida de las 13:11. Abrir.',
+    )
+    expect(
+      mealGroupLabel([insulin(MEAL), insulin(MEAL + 6 * MINUTE, true)]),
+    ).toBe('Insulina de las 13:05 e insulina lenta de las 13:11. Abrir.')
   })
 })
 

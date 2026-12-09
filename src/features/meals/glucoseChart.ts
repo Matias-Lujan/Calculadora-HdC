@@ -527,22 +527,35 @@ export type MarkGroup = { x: number; members: number[] }
  * across (`xs`, left to right): marks closer than `gap` go together in one,
  * at the average of their places (that is, of their times), with the
  * indexes of their meals in order. Every mark stays between `min` and
- * `max`; two that end up closer than `gap` there go together too.
+ * `max`; two that end up closer than `gap` there go together too. A mark
+ * wider than one alone (UX-158, meals with insulin) says by `extra` how
+ * many px more it takes on each side: it needs that much more room from
+ * the next one, and stays that much further inside.
  */
 export function groupMarks(
   xs: readonly number[],
   gap: number,
   min: number,
   max: number,
+  extra: (members: readonly number[]) => number = () => 0,
 ): MarkGroup[] {
   type Pending = { sum: number; members: number[] }
   const groups: Pending[] = xs.map((x, index) => ({ sum: x, members: [index] }))
-  const place = (group: Pending) =>
-    Math.min(max, Math.max(min, group.sum / group.members.length))
+  const place = (group: Pending) => {
+    const more = extra(group.members)
+    return Math.min(
+      max - more,
+      Math.max(min + more, group.sum / group.members.length),
+    )
+  }
   for (;;) {
     const close = groups.findIndex((group, index) => {
       const next = groups[index + 1]
-      return next !== undefined && place(next) - place(group) < gap
+      return (
+        next !== undefined &&
+        place(next) - place(group) <
+          gap + extra(group.members) + extra(next.members)
+      )
     })
     const group = groups[close]
     const next = groups[close + 1]

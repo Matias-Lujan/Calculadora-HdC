@@ -41,6 +41,9 @@ export const SMALL_FONT = 11
 export const BAND_OPACITY = 0.7
 // Half the 28 px circle of a meal mark (UX-57).
 export const MARK_R = 14
+// A mark of meals with insulin (UX-158) is 48 px wide: 10 px more on each
+// side than one alone.
+export const WIDE_MARK_EXTRA = 10
 // A guide closer than this to 80 or 170 keeps its line, not its number
 // (UX-44): 11 px of air with 13 px text, so they read as two.
 export const LABEL_CLEARANCE = 24
@@ -69,6 +72,11 @@ export type LaneMeal = {
   /** Insulin alone of the basal type (M18): its mark looks different. */
   basal: boolean
 }
+
+/** A mark of meals and insulin together (UX-158): wider, with both icons. */
+export const isMixedMark = (meals: readonly LaneMeal[]) =>
+  meals.some((meal) => meal.kind === 'insulin_only') &&
+  meals.some((meal) => meal.kind !== 'insulin_only')
 
 /** The keys that move the picked reading, and by how many readings. */
 export const KEY_STEPS: Record<string, number> = {

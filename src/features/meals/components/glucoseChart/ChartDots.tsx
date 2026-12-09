@@ -3,7 +3,13 @@ import { FONT, LEFT, SMALL_FONT, TOP, pointFill } from './chartLayout.ts'
 
 type ChartDotsProps = {
   /** The lowest and the highest with their number. */
-  extremeLabels: readonly { point: ChartPoint; above: boolean }[]
+  extremeLabels: readonly {
+    point: ChartPoint
+    above: boolean
+    /** The readings next to it, if any: where the line goes on each side. */
+    before: number | undefined
+    after: number | undefined
+  }[]
   /** Points without number: the ones of the chart of a meal. */
   dots: readonly ChartPoint[]
   /** The big point of now, if it goes. */
@@ -32,27 +38,40 @@ export function ChartDots({
 }: ChartDotsProps) {
   return (
     <>
-      {extremeLabels.map(({ point, above }) => {
+      {extremeLabels.map(({ point, above, before, after }) => {
         const at = y(point.mgdl)
-        // Above the highest and below the lowest, unless it would go
-        // out of the plot.
-        const labelAbove = above ? at - 8 >= TOP + FONT : at + 18 > TOP + plotH
+        const cx = x(point.time)
+        // Above the highest and below the lowest, if it fits in the plot.
+        const fits = above ? at - 8 >= TOP + FONT : at + 18 <= TOP + plotH
+        // If not, beside the point, on the side where the line goes away
+        // the most (it never crosses the number there), at the height of
+        // the point but toward its outside: the number of a highest stays
+        // over the line, the one of a lowest under it.
+        const drop = (other: number | undefined) =>
+          other === undefined ? Infinity : Math.abs(point.mgdl - other)
+        const width = String(point.mgdl).length * SMALL_FONT * 0.6
+        const leftFits = cx - 6 - width >= LEFT
+        const rightFits = cx + 6 + width <= LEFT + plotW
+        const toLeft = leftFits && (!rightFits || drop(before) > drop(after))
+        const text = fits
+          ? {
+              x: Math.min(LEFT + plotW - 12, Math.max(LEFT + 12, cx)),
+              y: above ? at - 8 : at + 18,
+              anchor: 'middle' as const,
+            }
+          : {
+              x: toLeft ? cx - 6 : cx + 6,
+              y: above ? at - 2 : at + SMALL_FONT,
+              anchor: toLeft ? ('end' as const) : ('start' as const),
+            }
         return (
-          <g key={`${above}`}>
-            <circle
-              cx={x(point.time)}
-              cy={at}
-              r={2.5}
-              className={pointFill(point.mgdl)}
-            />
+          <g key={above ? 'highest' : 'lowest'}>
+            <circle cx={cx} cy={at} r={2.5} className={pointFill(point.mgdl)} />
             <text
-              x={Math.min(
-                LEFT + plotW - 12,
-                Math.max(LEFT + 12, x(point.time)),
-              )}
-              y={labelAbove ? at - 8 : at + 18}
+              x={text.x}
+              y={text.y}
               fontSize={SMALL_FONT}
-              textAnchor="middle"
+              textAnchor={text.anchor}
               className="fill-ink-soft tabular-nums"
             >
               {point.mgdl}

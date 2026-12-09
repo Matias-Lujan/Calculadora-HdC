@@ -728,6 +728,22 @@ describe('groupMarks', () => {
     ])
   })
 
+  it('a wider mark needs more room and stays further inside (UX-158)', () => {
+    // Index 1 alone is wider by 10 on each side: 40 apart is not enough.
+    const wide = (members: readonly number[]) => (members.includes(1) ? 10 : 0)
+    expect(
+      groupMarks([100, 140], 32, 40, 300, wide).map((group) => group.members),
+    ).toEqual([[0, 1]])
+    expect(groupMarks([100, 142], 32, 40, 300, wide)).toEqual([
+      { x: 100, members: [0] },
+      { x: 142, members: [1] },
+    ])
+    expect(groupMarks([0, 310], 32, 40, 300, wide)).toEqual([
+      { x: 40, members: [0] },
+      { x: 290, members: [1] },
+    ])
+  })
+
   it('without meals, nothing', () => {
     expect(groupMarks([], 32, 40, 300)).toEqual([])
   })
