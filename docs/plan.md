@@ -4,7 +4,7 @@ Este documento lleva las **mejoras** de la app, después del MVP descrito en [sp
 
 Lo ya hecho (los criterios y las etapas del MVP, y las subsecciones de las mejoras terminadas) está en [historia.md](historia.md), que se lee solo cuando hace falta ese detalle. Este archivo se lee en cada sesión: tiene que quedar corto.
 
-**Estado: MVP terminado y publicado sobre `prod`; se trabaja por mejoras (tabla de abajo). M11 y M17 a M23 terminadas y probadas en el iPhone (2026-12-08); sus subsecciones están en `historia.md`. Ninguna mejora en curso. M10 en `prod`; falta confirmar 24 h sin huecos. Pendientes: M9 (imprescindible antes de abrir el registro) y M14.** Última actualización: 2026-12-08.
+**Estado: MVP terminado y publicado sobre `prod`; se trabaja por mejoras (tabla de abajo). M11 y M17 a M23 terminadas y probadas en el iPhone (2026-12-08); sus subsecciones están en `historia.md`. M24 en curso (`mejora-editar-anotacion`). M10 en `prod`; falta confirmar 24 h sin huecos. Pendientes: M9 (imprescindible antes de abrir el registro) y M14.** Última actualización: 2026-12-09.
 
 ---
 
@@ -44,3 +44,22 @@ Desde el cierre de la etapa 7 la app está publicada sobre `prod`. Lo que sigue 
 | M21 | Identidad: que la app se vea robusta y confiable, no caricaturesca ni vieja, y un poco amigable | Pedido del usuario (2026-12-05); revisión 5 de UX | ✅ PR #71 |
 | M22 | Ejercicio: cada entrenamiento del Apple Watch (app Fitness) anotado solo, con un atajo del iPhone, y visto en el gráfico de Hoy; no cambia la dosis | Pedido del usuario (2026-12-05) | ✅ PR #80 |
 | M23 | Historial sin ruido visual: cada día con su fecha y el nombre del día, sin conteos, negrita ni líneas | Pedido del usuario con captura del iPhone (2026-12-07); revisión 7 de UX | ✅ PR #76 |
+| M24 | Editar sin trabalenguas: "Editar" siempre a la vista, una hoja para editar la comida y su insulina juntas, y un solo detalle por anotación | Pedido del usuario (2026-12-09); revisión 12 de UX | En curso (`mejora-editar-anotacion`) |
+
+### M24 — Editar sin trabalenguas
+
+**Objetivo**: que cambiar algo ya anotado sea simple y claro: un botón "Editar", una hoja, "Guardar", y quedarse donde estaba.
+
+Incluye (revisión 12 de UX, elegidas por el usuario el 2026-12-09), en tandas, cada una en una sesión nueva:
+1. **El detalle**: uno solo para todo lo anotado a una misma hora (la comida y su insulina), sin filas que lleven a otra pantalla; "Editar" arriba a la derecha en los tres tipos; abajo solo "Borrar", que borra todo lo de esa hora y antes pregunta; sale "Repetir esta comida" (UX-181, UX-187, UX-188).
+2. **La hoja "Editar"**: encima del detalle, con "Cancelar" y "Guardar", y al guardar se vuelve al detalle; trae la comida y su insulina juntas; no toca lo que se estaba anotando en "Anotar"; sale "Corregir" (UX-182, UX-183).
+
+Al final, el reviewer sobre el conjunto y la verificación del `ux-designer` con capturas.
+
+No incluye: cambiar la hora al editar, "Editar" en el aviso de guardado ni el resumen de lo que cambia (UX-184 a UX-186, descartadas).
+
+**Terminada cuando**:
+- [x] El usuario eligió las propuestas de la revisión.
+- [ ] El detalle muestra todo lo de esa hora en una pantalla, con "Editar" arriba y "Borrar" abajo.
+- [ ] La hoja "Editar" cambia la comida y su insulina de una vez y vuelve al detalle, sin tocar "Anotar".
+- [ ] Probada en el iPhone con la versión de prueba de la rama.

@@ -1,0 +1,92 @@
+/* Bocetos de la revisión 12 (editar una anotación). Se apoya en config-base.css
+   (tokens de src/index.css, modo claro) y suma lo que falta. */
+.nav{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.nav .act{color:var(--accent);font-size:17px;font-weight:600;min-height:44px;display:flex;align-items:center;padding:0 4px}
+.nav .act.plain{font-weight:400}
+.date-sub{font-size:15px;color:var(--ink-soft);margin-top:-20px}
+.sum{background:var(--display);color:var(--on-display);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.sum .big{font-size:24px;font-weight:700}
+.sum .dose{font-size:17px}
+.sum .dose b{font-size:36px;font-weight:700;font-variant-numeric:tabular-nums}
+.sum .small{font-size:13px;color:var(--on-display-soft);line-height:18px}
+.items{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:0 16px}
+.it{padding:12px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+.it:first-child{border-top:0}
+.it .nm{font-weight:600}
+.it .br{font-size:15px;color:var(--ink-soft)}
+.it .ln{display:flex;justify-content:space-between;align-items:center;gap:12px;font-variant-numeric:tabular-nums}
+.it .hc{font-weight:700}
+.it .hc i{font-style:normal;color:var(--accent);font-size:13px;margin-left:4px}
+.ins{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:8px;min-height:48px}
+.ins .k{color:var(--ink-soft)}
+.ins .chev{margin-left:auto;color:var(--ink-soft)}
+.secbtn{height:48px;border:1.5px solid var(--line-strong);border-radius:12px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600}
+.dellink{color:var(--danger);font-weight:600;text-decoration:underline;text-underline-offset:4px;min-height:44px;display:flex;align-items:center;gap:8px}
+/* Hoja de edición */
+.esheet{position:absolute;left:0;right:0;top:62px;bottom:0;background:var(--paper);border-radius:16px 16px 0 0;padding:8px 16px 0;display:flex;flex-direction:column;gap:16px;overflow:hidden}
+.ebar{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin-top:-4px}
+.ebar .act{color:var(--accent);font-size:17px;min-height:44px;display:flex;align-items:center}
+.etitle{font-size:28px;line-height:34px;font-weight:700;margin-top:-8px}
+.when{display:flex;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:0 16px;min-height:52px}
+.when .l{color:var(--ink-soft);font-size:15px}
+.when .v{font-weight:600;font-variant-numeric:tabular-nums}
+.when .pill{background:var(--sunken);border-radius:8px;padding:6px 10px;font-weight:600;font-variant-numeric:tabular-nums}
+.zh{font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft);display:flex;align-items:center;gap:6px;margin-bottom:-8px}
+.fit{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.fit:first-child{border-top:0}
+.fit .who{flex:1;min-width:0}
+.fit .who .nm{font-weight:600;line-height:22px}
+.fit .who .hc{font-size:15px;color:var(--ink-soft)}
+.fit .who .hc b{color:var(--ink)}
+.fld{width:132px;height:48px;border:1.5px solid var(--line-strong);border-radius:10px;background:var(--surface);display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-weight:700;font-size:20px;font-variant-numeric:tabular-nums;flex:none}
+.fld small{font-weight:400;font-size:13px;color:var(--ink-soft)}
+.fld.changed{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.fld.empty{color:var(--ink-soft);font-weight:400;justify-content:flex-end}
+.dot{width:8px;height:8px;border-radius:4px;background:var(--accent);flex:none}
+.xq{width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--ink-soft);flex:none;margin-right:-12px}
+.addf{height:48px;border:1.5px dashed var(--line-strong);border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--accent);font-weight:600}
+.ref{font-size:15px;color:var(--ink-soft);padding:0 0 10px 38px;margin-top:-6px;font-variant-numeric:tabular-nums}
+.ref b{color:var(--ink)}
+.changes{background:var(--accent-soft);border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;gap:6px;font-size:15px;font-variant-numeric:tabular-nums}
+.changes .t{font-weight:700;font-size:15px}
+.changes .r{display:flex;justify-content:space-between;gap:12px}
+.changes .r span:last-child{white-space:nowrap}
+.changes .old{color:var(--ink-soft);text-decoration:line-through}
+.changes .arrow{color:var(--ink-soft);margin:0 4px}
+.savebar{position:absolute;left:0;right:0;bottom:0;padding:12px 16px 34px;background:linear-gradient(to bottom,rgb(245 244 241 / 0),var(--paper) 16px)}
+.toastok{display:flex;align-items:center;gap:10px;background:var(--success-soft);color:var(--success);border-radius:12px;padding:10px 14px;font-weight:600;font-size:15px}
+.flash{background:#2a3b57;border-radius:6px;padding:0 4px}
+/* Hoja de acciones del iPhone */
+.asheet{position:absolute;left:8px;right:8px;bottom:34px;display:flex;flex-direction:column;gap:8px}
+.asheet .grp{background:rgb(255 255 255 / .96);border-radius:14px;overflow:hidden;text-align:center}
+.asheet .msg{padding:14px 16px;font-size:13px;color:var(--ink-soft);border-bottom:1px solid var(--line)}
+.asheet .msg b{display:block;color:var(--ink);font-size:15px;margin-bottom:2px}
+.asheet .opt{height:56px;display:flex;align-items:center;justify-content:center;font-size:19px;color:var(--accent);border-top:1px solid var(--line)}
+.asheet .opt:first-of-type{border-top:0}
+.asheet .opt.red{color:var(--danger)}
+.asheet .opt.bold{font-weight:700}
+/* Menú contextual */
+.blur{position:absolute;inset:0;background:rgb(235 234 230 / .75);backdrop-filter:blur(6px)}
+.lift{position:absolute;left:12px;right:12px;background:var(--surface);border-radius:14px;padding:14px 16px;box-shadow:0 12px 32px rgb(0 0 0 / .18);display:flex;gap:12px;align-items:flex-start}
+.cmenu{position:absolute;left:12px;width:250px;background:rgb(255 255 255 / .97);border-radius:14px;box-shadow:0 12px 32px rgb(0 0 0 / .18);overflow:hidden}
+.cmenu div{height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-top:1px solid var(--line);font-size:17px}
+.cmenu div:first-child{border-top:0}
+.cmenu .red{color:var(--danger)}
+.hrow{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+.hrow .h{font-weight:700;width:48px;font-variant-numeric:tabular-nums}
+.hrow .m{flex:1}
+.hrow .m small{display:block;color:var(--ink-soft);font-size:15px}
+.hrow .d{text-align:right;font-weight:700;font-size:20px}
+.hrow .d small{display:block;font-weight:400;font-size:13px;color:var(--ink-soft)}
+.savedtoast{position:absolute;left:12px;right:12px;bottom:168px;background:var(--surface);border-radius:14px;box-shadow:0 8px 24px rgb(22 26 32 / .16);padding:12px 8px 12px 16px;display:flex;align-items:center;gap:10px}
+.savedtoast .ck{width:28px;height:28px;border-radius:14px;background:var(--success);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;flex:none}
+.savedtoast .tx{flex:1;font-size:15px;line-height:20px}
+.savedtoast .tx b{display:block;font-size:17px}
+.savedtoast .ed{color:var(--accent);font-weight:600;min-height:44px;display:flex;align-items:center;padding:0 8px}
+.anotarbar{position:absolute;left:0;right:0;bottom:84px;padding:12px 16px;background:var(--paper)}
+.anotarbar div{height:52px;border-radius:12px;background:var(--accent-soft);color:var(--accent);font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px}
+.chartbox{position:absolute;left:0;right:0;top:54px;bottom:168px;background:linear-gradient(var(--g-in),var(--g-in)) 0 0/100% 64px no-repeat,var(--paper)}
+.step{display:flex;gap:8px;flex-wrap:wrap;max-width:1280px;margin:0 auto 8px;justify-content:center}
+.step span{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:15px}
+.step span.bad{border-color:var(--warning-line,#b87400);background:var(--warning-soft)}
+.step em{font-style:normal;color:var(--ink-soft);align-self:center}
