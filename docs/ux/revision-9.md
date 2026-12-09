@@ -17,7 +17,7 @@ Las propuestas siguen desde la última usada (UX-157, revisión 8).
 ## Lo que decidió el usuario (2026-12-09)
 
 - **UX-158, aprobada** tal como está en la sexta vuelta: "Me gusta. Me gustaria que el diseño sea mas minimalista, pero si no se le ocurre algo que lo deje asi". Queda así. Las variantes más minimalistas del caso de comida e insulina vuelven a lo que ya se descartó: con íconos más chicos dentro del mismo cuadradito no se distinguen; con una jeringa chiquita en la esquina de los cubiertos, no se lee en el teléfono; y sin marco, esa marca se ve distinta de todas las demás. La propuesta final para implementar es la de la sección UX-158 ("Propuesta" y "Para implementar"), y su boceto está en `docs/ux/bocetos/marcas-juntas.html`.
-- **UX-159**: el usuario todavía no la eligió ni la descartó.
+- **UX-159**: aprobada ("Ah si que no lo tape"). Implementada.
 
 ## 1. Resumen
 
