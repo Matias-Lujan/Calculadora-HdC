@@ -30,8 +30,13 @@ type Props = {
    * of a list (UX-177). Without it, the title scrolls with the content.
    */
   header?: ReactNode
-  /** The ✕, Escape or a tap on the veil. */
+  /** The ✕ (or the button of `closeText`), Escape or a tap on the veil. */
   onClose: () => void
+  /**
+   * A text button up and to the left ("Cancelar", in "Editar") instead of
+   * the ✕.
+   */
+  closeText?: string
   children: ReactNode
 }
 
@@ -49,6 +54,7 @@ export function Sheet({
   scrollId,
   header,
   onClose,
+  closeText,
   children,
 }: Props) {
   const dialogRef = useRef<HTMLDivElement>(null)
@@ -97,18 +103,29 @@ export function Sheet({
           onClose()
         }}
       >
-        {/* A band that does not scroll, with the handle and the ✕: what
-            scrolls passes under it, never under the ✕ (UX-125 check). */}
+        {/* A band that does not scroll, with the handle and the ✕ (or the
+            text that closes): what scrolls passes under it, never under the
+            ✕ (UX-125 check). */}
         <div className="relative h-12 shrink-0">
           <SheetHandle />
-          <button
-            type="button"
-            aria-label="Cerrar"
-            className={`absolute top-1 right-2 flex size-11 items-center justify-center text-ink-soft ${press}`}
-            onClick={onClose}
-          >
-            <X aria-hidden="true" className="size-6" />
-          </button>
+          {closeText !== undefined ? (
+            <button
+              type="button"
+              className={`absolute top-1 left-4 flex min-h-11 items-center text-base text-accent ${press}`}
+              onClick={onClose}
+            >
+              {closeText}
+            </button>
+          ) : (
+            <button
+              type="button"
+              aria-label="Cerrar"
+              className={`absolute top-1 right-2 flex size-11 items-center justify-center text-ink-soft ${press}`}
+              onClick={onClose}
+            >
+              <X aria-hidden="true" className="size-6" />
+            </button>
+          )}
         </div>
         {header !== undefined && (
           <div className="shrink-0 px-4 pb-3">{header}</div>
