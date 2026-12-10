@@ -1707,6 +1707,14 @@ describe('a meal not counted', () => {
 describe('"Anotar" (M18)', () => {
   const NOW = new Date('2026-11-16T16:05:00.123Z')
   const KEY = '00000000-0000-4000-8000-0000000000aa'
+  // Editing an entry of two records (M24).
+  const EDIT = {
+    eatenAt: '2026-11-15T23:10:00.456Z',
+    replaces: [
+      '00000000-0000-4000-8000-0000000000bb',
+      '00000000-0000-4000-8000-0000000000cc',
+    ],
+  }
 
   function input(
     items: MealItemDraft[],
@@ -1719,13 +1727,19 @@ describe('"Anotar" (M18)', () => {
       uncounted: null,
       rapidText: '',
       basalText: '',
-      correcting: null,
+      loaded: { rapid: null, basal: null },
       ...rest,
     }
   }
 
-  function saveOf(entryInput: EntryInput, s: Settings = row) {
-    return entryToSave(entryInput, s, KEY, NOW)
+  const NEW_ENTRY = { eatenAt: NOW.toISOString(), replaces: [] }
+
+  function saveOf(
+    entryInput: EntryInput,
+    s: Settings = row,
+    target: { eatenAt: string; replaces: readonly string[] } = NEW_ENTRY,
+  ) {
+    return entryToSave(entryInput, s, KEY, target)
   }
 
   describe('insulinUnits', () => {
@@ -1760,16 +1774,10 @@ describe('"Anotar" (M18)', () => {
       })
     })
 
-    it('correcting an insulin with its row emptied: NO_UNITS', () => {
-      const correcting = {
-        kind: 'insulin' as const,
-        mealId: '00000000-0000-4000-8000-0000000000bb',
-        eatenAt: '2026-11-16T16:05:00.000Z',
-        insulinType: 'basal' as const,
-        loaded: { text: '18', value: 18 },
-      }
-      expect(saveOf(input([], { correcting }))).toEqual({
-        problem: { code: 'NO_UNITS', insulinType: 'basal' },
+    it('editing, with every row emptied: NOTHING, as always', () => {
+      const loaded = { rapid: null, basal: { text: '18', value: 18 } }
+      expect(saveOf(input([], { loaded }), row, EDIT)).toEqual({
+        problem: { code: 'NOTHING' },
         itemKey: null,
       })
     })
@@ -1791,7 +1799,7 @@ describe('"Anotar" (M18)', () => {
             },
           ],
           eatenAt: NOW.toISOString(),
-          replaces: null,
+          replaces: [],
           clientKey: KEY,
         },
       })
@@ -1882,15 +1890,11 @@ describe('"Anotar" (M18)', () => {
       })
     })
 
-    it('correcting an insulin: its exact value and instant, replacing it', () => {
-      const correcting = {
-        kind: 'insulin' as const,
-        mealId: '00000000-0000-4000-8000-0000000000bb',
-        eatenAt: '2026-11-15T23:10:00.456Z',
-        insulinType: 'basal' as const,
-        loaded: { text: '18,5', value: 18.4999 },
-      }
-      expect(saveOf(input([], { basalText: '18,5', correcting }))).toEqual({
+    it('editing: the instant of the target and the records it replaces', () => {
+      const loaded = { rapid: null, basal: { text: '18,5', value: 18.4999 } }
+      expect(
+        saveOf(input([], { basalText: '18,5', loaded }), row, EDIT),
+      ).toEqual({
         entry: {
           records: [
             {
@@ -1899,31 +1903,52 @@ describe('"Anotar" (M18)', () => {
               insulin_type: 'basal',
             },
           ],
-          eatenAt: correcting.eatenAt,
-          replaces: correcting.mealId,
+          eatenAt: EDIT.eatenAt,
+          replaces: EDIT.replaces,
           clientKey: KEY,
         },
       })
     })
 
-    it('correcting an old meal: its dose goes to the rapid row, exact', () => {
-      const correcting = {
-        mealId: '00000000-0000-4000-8000-0000000000cc',
-        eatenAt: '2026-11-15T23:10:00.456Z',
-        appliedDose: { text: '8,55', value: 8.546666 },
-        skipped: [],
+    it('editing: a row with its loaded text saves the exact value; a row typed again, what is read', () => {
+      const loaded = {
+        rapid: { text: '8,55', value: 8.546666 },
+        basal: { text: '18,5', value: 18.4999 },
       }
       const result = saveOf(
-        input([draft(base, '100')], { rapidText: '8,55', correcting }),
+        input([draft(base, '100')], {
+          rapidText: '8,55',
+          basalText: '18',
+          loaded,
+        }),
+        row,
+        EDIT,
       )
       if (!('entry' in result)) throw new Error('expected an entry')
-      expect(result.entry.records[1]).toEqual({
-        kind: 'insulin_only',
-        applied_dose_units: 8.546666,
-        insulin_type: 'rapid',
-      })
-      expect(result.entry.replaces).toBe(correcting.mealId)
-      expect(result.entry.eatenAt).toBe(correcting.eatenAt)
+      expect(result.entry.records.slice(1)).toEqual([
+        {
+          kind: 'insulin_only',
+          applied_dose_units: 8.546666,
+          insulin_type: 'rapid',
+        },
+        { kind: 'insulin_only', applied_dose_units: 18, insulin_type: 'basal' },
+      ])
+      // Typed again, with another text: what is read.
+      const retyped = saveOf(input([], { rapidText: '8,5', loaded }), row, EDIT)
+      expect('entry' in retyped && retyped.entry.records).toEqual([
+        {
+          kind: 'insulin_only',
+          applied_dose_units: 8.5,
+          insulin_type: 'rapid',
+        },
+      ])
+    })
+
+    it('the records to replace are copied, not shared', () => {
+      const result = saveOf(input([], { rapidText: '4' }), row, EDIT)
+      if (!('entry' in result)) throw new Error('expected an entry')
+      expect(result.entry.replaces).toEqual(EDIT.replaces)
+      expect(result.entry.replaces).not.toBe(EDIT.replaces)
     })
   })
 })

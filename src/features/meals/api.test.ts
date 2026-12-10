@@ -759,7 +759,7 @@ describe('saveEntry with foods of the reference table', () => {
     const saved = await saveEntry({
       records: [{ meal: calc, items: meal.items }],
       eatenAt,
-      replaces: null,
+      replaces: [],
       clientKey,
     })
     return saved.ids[0]
@@ -1095,7 +1095,7 @@ describe('saveEntry with foods of the reference table', () => {
   })
 })
 
-// --- The shortcuts of Inicio and "Corregir" (spec §6.6, §6.7) ---
+// --- The shortcuts of Inicio and "Editar" (spec §6.6, §6.7) ---
 
 describe('fetchRecentMeals', () => {
   const recentRow = {
@@ -1679,7 +1679,7 @@ describe('saveEntry', () => {
       { kind: 'insulin_only', applied_dose_units: 18, insulin_type: 'basal' },
     ],
     eatenAt: EATEN_AT,
-    replaces: null,
+    replaces: [],
     clientKey: CLIENT_KEY,
   }
 
@@ -1688,7 +1688,7 @@ describe('saveEntry', () => {
     return args.payload
   }
 
-  it('one call with the records in order, eaten_at and client_key on top, one copy per code', async () => {
+  it('one call with the records in order, eaten_at and client_key on top, one copy per code, no update without ids', async () => {
     fake.state.results = [
       { data: { id: COPY_ID }, error: null },
       { data: IDS, error: null },
@@ -1759,47 +1759,67 @@ describe('saveEntry', () => {
     ])
   })
 
-  it('a correction deletes the corrected record only after creating', async () => {
-    fake.state.results = [
-      { data: { id: COPY_ID }, error: null },
-      { data: IDS, error: null },
-      { data: { id: MEAL_ID }, error: null },
+  describe('an edit, with the records it replaces', () => {
+    const OLD = [
+      '00000000-0000-4000-8000-0000000000d1',
+      '00000000-0000-4000-8000-0000000000d2',
+      '00000000-0000-4000-8000-0000000000d3',
     ]
-    await expect(saveEntry({ ...entry, replaces: MEAL_ID })).resolves.toEqual({
-      ids: IDS,
-      replacedDeleted: true,
+
+    it('deletes them all in a single update, only after creating', async () => {
+      fake.state.results = [
+        { data: { id: COPY_ID }, error: null },
+        { data: IDS, error: null },
+        { data: OLD.map((id) => ({ id })), error: null },
+      ]
+      await expect(saveEntry({ ...entry, replaces: OLD })).resolves.toEqual({
+        ids: IDS,
+        replacedDeleted: true,
+      })
+      expect(fake.state.chains.map((chain) => chain.table)).toEqual([
+        'foods',
+        'rpc:create_entry',
+        'meals',
+      ])
+      expect(methods(2)).toEqual(['update', 'in', 'select'])
+      expect(argsOf(2, 'in')).toEqual(['id', OLD])
     })
-    expect(fake.state.chains.map((chain) => chain.table)).toEqual([
-      'foods',
-      'rpc:create_entry',
-      'meals',
-    ])
-    expect(methods(2)).toEqual(['update', 'eq', 'select', 'single'])
-    expect(argsOf(2, 'eq')).toEqual(['id', MEAL_ID])
-  })
 
-  it('if creating fails, its error is thrown and nothing is deleted', async () => {
-    const error = { message: 'x', code: 'P0001' }
-    fake.state.results = [
-      { data: { id: COPY_ID }, error: null },
-      { data: null, error },
-    ]
-    await expect(saveEntry({ ...entry, replaces: MEAL_ID })).rejects.toBe(error)
-    expect(fake.state.chains.map((chain) => chain.table)).toEqual([
-      'foods',
-      'rpc:create_entry',
-    ])
-  })
+    it('fewer rows than ids: false, the entry stays saved', async () => {
+      fake.state.results = [
+        { data: { id: COPY_ID }, error: null },
+        { data: IDS, error: null },
+        { data: OLD.slice(1).map((id) => ({ id })), error: null },
+      ]
+      await expect(saveEntry({ ...entry, replaces: OLD })).resolves.toEqual({
+        ids: IDS,
+        replacedDeleted: false,
+      })
+    })
 
-  it('if deleting the corrected one fails, the entry stays saved', async () => {
-    fake.state.results = [
-      { data: { id: COPY_ID }, error: null },
-      { data: IDS, error: null },
-      { data: null, error: { message: 'x', code: 'PGRST116' } },
-    ]
-    await expect(saveEntry({ ...entry, replaces: MEAL_ID })).resolves.toEqual({
-      ids: IDS,
-      replacedDeleted: false,
+    it('if deleting fails: false, the entry stays saved', async () => {
+      fake.state.results = [
+        { data: { id: COPY_ID }, error: null },
+        { data: IDS, error: null },
+        { data: null, error: { message: 'x', code: '42501' } },
+      ]
+      await expect(saveEntry({ ...entry, replaces: OLD })).resolves.toEqual({
+        ids: IDS,
+        replacedDeleted: false,
+      })
+    })
+
+    it('if creating fails, its error is thrown and nothing is deleted', async () => {
+      const error = { message: 'x', code: 'P0001' }
+      fake.state.results = [
+        { data: { id: COPY_ID }, error: null },
+        { data: null, error },
+      ]
+      await expect(saveEntry({ ...entry, replaces: OLD })).rejects.toBe(error)
+      expect(fake.state.chains.map((chain) => chain.table)).toEqual([
+        'foods',
+        'rpc:create_entry',
+      ])
     })
   })
 

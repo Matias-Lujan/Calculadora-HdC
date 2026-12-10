@@ -1,27 +1,19 @@
 import { Link } from 'react-router'
 import { Notice } from '../../../../components/Notice.tsx'
 import { button } from '../../../../components/styles.ts'
-import { mealCopySkipMessage } from '../../../../lib/errors.ts'
 import type { InitialEntryForm } from '../../storedDraft.ts'
-import { COPY_NOTICE_ID } from './formIds.ts'
 
 type Props = {
   /** The alert of the maximum dose is not set up yet. */
   doseAlertMissing: boolean
-  copyNotice: InitialEntryForm['copyNotice']
   notUsableFood: InitialEntryForm['notUsableFood']
 }
 
 /**
- * The notices over the meal: the maximum dose alert not set up, the notices
- * of a saved meal just loaded and a food from the photo that could not be
- * added.
+ * The notices over the meal: the maximum dose alert not set up and a food
+ * from the photo that could not be added.
  */
-export function MealNotices({
-  doseAlertMissing,
-  copyNotice,
-  notUsableFood,
-}: Props) {
+export function MealNotices({ doseAlertMissing, notUsableFood }: Props) {
   return (
     <>
       {doseAlertMissing && (
@@ -34,18 +26,6 @@ export function MealNotices({
             Ir a Configuración
           </Link>
         </Notice>
-      )}
-
-      {copyNotice !== null && copyNotice.skipped.length > 0 && (
-        <div id={COPY_NOTICE_ID} tabIndex={-1} role="status">
-          <Notice tone="warning">
-            {copyNotice.skipped.map((item, index) => (
-              <p key={index}>
-                {mealCopySkipMessage(item.foodName, item.reason)}
-              </p>
-            ))}
-          </Notice>
-        </div>
       )}
 
       {notUsableFood !== null && (

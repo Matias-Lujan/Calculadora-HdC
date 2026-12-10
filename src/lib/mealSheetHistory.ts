@@ -6,7 +6,7 @@
 // position of its entry here when it opens the sheet; the bar
 // (AppLayout) forgets it when another screen is shown. Lives in lib because
 // both use it. Without it (after a reload, or a sheet opened from another
-// screen, like "Repetir"), closing replaces the entry with Hoy.
+// screen), closing replaces the entry with Hoy.
 
 let openerIndex: number | null = null
 

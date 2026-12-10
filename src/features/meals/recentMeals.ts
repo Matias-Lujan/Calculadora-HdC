@@ -89,7 +89,7 @@ export function lastQuantityText({ food, last }: RecentFood): string | null {
   return food.state === 'raw_cooked' ? `${grams} cocidos` : grams
 }
 
-/** The meals Inicio offers to repeat, and the title they go under. */
+/** The meals Inicio suggests, and the title they go under. */
 export type SuggestedMeals = {
   title: 'A esta hora comiste' | 'Tus últimas comidas'
   meals: RecentMeal[]

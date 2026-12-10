@@ -21,13 +21,11 @@ import { foodToAddToMeal } from '../../../lib/mealHandoff.ts'
 import type { Settings } from '../../../lib/settings.ts'
 import { formatMealDateTime } from '../eatenAt.ts'
 import { FOOD_SEARCH_STATE, isFoodSearchState } from '../foodSearchState.ts'
-import { mealCopyRequest } from '../mealCopy.ts'
 import {
   appliedDoseWarning,
   entryToSave,
   insulinUnits,
   insulinUnitsError,
-  loadedInsulin,
   newItemDraft,
   quantityError,
   removeItem,
@@ -35,6 +33,7 @@ import {
   toDoseSettings,
   toMealItemInput,
   type EntryInput,
+  type EntryTarget,
   type RemovedItem,
   type UncountedEntryDraft,
 } from '../mealDraft.ts'
@@ -46,7 +45,6 @@ import {
   type EntrySavedNotice,
 } from '../savedNotice.ts'
 import {
-  copiedMealForm,
   entryChanged,
   initialEntryForm,
   newClientKey,
@@ -66,7 +64,7 @@ import { useNow } from '../useNow.ts'
 import { FOOD_SEARCH_INPUT_ID, FoodSearchSheet } from './FoodSearchSheet.tsx'
 import { MEAL_SHEET_TITLE_ID, mealSheetTitle } from './MealSheet.tsx'
 import { AddFoodSection } from './mealForm/AddFoodSection.tsx'
-import { CorrectionNotice } from './mealForm/CorrectionNotice.tsx'
+
 import { InsulinRows } from './mealForm/InsulinRows.tsx'
 import { MealItemList } from './mealForm/MealItemList.tsx'
 import { MealNotices } from './mealForm/MealNotices.tsx'
@@ -74,8 +72,6 @@ import { SaveSection } from './mealForm/SaveSection.tsx'
 import { UncountedSection } from './mealForm/UncountedSection.tsx'
 import {
   ADD_FOOD_BUTTON_ID,
-  COPY_NOTICE_ID,
-  CORRECTION_NOTICE_ID,
   SEARCH_FIELD_ID,
   problemElementId,
 } from './mealForm/formIds.ts'
@@ -92,7 +88,7 @@ type Props = {
   recentMeals: RecentMeal[] | undefined
 }
 
-/** The title of the sheet (M18, UX-125); "Corregir" correcting. */
+/** The title of the sheet (M18, UX-125). */
 export const MEAL_TITLE = 'Anotar'
 
 // How long "Quitaste {nombre}." and its "Deshacer" stay (spec §6.6).
@@ -102,9 +98,12 @@ const UNDO_MS = 5000
 // the Settings of the iPhone (UX-132).
 const groupTitle = 'text-xs font-semibold tracking-wide text-ink-soft uppercase'
 
-/** The moment of a tap: read only in the handlers of "Guardar". */
-function tapMoment(): Date {
-  return new Date()
+/**
+ * Where a new entry is saved: at the moment of the tap, replacing nothing.
+ * Read only in the handlers of "Guardar".
+ */
+function newEntryTarget(): EntryTarget {
+  return { eatenAt: new Date().toISOString(), replaces: [] }
 }
 
 /** The errors on screen of the rows of insulin, before any blur: none. */
@@ -112,6 +111,9 @@ const NO_ROW_ERRORS: Record<InsulinType, PositiveNumberError | null> = {
   rapid: null,
   basal: null,
 }
+
+/** "Anotar" loads no saved value in the rows of insulin. */
+const NOTHING_LOADED: EntryInput['loaded'] = { rapid: null, basal: null }
 
 /**
  * The sheet "Anotar" (M18, UX-125, spec §6.6): always the same two groups,
@@ -135,19 +137,15 @@ export function MealForm({
   const location = useLocation()
   const navigate = useNavigate()
   // What is kept while the app is open, and the food the photo (or the
-  // manual form) sent back, if any (spec §6.6, §14 #61); or a saved meal
-  // the detail sent to repeat or correct, which replaces it. Read once,
-  // when the sheet opens.
-  const [initial] = useState(() => {
-    const stored = parseStoredEntryDraft(readMealDraft())
-    const copy = mealCopyRequest(location.state)
-    return copy !== null
-      ? copiedMealForm(stored, copy, foods)
-      : initialEntryForm(stored, foodToAddToMeal(location.state))
-  })
-  // "Hoy" and "Ayer" of the notices are worked out when the sheet opens
-  // (like the history); the time under the title follows the clock.
-  const [now] = useState(() => new Date())
+  // manual form) sent back, if any (spec §6.6, §14 #61). Read once, when
+  // the sheet opens.
+  const [initial] = useState(() =>
+    initialEntryForm(
+      parseStoredEntryDraft(readMealDraft()),
+      foodToAddToMeal(location.state),
+    ),
+  )
+  // The time under the title follows the clock.
   const clock = useNow()
   const [items, setItems] = useState<MealItemDraft[]>(initial.items)
   // The quantity error each item shows: the one found on its last blur or
@@ -169,8 +167,7 @@ export function MealForm({
   const undoButtonRef = useRef<HTMLButtonElement>(null)
   // What was just saved: the sheet goes to Hoy with its notice (UX-59).
   const [saved, setSaved] = useState<EntrySavedNotice | null>(null)
-  // What this entry corrects ("Corregir", spec §6.7), kept with it.
-  const [correcting, setCorrecting] = useState(initial.correcting)
+
   // Something eaten without counting it, with what was typed; null for a
   // meal with foods, or none.
   const [uncounted, setUncounted] = useState<UncountedEntryDraft | null>(
@@ -192,9 +189,7 @@ export function MealForm({
     setKeyedEntry(enteredNow)
     setClientKey(newClientKey())
   }
-  // The notices of a saved meal just loaded ("Repetir" or "Corregir"),
-  // until the next change.
-  const [copyNotice, setCopyNotice] = useState(initial.copyNotice)
+
   // The search in the place of the sheet (UX-08, M17). Opened from the
   // sheet, it has its own entry in the browser history, so "atrás" closes
   // it. After a reload on an entry of the search, the sheet opens with the
@@ -232,17 +227,14 @@ export function MealForm({
   // much it yields), until the next change.
   const [notUsableFood, setNotUsableFood] = useState(initial.notUsableFood)
 
-  // The food sent back from the photo (or a saved meal sent by the detail,
-  // or the mark of the open search) is used once: the navigation state that
-  // carried it is removed, without a new entry (it would survive a reload),
-  // and the quantity of the food gets the focus, as when a food is picked in
-  // the search, or else the notices of the loaded meal. Otherwise, opening
-  // the sheet focuses nothing (UX-125).
-  const [fromDetail] = useState(() => mealCopyRequest(location.state) !== null)
+  // The food sent back from the photo (or the mark of the open search) is
+  // used once: the navigation state that carried it is removed, without a
+  // new entry (it would survive a reload), and the quantity of the food
+  // gets the focus, as when a food is picked in the search. Otherwise,
+  // opening the sheet focuses nothing (UX-125).
   const [addedFromPhoto] = useState(
     () =>
       foodToAddToMeal(location.state) !== null ||
-      mealCopyRequest(location.state) !== null ||
       isFoodSearchState(location.state),
   )
   useEffect(() => {
@@ -256,15 +248,8 @@ export function MealForm({
     })
     if (initial.focusKey !== null) {
       document.getElementById(`meal-item-${initial.focusKey}-quantity`)?.focus()
-    } else if (fromDetail) {
-      // The notices of a saved meal loaded from the detail, or the notice
-      // of the correction.
-      ;(
-        document.getElementById(COPY_NOTICE_ID) ??
-        document.getElementById(CORRECTION_NOTICE_ID)
-      )?.focus()
     }
-  }, [addedFromPhoto, fromDetail, initial.focusKey, navigate])
+  }, [addedFromPhoto, initial.focusKey, navigate])
 
   // After a save (of this form, or of an earlier sheet, below), the app
   // goes to Hoy with the notice, replacing this entry of the browser
@@ -335,14 +320,13 @@ export function MealForm({
     }
     const draft: StoredEntryDraft = {
       items,
-      correcting,
       clientKey,
       uncounted,
       rapidText,
       basalText,
     }
     writeMealDraft(draft)
-  }, [items, correcting, clientKey, uncounted, rapidText, basalText])
+  }, [items, clientKey, uncounted, rapidText, basalText])
 
   // The save an earlier sheet started ended well: the same as after a save
   // of this form. reset gives a new key, so this runs once.
@@ -361,7 +345,7 @@ export function MealForm({
     uncounted,
     rapidText,
     basalText,
-    correcting,
+    loaded: NOTHING_LOADED,
   }
 
   // Any change closes the notices of the last "Guardar". The error of a
@@ -370,7 +354,6 @@ export function MealForm({
     setBlockedProblem(null)
     setSaved(null)
     setNotUsableFood(null)
-    setCopyNotice(null)
   }
 
   // Picked in the search or in "Recientes". The new field has to be in the
@@ -424,14 +407,6 @@ export function MealForm({
     void navigate(-1)
   }
 
-  // "Cancelar la corrección": the sheet empties, and what was corrected is
-  // shown again, untouched.
-  function cancelCorrection() {
-    if (correcting === null) return
-    clearMealDraft()
-    void navigate(`/history/${correcting.mealId}`)
-  }
-
   function updateItem(key: number, change: Partial<MealItemDraft>) {
     touch()
     setItems((current) =>
@@ -456,8 +431,6 @@ export function MealForm({
     flushSync(() => {
       touch()
       setItems(next.items)
-      // A meal left without items is no longer a correction (spec §6.7).
-      if (next.items.length === 0) setCorrecting(null)
       if (next.removed !== null) setRemoved(next.removed)
       setShownErrors((current) => {
         const rest = { ...current }
@@ -502,7 +475,6 @@ export function MealForm({
     setRapidText('')
     setBasalText('')
     setRowErrors(NO_ROW_ERRORS)
-    setCorrecting(null)
     setUncounted(null)
     setParkedNotes('')
     // Right away (the change of the entry gives another one too, a render
@@ -515,9 +487,8 @@ export function MealForm({
     if (savingRef.current || otherSaving) return
     // Built before taking the lock: if one of its invariants throws, the
     // lock must not stay on (mutate would not run and onSettled would never
-    // clear it). With the moment of this tap, or for a correction the exact
-    // one of what it corrects, which it replaces (spec §6.7).
-    const built = entryToSave(entryInput, settings, clientKey, tapMoment())
+    // clear it). At the moment of this tap, replacing nothing.
+    const built = entryToSave(entryInput, settings, clientKey, newEntryTarget())
     if ('problem' in built) return
     const { entry } = built
     savingRef.current = true
@@ -532,7 +503,7 @@ export function MealForm({
   function handleSave() {
     // A second tap on "Guardar" while it is being saved does nothing.
     if (savingRef.current || otherSaving) return
-    const built = entryToSave(entryInput, settings, clientKey, tapMoment())
+    const built = entryToSave(entryInput, settings, clientKey, newEntryTarget())
     const problem = 'problem' in built ? built : null
     // Rendered right away: the errors have to be on screen before going to
     // the first one, inside the tap (iOS only opens the keyboard that way).
@@ -548,8 +519,8 @@ export function MealForm({
         ),
       )
       setRowErrors({
-        rapid: insulinUnitsError(rapidText, loadedInsulin(correcting, 'rapid')),
-        basal: insulinUnitsError(basalText, loadedInsulin(correcting, 'basal')),
+        rapid: insulinUnitsError(rapidText),
+        basal: insulinUnitsError(basalText),
       })
       setBlockedProblem(problem?.problem ?? null)
     })
@@ -589,7 +560,7 @@ export function MealForm({
 
   // The warning of the rapid dose typed, in sight as soon as it appears
   // (spec §8.5); the calculated dose no longer warns (M18).
-  const rapidUnits = insulinUnits(rapidText, loadedInsulin(correcting, 'rapid'))
+  const rapidUnits = insulinUnits(rapidText)
   const rapidWarning = appliedDoseWarning(
     'value' in rapidUnits ? rapidUnits.value : null,
     settings,
@@ -600,31 +571,15 @@ export function MealForm({
     () => recentFoods(recentMeals ?? [], foods),
     [recentMeals, foods],
   )
-  // A correction shows only what it corrects (M18, UX-123): a meal, without
-  // the insulin (but an old one with its dose inside, with "Rápida"); an
-  // insulin, only its row.
-  const correctingInsulin =
-    correcting !== null && 'kind' in correcting ? correcting : null
-  const shownRows: readonly InsulinType[] =
-    correcting === null
-      ? ['rapid', 'basal']
-      : 'kind' in correcting
-        ? [correcting.insulinType]
-        : correcting.appliedDose !== null
-          ? ['rapid']
-          : []
 
   return (
     <>
       <div className="flex flex-col">
         <h1 id={MEAL_SHEET_TITLE_ID} className={mealSheetTitle}>
-          {correcting !== null ? 'Corregir' : MEAL_TITLE}
+          {MEAL_TITLE}
         </h1>
         <p className="text-[15px] text-ink-soft tabular-nums">
-          {formatMealDateTime(
-            correcting?.eatenAt ?? new Date(clock).toISOString(),
-            new Date(clock),
-          )}
+          {formatMealDateTime(new Date(clock).toISOString(), new Date(clock))}
         </p>
       </div>
       {/* While the search is open over the sheet, the rest of the
@@ -634,98 +589,84 @@ export function MealForm({
         disabled={saving}
         inert={searchOpen}
       >
-        {correcting !== null && (
-          <CorrectionNotice
-            correcting={correcting}
-            now={now}
-            onCancel={cancelCorrection}
-          />
-        )}
-
         <MealNotices
           doseAlertMissing={settings.max_dose_warning_units === null}
-          copyNotice={copyNotice}
           notUsableFood={notUsableFood}
         />
 
-        {correctingInsulin === null && (
-          <section
-            aria-labelledby="entry-meal-title"
-            className="flex flex-col gap-3"
-          >
-            <h2 id="entry-meal-title" className={groupTitle}>
-              Comida
-            </h2>
-            {uncounted === null && (
-              <>
-                {(items.length > 0 || removed !== null) && (
-                  <MealItemList
-                    items={items}
-                    inputs={inputs}
-                    result={result}
-                    settings={settings}
-                    shownErrors={shownErrors}
-                    removed={removed}
-                    undoButtonRef={undoButtonRef}
-                    onUndo={undoRemove}
-                    onQuantityChange={(key, text) =>
-                      updateItem(key, { quantityText: text })
-                    }
-                    onShownError={setShownError}
-                    onModeChange={handleModeChange}
-                    onRemove={handleRemove}
-                  />
-                )}
-                <AddFoodSection
-                  hasItems={items.length > 0}
-                  onOpenSearch={openSearch}
+        <section
+          aria-labelledby="entry-meal-title"
+          className="flex flex-col gap-3"
+        >
+          <h2 id="entry-meal-title" className={groupTitle}>
+            Comida
+          </h2>
+          {uncounted === null && (
+            <>
+              {(items.length > 0 || removed !== null) && (
+                <MealItemList
+                  items={items}
+                  inputs={inputs}
+                  result={result}
+                  settings={settings}
+                  shownErrors={shownErrors}
+                  removed={removed}
+                  undoButtonRef={undoButtonRef}
+                  onUndo={undoRemove}
+                  onQuantityChange={(key, text) =>
+                    updateItem(key, { quantityText: text })
+                  }
+                  onShownError={setShownError}
+                  onModeChange={handleModeChange}
+                  onRemove={handleRemove}
                 />
-              </>
-            )}
-            {/* Only for a meal without foods: with one, it has its count. */}
-            {items.length === 0 && (
-              <UncountedSection
-                checked={uncounted !== null}
-                notesText={uncounted?.notesText ?? parkedNotes}
-                onCheckedChange={changeUncounted}
-                onNotesChange={changeNotes}
+              )}
+              <AddFoodSection
+                hasItems={items.length > 0}
+                onOpenSearch={openSearch}
               />
-            )}
-          </section>
-        )}
-
-        {shownRows.length > 0 && (
-          <section
-            aria-labelledby="entry-insulin-title"
-            className="flex flex-col gap-3"
-          >
-            <h2 id="entry-insulin-title" className={groupTitle}>
-              Insulina
-            </h2>
-            <InsulinRows
-              rapid={{
-                text: rapidText,
-                shownError: rowErrors.rapid,
-                loaded: loadedInsulin(correcting, 'rapid'),
-              }}
-              basal={{
-                text: basalText,
-                shownError: rowErrors.basal,
-                loaded: loadedInsulin(correcting, 'basal'),
-              }}
-              mealResult={items.length > 0 ? result : null}
-              rapidWarning={
-                rapidWarning === null
-                  ? null
-                  : mealLiveWarningMessage(rapidWarning)
-              }
-              shown={shownRows}
-              showLastBasal={correcting === null}
-              onTextChange={setRowText}
-              onShownErrorChange={setRowError}
+            </>
+          )}
+          {/* Only for a meal without foods: with one, it has its count. */}
+          {items.length === 0 && (
+            <UncountedSection
+              checked={uncounted !== null}
+              notesText={uncounted?.notesText ?? parkedNotes}
+              onCheckedChange={changeUncounted}
+              onNotesChange={changeNotes}
             />
-          </section>
-        )}
+          )}
+        </section>
+
+        <section
+          aria-labelledby="entry-insulin-title"
+          className="flex flex-col gap-3"
+        >
+          <h2 id="entry-insulin-title" className={groupTitle}>
+            Insulina
+          </h2>
+          <InsulinRows
+            rapid={{
+              text: rapidText,
+              shownError: rowErrors.rapid,
+              loaded: null,
+            }}
+            basal={{
+              text: basalText,
+              shownError: rowErrors.basal,
+              loaded: null,
+            }}
+            mealResult={items.length > 0 ? result : null}
+            rapidWarning={
+              rapidWarning === null
+                ? null
+                : mealLiveWarningMessage(rapidWarning)
+            }
+            showLastBasal
+            onTextChange={setRowText}
+            onShownErrorChange={setRowError}
+          />
+        </section>
 
         <div className="flex flex-col gap-4">
           <SaveSection

@@ -270,7 +270,7 @@ describe('otherMealSave', () => {
       { kind: 'insulin_only', applied_dose_units: 7, insulin_type: 'rapid' },
     ],
     eatenAt: '2026-11-14T16:05:00.000Z',
-    replaces: null,
+    replaces: [],
     clientKey,
   })
   const pending = (clientKey = KEY, submittedAt = MOUNTED_AT - 1) => ({

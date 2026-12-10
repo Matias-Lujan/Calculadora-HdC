@@ -646,10 +646,6 @@ describe('mealProblemMessage', () => {
       'Revisá la insulina lenta.',
     ],
     [{ code: 'NOTHING' }, 'Escribí qué comiste o cuánta insulina te pusiste.'],
-    [
-      { code: 'NO_UNITS', insulinType: 'basal' },
-      'Escribí cuántas unidades te pusiste.',
-    ],
   ])('%o → %s', (problem, message) => {
     expect(mealProblemMessage(problem)).toBe(message)
   })

@@ -1,13 +1,11 @@
 import { ChevronLeft } from 'lucide-react'
 import { useRef, useState } from 'react'
-import { flushSync } from 'react-dom'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
-import { Confirmation } from '../../../components/Confirmation.tsx'
 import { LoadingShapes } from '../../../components/LoadingShapes.tsx'
 import { Notice } from '../../../components/Notice.tsx'
 import { backLink, button } from '../../../components/styles.ts'
 import { LOAD_ERROR_MESSAGE } from '../../../lib/errors.ts'
-import { readMealDraft } from '../../../lib/mealDraftStorage.ts'
+
 import { MealDetail } from '../components/MealDetail.tsx'
 import { ofMealDateTime } from '../eatenAt.ts'
 import {
@@ -17,9 +15,7 @@ import {
   recordName,
   type DetailBack,
 } from '../history.ts'
-import { mealCopyRequestOf, mealCopyState } from '../mealCopy.ts'
 import { useEntry } from '../queries.ts'
-import { parseStoredEntryDraft } from '../storedDraft.ts'
 import type { SavedMeal } from '../types.ts'
 
 /**
@@ -58,12 +54,6 @@ function MealDetailScreen() {
   const { mealId = '' } = useParams()
   const entry = useEntry(mealId)
   const navigate = useNavigate()
-  // "Editar" (UX-181) loads the record of the URL in the sheet "Anotar" to
-  // correct it (spec §6.6). If something is being entered there, a box asks
-  // before replacing it, with "No reemplazar" as the safe button.
-  const [asking, setAsking] = useState(false)
-  const keepButtonRef = useRef<HTMLButtonElement>(null)
-  const editButtonRef = useRef<HTMLButtonElement>(null)
   const state: unknown = useLocation().state
   const back = detailBackFromState(state)
   // Opened from the list or from a mark of a glucose chart
@@ -77,25 +67,14 @@ function MealDetailScreen() {
   const wentBack = useRef(false)
   const record = entry.data?.record ?? null
 
-  function edit(toEdit: SavedMeal) {
-    void navigate('/meal', {
-      state: mealCopyState(mealCopyRequestOf(toEdit)),
+  // "Editar" (UX-181, UX-182) opens the sheet "Editar" over this detail,
+  // always from the saved entry (`editStart`), with the way back of the
+  // detail, so the tab marked does not change. What is being entered in
+  // "Anotar" is not touched.
+  function edit() {
+    void navigate(`/history/${mealId}/edit`, {
+      state: { editStart: true, ...back },
     })
-  }
-
-  function startEdit(toEdit: SavedMeal) {
-    // Something in progress is what the sheet would restore.
-    if (parseStoredEntryDraft(readMealDraft()) !== null) {
-      setAsking(true)
-      return
-    }
-    edit(toEdit)
-  }
-
-  // "No reemplazar" closes the box and gives the focus back to "Editar".
-  function keep() {
-    flushSync(() => setAsking(false))
-    editButtonRef.current?.focus()
   }
 
   return (
@@ -126,39 +105,15 @@ function MealDetailScreen() {
         {/* "Editar", up and to the right, like Calendar or Contacts (UX-181). */}
         {record !== null && (
           <button
-            ref={editButtonRef}
             type="button"
             aria-label={editLabel(record)}
             className={`${button.text} min-h-11 shrink-0 font-semibold`}
-            onClick={() => startEdit(record)}
+            onClick={edit}
           >
             Editar
           </button>
         )}
       </div>
-
-      {asking && record !== null && (
-        <Confirmation focusRef={keepButtonRef}>
-          <p>Tenés una comida a medio cargar. ¿La reemplazás por esta?</p>
-          <div className="flex flex-col gap-3">
-            <button
-              ref={keepButtonRef}
-              type="button"
-              className={`${button.primary} w-full`}
-              onClick={keep}
-            >
-              No reemplazar
-            </button>
-            <button
-              type="button"
-              className={`${button.secondary} w-full`}
-              onClick={() => edit(record)}
-            >
-              Reemplazar
-            </button>
-          </div>
-        </Confirmation>
-      )}
 
       {entry.data === null ? (
         <div className="flex flex-col gap-3">

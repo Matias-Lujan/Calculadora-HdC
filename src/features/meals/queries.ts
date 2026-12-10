@@ -14,7 +14,10 @@ import {
 import { useEffect, useRef } from 'react'
 import { GlucoseError } from '../../lib/errors.ts'
 import { foodsKeys } from '../../lib/foods.ts'
-import { clearMealDraftOf } from '../../lib/mealDraftStorage.ts'
+import {
+  clearEditDraftOf,
+  clearMealDraftOf,
+} from '../../lib/mealDraftStorage.ts'
 import {
   deleteEntry,
   fetchDayMealMarks,
@@ -87,9 +90,8 @@ export function useReferenceFoods() {
  * included). The entry kept while the app is open is cleared here, and not
  * only by the form, if it is still this one (one loaded meanwhile stays):
  * this runs even if the user left the sheet while saving, so a saved entry
- * is never restored (spec §6.6, §14 #61). A correction leaves the history
- * with the same invalidation. Its key lets a sheet opened while a save of
- * its entry is in progress find it (useOtherMealSave).
+ * is never restored (spec §6.6, §14 #61). Its key lets a sheet opened while
+ * a save of its entry is in progress find it (useOtherMealSave).
  */
 export function useSaveEntry() {
   const queryClient = useQueryClient()
@@ -174,6 +176,45 @@ export function useDeleteEntry() {
         queryClient.invalidateQueries({ queryKey: mealsKeys.recent }),
         queryClient.invalidateQueries({ queryKey: mealsKeys.glucoseMarks }),
         queryClient.invalidateQueries({ queryKey: mealsKeys.lastBasal }),
+      ])
+    },
+  })
+}
+
+/** The key of the saves of "Editar" (useSaveEdit). */
+export const saveEditKey = ['save-edit'] as const
+
+/**
+ * Saves an edit of a saved entry (spec §6.7, #76): saveEntry creates the
+ * new records and then deletes the ones it replaces. Its key is not the one
+ * of "Anotar", so Hoy and the sheet of "Anotar" do not see it
+ * (useOtherMealSave, useMealSavePending). When it ends well, the draft of
+ * "Editar" is cleared if it is still this one, the replaced records leave
+ * the list in the cache (as in useDeleteEntry) and every reading of meals
+ * is read again, except the detail of the replaced ones: the one still
+ * shown under the sheet would show "No encontramos esta comida.". The
+ * catalog list too, as when saving in "Anotar" (reference table foods).
+ */
+export function useSaveEdit() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationKey: saveEditKey,
+    mutationFn: saveEntry,
+    onSuccess: (_, { clientKey, replaces }) => {
+      clearEditDraftOf(clientKey)
+      queryClient.setQueryData<InfiniteData<MealsPage, number>>(
+        mealsKeys.list,
+        (old) => old && replaces.reduce(withoutMeal, old),
+      )
+      const replacedEntries = new Set(
+        replaces.map((id) => hashKey(mealsKeys.entry(id))),
+      )
+      return Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: mealsKeys.all,
+          predicate: (query) => !replacedEntries.has(query.queryHash),
+        }),
+        queryClient.invalidateQueries({ queryKey: foodsKeys.list }),
       ])
     },
   })

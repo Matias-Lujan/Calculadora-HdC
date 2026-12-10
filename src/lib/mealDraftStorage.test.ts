@@ -1,9 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
+  clearEditDraft,
+  clearEditDraftOf,
   clearMealDraft,
   clearMealDraftOf,
   hasMealDraft,
+  readEditDraft,
   readMealDraft,
+  writeEditDraft,
   writeMealDraft,
 } from './mealDraftStorage.ts'
 
@@ -131,5 +135,69 @@ describe('clearMealDraftOf', () => {
       removeItem: failing,
     })
     expect(() => clearMealDraftOf(KEY)).not.toThrow()
+  })
+})
+
+describe('the draft of "Editar" (M24)', () => {
+  const KEY = '00000000-0000-4000-8000-0000000000cc'
+
+  it('reads back what it wrote, and nothing after clearing it', () => {
+    stubSessionStorage()
+    expect(readEditDraft()).toBeNull()
+    writeEditDraft({ mealId: 'x', items: [] })
+    expect(readEditDraft()).toEqual({ mealId: 'x', items: [] })
+    clearEditDraft()
+    expect(readEditDraft()).toBeNull()
+  })
+
+  it('and the draft of "Anotar" never touch each other', () => {
+    stubSessionStorage()
+    const entry = { items: [{ key: 0 }], clientKey: KEY }
+    const edit = { mealId: 'x', items: [{ key: 1 }], clientKey: KEY }
+    writeMealDraft(entry)
+    writeEditDraft(edit)
+    expect(readMealDraft()).toEqual(entry)
+    expect(readEditDraft()).toEqual(edit)
+    // Both with the same key: clearing one by its key keeps the other.
+    clearEditDraftOf(KEY)
+    expect(readEditDraft()).toBeNull()
+    expect(readMealDraft()).toEqual(entry)
+    writeEditDraft(edit)
+    clearMealDraftOf(KEY)
+    expect(readMealDraft()).toBeNull()
+    expect(readEditDraft()).toEqual(edit)
+    writeMealDraft(entry)
+    clearMealDraft()
+    expect(readEditDraft()).toEqual(edit)
+    writeMealDraft(entry)
+    clearEditDraft()
+    expect(readMealDraft()).toEqual(entry)
+    // An edit in progress is not a meal in progress on Hoy.
+    clearMealDraft()
+    writeEditDraft({ items: [{ key: 0 }], rapidText: '7' })
+    expect(hasMealDraft()).toBe(false)
+  })
+
+  it('clearEditDraftOf keeps the edit with another key', () => {
+    stubSessionStorage()
+    const other = {
+      items: [],
+      clientKey: '00000000-0000-4000-8000-0000000000dd',
+    }
+    writeEditDraft(other)
+    clearEditDraftOf(KEY)
+    expect(readEditDraft()).toEqual(other)
+  })
+
+  it('never throws if sessionStorage fails', () => {
+    vi.stubGlobal('sessionStorage', {
+      getItem: failing,
+      setItem: failing,
+      removeItem: failing,
+    })
+    expect(readEditDraft()).toBeNull()
+    expect(() => writeEditDraft({ items: [] })).not.toThrow()
+    expect(() => clearEditDraft()).not.toThrow()
+    expect(() => clearEditDraftOf(KEY)).not.toThrow()
   })
 })

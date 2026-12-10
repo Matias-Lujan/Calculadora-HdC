@@ -236,8 +236,9 @@ export const RECENT_MEALS_LIMIT = 30
 /**
  * The last meals, for the shortcuts of an empty Inicio (spec §6.6): the
  * RECENT_MEALS_LIMIT most recent ones by eaten_at (like the history: not
- * deleted, with at least one item: only counted meals have items), each with what "Recientes", "A esta
- * hora comiste" and "Repetir" need. The items come in any order.
+ * deleted, with at least one item: only counted meals have items), each
+ * with what "Recientes" and "A esta hora comiste" need. The items come in
+ * any order.
  */
 export async function fetchRecentMeals(): Promise<RecentMeal[]> {
   const { data, error } = await supabase
@@ -273,27 +274,28 @@ export async function fetchLastBasal(): Promise<LastBasal | null> {
 }
 
 /**
- * The second step of a correction (spec §6.7, "Corregir"), after the new
- * records are created: soft-deletes the corrected record. It is not
- * filtered by deleted_at (like deleteEntry): a retry with the same key gets
- * the records already created and finds the corrected one already deleted
- * by the first attempt, and that ends well too (spec §14 #85). Null without
- * one, true if it was deleted and false if that failed (the network, or the
- * record no longer exists): the new records stay saved.
+ * The second step of saving an edit (spec §6.7, #76), after the new records
+ * are created: soft-deletes the records it replaces, in a single request.
+ * It is not filtered by deleted_at (like deleteEntry): a retry with the same
+ * key gets the records already created and finds the replaced ones already
+ * deleted by the first attempt, and that ends well too (spec §14 #85). Each
+ * updated row comes back (as in deleteEntry). Null without ids, true if all
+ * were deleted and false if that failed or fewer rows came back (the
+ * network, or a record that no longer exists): the new records stay saved.
  */
 async function deleteReplaced(
-  replaces: string | null,
+  replaces: readonly string[],
 ): Promise<boolean | null> {
-  if (replaces === null) return null
+  if (replaces.length === 0) return null
   try {
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from('meals')
       .update({ deleted_at: new Date().toISOString() })
-      .eq('id', replaces)
+      .in('id', replaces)
       .select('id')
-      .single()
     if (error) throw error
-    return true
+    const deleted = z.array(insertedIdSchema).parse(data as unknown)
+    return deleted.length === replaces.length
   } catch {
     return false
   }
@@ -306,8 +308,8 @@ async function deleteReplaced(
  * in the order of `records`. First, the reference table foods of a counted
  * meal are resolved to their copy in the catalog (resolveTableFoods). The base derives the key of each
  * record from `clientKey`: a retry of the same entry returns the same ids
- * and creates nothing new. A correction then soft-deletes the corrected
- * record (deleteReplaced): only after creating, never if creating failed.
+ * and creates nothing new. An edit then soft-deletes the records it
+ * replaces (deleteReplaced): only after creating, never if creating failed.
  */
 export async function saveEntry({
   records,

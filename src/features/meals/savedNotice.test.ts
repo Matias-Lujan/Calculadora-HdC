@@ -1,12 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { CALC_VERSION } from '../../domain/dose/index.ts'
 import {
-  entryDeleteOfReplacedFailed,
   entryNoticePartText,
   entrySavedNoticeFromState,
   entrySavedNoticeOf,
   entrySavedNoticeState,
-  entrySavedTitle,
   savedElsewhereText,
 } from './savedNotice.ts'
 
@@ -67,13 +65,12 @@ describe('the notice of "Anotar" (M18)', () => {
     ],
     // Monday 16/11/2026, 13:05 in Buenos Aires.
     eatenAt: '2026-11-16T16:05:00.123Z',
-    replaces: null,
+    replaces: [],
     clientKey: '00000000-0000-4000-8000-0000000000aa',
   }
 
   it('says each part in order: the meal, the rapid and the basal', () => {
     const notice = entrySavedNoticeOf(saved, { ids, replacedDeleted: null })
-    expect(entrySavedTitle(notice)).toBe('Guardado')
     expect(notice.ids).toEqual(ids)
     expect(notice.parts.map((part) => entryNoticePartText(part))).toEqual([
       { before: '104 g de HC', strong: '', after: '' },
@@ -85,7 +82,6 @@ describe('the notice of "Anotar" (M18)', () => {
     expect(
       notice.parts.map((part) => entryNoticePartText(part, names))[1],
     ).toEqual({ before: 'Fiasp ', strong: '7', after: ' unidades' })
-    expect(entryDeleteOfReplacedFailed(notice)).toBe(false)
   })
 
   it('a meal not counted, and one unit', () => {
@@ -109,18 +105,16 @@ describe('the notice of "Anotar" (M18)', () => {
     ])
   })
 
-  it('a correction says "Corregido", and warns if the old one stayed', () => {
-    const replaces = '00000000-0000-4000-8000-0000000000bb'
-    const notice = entrySavedNoticeOf(
-      { ...saved, replaces },
-      { ids, replacedDeleted: false },
-    )
-    expect(entrySavedTitle(notice)).toBe('Corregido')
-    expect(notice.replaced).toBe(replaces)
-    expect(entryDeleteOfReplacedFailed(notice)).toBe(true)
-    expect(
-      entryDeleteOfReplacedFailed({ ...notice, replacedDeleted: true }),
-    ).toBe(false)
+  it('reads a state saved before M24, with the old correction', () => {
+    const notice = entrySavedNoticeOf(saved, { ids, replacedDeleted: null })
+    const old = {
+      savedEntry: {
+        ...notice,
+        replaced: '00000000-0000-4000-8000-0000000000bb',
+        replacedDeleted: false,
+      },
+    }
+    expect(entrySavedNoticeFromState(old)).toEqual(notice)
   })
 
   it('travels in the navigation state, also after a reload', () => {

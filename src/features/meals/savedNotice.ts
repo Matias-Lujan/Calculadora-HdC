@@ -51,15 +51,10 @@ export type EntrySavedNotice = {
   ids: string[]
   eatenAt: string
   parts: EntryNoticePart[]
-  /** The record it corrected, or null. */
-  replaced: string | null
-  /**
-   * For a correction, whether the corrected record could be deleted; null
-   * for a new one (SavedEntryResult).
-   */
-  replacedDeleted: boolean | null
 }
 
+// A state saved before M24 also carries `replaced` and `replacedDeleted`
+// (the old correction): z.object drops them, so it is still read.
 const entrySavedNoticeSchema = z.object({
   ids: z.array(z.string()).min(1),
   eatenAt: z.iso.datetime({ offset: true }),
@@ -79,8 +74,6 @@ const entrySavedNoticeSchema = z.object({
       ]),
     )
     .min(1),
-  replaced: z.string().nullable(),
-  replacedDeleted: z.boolean().nullable(),
 }) satisfies z.ZodType<EntrySavedNotice>
 
 const entrySavedNoticeStateSchema = z.object({
@@ -110,14 +103,7 @@ export function entrySavedNoticeOf(
           }
         : { kind: 'unknown_carbs' }
     }),
-    replaced: saved.replaces,
-    replacedDeleted: result.replacedDeleted,
   }
-}
-
-/** The first word of the notice: "Corregido" for a correction. */
-export function entrySavedTitle(notice: EntrySavedNotice): string {
-  return notice.replaced === null ? 'Guardado' : 'Corregido'
 }
 
 /**
@@ -164,12 +150,4 @@ export function entrySavedNoticeFromState(
 ): EntrySavedNotice | null {
   const parsed = entrySavedNoticeStateSchema.safeParse(state)
   return parsed.success ? parsed.data.savedEntry : null
-}
-
-/**
- * A correction saved whose corrected record could not be deleted: the
- * amber notice, with the link to the corrected one.
- */
-export function entryDeleteOfReplacedFailed(notice: EntrySavedNotice): boolean {
-  return notice.replaced !== null && notice.replacedDeleted === false
 }

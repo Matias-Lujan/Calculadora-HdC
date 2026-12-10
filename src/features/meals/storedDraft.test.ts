@@ -1,20 +1,19 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { Food } from '../../lib/foods.ts'
 import { addToMealState, foodToAddToMeal } from '../../lib/mealHandoff.ts'
-import type { MealCopyRequest } from './mealCopy.ts'
 import {
-  copiedMealForm,
+  editUnchanged,
   emptyEntryDraft,
   entryChanged,
   initialEntryForm,
   newClientKey,
   nextItemKey,
+  parseStoredEditDraft,
   parseStoredEntryDraft,
+  type StoredEditDraft,
   type StoredEntryDraft,
 } from './storedDraft.ts'
 import { tableFoodAsMealFood } from './tableFoods.ts'
-
-type CountedRequest = Extract<MealCopyRequest, { kind: 'counted' }>
 
 vi.mock('../../lib/supabase.ts', () => ({ supabase: {} }))
 
@@ -78,7 +77,6 @@ const draft: StoredEntryDraft = {
     { key: 3, food: rice, quantityMode: 'grams', quantityText: '250' },
     { key: 4, food: tableApple, quantityMode: 'grams', quantityText: '1,' },
   ],
-  correcting: null,
   clientKey: '00000000-0000-4000-8000-0000000000dd',
   uncounted: null,
   rapidText: '8',
@@ -101,7 +99,6 @@ describe('initialEntryForm', () => {
   it('starts empty without a draft', () => {
     expect(initialEntryForm(null, null)).toEqual({
       items: [],
-      correcting: null,
       clientKey: expect.stringMatching(UUID) as string,
       uncounted: null,
       rapidText: '',
@@ -109,7 +106,6 @@ describe('initialEntryForm', () => {
       nextKey: 0,
       focusKey: null,
       notUsableFood: null,
-      copyNotice: null,
     })
   })
 
@@ -119,7 +115,6 @@ describe('initialEntryForm', () => {
       nextKey: 5,
       focusKey: null,
       notUsableFood: null,
-      copyNotice: null,
     })
   })
 
@@ -161,7 +156,6 @@ describe('initialEntryForm', () => {
       nextKey: 5,
       focusKey: null,
       notUsableFood: { id: rice.id, name: rice.name },
-      copyNotice: null,
     })
   })
 
@@ -178,167 +172,6 @@ describe('initialEntryForm', () => {
       quantityText: '',
     })
     expect(form.focusKey).toBe(5)
-    expect(form.correcting).toBe(draft.correcting)
-  })
-})
-
-// The meal being corrected (spec §6.7, "Corregir"), kept with the meal.
-describe('copiedMealForm', () => {
-  const request: CountedRequest = {
-    kind: 'counted',
-    mode: 'correct',
-    mealId: '00000000-0000-4000-8000-0000000000aa',
-    eatenAt: '2026-11-15T11:30:00+00:00',
-    appliedDoseUnits: 7,
-    items: [
-      {
-        position: 0,
-        food_id: rice.id,
-        food_name: rice.name,
-        quantity_mode: 'grams',
-        units: null,
-        grams: 250,
-      },
-      {
-        position: 1,
-        food_id: '00000000-0000-4000-8000-0000000000ff',
-        food_name: 'Archivado de prueba',
-        quantity_mode: 'grams',
-        units: null,
-        grams: 30,
-      },
-    ],
-  }
-
-  it('correcting keeps which meal it replaces', () => {
-    const form = copiedMealForm(null, request, [rice])
-    expect(form.correcting).toEqual({
-      mealId: request.mealId,
-      eatenAt: request.eatenAt,
-      appliedDose: { text: '7', value: 7 },
-      // Kept in the notice of the correction, not in the passing notices.
-      skipped: [{ foodName: 'Archivado de prueba', reason: 'NOT_IN_CATALOG' }],
-    })
-    // An old meal with its dose inside brings it to "Rápida" (M18).
-    expect(form.rapidText).toBe('7')
-    expect(form.basalText).toBe('')
-    expect(form.copyNotice).toBeNull()
-  })
-
-  it('correcting a meal without a dose, or with 0, leaves "Rápida" empty', () => {
-    for (const appliedDoseUnits of [null, 0]) {
-      const form = copiedMealForm(
-        null,
-        { ...request, mode: 'correct', appliedDoseUnits },
-        [rice],
-      )
-      expect(form.rapidText).toBe('')
-    }
-  })
-
-  it('correcting a meal not counted: the box on with its description, replacing what was in progress', () => {
-    const form = copiedMealForm(
-      draft,
-      {
-        kind: 'unknown_carbs',
-        mode: 'correct',
-        mealId: request.mealId,
-        eatenAt: request.eatenAt,
-        appliedDoseUnits: 3,
-        notes: 'Empanadas de prueba',
-      },
-      [],
-    )
-    expect(form).toEqual({
-      items: [],
-      correcting: {
-        mealId: request.mealId,
-        eatenAt: request.eatenAt,
-        appliedDose: { text: '3', value: 3 },
-        skipped: [],
-      },
-      clientKey: expect.stringMatching(UUID) as string,
-      uncounted: { notesText: 'Empanadas de prueba' },
-      rapidText: '3',
-      basalText: '',
-      nextKey: 0,
-      focusKey: null,
-      notUsableFood: null,
-      copyNotice: null,
-    })
-    expect(form.clientKey).not.toBe(draft.clientKey)
-    // What it loads is kept and read back as it was.
-    const { items, correcting, clientKey, uncounted, rapidText, basalText } =
-      form
-    const stored = {
-      items,
-      correcting,
-      clientKey,
-      uncounted,
-      rapidText,
-      basalText,
-    }
-    expect(parseStoredEntryDraft(roundTrip(stored))).toEqual(stored)
-  })
-
-  it('correcting an insulin: only its row, replacing what was in progress', () => {
-    const form = copiedMealForm(
-      draft,
-      {
-        kind: 'insulin_only',
-        mode: 'correct',
-        mealId: request.mealId,
-        eatenAt: request.eatenAt,
-        insulinType: 'basal',
-        appliedDoseUnits: 18.5,
-      },
-      [rice],
-    )
-    expect(form.items).toEqual([])
-    expect(form.uncounted).toBeNull()
-    expect(form.rapidText).toBe('')
-    expect(form.basalText).toBe('18,5')
-    expect(form.correcting).toEqual({
-      kind: 'insulin',
-      mealId: request.mealId,
-      eatenAt: request.eatenAt,
-      insulinType: 'basal',
-      loaded: { text: '18,5', value: 18.5 },
-    })
-    expect(form.copyNotice).toBeNull()
-    const { items, correcting, clientKey, uncounted, rapidText, basalText } =
-      form
-    const stored = {
-      items,
-      correcting,
-      clientKey,
-      uncounted,
-      rapidText,
-      basalText,
-    }
-    expect(parseStoredEntryDraft(roundTrip(stored))).toEqual(stored)
-  })
-
-  it('if nothing could be brought, the meal in progress stays and only the notices show', () => {
-    const form = copiedMealForm(draft, request, [banana])
-    expect(form).toEqual({
-      ...draft,
-      nextKey: 5,
-      focusKey: null,
-      notUsableFood: null,
-      copyNotice: {
-        skipped: [
-          { foodName: rice.name, reason: 'NOT_IN_CATALOG' },
-          { foodName: 'Archivado de prueba', reason: 'NOT_IN_CATALOG' },
-        ],
-      },
-    })
-  })
-
-  it('if nothing could be brought to an empty Inicio, it stays empty', () => {
-    const form = copiedMealForm(null, request, [])
-    expect(form.items).toEqual([])
-    expect(form.correcting).toBeNull()
   })
 })
 
@@ -356,21 +189,6 @@ describe('the key of the meal in progress', () => {
     const key = initialEntryForm(draft, banana).clientKey
     expect(key).toMatch(UUID)
     expect(key).not.toBe(draft.clientKey)
-  })
-
-  it('correcting an insulin, a food from the photo is not added', () => {
-    const correcting = {
-      kind: 'insulin' as const,
-      mealId: '00000000-0000-4000-8000-0000000000bb',
-      eatenAt: '2026-11-16T16:05:00.123Z',
-      insulinType: 'rapid' as const,
-      loaded: { text: '7', value: 7 },
-    }
-    const stored = { ...emptyEntryDraft(), correcting, rapidText: '7' }
-    const form = initialEntryForm(stored, banana)
-    expect(form.items).toEqual([])
-    expect(form.focusKey).toBeNull()
-    expect(form.clientKey).toBe(stored.clientKey)
   })
 
   it('a food from the photo that is not added keeps the key', () => {
@@ -401,50 +219,6 @@ describe('the key of the meal in progress', () => {
     expect(first).not.toBe(second)
     expect(newClientKey()).not.toBe(newClientKey())
   })
-
-  it('a saved meal loaded is a new meal, with a new key', () => {
-    const request: CountedRequest = {
-      kind: 'counted',
-      mode: 'correct',
-      mealId: '00000000-0000-4000-8000-0000000000aa',
-      eatenAt: '2026-11-15T11:30:00+00:00',
-      appliedDoseUnits: 7,
-      items: [
-        {
-          position: 0,
-          food_id: rice.id,
-          food_name: rice.name,
-          quantity_mode: 'grams',
-          units: null,
-          grams: 250,
-        },
-      ],
-    }
-    const form = copiedMealForm(draft, request, [rice])
-    expect(form.clientKey).toMatch(UUID)
-    expect(form.clientKey).not.toBe(draft.clientKey)
-  })
-
-  it('if nothing could be brought, the meal in progress keeps its key', () => {
-    const request: CountedRequest = {
-      kind: 'counted',
-      mode: 'correct',
-      mealId: '00000000-0000-4000-8000-0000000000aa',
-      eatenAt: '2026-11-15T11:30:00+00:00',
-      appliedDoseUnits: null,
-      items: [
-        {
-          position: 0,
-          food_id: rice.id,
-          food_name: rice.name,
-          quantity_mode: 'grams',
-          units: null,
-          grams: 250,
-        },
-      ],
-    }
-    expect(copiedMealForm(draft, request, []).clientKey).toBe(draft.clientKey)
-  })
 })
 
 describe('the draft of "Anotar" (M18)', () => {
@@ -457,7 +231,6 @@ describe('the draft of "Anotar" (M18)', () => {
   }
   const full: StoredEntryDraft = {
     items: [item],
-    correcting: null,
     clientKey: KEY,
     uncounted: null,
     rapidText: '7',
@@ -475,11 +248,8 @@ describe('the draft of "Anotar" (M18)', () => {
 
   it('is read back as it was stored', () => {
     expect(parse(full)).toEqual(full)
-    const corrected = { ...emptyEntryDraft(), correcting: insulinCorrection }
-    expect(parse({ ...corrected, basalText: '18,5' })).toEqual({
-      ...corrected,
-      basalText: '18,5',
-    })
+    // An older version wrote `correcting: null` when it corrected nothing.
+    expect(parse({ ...full, correcting: null })).toEqual(full)
   })
 
   it('a draft of before M18 loses only its typed dose', () => {
@@ -509,7 +279,7 @@ describe('the draft of "Anotar" (M18)', () => {
     })
   })
 
-  it('a draft of before M18 correcting a meal keeps its dose in "Rápida"', () => {
+  it('a draft of an older version correcting a saved record is dropped', () => {
     const meal = {
       mealId: '00000000-0000-4000-8000-0000000000cc',
       eatenAt: '2026-11-16T16:05:00.000Z',
@@ -523,37 +293,21 @@ describe('the draft of "Anotar" (M18)', () => {
       clientKey: KEY,
       uncounted: null,
     }
-    expect(parse(old)).toEqual({
-      ...full,
-      correcting: meal,
-      rapidText: '7',
-      basalText: '',
-    })
-    // Without a dose, or with 0, "Rápida" stays empty.
-    for (const appliedDose of [null, { text: '0', value: 0 }]) {
-      expect(
-        parse({ ...old, correcting: { ...meal, appliedDose } })?.rapidText,
-      ).toBe('')
-    }
-    // A draft of after M18 keeps its row as it was, also empty.
-    expect(parse({ ...old, rapidText: '', basalText: '' })?.rapidText).toBe('')
-  })
-
-  it('a correction without kind is a meal', () => {
-    const meal = {
-      mealId: '00000000-0000-4000-8000-0000000000cc',
-      eatenAt: '2026-11-16T16:05:00.000Z',
-      appliedDose: { text: '7', value: 7 },
-      skipped: [],
-    }
-    expect(parse({ ...full, correcting: meal })?.correcting).toEqual(meal)
-    // Kept before M18, with the date as it was loaded: read without it.
+    expect(parse(old)).toBeNull()
+    expect(parse({ ...full, correcting: meal })).toBeNull()
     expect(
       parse({
-        ...full,
-        correcting: { ...meal, eatenAtText: '2026-11-16T13:05' },
-      })?.correcting,
-    ).toEqual(meal)
+        ...emptyEntryDraft(),
+        correcting: insulinCorrection,
+        basalText: '18,5',
+      }),
+    ).toBeNull()
+  })
+
+  it('without "Rápida" (before M18), its row is empty', () => {
+    const old: Record<string, unknown> = { ...full }
+    delete old.rapidText
+    expect(parse(old)).toEqual({ ...full, rapidText: '' })
   })
 
   it('needs something: an item, the box on or a row of insulin', () => {
@@ -569,17 +323,6 @@ describe('the draft of "Anotar" (M18)', () => {
     expect(parse({ ...full, uncounted: { notesText: '' } })).toBeNull()
   })
 
-  it('correcting an insulin, without items nor the box', () => {
-    const corrected = {
-      ...emptyEntryDraft(),
-      correcting: insulinCorrection,
-      basalText: '18,5',
-    }
-    expect(parse(corrected)).not.toBeNull()
-    expect(parse({ ...corrected, items: [item] })).toBeNull()
-    expect(parse({ ...corrected, uncounted: { notesText: '' } })).toBeNull()
-  })
-
   it('entryChanged follows the items, the box and the rows', () => {
     const now = { ...full }
     expect(entryChanged(full, now)).toBe(false)
@@ -591,3 +334,128 @@ describe('the draft of "Anotar" (M18)', () => {
     expect(entryChanged(full, { ...now, basalText: '' })).toBe(true)
   })
 })
+
+describe('the draft of "Editar" (M24)', () => {
+  const editDraft: StoredEditDraft = {
+    mealId: '00000000-0000-4000-8000-000000000101',
+    clientKey: '00000000-0000-4000-8000-0000000000dd',
+    items: draft.items,
+    uncounted: null,
+    rapidText: '8,55',
+    basalText: '',
+  }
+
+  it('reads back what was stored', () => {
+    expect(parseStoredEditDraft(roundTrip(editDraft))).toEqual(editDraft)
+  })
+
+  it('keeps an edit with everything emptied', () => {
+    const empty = { ...editDraft, items: [], rapidText: '' }
+    expect(parseStoredEditDraft(roundTrip(empty))).toEqual(empty)
+  })
+
+  it('reads the box on without items', () => {
+    const box = { ...editDraft, items: [], uncounted: { notesText: 'Algo' } }
+    expect(parseStoredEditDraft(roundTrip(box))).toEqual(box)
+  })
+
+  it('rejects what is not valid', () => {
+    for (const value of [
+      null,
+      3,
+      {},
+      // The draft of "Anotar": without the entry it edits.
+      roundTrip(draft),
+      { ...editDraft, mealId: 'not-a-guid' },
+      { ...editDraft, clientKey: undefined },
+      { ...editDraft, rapidText: undefined },
+      { ...editDraft, basalText: 7 },
+      // The box only without items.
+      { ...editDraft, uncounted: { notesText: '' } },
+      { ...editDraft, uncounted: { notesText: 'x'.repeat(1000) }, items: [] },
+      // Two items with the same key.
+      { ...editDraft, items: [draft.items[0], draft.items[0]] },
+      // Units where the food has no weight per unit.
+      {
+        ...editDraft,
+        items: [
+          { key: 0, food: banana, quantityMode: 'units', quantityText: '1' },
+        ],
+      },
+    ]) {
+      expect(
+        parseStoredEditDraft(roundTrip(value)),
+        JSON.stringify(value),
+      ).toBeNull()
+    }
+  })
+})
+
+describe('editUnchanged', () => {
+  const loaded = {
+    items: [
+      {
+        key: 0,
+        food: alfajor,
+        quantityMode: 'units' as const,
+        quantityText: '0,5',
+      },
+      {
+        key: 1,
+        food: rice,
+        quantityMode: 'grams' as const,
+        quantityText: '250',
+      },
+    ],
+    uncounted: null,
+    rapidText: '8,55',
+    basalText: '18',
+  }
+
+  it('the same values, also in other objects and with other keys: unchanged', () => {
+    expect(editUnchanged(loaded, loaded)).toBe(true)
+    expect(
+      editUnchanged(loaded, {
+        ...roundTripOf(loaded),
+        items: loaded.items.map((item, index) => ({
+          ...item,
+          key: index + 5,
+          food: { ...item.food, carbs_per_100g: 99 },
+        })),
+      }),
+    ).toBe(true)
+    const box = { ...loaded, items: [], uncounted: { notesText: 'Algo' } }
+    expect(
+      editUnchanged(box, { ...box, uncounted: { notesText: 'Algo' } }),
+    ).toBe(true)
+  })
+
+  it('any change: changed', () => {
+    const [first, second] = loaded.items
+    if (first === undefined || second === undefined) throw new Error('items')
+    for (const now of [
+      { ...loaded, items: [first] },
+      { ...loaded, items: [second, first] },
+      { ...loaded, items: [first, { ...second, food: banana }] },
+      { ...loaded, items: [first, { ...second, quantityText: '250,0' }] },
+      {
+        ...loaded,
+        items: [{ ...first, quantityMode: 'grams' as const }, second],
+      },
+      { ...loaded, rapidText: '8,5' },
+      { ...loaded, basalText: '' },
+      { ...loaded, items: [], uncounted: { notesText: '' } },
+    ]) {
+      expect(editUnchanged(loaded, now)).toBe(false)
+    }
+    const box = { ...loaded, items: [], uncounted: { notesText: 'Algo' } }
+    expect(
+      editUnchanged(box, { ...box, uncounted: { notesText: 'Otra' } }),
+    ).toBe(false)
+    expect(editUnchanged(box, { ...box, uncounted: null })).toBe(false)
+  })
+})
+
+function roundTripOf<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value)) as T
+}

@@ -162,21 +162,22 @@ export type EntryRecord =
   EntryCountedRecord | EntryUncountedRecord | EntryInsulinRecord
 
 /**
- * What saving from the "Anotar" sheet sends: its records in order (the
- * meal, the rapid insulin, the basal insulin, each one optional), the
- * instant they share, the id of the record it corrects ("Corregir") or null,
- * and the key of the entry in progress (spec §7.2).
+ * What saving an entry sends: its records in order (the meal, the rapid
+ * insulin, the basal insulin, each one optional), the instant they share,
+ * the ids of the records it replaces (an edit; empty for a new entry) and
+ * the key of the entry in progress (spec §7.2).
  */
 export type EntryToSave = {
   records: EntryRecord[]
   eatenAt: string
-  replaces: string | null
+  replaces: readonly string[]
   clientKey: string
 }
 
 /**
- * The ids of the saved records, in the order of `records`, and, when it
- * corrects another one, whether that one was deleted (null for a new one).
+ * The ids of the saved records, in the order of `records`, and, for an
+ * edit, whether all the records it replaces were deleted (null for a new
+ * entry).
  */
 export type SavedEntryResult = {
   ids: string[]
@@ -307,7 +308,7 @@ type SavedMealItemRow = Pick<
 /**
  * An item of a saved meal: the copy of the food values and the result of
  * its calculation, as they were saved (spec §6.7), and the food it points
- * to (to repeat or correct the meal with today's values of that food). The
+ * to (to edit the meal with today's values of that food). The
  * enums narrow the `text` columns to the values their CHECKs allow.
  */
 export const savedMealItemSchema = z.object({
@@ -360,7 +361,7 @@ export type SavedCountedMeal = Extract<SavedMeal, { kind: 'counted' }>
 export type SavedEntry = { record: SavedMeal; records: SavedMeal[] }
 
 /**
- * What repeating or correcting a meal reads of each item (spec §6.6): the
+ * What editing a meal reads of each item (spec §6.6): the
  * food it points to, its name as saved (for the notices) and the quantity
  * as it was entered.
  */
@@ -378,7 +379,7 @@ export type CopyableMealItem = z.infer<typeof copyableMealItemSchema>
 /**
  * A recent meal, for the shortcuts of an empty Inicio (spec §6.6): its
  * foods for "Recientes", and its time, names and carbs for "A esta hora
- * comiste", with what "Repetir" needs.
+ * comiste".
  */
 export const recentMealSchema = z.object({
   id: z.string(),

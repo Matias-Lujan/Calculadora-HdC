@@ -1,6 +1,11 @@
 import { onlineManager } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { readMealDraft, writeMealDraft } from './mealDraftStorage.ts'
+import {
+  readEditDraft,
+  readMealDraft,
+  writeEditDraft,
+  writeMealDraft,
+} from './mealDraftStorage.ts'
 import { queryClient } from './queryClient.ts'
 
 const auth = vi.hoisted(() => ({
@@ -73,12 +78,14 @@ function stubSessionStorage() {
 }
 
 describe('sign-out', () => {
-  it('clears the cache and the meal being entered (spec §10)', () => {
+  it('clears the cache and the drafts of "Anotar" and "Editar" (spec §10)', () => {
     stubSessionStorage()
     writeMealDraft({ items: [] })
+    writeEditDraft({ items: [] })
     queryClient.setQueryData(['foods', 'list'], [])
     auth.listener?.('SIGNED_OUT')
     expect(readMealDraft()).toBeNull()
+    expect(readEditDraft()).toBeNull()
     expect(queryClient.getQueryData(['foods', 'list'])).toBeUndefined()
   })
 

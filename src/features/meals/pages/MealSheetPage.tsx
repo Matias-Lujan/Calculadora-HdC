@@ -17,9 +17,8 @@ import { GlucoseChartPage } from './GlucoseChartPage.tsx'
 
 /**
  * `/meal`: Hoy with the sheet "Anotar" open over it (M17, M18, spec §6.6). The
- * URL stays so the screens that send a food or a saved meal to the meal
- * (the photo, the manual one, "Repetir", "Corregir") keep working. Hoy is
- * behind the veil, inert.
+ * URL stays so the screens that send a food to the meal (the photo, the
+ * manual one) keep working. Hoy is behind the veil, inert.
  */
 export function MealSheetPage() {
   const navigate = useNavigate()
@@ -53,7 +52,7 @@ function MealContent() {
   // Only for the recent foods of the search: the sheet does not wait for
   // it, and without it (loading or failed) they are not shown.
   const recentMeals = useRecentMeals()
-  // Loaded, MealForm writes the title ("Corregir" while correcting).
+  // Loaded, MealForm writes the title.
   if (
     foods.data !== undefined &&
     referenceFoods.data !== undefined &&
