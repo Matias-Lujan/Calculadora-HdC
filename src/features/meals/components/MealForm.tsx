@@ -6,7 +6,7 @@ import {
   readMealDraft,
   writeMealDraft,
 } from '../../../lib/mealDraftStorage.ts'
-import { foodToAddToMeal } from '../../../lib/mealHandoff.ts'
+import { MEAL_PATH, foodToAddToMeal } from '../../../lib/mealHandoff.ts'
 import type { Settings } from '../../../lib/settings.ts'
 import { formatMealDateTime } from '../eatenAt.ts'
 import type { EntryInput, EntryTarget } from '../mealDraft.ts'
@@ -214,6 +214,7 @@ export function MealForm({
         saveFailed={saveEntry.isError}
         notUsableFood={notUsableFood}
         showLastBasal
+        returnTo={MEAL_PATH}
         onSave={handleSave}
       />
     </>

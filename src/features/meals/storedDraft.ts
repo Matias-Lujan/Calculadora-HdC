@@ -155,7 +155,7 @@ export function nextItemKey(items: readonly MealItemDraft[]): number {
   return items.reduce((next, item) => Math.max(next, item.key + 1), 0)
 }
 
-/** How the sheet "Anotar" starts. */
+/** How the sheets "Anotar" and "Editar" start. */
 export type InitialEntryForm = StoredEntryDraft & {
   /** The key the next picked item gets. */
   nextKey: number
@@ -169,16 +169,26 @@ export type InitialEntryForm = StoredEntryDraft & {
 }
 
 /**
- * The sheet when it opens: the stored draft (or an empty one) and, if the
- * photo screen sent a food back, that food as a new item at the end, as if
- * it had been picked in the search. A food that still needs how much it
- * yields is not added (spec §6.4).
+ * The sheet "Anotar" when it opens: the stored draft (or an empty one),
+ * with the food the photo screen sent back (withAddedFood).
  */
 export function initialEntryForm(
   stored: StoredEntryDraft | null,
   addedFood: Food | null,
 ): InitialEntryForm {
-  const draft = stored ?? emptyEntryDraft()
+  return withAddedFood(stored ?? emptyEntryDraft(), addedFood)
+}
+
+/**
+ * A sheet when it opens ("Anotar" or "Editar"), from what it starts with:
+ * if the photo screen (or the manual one) sent a food back, that food as a
+ * new item at the end, as if it had been picked in the search. A food that
+ * still needs how much it yields is not added (spec §6.4).
+ */
+export function withAddedFood(
+  draft: StoredEntryDraft,
+  addedFood: Food | null,
+): InitialEntryForm {
   const nextKey = nextItemKey(draft.items)
   const base = {
     ...draft,

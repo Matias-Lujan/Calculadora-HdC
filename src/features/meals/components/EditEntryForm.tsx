@@ -1,20 +1,22 @@
 import { useEffect, useRef, useState } from 'react'
-import { useBlocker, useNavigate } from 'react-router'
+import { useBlocker, useLocation, useNavigate } from 'react-router'
 import type { Food } from '../../../lib/foods.ts'
 import {
   clearEditDraft,
   readEditDraft,
   writeEditDraft,
 } from '../../../lib/mealDraftStorage.ts'
+import { foodToAddToMeal } from '../../../lib/mealHandoff.ts'
 import type { Settings } from '../../../lib/settings.ts'
 import { formatMealDateTime } from '../eatenAt.ts'
+import { setEditReturn } from '../editReturn.ts'
 import { editForm, type EditableEntry } from '../mealCopy.ts'
 import { useSaveEdit } from '../queries.ts'
 import {
   editUnchanged,
   parseStoredEditDraft,
   type StoredEditDraft,
-  type StoredEntryDraft,
+  withAddedFood,
 } from '../storedDraft.ts'
 import type { EntryToSave, RecentMeal, ReferenceFood } from '../types.ts'
 import { DiscardChangesSheet } from './DiscardChangesSheet.tsx'
@@ -39,7 +41,7 @@ type Props = {
   referenceFoods: ReferenceFood[]
   settings: Settings
   recentMeals: RecentMeal[] | undefined
-  /** Leaves the sheet, back to the detail (without saving, or nothing changed). */
+  /** Leaves the sheet, back to the detail it was opened from. */
   onLeave: () => void
 }
 
@@ -63,22 +65,47 @@ export function EditEntryForm({
   onLeave,
 }: Props) {
   const navigate = useNavigate()
+  const location = useLocation()
   // The saved entry as the sheet loads it: what "sin cambios" compares
   // with, and the foods that could not be brought.
   const [start] = useState(() => editForm(editable, foods))
-  // After a reload, the draft of this same edit; opened from the detail,
-  // always the saved entry (spec §6.6).
-  const [initial] = useState<StoredEntryDraft>(() => {
+  // After a reload, or back from the photo or the manual form, the draft
+  // of this same edit; opened from the detail, always the saved entry
+  // (spec §6.6). The food the photo (or the manual form) sent back, if
+  // any, is added at the end, as in "Anotar".
+  const [initial] = useState(() => {
     const draft = editStart ? null : parseStoredEditDraft(readEditDraft())
     const from = draft !== null && draft.mealId === mealId ? draft : start
-    return {
-      items: from.items,
-      clientKey: from.clientKey,
-      uncounted: from.uncounted,
-      rapidText: from.rapidText,
-      basalText: from.basalText,
-    }
+    return withAddedFood(
+      {
+        items: from.items,
+        clientKey: from.clientKey,
+        uncounted: from.uncounted,
+        rapidText: from.rapidText,
+        basalText: from.basalText,
+      },
+      foodToAddToMeal(location.state),
+    )
   })
+  // A food sent back that could not be added (it still needs how much it
+  // yields), until the next change.
+  const [notUsableFood, setNotUsableFood] = useState(initial.notUsableFood)
+  // The food sent back is used once: the navigation state that carried it
+  // is removed, without a new entry, and its quantity gets the focus (as
+  // in "Anotar").
+  const [addedFood] = useState(() => foodToAddToMeal(location.state) !== null)
+  const [path] = useState(location.pathname)
+  useEffect(() => {
+    if (!addedFood) return
+    void navigate(path, {
+      replace: true,
+      state: null,
+      preventScrollReset: true,
+    })
+    if (initial.focusKey !== null) {
+      document.getElementById(`meal-item-${initial.focusKey}-quantity`)?.focus()
+    }
+  }, [addedFood, path, initial.focusKey, navigate])
   const [now] = useState(() => new Date())
   const saveEdit = useSaveEdit()
   // A save is in progress (as in "Anotar": isPending arrives a render late).
@@ -96,7 +123,7 @@ export function EditEntryForm({
     settings,
     loaded: start.loaded,
     isSaving: () => savingRef.current,
-    onChange: () => undefined,
+    onChange: () => setNotUsableFood(null),
   })
   const { items, clientKey, uncounted, rapidText, basalText } = fields
   const unchanged = editUnchanged(start, {
@@ -108,8 +135,15 @@ export function EditEntryForm({
   const saving = saveEdit.isPending
 
   // Every change is kept while the app is open, with the record it edits,
-  // so a reload comes back to it. Leaving clears it.
+  // so a reload comes back to it. Without changes there is nothing to keep
+  // (back from the photo or the manual form, the saved entry is loaded
+  // again), so leaving by the gesture back or a link leaves no draft.
+  // Leaving clears it.
   useEffect(() => {
+    if (unchanged) {
+      clearEditDraft()
+      return
+    }
     const draft: StoredEditDraft = {
       mealId,
       clientKey,
@@ -119,7 +153,7 @@ export function EditEntryForm({
       basalText,
     }
     writeEditDraft(draft)
-  }, [mealId, clientKey, items, uncounted, rapidText, basalText])
+  }, [unchanged, mealId, clientKey, items, uncounted, rapidText, basalText])
 
   // The gesture back and the links: with changes, the action sheet first;
   // while it saves, nothing. The search (same path) and the screens of a
@@ -174,13 +208,21 @@ export function EditEntryForm({
     if (savingRef.current) return
     savingRef.current = true
     saveEdit.mutate(entry, {
-      // To the detail of the new entry, in the place of the sheet.
+      // Back to the detail, which gives its place to the one of the new
+      // entry (and warns if the replaced records are still there).
       onSuccess: (result) => {
         leavingRef.current = true
         const id = result.ids[0]
-        void navigate(id !== undefined ? `/history/${id}` : '/history', {
-          replace: true,
+        if (id === undefined) {
+          void navigate('/history', { replace: true })
+          return
+        }
+        setEditReturn({
+          from: mealId,
+          to: id,
+          deleteFailed: result.replacedDeleted === false,
         })
+        onLeave()
       },
       onSettled: () => {
         savingRef.current = false
@@ -217,8 +259,10 @@ export function EditEntryForm({
             recentMeals={recentMeals}
             saving={saving}
             saveFailed={saveEdit.isError}
-            notUsableFood={null}
+            notUsableFood={notUsableFood}
+            skipped={start.skipped}
             showLastBasal={false}
+            returnTo={path}
             onSave={handleSave}
           />
         </MealSheet>

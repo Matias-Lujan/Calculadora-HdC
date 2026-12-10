@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router'
 import { useFoods } from '../../../lib/foods.ts'
+import { sheetCloseDelta } from '../../../lib/mealSheetHistory.ts'
 import { useSettings } from '../../../lib/settings.ts'
 import {
   EDIT_CANCEL_TEXT,
@@ -55,12 +56,16 @@ export function EditEntryPage() {
   // A second tap while going back would go back two entries.
   const wentBack = useRef(false)
 
-  // Back to the detail: as "atrás" if it opened the sheet; otherwise (a
-  // reload), the detail replaces the sheet.
+  // Back to the entry of the detail that opened the sheet, as "atrás"
+  // would, across the entries added since (the search, the screens of a
+  // food); without it (a reload), the detail replaces the sheet. After a
+  // save, that detail gives its place to the one of the new entry
+  // (editReturn).
   function leave() {
     if (wentBack.current) return
     wentBack.current = true
-    if (opened.editStart) void navigate(-1)
+    const delta = sheetCloseDelta()
+    if (delta !== null) void navigate(delta)
     else
       void navigate(`/history/${mealId}`, {
         replace: true,
@@ -71,7 +76,7 @@ export function EditEntryPage() {
   return (
     <>
       <div inert>
-        <MealDetailPage />
+        <MealDetailPage behindSheet />
       </div>
       <EditContent
         mealId={mealId}

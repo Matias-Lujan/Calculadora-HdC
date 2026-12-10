@@ -618,18 +618,18 @@ describe('formatMealMoment and ofMealMoment', () => {
   const now = new Date('2026-11-16T16:00:00Z')
 
   it.each([
-    ['2026-11-16T11:30:00+00:00', 'Hoy 08:30', 'de hoy 08:30'],
-    ['2026-11-15T11:30:00+00:00', 'Ayer 08:30', 'de ayer 08:30'],
+    ['2026-11-16T11:30:00+00:00', 'Hoy 08:30', 'de hoy a las 08:30'],
+    ['2026-11-15T11:30:00+00:00', 'Ayer 08:30', 'de ayer a las 08:30'],
     // 23:30 of Saturday in Buenos Aires, already Sunday in UTC.
     [
       '2026-11-15T02:30:00+00:00',
       'Sábado 14/11 23:30',
-      'del sábado 14/11 23:30',
+      'del sábado 14/11 a las 23:30',
     ],
     [
       '2025-12-31T15:00:00+00:00',
       'Miércoles 31/12/2025 12:00',
-      'del miércoles 31/12/2025 12:00',
+      'del miércoles 31/12/2025 a las 12:00',
     ],
   ])('%s: "%s", "%s"', (iso, row, notice) => {
     expect(formatMealMoment(iso, now)).toBe(row)
@@ -689,7 +689,7 @@ describe('ofMealDateTime (the name of the title of the detail, UX-66)', () => {
     const iso = '2026-11-12T16:05:00Z'
     expect(formatMealDateTime(iso, now)).toBe('Jueves 12/11, 13:05')
     expect(ofMealDateTime(iso, now)).toBe('del jueves 12/11, 13:05')
-    expect(ofMealMoment(iso, now)).toBe('del jueves 12/11 13:05')
+    expect(ofMealMoment(iso, now)).toBe('del jueves 12/11 a las 13:05')
   })
 })
 

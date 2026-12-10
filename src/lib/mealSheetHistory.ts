@@ -45,7 +45,14 @@ export function sheetCloseDelta(): number | null {
   return closeDelta(openerIndex, currentIndex())
 }
 
-/** Whether the screens at `pathname` keep the remembered entry (the sheet and those of a food). */
+/**
+ * Whether the screens at `pathname` keep the remembered entry: the sheets
+ * ("Anotar" and "Editar", whose opener is the detail) and those of a food.
+ */
 export function keepsSheetOpener(pathname: string): boolean {
-  return pathname === '/meal' || pathname.startsWith('/foods/')
+  return (
+    pathname === '/meal' ||
+    /^\/history\/[^/]+\/edit$/.test(pathname) ||
+    pathname.startsWith('/foods/')
+  )
 }

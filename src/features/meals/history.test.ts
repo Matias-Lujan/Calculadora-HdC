@@ -1150,10 +1150,10 @@ describe('entryDeleteQuestion (UX-188)', () => {
 
   it('one record alone: the sentence of always', () => {
     expect(entryDeleteQuestion([meal], now)).toBe(
-      '¿Borrar la comida de ayer 21:00? Deja de aparecer en el historial y no se puede deshacer.',
+      '¿Borrar la comida de ayer a las 21:00? Deja de aparecer en el historial y no se puede deshacer.',
     )
     expect(entryDeleteQuestion([insulin('basal')], now)).toBe(
-      '¿Borrar la insulina de ayer 21:00? Deja de aparecer en el historial y no se puede deshacer.',
+      '¿Borrar la insulina de ayer a las 21:00? Deja de aparecer en el historial y no se puede deshacer.',
     )
   })
 

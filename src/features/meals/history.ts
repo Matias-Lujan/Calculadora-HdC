@@ -266,7 +266,7 @@ function deletedPartName(record: SavedMeal): string {
 
 /**
  * The question before deleting an entry (UX-188). One record alone keeps
- * the sentence of always ("¿Borrar la comida de ayer 21:00? Deja de
+ * the sentence of always ("¿Borrar la comida de ayer a las 21:00? Deja de
  * aparecer en el historial y no se puede deshacer."); several say what goes:
  * "¿Borrar lo anotado ayer a las 21:00? Se borran la comida y la insulina
  * rápida. No se puede deshacer." `records` is never empty.

@@ -8,6 +8,10 @@ import { foodSchema, type Food } from './foods.ts'
 //   manual one, with what was searched as the name to start with);
 // - the screen, opened that way, goes back to Comida after saving with
 //   addToMealState(food), and Comida adds that food to the meal.
+// The sheet "Editar" (M24) opens them the same way, with its own path as
+// `returnTo`: they go back to it instead, and it adds the food to the
+// edit. Only "/meal" and "/history/<guid>/edit" are paths to go back to;
+// anything else goes back to "/meal".
 // The navigation state survives a reload (history.state), so it enters as
 // `unknown` and is validated here.
 
@@ -16,17 +20,46 @@ export const FROM_MEAL_STATE = { fromMeal: true } as const
 const fromMealSchema = z.object({
   fromMeal: z.literal(true),
   name: z.string().optional(),
+  returnTo: z.string().optional(),
 })
+
+/** Where "Anotar" is: the default way back. */
+export const MEAL_PATH = '/meal'
+
+/** Whether `path` is the sheet "Editar" of an entry ("/history/<guid>/edit"). */
+export function isEditPath(path: string): boolean {
+  const match = /^\/history\/([^/]+)\/edit$/.exec(path)
+  return match !== null && z.guid().safeParse(match[1]).success
+}
 
 /**
  * The state that opens a new food screen for the meal; `name`, the name
- * the manual one starts with (what was searched).
+ * the manual one starts with (what was searched); `returnTo`, the sheet to
+ * go back to ("/meal" if not given).
  */
-export function fromMealState(name?: string): {
+export function fromMealState(
+  name?: string,
+  returnTo?: string,
+): {
   fromMeal: true
   name?: string
+  returnTo?: string
 } {
-  return { fromMeal: true, ...(name === undefined ? {} : { name }) }
+  return {
+    fromMeal: true,
+    ...(name === undefined ? {} : { name }),
+    ...(returnTo === undefined ? {} : { returnTo }),
+  }
+}
+
+/**
+ * The sheet a screen opened for the meal goes back to: its `returnTo` if
+ * it is the sheet "Editar" of an entry, "/meal" otherwise.
+ */
+export function mealReturnPath(state: unknown): string {
+  const parsed = fromMealSchema.safeParse(state)
+  const returnTo = parsed.success ? parsed.data.returnTo : undefined
+  return returnTo !== undefined && isEditPath(returnTo) ? returnTo : MEAL_PATH
 }
 
 /** Whether the screen was opened for the meal (from Comida). */

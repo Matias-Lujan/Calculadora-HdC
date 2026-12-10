@@ -1561,23 +1561,18 @@ function buildStates(
       },
     },
     {
-      name: 'inicio-corrigiendo',
+      // Until M24 this was «inicio-corrigiendo» (correcting in «Anotar»).
+      name: 'detalle-editar',
       description:
-        'Inicio después de tocar «Editar» en el detalle de la comida más reciente de hoy (reemplazando la comida a medio cargar, si había): arriba, en un renglón, «Reemplaza a la de…» con su ⓘ y «Cancelar» (UX-63), y la comida con su fecha y hora y su dosis aplicada (no se guarda).',
+        'La hoja «Editar» encima del detalle de la comida más reciente de hoy (UX-182, UX-183): «Cancelar» arriba a la izquierda, el título «Editar» con el día y la hora, la comida y su insulina juntas y «Guardar» (no se guarda).',
       run: async (page) => {
         await todayMeal(page)
         await page
           .getByRole('button', { name: 'Editar comida', exact: true })
           .click()
-        const replace = page.getByRole('button', {
-          name: 'Reemplazar',
-          exact: true,
-        })
-        const correcting = page.getByText(/^Reemplaza a la /)
-        await replace.or(correcting).first().waitFor()
-        if (await replace.isVisible()) await replace.click()
-        await correcting.waitFor()
-        await toTop(page)
+        await page
+          .getByRole('button', { name: 'Cancelar', exact: true })
+          .waitFor()
       },
     },
 

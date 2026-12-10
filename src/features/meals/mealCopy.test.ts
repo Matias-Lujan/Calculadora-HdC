@@ -4,6 +4,7 @@ import {
   copyMealItems,
   editForm,
   editableEntry,
+  skippedSlots,
   type EditableEntry,
 } from './mealCopy.ts'
 import type { CopyableMealItem, SavedMeal, SavedMealItem } from './types.ts'
@@ -417,5 +418,35 @@ describe('editForm', () => {
       basalText: '7',
       loaded: { rapid: null, basal: { text: '7', value: 7 } },
     })
+  })
+})
+
+describe('skippedSlots', () => {
+  const skip = (foodName: string, afterKey: number | null) => ({
+    foodName,
+    reason: 'NOT_IN_CATALOG' as const,
+    afterKey,
+  })
+
+  it('first, after its item, or at the end if that item was removed', () => {
+    const first = skip('A', null)
+    const afterOne = skip('B', 1)
+    const removed = skip('C', 4)
+    expect(skippedSlots([0, 1, 2], [first, afterOne, removed])).toEqual([
+      [first],
+      [],
+      [afterOne],
+      [removed],
+    ])
+  })
+
+  it('with no items left, every one in the only slot', () => {
+    const first = skip('A', null)
+    const removed = skip('B', 0)
+    expect(skippedSlots([], [first, removed])).toEqual([[first, removed]])
+  })
+
+  it('nothing skipped: empty slots', () => {
+    expect(skippedSlots([3], [])).toEqual([[], []])
   })
 })

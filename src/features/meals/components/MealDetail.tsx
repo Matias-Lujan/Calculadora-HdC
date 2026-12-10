@@ -194,7 +194,7 @@ function MealSection({ children }: { children: ReactNode }) {
 
 /**
  * A meal not counted (M17, #150): "Sin conteo" in the summary, the applied
- * dose of an old one, and "Comida" with its description.
+ * dose of an old one, and "Comida" with its description, if it has one.
  */
 function UncountedMealBody({
   meal,
@@ -214,15 +214,16 @@ function UncountedMealBody({
         )}
         <SummaryNote>No se calculó la dosis.</SummaryNote>
       </Summary>
-      <MealSection>
-        <div className={`${card} flex flex-col gap-1`}>
-          <p className="font-semibold">{UNCOUNTED_CARBS_TEXT}</p>
-          {meal.notes !== null && (
-            // As typed: its line breaks kept, as text (never HTML).
+      {/* "Sin conteo" is already in the summary: the card only has the
+          description, and without one there is no card (UX review 12). */}
+      {meal.notes !== null && (
+        <MealSection>
+          <div className={card}>
+            {/* As typed: its line breaks kept, as text (never HTML). */}
             <p className="break-words whitespace-pre-line">{meal.notes}</p>
-          )}
-        </div>
-      </MealSection>
+          </div>
+        </MealSection>
+      )}
     </>
   )
 }

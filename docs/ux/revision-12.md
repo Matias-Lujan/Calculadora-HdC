@@ -324,3 +324,45 @@ Sale `CopyMealSection.tsx` del detalle (con UX-182, editar ya no lo usa); en `me
 - Nielsen Norman Group, [10 Usability Heuristics](https://www.nngroup.com/articles/ten-usability-heuristics/).
 - Laws of UX, [Jakob's Law](https://lawsofux.com/jakobs-law/).
 - GOV.UK Design System, [Button](https://design-system.service.gov.uk/components/button/).
+
+## 11. Verificación de la tanda (2026-12-09)
+
+Capturas de la rama `mejora-editar-anotacion` (servidor local sobre `dev`): `scripts/ux-screens/out/m24-verif/` (estados 26 a 31; el 45, `inicio-corrigiendo`, falla como corresponde: ese camino ya no existe).
+
+| Propuesta | Resultado | Qué muestra |
+|---|---|---|
+| UX-181, "Editar" arriba | **Cumplida** | `27-comida-detalle.png`, `28-insulina-detalle.png`, `29-sin-conteo-detalle.png`: "Editar" a la derecha del renglón de "‹ Historial", en los tres tipos; "Corregir" ya no está. El nombre para VoiceOver sale del tipo ("Editar comida", "Editar insulina"). |
+| UX-187, sin "Repetir esta comida" | **Cumplida** | `27-comida-detalle-full.png`: debajo de los alimentos queda solo "Borrar". |
+| UX-188, un solo detalle | **Cumplida en lo que se ve; parcial en la verificación** | Sin flechas ni ⌄: los HC abren el globo en el lugar (`30-comida-ver-la-cuenta.png`); la insulina es un renglón sin flecha (`28`). "Borrar" pregunta en el lugar (`31-comida-borrar.png`). Los datos de demo no tienen una comida con su insulina guardada aparte (todas son de antes de M18 o sueltas), así que **no se pudo ver "Comida" e "Insulina" juntas** ni la pregunta "¿Borrar lo anotado…? Se borran la comida y la insulina rápida." (está en el código, `entryDeleteQuestion`). |
+| UX-182, la hoja "Editar" | **Sin capturar** | El script no tiene estados de la hoja, y este agente no puede tocarlo. En el código: "Cancelar" arriba a la izquierda en lugar de la ✕, título "Editar" con el día y la hora debajo, "Guardar" abajo, sin cambios cierra sin guardar, borrador propio (no toca "Anotar"), y al guardar vuelve al detalle de lo nuevo con el aviso si no se pudo borrar lo anterior. Coincide con lo pedido. |
+| UX-183, la comida y su insulina juntas | **Sin capturar** | Mismo motivo. En el código, la hoja trae todos los registros de esa hora y "Rápida" y "Lenta" con sus valores. |
+| "Descartar cambios" | **Sin capturar** | En el código: dos botones abajo, sin frase, "Descartar cambios" en rojo y "Seguir editando" en negrita con el foco; el velo y Escape equivalen a "Seguir editando". Coincide. |
+
+### Estados que faltan en el script (para quien lo actualice)
+
+Al final de la lista, sin guardar nada salvo el último:
+
+1. `editar-comida`: detalle de la comida más reciente de hoy → "Editar comida": la hoja abierta, arriba de todo.
+2. `editar-comida-insulina`: lo mismo sobre una anotación con comida **y** su rápida guardadas a la misma hora. Hace falta que los datos de demo tengan una (guardar una con "Anotar" una vez, con alimentos y "Rápida"); de paso muestra el detalle de UX-188 con las dos secciones y su pregunta de "Borrar".
+3. `editar-insulina`: desde `insulina-detalle` → "Editar insulina": "Rápida" con 2 y "Lenta" vacía.
+4. `editar-descartar`: en `editar-comida`, cambiar una cantidad y tocar "Cancelar": la hoja "Descartar cambios" / "Seguir editando".
+5. `editar-guardado`: en `editar-comida-insulina`, cambiar una cantidad y "Guardar": el detalle con lo nuevo (guarda de verdad en `dev`, como `hoy-comida-guardada`).
+
+Y sacar `inicio-corrigiendo`, que ya no tiene a qué llegar.
+
+**Hecho después de la verificación** (sesión principal, 2026-12-09): los tres retoques ("Editar" sin subrayado y en seminegrita, "Sin conteo" una sola vez, "de hoy a las 00:02" al borrar un registro), vistos en `scripts/ux-screens/out/m24-2c/`; `inicio-corrigiendo` pasó a `detalle-editar`, la hoja abierta (`45-detalle-editar.png`).
+
+### Pasada de detalle sobre lo nuevo
+
+- **"Editar" subrayado al lado de "‹ Historial" sin subrayar** (`27`, `28`, `29`): en el mismo renglón, dos botones del mismo tipo con distinto aspecto. En Calendario y Contactos "Editar" es texto de color, sin subrayado. Recomiendo sacarle el subrayado y dejarlo en seminegrita, como pedía UX-181 ("botón de texto en seminegrita"). Para implementar: en `MealDetailPage.tsx`, una clase sin `underline` (o una variante `button.nav` en `styles.ts`), `font-semibold text-accent min-h-11`.
+- **"Sin conteo" dos veces** (`29`): el resumen oscuro dice "Sin conteo" y la tarjeta de "Comida" empieza otra vez con "Sin conteo". Recomiendo sacar el rótulo de la tarjeta y dejar solo la descripción.
+- **La pregunta de borrar de un solo registro** (`31`): "¿Borrar la comida de hoy 00:02?" se lee cortado; con más de uno dice "lo anotado hoy a las …". Recomiendo lo mismo en los dos: "¿Borrar la comida de hoy a las 00:02? …" (`entryDeleteQuestion`, con `atMealMoment`).
+- **El detalle de la insulina** (`28`): corto y claro; está bien que no llene la pantalla.
+- Contrastes y tamaños: "Editar" usa el mismo color de acento y alto de toque que "‹ Historial"; "Descartar cambios" y "Seguir editando" tienen el alto de los botones grandes. Sin problemas.
+
+### A probar en el iPhone
+
+- Abrir "Editar", cambiar algo y deslizar la hoja hacia abajo o usar el gesto de volver: tiene que aparecer "Descartar cambios" / "Seguir editando".
+- Guardar una edición de una comida con su rápida y ver que vuelve al detalle con las dos, y que "‹ Historial" vuelve a la misma posición de la lista.
+- Con el teclado abierto en una cantidad, que "Guardar" no tape el campo.
+- Que lo que estaba a medio anotar en "Anotar" siga igual después de editar y cancelar.

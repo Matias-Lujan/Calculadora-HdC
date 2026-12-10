@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { mealLiveWarningMessage } from '../../../../lib/errors.ts'
 import type { Food } from '../../../../lib/foods.ts'
 import { appliedDoseWarning, insulinUnits } from '../../mealDraft.ts'
+import type { EditSkippedItem } from '../../mealCopy.ts'
 import { recentFoods } from '../../recentMeals.ts'
 import type { InitialEntryForm } from '../../storedDraft.ts'
 import { tableFoodAsMealFood } from '../../tableFoods.ts'
@@ -31,8 +32,12 @@ type Props = {
   saveFailed: boolean
   /** A food from the photo that could not be added, or null. */
   notUsableFood: InitialEntryForm['notUsableFood']
+  /** "Editar": the foods of the saved meal that could not be brought. */
+  skipped?: readonly EditSkippedItem[]
   /** Whether "Lenta" shows the last one saved. */
   showLastBasal: boolean
+  /** The path of this sheet: a new food from the search goes back to it. */
+  returnTo: string
   /** "Guardar": the caller checks its lock and calls fields.submit. */
   onSave: () => void
 }
@@ -56,7 +61,9 @@ export function EntryFields({
   saving,
   saveFailed,
   notUsableFood,
+  skipped = [],
   showLastBasal,
+  returnTo,
   onSave,
 }: Props) {
   const { items, inputs, result, settings, uncounted, removed } = fields
@@ -101,7 +108,7 @@ export function EntryFields({
           </h2>
           {uncounted === null && (
             <>
-              {(items.length > 0 || removed !== null) && (
+              {(items.length > 0 || removed !== null || skipped.length > 0) && (
                 <MealItemList
                   items={items}
                   inputs={inputs}
@@ -109,6 +116,7 @@ export function EntryFields({
                   settings={settings}
                   shownErrors={fields.shownErrors}
                   removed={removed}
+                  skipped={skipped}
                   undoButtonRef={fields.undoButtonRef}
                   onUndo={fields.undoRemove}
                   onQuantityChange={fields.changeQuantity}
@@ -182,6 +190,7 @@ export function EntryFields({
           recents={recents}
           onPick={fields.pick}
           onClose={fields.closeSearch}
+          returnTo={returnTo}
         />
       )}
     </>

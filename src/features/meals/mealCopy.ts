@@ -200,3 +200,26 @@ function copyItemsInPlace(
   }
   return { items: copied, skipped }
 }
+
+/**
+ * Where each item not brought goes in the list of "Editar" (UX-183): slot 0
+ * is before the first item and slot i + 1 is after the item at index i.
+ * One whose item was removed goes at the end.
+ */
+export function skippedSlots(
+  itemKeys: readonly number[],
+  skipped: readonly EditSkippedItem[],
+): EditSkippedItem[][] {
+  const slots: EditSkippedItem[][] = Array.from(
+    { length: itemKeys.length + 1 },
+    () => [],
+  )
+  for (const item of skipped) {
+    const slot =
+      item.afterKey === null
+        ? 0
+        : itemKeys.indexOf(item.afterKey) + 1 || itemKeys.length
+    slots[slot]?.push(item)
+  }
+  return slots
+}
