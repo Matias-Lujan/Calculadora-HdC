@@ -19,8 +19,8 @@ import { INSULIN_TYPES, type MealFood, type MealItemDraft } from './types.ts'
 
 // What is being entered in "Anotar", kept while the app is open (spec §6.6, §14 #61):
 // what is stored, how it is read back, the food that comes back from
-// "Con foto" (or "Agregar a mano") and a saved meal loaded with "Repetir"
-// or "Corregir". Only what the user entered is stored; the calculation and
+// "Con foto" (or "Agregar a mano") and a saved record loaded with
+// "Editar". Only what the user entered is stored; the calculation and
 // the breakdown are derived again in the render.
 
 /** The key of a new entry in progress. */
@@ -209,12 +209,10 @@ export function nextItemKey(items: readonly MealItemDraft[]): number {
 }
 
 /**
- * The notices of a saved meal loaded in Inicio: when it was eaten, if it was
- * repeated ("Copiaste la comida de…"; null when correcting or if nothing
- * was loaded), and the items that could not be brought.
+ * The notice of a saved meal that could not be loaded in Inicio: the items
+ * that could not be brought.
  */
 export type CopyNotice = {
-  repeatedFrom: string | null
   skipped: SkippedItem[]
 }
 
@@ -273,7 +271,7 @@ export function initialEntryForm(
 }
 
 /**
- * The sheet with a saved record loaded ("Repetir" or "Corregir", spec
+ * The sheet with a saved record loaded ("Editar", spec
  * §6.6, §6.7, M18), with today's foods (`foods`, the active ones): what
  * copiedMeal brings. It replaces what was in progress (the detail asked
  * first). If no item of a counted meal could be brought, nothing is loaded:
@@ -289,7 +287,7 @@ export function copiedMealForm(
   if (request.kind === 'counted' && copy.items.length === 0) {
     return {
       ...initialEntryForm(stored, null),
-      copyNotice: { repeatedFrom: null, skipped: copy.skipped },
+      copyNotice: { skipped: copy.skipped },
     }
   }
   return {
@@ -304,11 +302,8 @@ export function copiedMealForm(
     nextKey: nextItemKey(copy.items),
     focusKey: null,
     notUsableFood: null,
-    // Correcting, the items not brought stay in the notice of the
-    // correction (correcting.skipped) until saving or cancelling.
-    copyNotice:
-      request.mode === 'repeat'
-        ? { repeatedFrom: request.eatenAt, skipped: copy.skipped }
-        : null,
+    // The items not brought stay in the notice of the correction
+    // (correcting.skipped) until saving or cancelling.
+    copyNotice: null,
   }
 }

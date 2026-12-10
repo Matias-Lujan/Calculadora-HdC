@@ -9,6 +9,7 @@ import {
   appliedDoseParts,
   appliedDoseText,
   detailBackFromState,
+  entryDeleteQuestion,
   groupMealsByDay,
   inEntryOrder,
   isFromHistoryList,
@@ -25,7 +26,12 @@ import {
   toggledDays,
   withoutMeal,
 } from './history.ts'
-import type { ListedCountedMeal, ListedMeal, MealsPage } from './types.ts'
+import type {
+  ListedCountedMeal,
+  ListedMeal,
+  MealsPage,
+  SavedMeal,
+} from './types.ts'
 
 // Invented data.
 
@@ -1119,6 +1125,59 @@ describe('lastBasalText', () => {
     expect(
       lastBasalText({ eaten_at: eatenAt, applied_dose_units: units }, now),
     ).toBe(text)
+  })
+})
+
+describe('entryDeleteQuestion (UX-188)', () => {
+  // 2026-12-03 10:00 in Buenos Aires (UTC-3), a Thursday.
+  const now = new Date('2026-12-03T13:00:00Z')
+  const AT = '2026-12-03T00:00:00Z' // ayer, 21:00
+  const meal: SavedMeal = {
+    id: 'm',
+    eaten_at: AT,
+    kind: 'unknown_carbs',
+    applied_dose_units: null,
+    notes: null,
+  } as SavedMeal
+  const insulin = (insulin_type: 'rapid' | 'basal'): SavedMeal =>
+    ({
+      id: insulin_type,
+      eaten_at: AT,
+      kind: 'insulin_only',
+      insulin_type,
+      applied_dose_units: 6,
+    }) as SavedMeal
+
+  it('one record alone: the sentence of always', () => {
+    expect(entryDeleteQuestion([meal], now)).toBe(
+      '¿Borrar la comida de ayer 21:00? Deja de aparecer en el historial y no se puede deshacer.',
+    )
+    expect(entryDeleteQuestion([insulin('basal')], now)).toBe(
+      '¿Borrar la insulina de ayer 21:00? Deja de aparecer en el historial y no se puede deshacer.',
+    )
+  })
+
+  it('several: what goes, in order', () => {
+    expect(entryDeleteQuestion([meal, insulin('rapid')], now)).toBe(
+      '¿Borrar lo anotado ayer a las 21:00? Se borran la comida y la insulina rápida. No se puede deshacer.',
+    )
+    expect(
+      entryDeleteQuestion([meal, insulin('rapid'), insulin('basal')], now),
+    ).toBe(
+      '¿Borrar lo anotado ayer a las 21:00? Se borran la comida, la insulina rápida y la insulina lenta. No se puede deshacer.',
+    )
+  })
+
+  it('"a la" at one, and another day with its name', () => {
+    const at = (eaten_at: string) =>
+      entryDeleteQuestion(
+        [insulin('rapid'), insulin('basal')].map((r) => ({ ...r, eaten_at })),
+        now,
+      )
+    expect(at('2026-12-03T04:30:00Z')).toBe(
+      '¿Borrar lo anotado hoy a la 01:30? Se borran la insulina rápida y la insulina lenta. No se puede deshacer.',
+    )
+    expect(at('2026-11-30T11:10:00Z')).toContain('el lunes 30/11 a las 08:10')
   })
 })
 

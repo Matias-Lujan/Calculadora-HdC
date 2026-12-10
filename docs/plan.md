@@ -4,7 +4,7 @@ Este documento lleva las **mejoras** de la app, después del MVP descrito en [sp
 
 Lo ya hecho (los criterios y las etapas del MVP, y las subsecciones de las mejoras terminadas) está en [historia.md](historia.md), que se lee solo cuando hace falta ese detalle. Este archivo se lee en cada sesión: tiene que quedar corto.
 
-**Estado: MVP terminado y publicado sobre `prod`; se trabaja por mejoras (tabla de abajo). M11 y M17 a M23 terminadas y probadas en el iPhone (2026-12-08); sus subsecciones están en `historia.md`. M24 en curso (`mejora-editar-anotacion`). M10 en `prod`; falta confirmar 24 h sin huecos. Pendientes: M9 (imprescindible antes de abrir el registro) y M14.** Última actualización: 2026-12-09.
+**Estado: MVP terminado y publicado sobre `prod`; se trabaja por mejoras (tabla de abajo). M11 y M17 a M23 terminadas y probadas en el iPhone (2026-12-08); sus subsecciones están en `historia.md`. M24 en curso (`mejora-editar-anotacion`): tanda 1 hecha, sigue la tanda 2 (la hoja "Editar"). M10 en `prod`; falta confirmar 24 h sin huecos. Pendientes: M9 (imprescindible antes de abrir el registro) y M14.** Última actualización: 2026-12-09.
 
 ---
 
@@ -51,7 +51,7 @@ Desde el cierre de la etapa 7 la app está publicada sobre `prod`. Lo que sigue 
 **Objetivo**: que cambiar algo ya anotado sea simple y claro: un botón "Editar", una hoja, "Guardar", y quedarse donde estaba.
 
 Incluye (revisión 12 de UX, elegidas por el usuario el 2026-12-09), en tandas, cada una en una sesión nueva:
-1. **El detalle**: uno solo para todo lo anotado a una misma hora (la comida y su insulina), sin filas que lleven a otra pantalla; "Editar" arriba a la derecha en los tres tipos; abajo solo "Borrar", que borra todo lo de esa hora y antes pregunta; sale "Repetir esta comida" (UX-181, UX-187, UX-188).
+1. ✅ **El detalle** (hecha 2026-12-09; quedan comentarios de código que nombran "Repetir", para limpiar en la tanda 2): uno solo para todo lo anotado a una misma hora (la comida y su insulina), sin filas que lleven a otra pantalla; "Editar" arriba a la derecha en los tres tipos; abajo solo "Borrar", que borra todo lo de esa hora y antes pregunta; sale "Repetir esta comida" (UX-181, UX-187, UX-188).
 2. **La hoja "Editar"**: encima del detalle, con "Cancelar" y "Guardar", y al guardar se vuelve al detalle; trae la comida y su insulina juntas; no toca lo que se estaba anotando en "Anotar"; sale "Corregir" (UX-182, UX-183).
 
 Al final, el reviewer sobre el conjunto y la verificación del `ux-designer` con capturas.
@@ -60,6 +60,6 @@ No incluye: cambiar la hora al editar, "Editar" en el aviso de guardado ni el re
 
 **Terminada cuando**:
 - [x] El usuario eligió las propuestas de la revisión.
-- [ ] El detalle muestra todo lo de esa hora en una pantalla, con "Editar" arriba y "Borrar" abajo.
+- [x] El detalle muestra todo lo de esa hora en una pantalla, con "Editar" arriba y "Borrar" abajo.
 - [ ] La hoja "Editar" cambia la comida y su insulina de una vez y vuelve al detalle, sin tocar "Anotar".
 - [ ] Probada en el iPhone con la versión de prueba de la rama.

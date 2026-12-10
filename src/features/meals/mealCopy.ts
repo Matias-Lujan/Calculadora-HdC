@@ -22,8 +22,8 @@ import {
   type SavedMeal,
 } from './types.ts'
 
-// "Repetir" and "Corregir" a saved record (spec §6.6, §6.7): loaded in the
-// sheet "Anotar" again, each food as it is today in the catalog. Only the
+// "Editar" a saved record (spec §6.6, §6.7, UX-181): loaded in the sheet
+// "Anotar" again, each food as it is today in the catalog. Only the
 // quantities as they were entered are copied: the carbs and the dose are
 // calculated again, with today's values and ratio.
 
@@ -69,18 +69,17 @@ export function copyMealItems(
   return { items: copied, skipped }
 }
 
-/** "Repetir" (a new meal, now) or "Corregir" (it replaces the record). */
-export type MealCopyMode = 'repeat' | 'correct'
-
 /**
- * The saved record the detail sends to the sheet "Anotar" (spec §6.6,
- * §6.7): a counted meal, to repeat or correct; a meal not counted or an
- * insulin, only to correct (M18).
+ * The saved record the detail sends to the sheet "Anotar" to correct it
+ * (spec §6.6, §6.7): a counted meal, a meal not counted or an insulin
+ * (M18). `mode` is always 'correct': a state of an older version with
+ * 'repeat' (the detail no longer repeats, UX-187) is rejected, never read
+ * as a correction.
  */
 export type MealCopyRequest =
   | {
       kind: 'counted'
-      mode: MealCopyMode
+      mode: 'correct'
       mealId: string
       eatenAt: string
       appliedDoseUnits: number | null
@@ -112,7 +111,7 @@ const mealCopyStateSchema = z.object({
   copyMeal: z.discriminatedUnion('kind', [
     z.object({
       kind: z.literal('counted'),
-      mode: z.enum(['repeat', 'correct']),
+      mode: z.literal('correct'),
       ...savedRecord,
       appliedDoseUnits: z.number().nonnegative().nullable(),
       items: z.array(copyableMealItemSchema).min(1),
@@ -134,44 +133,35 @@ const mealCopyStateSchema = z.object({
   ]),
 }) satisfies z.ZodType<{ copyMeal: MealCopyRequest }>
 
-/**
- * What the detail sends to repeat or correct a saved record, or null if it
- * cannot: only a counted meal is repeated.
- */
-export function mealCopyRequestOf(
-  meal: SavedMeal,
-  mode: MealCopyMode,
-): MealCopyRequest | null {
-  const record = { mealId: meal.id, eatenAt: meal.eaten_at }
+/** What the detail sends to correct a saved record ("Editar"). */
+export function mealCopyRequestOf(meal: SavedMeal): MealCopyRequest {
+  const record = {
+    mode: 'correct',
+    mealId: meal.id,
+    eatenAt: meal.eaten_at,
+  } as const
   switch (meal.kind) {
     case 'counted':
       return {
         kind: 'counted',
-        mode,
         ...record,
         appliedDoseUnits: meal.applied_dose_units,
         items: meal.meal_items,
       }
     case 'unknown_carbs':
-      return mode === 'correct'
-        ? {
-            kind: 'unknown_carbs',
-            mode,
-            ...record,
-            appliedDoseUnits: meal.applied_dose_units,
-            notes: meal.notes,
-          }
-        : null
+      return {
+        kind: 'unknown_carbs',
+        ...record,
+        appliedDoseUnits: meal.applied_dose_units,
+        notes: meal.notes,
+      }
     case 'insulin_only':
-      return mode === 'correct'
-        ? {
-            kind: 'insulin_only',
-            mode,
-            ...record,
-            insulinType: meal.insulin_type,
-            appliedDoseUnits: meal.applied_dose_units,
-          }
-        : null
+      return {
+        kind: 'insulin_only',
+        ...record,
+        insulinType: meal.insulin_type,
+        appliedDoseUnits: meal.applied_dose_units,
+      }
   }
 }
 
@@ -239,8 +229,7 @@ function loadedDose(units: number): LoadedValue<number> {
 }
 
 /**
- * What the sheet loads from a request (M18, UX-123): "Repetir" brings only
- * the items (copyMealItems), never a dose. "Corregir" brings only what is
+ * What the sheet loads from a request (M18, UX-123): only what is
  * corrected, at its exact instant, and remembers which record it replaces:
  * a counted meal, its items; a meal not counted, the box on with its
  * description; an old one of either with its dose inside (more than 0), also
@@ -274,16 +263,6 @@ export function copiedMeal(
       : { items: [], skipped: [] }
   const uncounted =
     request.kind === 'unknown_carbs' ? { notesText: request.notes ?? '' } : null
-  if (request.mode === 'repeat') {
-    return {
-      items,
-      skipped,
-      uncounted,
-      rapidText: '',
-      basalText: '',
-      correcting: null,
-    }
-  }
   const units = request.appliedDoseUnits
   const appliedDose = units !== null && units > 0 ? loadedDose(units) : null
   return {

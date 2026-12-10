@@ -1289,7 +1289,7 @@ function buildStates(
     {
       name: 'insulina-detalle',
       description:
-        'Detalle de un registro de solo insulina rápida (de ayer, M17): la dosis, «Insulina rápida, sin comida.», la glucosa y «Borrar insulina».',
+        'Detalle de un registro de solo insulina rápida (de ayer, M17): «Insulina» con su renglón, la glucosa y «Borrar»; arriba, «Editar».',
       run: async (page) => {
         await go(page, '/history')
         await openDay(page, 1)
@@ -1339,13 +1339,11 @@ function buildStates(
     {
       name: 'comida-borrar',
       description:
-        'Detalle de una comida con la confirmación de «Borrar comida» abierta (sin confirmar).',
+        'Detalle de una comida con la confirmación de «Borrar» abierta (sin confirmar): borra todo lo anotado a esa hora (UX-188).',
       run: async (page) => {
         await todayMeal(page)
-        await page
-          .getByRole('button', { name: 'Borrar comida', exact: true })
-          .click()
-        await center(page.getByText('¿Borrar la comida'))
+        await page.getByRole('button', { name: 'Borrar', exact: true }).click()
+        await center(page.getByText(/^¿Borrar l/))
       },
     },
 
@@ -1565,11 +1563,11 @@ function buildStates(
     {
       name: 'inicio-corrigiendo',
       description:
-        'Inicio después de tocar «Corregir» en el detalle de la comida más reciente de hoy (reemplazando la comida a medio cargar, si había): arriba, en un renglón, «Reemplaza a la de…» con su ⓘ y «Cancelar» (UX-63), y la comida con su fecha y hora y su dosis aplicada (no se guarda).',
+        'Inicio después de tocar «Editar» en el detalle de la comida más reciente de hoy (reemplazando la comida a medio cargar, si había): arriba, en un renglón, «Reemplaza a la de…» con su ⓘ y «Cancelar» (UX-63), y la comida con su fecha y hora y su dosis aplicada (no se guarda).',
       run: async (page) => {
         await todayMeal(page)
         await page
-          .getByRole('button', { name: 'Corregir', exact: true })
+          .getByRole('button', { name: 'Editar comida', exact: true })
           .click()
         const replace = page.getByRole('button', {
           name: 'Reemplazar',

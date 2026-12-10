@@ -288,6 +288,18 @@ export function ofMealMoment(iso: string, now: Date): string {
 }
 
 /**
+ * When something was noted, after "lo anotado" (UX-188): "hoy a las 13:05",
+ * "ayer a la 01:30", "el lunes 09/11 a las 21:00".
+ */
+export function atMealMoment(iso: string, now: Date): string {
+  const title = formatDayTitle(eatenDay(iso), now)
+  const lower = title.toLowerCase()
+  const day = title === 'Hoy' || title === 'Ayer' ? lower : `el ${lower}`
+  const time = formatEatenTime(iso)
+  return `${day} ${time.startsWith('01:') ? 'a la' : 'a las'} ${time}`
+}
+
+/**
  * formatMealDateTime after "Comida", the name of the title of the detail
  * for VoiceOver (UX-66): "de hoy, 13:05", "del sábado 14/11, 13:05".
  */

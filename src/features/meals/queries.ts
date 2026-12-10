@@ -16,13 +16,12 @@ import { GlucoseError } from '../../lib/errors.ts'
 import { foodsKeys } from '../../lib/foods.ts'
 import { clearMealDraftOf } from '../../lib/mealDraftStorage.ts'
 import {
-  deleteMeal,
+  deleteEntry,
   fetchDayMealMarks,
   fetchDayWorkouts,
-  fetchEntryInsulins,
+  fetchEntry,
   fetchGlucoseDay,
   fetchLastBasal,
-  fetchMeal,
   fetchMealGlucose,
   fetchMealWorkouts,
   fetchMealMarksAround,
@@ -43,7 +42,8 @@ import type { EntryToSave, MealsPage, SavedEntryResult } from './types.ts'
 export const mealsKeys = {
   all: ['meals'] as const,
   list: ['meals', 'list'] as const,
-  detail: (id: string) => ['meals', 'detail', id] as const,
+  // Everything noted at the same time as a record (UX-188), by its id.
+  entry: (id: string) => ['meals', 'entry', id] as const,
   // The last meals, for the shortcuts of an empty Comida (spec §6.6).
   recent: ['meals', 'recent'] as const,
   // The meals of the last 24 hours, for the marks of the glucose chart
@@ -57,11 +57,6 @@ export const mealsKeys = {
   // The last basal insulin, for the sheet of only insulin (UX-109): saving
   // any insulin reads it again.
   lastBasal: ['meals', 'last-basal'] as const,
-  // The insulins saved with a meal ("Anotada con esta comida", M18), by the
-  // meal and its eaten_at. Saving or deleting a record reads them again.
-  entryInsulins: ['meals', 'entry-insulins'] as const,
-  entryInsulinsOf: (mealId: string, eatenAt: string) =>
-    ['meals', 'entry-insulins', mealId, eatenAt] as const,
 }
 
 // Outside mealsKeys.all on purpose: saving a meal invalidates that prefix,
@@ -149,43 +144,36 @@ export function useLastBasal() {
   return useQuery({ queryKey: mealsKeys.lastBasal, queryFn: fetchLastBasal })
 }
 
-/** The insulins saved with a meal ("Anotada con esta comida", M18). */
-export function useEntryInsulins(mealId: string, eatenAt: string) {
+/** Everything noted at the same time as a record (UX-188, fetchEntry). */
+export function useEntry(id: string) {
   return useQuery({
-    queryKey: mealsKeys.entryInsulinsOf(mealId, eatenAt),
-    queryFn: () => fetchEntryInsulins(mealId, eatenAt),
+    queryKey: mealsKeys.entry(id),
+    queryFn: () => fetchEntry(id),
   })
 }
 
-export function useMeal(id: string) {
-  return useQuery({
-    queryKey: mealsKeys.detail(id),
-    queryFn: () => fetchMeal(id),
-  })
-}
-
-// Runs after the server confirmed (not optimistic). The list is inactive
-// while the detail is shown, so the deleted meal is removed from its cache
-// too (otherwise, going back would show it until the list is read again),
+// Deletes every record of an entry (UX-188, deleteEntry). Runs after the
+// server confirmed (not optimistic). The list is inactive while the detail
+// is shown, so the deleted records are removed from its cache too
+// (otherwise, going back would show them until the list is read again),
 // and the list is read again. The detail being shown is not invalidated: it
 // would show "No encontramos esta comida." before navigating to the list.
-// The shortcuts of Comida, the marks of the glucose chart, the last basal
-// insulin and the insulins saved with a meal are read again too.
-export function useDeleteMeal() {
+// The shortcuts of Comida, the marks of the glucose chart and the last
+// basal insulin are read again too.
+export function useDeleteEntry() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: deleteMeal,
-    onSuccess: (_: void, id: string) => {
+    mutationFn: deleteEntry,
+    onSuccess: (_: void, ids: readonly string[]) => {
       queryClient.setQueryData<InfiniteData<MealsPage, number>>(
         mealsKeys.list,
-        (old) => old && withoutMeal(old, id),
+        (old) => old && ids.reduce(withoutMeal, old),
       )
       return Promise.all([
         queryClient.invalidateQueries({ queryKey: mealsKeys.list }),
         queryClient.invalidateQueries({ queryKey: mealsKeys.recent }),
         queryClient.invalidateQueries({ queryKey: mealsKeys.glucoseMarks }),
         queryClient.invalidateQueries({ queryKey: mealsKeys.lastBasal }),
-        queryClient.invalidateQueries({ queryKey: mealsKeys.entryInsulins }),
       ])
     },
   })

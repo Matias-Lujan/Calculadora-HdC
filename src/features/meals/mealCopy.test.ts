@@ -186,7 +186,7 @@ describe('copyMealItems', () => {
 
 const request: MealCopyRequest = {
   kind: 'counted',
-  mode: 'repeat',
+  mode: 'correct',
   mealId: '00000000-0000-4000-8000-0000000000aa',
   eatenAt: '2026-11-15T11:30:00.123+00:00',
   appliedDoseUnits: 6.5,
@@ -212,24 +212,10 @@ const insulinRequest: MealCopyRequest = {
 }
 
 describe('copiedMeal', () => {
-  it('repeating brings only the items, never a dose (M18)', () => {
-    expect(copiedMeal(request, [banana])).toEqual({
-      items: [
-        { key: 0, food: banana, quantityMode: 'grams', quantityText: '120' },
-      ],
-      skipped: [],
-      uncounted: null,
-      rapidText: '',
-      basalText: '',
-      correcting: null,
-    })
-  })
-
   it('correcting an old meal with its dose inside: the dose in "Rápida", exact, and the items not brought', () => {
     const copy = copiedMeal(
       {
         ...request,
-        mode: 'correct',
         appliedDoseUnits: 128.24 / 15,
         items: [inGrams(0, banana, 120), inGrams(1, rice, 200)],
       },
@@ -250,10 +236,7 @@ describe('copiedMeal', () => {
 
   it('correcting a meal with 0 applied, or without a dose (a new one): "Rápida" empty', () => {
     for (const appliedDoseUnits of [0, null]) {
-      const copy = copiedMeal(
-        { ...request, mode: 'correct', appliedDoseUnits },
-        [banana],
-      )
+      const copy = copiedMeal({ ...request, appliedDoseUnits }, [banana])
       expect(copy.rapidText).toBe('')
       expect(copy.correcting).toEqual({
         mealId: request.mealId,
@@ -330,7 +313,7 @@ describe('mealCopyRequestOf', () => {
     eaten_at: '2026-11-15T16:05:00.000Z',
   }
 
-  it('a meal not counted and an insulin are only corrected, never repeated', () => {
+  it('a meal not counted and an insulin, to correct', () => {
     const uncounted = {
       ...summary,
       kind: 'unknown_carbs' as const,
@@ -343,9 +326,7 @@ describe('mealCopyRequestOf', () => {
       applied_dose_units: 7,
       insulin_type: 'basal' as const,
     }
-    expect(mealCopyRequestOf(uncounted, 'repeat')).toBeNull()
-    expect(mealCopyRequestOf(insulin, 'repeat')).toBeNull()
-    expect(mealCopyRequestOf(uncounted, 'correct')).toEqual({
+    expect(mealCopyRequestOf(uncounted)).toEqual({
       kind: 'unknown_carbs',
       mode: 'correct',
       mealId: summary.id,
@@ -353,7 +334,7 @@ describe('mealCopyRequestOf', () => {
       appliedDoseUnits: null,
       notes: 'Algo',
     })
-    expect(mealCopyRequestOf(insulin, 'correct')).toEqual({
+    expect(mealCopyRequestOf(insulin)).toEqual({
       kind: 'insulin_only',
       mode: 'correct',
       mealId: summary.id,
@@ -394,6 +375,9 @@ describe('mealCopyRequest', () => {
     { fromMeal: true },
     { copyMeal: { ...request, kind: undefined } },
     { copyMeal: { ...request, mode: 'edit' } },
+    // A "Repetir" of an older version is never read as a correction.
+    { copyMeal: { ...request, mode: 'repeat' } },
+    { copyMeal: { ...request, mode: undefined } },
     { copyMeal: { ...request, mealId: 'abc' } },
     { copyMeal: { ...request, eatenAt: '2026-11-15' } },
     { copyMeal: { ...request, appliedDoseUnits: -1 } },

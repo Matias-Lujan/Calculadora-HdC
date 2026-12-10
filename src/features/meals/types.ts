@@ -353,6 +353,13 @@ export type SavedMeal = z.infer<typeof savedMealSchema>
 export type SavedCountedMeal = Extract<SavedMeal, { kind: 'counted' }>
 
 /**
+ * Everything noted at the same time (UX-188): the records with the same
+ * eaten_at, the meal first and then the insulins, rapid before basal, and
+ * the one that was opened, which is one of them.
+ */
+export type SavedEntry = { record: SavedMeal; records: SavedMeal[] }
+
+/**
  * What repeating or correcting a meal reads of each item (spec §6.6): the
  * food it points to, its name as saved (for the notices) and the quantity
  * as it was entered.
@@ -396,18 +403,6 @@ export const lastBasalSchema = z.object({
 })
 
 export type LastBasal = z.infer<typeof lastBasalSchema>
-
-/**
- * An insulin saved with a meal (M18, "Anotada con esta comida"): a record
- * of only insulin with the same eaten_at as the meal.
- */
-export const entryInsulinSchema = z.object({
-  id: z.string(),
-  insulin_type: z.enum(INSULIN_TYPES),
-  applied_dose_units: z.number().positive(),
-})
-
-export type EntryInsulin = z.infer<typeof entryInsulinSchema>
 
 /**
  * The last reading of the sensor, as glucose-latest answers it (spec §9.8).

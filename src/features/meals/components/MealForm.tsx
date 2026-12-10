@@ -646,7 +646,6 @@ export function MealForm({
           doseAlertMissing={settings.max_dose_warning_units === null}
           copyNotice={copyNotice}
           notUsableFood={notUsableFood}
-          now={now}
         />
 
         {correctingInsulin === null && (

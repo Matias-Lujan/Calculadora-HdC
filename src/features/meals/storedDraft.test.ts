@@ -186,7 +186,7 @@ describe('initialEntryForm', () => {
 describe('copiedMealForm', () => {
   const request: CountedRequest = {
     kind: 'counted',
-    mode: 'repeat',
+    mode: 'correct',
     mealId: '00000000-0000-4000-8000-0000000000aa',
     eatenAt: '2026-11-15T11:30:00+00:00',
     appliedDoseUnits: 7,
@@ -210,31 +210,8 @@ describe('copiedMealForm', () => {
     ],
   }
 
-  it('repeating replaces the meal in progress, with the notice of when it was eaten', () => {
-    expect(copiedMealForm(draft, request, [rice, banana])).toEqual({
-      items: [
-        { key: 0, food: rice, quantityMode: 'grams', quantityText: '250' },
-      ],
-      correcting: null,
-      clientKey: expect.stringMatching(UUID) as string,
-      uncounted: null,
-      // "Repetir" never brings a dose (M18): the rows start empty.
-      rapidText: '',
-      basalText: '',
-      nextKey: 1,
-      focusKey: null,
-      notUsableFood: null,
-      copyNotice: {
-        repeatedFrom: request.eatenAt,
-        skipped: [
-          { foodName: 'Archivado de prueba', reason: 'NOT_IN_CATALOG' },
-        ],
-      },
-    })
-  })
-
-  it('correcting keeps which meal it replaces, without "Copiaste…"', () => {
-    const form = copiedMealForm(null, { ...request, mode: 'correct' }, [rice])
+  it('correcting keeps which meal it replaces', () => {
+    const form = copiedMealForm(null, request, [rice])
     expect(form.correcting).toEqual({
       mealId: request.mealId,
       eatenAt: request.eatenAt,
@@ -343,22 +320,19 @@ describe('copiedMealForm', () => {
   })
 
   it('if nothing could be brought, the meal in progress stays and only the notices show', () => {
-    for (const mode of ['repeat', 'correct'] as const) {
-      const form = copiedMealForm(draft, { ...request, mode }, [banana])
-      expect(form).toEqual({
-        ...draft,
-        nextKey: 5,
-        focusKey: null,
-        notUsableFood: null,
-        copyNotice: {
-          repeatedFrom: null,
-          skipped: [
-            { foodName: rice.name, reason: 'NOT_IN_CATALOG' },
-            { foodName: 'Archivado de prueba', reason: 'NOT_IN_CATALOG' },
-          ],
-        },
-      })
-    }
+    const form = copiedMealForm(draft, request, [banana])
+    expect(form).toEqual({
+      ...draft,
+      nextKey: 5,
+      focusKey: null,
+      notUsableFood: null,
+      copyNotice: {
+        skipped: [
+          { foodName: rice.name, reason: 'NOT_IN_CATALOG' },
+          { foodName: 'Archivado de prueba', reason: 'NOT_IN_CATALOG' },
+        ],
+      },
+    })
   })
 
   it('if nothing could be brought to an empty Inicio, it stays empty', () => {
@@ -428,10 +402,10 @@ describe('the key of the meal in progress', () => {
     expect(newClientKey()).not.toBe(newClientKey())
   })
 
-  it('a saved meal loaded (repeat or correct) is a new meal, with a new key', () => {
+  it('a saved meal loaded is a new meal, with a new key', () => {
     const request: CountedRequest = {
       kind: 'counted',
-      mode: 'repeat',
+      mode: 'correct',
       mealId: '00000000-0000-4000-8000-0000000000aa',
       eatenAt: '2026-11-15T11:30:00+00:00',
       appliedDoseUnits: 7,
@@ -446,17 +420,15 @@ describe('the key of the meal in progress', () => {
         },
       ],
     }
-    for (const mode of ['repeat', 'correct'] as const) {
-      const form = copiedMealForm(draft, { ...request, mode }, [rice])
-      expect(form.clientKey).toMatch(UUID)
-      expect(form.clientKey).not.toBe(draft.clientKey)
-    }
+    const form = copiedMealForm(draft, request, [rice])
+    expect(form.clientKey).toMatch(UUID)
+    expect(form.clientKey).not.toBe(draft.clientKey)
   })
 
   it('if nothing could be brought, the meal in progress keeps its key', () => {
     const request: CountedRequest = {
       kind: 'counted',
-      mode: 'repeat',
+      mode: 'correct',
       mealId: '00000000-0000-4000-8000-0000000000aa',
       eatenAt: '2026-11-15T11:30:00+00:00',
       appliedDoseUnits: null,
