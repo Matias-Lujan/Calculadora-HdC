@@ -14,15 +14,17 @@ import {
 import { useEffect, useRef } from 'react'
 import { GlucoseError } from '../../lib/errors.ts'
 import { foodsKeys } from '../../lib/foods.ts'
-import { clearMealDraftOf } from '../../lib/mealDraftStorage.ts'
 import {
-  deleteMeal,
+  clearEditDraftOf,
+  clearMealDraftOf,
+} from '../../lib/mealDraftStorage.ts'
+import {
+  deleteEntry,
   fetchDayMealMarks,
   fetchDayWorkouts,
-  fetchEntryInsulins,
+  fetchEntry,
   fetchGlucoseDay,
   fetchLastBasal,
-  fetchMeal,
   fetchMealGlucose,
   fetchMealWorkouts,
   fetchMealMarksAround,
@@ -43,7 +45,8 @@ import type { EntryToSave, MealsPage, SavedEntryResult } from './types.ts'
 export const mealsKeys = {
   all: ['meals'] as const,
   list: ['meals', 'list'] as const,
-  detail: (id: string) => ['meals', 'detail', id] as const,
+  // Everything noted at the same time as a record (UX-188), by its id.
+  entry: (id: string) => ['meals', 'entry', id] as const,
   // The last meals, for the shortcuts of an empty Comida (spec §6.6).
   recent: ['meals', 'recent'] as const,
   // The meals of the last 24 hours, for the marks of the glucose chart
@@ -57,11 +60,6 @@ export const mealsKeys = {
   // The last basal insulin, for the sheet of only insulin (UX-109): saving
   // any insulin reads it again.
   lastBasal: ['meals', 'last-basal'] as const,
-  // The insulins saved with a meal ("Anotada con esta comida", M18), by the
-  // meal and its eaten_at. Saving or deleting a record reads them again.
-  entryInsulins: ['meals', 'entry-insulins'] as const,
-  entryInsulinsOf: (mealId: string, eatenAt: string) =>
-    ['meals', 'entry-insulins', mealId, eatenAt] as const,
 }
 
 // Outside mealsKeys.all on purpose: saving a meal invalidates that prefix,
@@ -92,9 +90,8 @@ export function useReferenceFoods() {
  * included). The entry kept while the app is open is cleared here, and not
  * only by the form, if it is still this one (one loaded meanwhile stays):
  * this runs even if the user left the sheet while saving, so a saved entry
- * is never restored (spec §6.6, §14 #61). A correction leaves the history
- * with the same invalidation. Its key lets a sheet opened while a save of
- * its entry is in progress find it (useOtherMealSave).
+ * is never restored (spec §6.6, §14 #61). Its key lets a sheet opened while
+ * a save of its entry is in progress find it (useOtherMealSave).
  */
 export function useSaveEntry() {
   const queryClient = useQueryClient()
@@ -149,43 +146,75 @@ export function useLastBasal() {
   return useQuery({ queryKey: mealsKeys.lastBasal, queryFn: fetchLastBasal })
 }
 
-/** The insulins saved with a meal ("Anotada con esta comida", M18). */
-export function useEntryInsulins(mealId: string, eatenAt: string) {
+/** Everything noted at the same time as a record (UX-188, fetchEntry). */
+export function useEntry(id: string) {
   return useQuery({
-    queryKey: mealsKeys.entryInsulinsOf(mealId, eatenAt),
-    queryFn: () => fetchEntryInsulins(mealId, eatenAt),
+    queryKey: mealsKeys.entry(id),
+    queryFn: () => fetchEntry(id),
   })
 }
 
-export function useMeal(id: string) {
-  return useQuery({
-    queryKey: mealsKeys.detail(id),
-    queryFn: () => fetchMeal(id),
-  })
-}
-
-// Runs after the server confirmed (not optimistic). The list is inactive
-// while the detail is shown, so the deleted meal is removed from its cache
-// too (otherwise, going back would show it until the list is read again),
+// Deletes every record of an entry (UX-188, deleteEntry). Runs after the
+// server confirmed (not optimistic). The list is inactive while the detail
+// is shown, so the deleted records are removed from its cache too
+// (otherwise, going back would show them until the list is read again),
 // and the list is read again. The detail being shown is not invalidated: it
 // would show "No encontramos esta comida." before navigating to the list.
-// The shortcuts of Comida, the marks of the glucose chart, the last basal
-// insulin and the insulins saved with a meal are read again too.
-export function useDeleteMeal() {
+// The shortcuts of Comida, the marks of the glucose chart and the last
+// basal insulin are read again too.
+export function useDeleteEntry() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: deleteMeal,
-    onSuccess: (_: void, id: string) => {
+    mutationFn: deleteEntry,
+    onSuccess: (_: void, ids: readonly string[]) => {
       queryClient.setQueryData<InfiniteData<MealsPage, number>>(
         mealsKeys.list,
-        (old) => old && withoutMeal(old, id),
+        (old) => old && ids.reduce(withoutMeal, old),
       )
       return Promise.all([
         queryClient.invalidateQueries({ queryKey: mealsKeys.list }),
         queryClient.invalidateQueries({ queryKey: mealsKeys.recent }),
         queryClient.invalidateQueries({ queryKey: mealsKeys.glucoseMarks }),
         queryClient.invalidateQueries({ queryKey: mealsKeys.lastBasal }),
-        queryClient.invalidateQueries({ queryKey: mealsKeys.entryInsulins }),
+      ])
+    },
+  })
+}
+
+/** The key of the saves of "Editar" (useSaveEdit). */
+export const saveEditKey = ['save-edit'] as const
+
+/**
+ * Saves an edit of a saved entry (spec §6.7, #76): saveEntry creates the
+ * new records and then deletes the ones it replaces. Its key is not the one
+ * of "Anotar", so Hoy and the sheet of "Anotar" do not see it
+ * (useOtherMealSave, useMealSavePending). When it ends well, the draft of
+ * "Editar" is cleared if it is still this one, the replaced records leave
+ * the list in the cache (as in useDeleteEntry) and every reading of meals
+ * is read again, except the detail of the replaced ones: the one still
+ * shown under the sheet would show "No encontramos esta comida.". The
+ * catalog list too, as when saving in "Anotar" (reference table foods).
+ */
+export function useSaveEdit() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationKey: saveEditKey,
+    mutationFn: saveEntry,
+    onSuccess: (_, { clientKey, replaces }) => {
+      clearEditDraftOf(clientKey)
+      queryClient.setQueryData<InfiniteData<MealsPage, number>>(
+        mealsKeys.list,
+        (old) => old && replaces.reduce(withoutMeal, old),
+      )
+      const replacedEntries = new Set(
+        replaces.map((id) => hashKey(mealsKeys.entry(id))),
+      )
+      return Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: mealsKeys.all,
+          predicate: (query) => !replacedEntries.has(query.queryHash),
+        }),
+        queryClient.invalidateQueries({ queryKey: foodsKeys.list }),
       ])
     },
   })

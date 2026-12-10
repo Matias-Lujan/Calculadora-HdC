@@ -280,11 +280,24 @@ function ofDay(iso: string, now: Date): string {
 }
 
 /**
- * formatMealMoment after "la comida": "de ayer 08:30", "de hoy 13:05", "del
- * lunes 09/11 08:30".
+ * The moment after "la comida", as atMealMoment: "de ayer a las 08:30",
+ * "de hoy a la 01:05", "del lunes 09/11 a las 08:30".
  */
 export function ofMealMoment(iso: string, now: Date): string {
-  return `${ofDay(iso, now)} ${formatEatenTime(iso)}`
+  const time = formatEatenTime(iso)
+  return `${ofDay(iso, now)} ${time.startsWith('01:') ? 'a la' : 'a las'} ${time}`
+}
+
+/**
+ * When something was noted, after "lo anotado" (UX-188): "hoy a las 13:05",
+ * "ayer a la 01:30", "el lunes 09/11 a las 21:00".
+ */
+export function atMealMoment(iso: string, now: Date): string {
+  const title = formatDayTitle(eatenDay(iso), now)
+  const lower = title.toLowerCase()
+  const day = title === 'Hoy' || title === 'Ayer' ? lower : `el ${lower}`
+  const time = formatEatenTime(iso)
+  return `${day} ${time.startsWith('01:') ? 'a la' : 'a las'} ${time}`
 }
 
 /**

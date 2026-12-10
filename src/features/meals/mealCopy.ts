@@ -1,4 +1,3 @@
-import { z } from 'zod'
 import {
   formatDoseCompact,
   formatUserNumber,
@@ -7,25 +6,22 @@ import {
 import type { MealCopySkipReason } from '../../lib/errors.ts'
 import type { Food } from '../../lib/foods.ts'
 import {
-  UNCOUNTED_NOTES_MAX,
   canUseUnits,
   type LoadedValue,
   type UncountedEntryDraft,
 } from './mealDraft.ts'
 import { itemsInOrder } from './recentMeals.ts'
-import {
-  INSULIN_TYPES,
-  copyableMealItemSchema,
-  type CopyableMealItem,
-  type InsulinType,
-  type MealItemDraft,
-  type SavedMeal,
+import type {
+  CopyableMealItem,
+  InsulinType,
+  MealItemDraft,
+  SavedMeal,
 } from './types.ts'
 
-// "Repetir" and "Corregir" a saved record (spec §6.6, §6.7): loaded in the
-// sheet "Anotar" again, each food as it is today in the catalog. Only the
-// quantities as they were entered are copied: the carbs and the dose are
-// calculated again, with today's values and ratio.
+// "Editar" a saved entry (spec §6.6, §6.7, UX-181, UX-182): loaded in its
+// own sheet, each food as it is today in the catalog. Only the quantities
+// as they were entered are copied: the carbs and the dose are calculated
+// again, with today's values and ratio.
 
 /** An item that could not be copied, and why. */
 export type SkippedItem = { foodName: string; reason: MealCopySkipReason }
@@ -69,229 +65,161 @@ export function copyMealItems(
   return { items: copied, skipped }
 }
 
-/** "Repetir" (a new meal, now) or "Corregir" (it replaces the record). */
-export type MealCopyMode = 'repeat' | 'correct'
-
-/**
- * The saved record the detail sends to the sheet "Anotar" (spec §6.6,
- * §6.7): a counted meal, to repeat or correct; a meal not counted or an
- * insulin, only to correct (M18).
- */
-export type MealCopyRequest =
-  | {
-      kind: 'counted'
-      mode: MealCopyMode
-      mealId: string
-      eatenAt: string
-      appliedDoseUnits: number | null
-      items: CopyableMealItem[]
-    }
-  | {
-      kind: 'unknown_carbs'
-      mode: 'correct'
-      mealId: string
-      eatenAt: string
-      appliedDoseUnits: number | null
-      notes: string | null
-    }
-  | {
-      kind: 'insulin_only'
-      mode: 'correct'
-      mealId: string
-      eatenAt: string
-      insulinType: InsulinType
-      appliedDoseUnits: number
-    }
-
-const savedRecord = {
-  mealId: z.guid(),
-  eatenAt: z.iso.datetime({ offset: true }),
-}
-
-const mealCopyStateSchema = z.object({
-  copyMeal: z.discriminatedUnion('kind', [
-    z.object({
-      kind: z.literal('counted'),
-      mode: z.enum(['repeat', 'correct']),
-      ...savedRecord,
-      appliedDoseUnits: z.number().nonnegative().nullable(),
-      items: z.array(copyableMealItemSchema).min(1),
-    }),
-    z.object({
-      kind: z.literal('unknown_carbs'),
-      mode: z.literal('correct'),
-      ...savedRecord,
-      appliedDoseUnits: z.number().nonnegative().nullable(),
-      notes: z.string().max(UNCOUNTED_NOTES_MAX).nullable(),
-    }),
-    z.object({
-      kind: z.literal('insulin_only'),
-      mode: z.literal('correct'),
-      ...savedRecord,
-      insulinType: z.enum(INSULIN_TYPES),
-      appliedDoseUnits: z.number().positive(),
-    }),
-  ]),
-}) satisfies z.ZodType<{ copyMeal: MealCopyRequest }>
-
-/**
- * What the detail sends to repeat or correct a saved record, or null if it
- * cannot: only a counted meal is repeated.
- */
-export function mealCopyRequestOf(
-  meal: SavedMeal,
-  mode: MealCopyMode,
-): MealCopyRequest | null {
-  const record = { mealId: meal.id, eatenAt: meal.eaten_at }
-  switch (meal.kind) {
-    case 'counted':
-      return {
-        kind: 'counted',
-        mode,
-        ...record,
-        appliedDoseUnits: meal.applied_dose_units,
-        items: meal.meal_items,
-      }
-    case 'unknown_carbs':
-      return mode === 'correct'
-        ? {
-            kind: 'unknown_carbs',
-            mode,
-            ...record,
-            appliedDoseUnits: meal.applied_dose_units,
-            notes: meal.notes,
-          }
-        : null
-    case 'insulin_only':
-      return mode === 'correct'
-        ? {
-            kind: 'insulin_only',
-            mode,
-            ...record,
-            insulinType: meal.insulin_type,
-            appliedDoseUnits: meal.applied_dose_units,
-          }
-        : null
-  }
-}
-
-// The detail and Inicio talk through the router's navigation state, like
-// the photo (src/lib/mealHandoff.ts); both are of this feature. The state
-// survives a reload, so it enters as `unknown` and is validated.
-
-/** The navigation state that asks Inicio to load a saved meal. */
-export function mealCopyState(request: MealCopyRequest): {
-  copyMeal: MealCopyRequest
-} {
-  return { copyMeal: request }
-}
-
-/** The saved meal Inicio has to load, or null if the state has none. */
-export function mealCopyRequest(state: unknown): MealCopyRequest | null {
-  const parsed = mealCopyStateSchema.safeParse(state)
-  return parsed.success ? parsed.data.copyMeal : null
-}
-
-/**
- * The meal that is being corrected, kept with the meal in progress (spec
- * §6.7): which one it replaces, its exact instant, the dose of an old meal
- * with its insulin inside as loaded in "Rápida" (while the row keeps that
- * text, the exact value is saved), and the items that could not be brought,
- * shown until saving or cancelling.
- */
-export type CorrectedMeal = {
-  mealId: string
-  eatenAt: string
-  /** The dose of an old meal, as loaded; null if it had none (or 0). */
-  appliedDose: LoadedValue<number> | null
-  skipped: SkippedItem[]
-}
-
-/**
- * The insulin being corrected ("Corregir", M18): which record it replaces,
- * its exact instant, which insulin it is and its units as loaded (while the
- * row keeps that text, the exact value is saved).
- */
-export type CorrectedInsulin = {
-  kind: 'insulin'
-  mealId: string
-  eatenAt: string
-  insulinType: InsulinType
-  loaded: LoadedValue<number>
-}
-
-/** What is being corrected: a meal (without `kind`) or an insulin. */
-export type CorrectedEntry = CorrectedMeal | CorrectedInsulin
-
-/** What the sheet loads from a saved record. */
-export type CopiedMeal = {
-  items: MealItemDraft[]
-  skipped: SkippedItem[]
-  uncounted: UncountedEntryDraft | null
-  rapidText: string
-  basalText: string
-  correcting: CorrectedEntry | null
-}
-
 /** A dose as loaded, without trailing zeros ("8,55"), and its exact value. */
 function loadedDose(units: number): LoadedValue<number> {
   return { text: formatDoseCompact(units), value: units }
 }
 
+// "Editar" (M24, UX-182, UX-183): everything noted at the same time (the
+// meal and its insulins) is edited in one sheet, apart from "Anotar".
+
+/** The meal of an entry to edit, or null if there is only insulin. */
+export type EditableMeal =
+  | { kind: 'counted'; items: CopyableMealItem[] }
+  | { kind: 'unknown_carbs'; notes: string | null }
+
 /**
- * What the sheet loads from a request (M18, UX-123): "Repetir" brings only
- * the items (copyMealItems), never a dose. "Corregir" brings only what is
- * corrected, at its exact instant, and remembers which record it replaces:
- * a counted meal, its items; a meal not counted, the box on with its
- * description; an old one of either with its dose inside (more than 0), also
- * that dose in "Rápida"; an insulin, only its row with its units.
+ * What a saved entry brings to "Editar": the ids it replaces, its exact
+ * instant, its meal and the units of each insulin as loaded (while the row
+ * keeps that text, the exact value is saved).
  */
-export function copiedMeal(
-  request: MealCopyRequest,
+export type EditableEntry = {
+  ids: string[]
+  eatenAt: string
+  meal: EditableMeal | null
+  rapid: LoadedValue<number> | null
+  basal: LoadedValue<number> | null
+}
+
+/**
+ * The records noted at the same time (SavedEntry.records) as one entry to
+ * edit, or null if it cannot be edited in one sheet: none, more than one
+ * meal, or more than one insulin of the same type. The dose of a meal of
+ * before M18 (more than 0) is its rapid insulin, and counts as one.
+ */
+export function editableEntry(
+  records: readonly SavedMeal[],
+): EditableEntry | null {
+  const first = records[0]
+  if (first === undefined) return null
+  let meal: EditableMeal | null = null
+  let meals = 0
+  const insulins: Record<InsulinType, LoadedValue<number>[]> = {
+    rapid: [],
+    basal: [],
+  }
+  for (const record of records) {
+    if (record.kind === 'insulin_only') {
+      insulins[record.insulin_type].push(loadedDose(record.applied_dose_units))
+      continue
+    }
+    meals += 1
+    meal =
+      record.kind === 'counted'
+        ? { kind: 'counted', items: record.meal_items }
+        : { kind: 'unknown_carbs', notes: record.notes }
+    const units = record.applied_dose_units
+    if (units !== null && units > 0) insulins.rapid.push(loadedDose(units))
+  }
+  if (meals > 1 || insulins.rapid.length > 1 || insulins.basal.length > 1) {
+    return null
+  }
+  return {
+    ids: records.map((record) => record.id),
+    eatenAt: first.eaten_at,
+    meal,
+    rapid: insulins.rapid[0] ?? null,
+    basal: insulins.basal[0] ?? null,
+  }
+}
+
+/**
+ * An item that could not be brought to "Editar", and where it went: after
+ * the copied item with `afterKey`, or first (null).
+ */
+export type EditSkippedItem = SkippedItem & { afterKey: number | null }
+
+/** How the sheet "Editar" starts from a saved entry. */
+export type EditForm = {
+  items: MealItemDraft[]
+  skipped: EditSkippedItem[]
+  uncounted: UncountedEntryDraft | null
+  rapidText: string
+  basalText: string
+  loaded: {
+    rapid: LoadedValue<number> | null
+    basal: LoadedValue<number> | null
+  }
+  /** A new key: saving the edit is a new entry (spec §7.2). */
+  clientKey: string
+}
+
+/**
+ * The sheet "Editar" with a saved entry, with today's foods (`foods`, the
+ * active ones): the items as copyMealItems brings them, each one not
+ * brought in its place among them, the box on for a meal not counted (with
+ * its description) and the units of each insulin as loaded.
+ */
+export function editForm(
+  entry: EditableEntry,
   foods: readonly Food[],
-): CopiedMeal {
-  const { mealId, eatenAt } = request
-  if (request.kind === 'insulin_only') {
-    const loaded = loadedDose(request.appliedDoseUnits)
-    return {
-      items: [],
-      skipped: [],
-      uncounted: null,
-      rapidText: request.insulinType === 'rapid' ? loaded.text : '',
-      basalText: request.insulinType === 'basal' ? loaded.text : '',
-      correcting: {
-        kind: 'insulin',
-        mealId,
-        eatenAt,
-        insulinType: request.insulinType,
-        loaded,
-      },
-    }
-  }
+): EditForm {
+  const { meal } = entry
   const { items, skipped } =
-    request.kind === 'counted'
-      ? copyMealItems(request.items, foods)
+    meal?.kind === 'counted'
+      ? copyItemsInPlace(meal.items, foods)
       : { items: [], skipped: [] }
-  const uncounted =
-    request.kind === 'unknown_carbs' ? { notesText: request.notes ?? '' } : null
-  if (request.mode === 'repeat') {
-    return {
-      items,
-      skipped,
-      uncounted,
-      rapidText: '',
-      basalText: '',
-      correcting: null,
-    }
-  }
-  const units = request.appliedDoseUnits
-  const appliedDose = units !== null && units > 0 ? loadedDose(units) : null
   return {
     items,
     skipped,
-    uncounted,
-    rapidText: appliedDose?.text ?? '',
-    basalText: '',
-    correcting: { mealId, eatenAt, appliedDose, skipped },
+    uncounted:
+      meal?.kind === 'unknown_carbs' ? { notesText: meal.notes ?? '' } : null,
+    rapidText: entry.rapid?.text ?? '',
+    basalText: entry.basal?.text ?? '',
+    loaded: { rapid: entry.rapid, basal: entry.basal },
+    clientKey: crypto.randomUUID(),
   }
+}
+
+/** copyMealItems, with the place of each item not brought. */
+function copyItemsInPlace(
+  items: readonly CopyableMealItem[],
+  foods: readonly Food[],
+): { items: MealItemDraft[]; skipped: EditSkippedItem[] } {
+  const copied: MealItemDraft[] = []
+  const skipped: EditSkippedItem[] = []
+  for (const item of itemsInOrder(items)) {
+    const one = copyMealItems([item], foods)
+    const draft = one.items[0]
+    const skip = one.skipped[0]
+    if (draft !== undefined) {
+      copied.push({ ...draft, key: copied.length })
+    } else if (skip !== undefined) {
+      skipped.push({ ...skip, afterKey: copied.at(-1)?.key ?? null })
+    }
+  }
+  return { items: copied, skipped }
+}
+
+/**
+ * Where each item not brought goes in the list of "Editar" (UX-183): slot 0
+ * is before the first item and slot i + 1 is after the item at index i.
+ * One whose item was removed goes at the end.
+ */
+export function skippedSlots(
+  itemKeys: readonly number[],
+  skipped: readonly EditSkippedItem[],
+): EditSkippedItem[][] {
+  const slots: EditSkippedItem[][] = Array.from(
+    { length: itemKeys.length + 1 },
+    () => [],
+  )
+  for (const item of skipped) {
+    const slot =
+      item.afterKey === null
+        ? 0
+        : itemKeys.indexOf(item.afterKey) + 1 || itemKeys.length
+    slots[slot]?.push(item)
+  }
+  return slots
 }

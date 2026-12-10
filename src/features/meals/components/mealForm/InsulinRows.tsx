@@ -27,7 +27,7 @@ import { INSULIN_ROW_IDS, MEAL_LINE_ID } from './formIds.ts'
 export type InsulinRowState = {
   text: string
   shownError: PositiveNumberError | null
-  /** The value it was loaded with, correcting; null otherwise. */
+  /** The value it was loaded with ("Editar"); null otherwise. */
   loaded: LoadedValue<number> | null
 }
 
@@ -38,12 +38,7 @@ type Props = {
   mealResult: MealResult | null
   /** The warning of the rapid dose typed, already worded, or null. */
   rapidWarning: string | null
-  /**
-   * The rows on screen, in their order: both, or only the one corrected
-   * ("Corregir", M18).
-   */
-  shown: readonly InsulinType[]
-  /** "Última:" under "Lenta"; not while correcting (M18). */
+  /** "Última:" under "Lenta". */
   showLastBasal: boolean
   onTextChange: (insulinType: InsulinType, text: string) => void
   onShownErrorChange: (
@@ -76,7 +71,6 @@ export function InsulinRows({
   basal,
   mealResult,
   rapidWarning,
-  shown,
   showLastBasal,
   onTextChange,
   onShownErrorChange,
@@ -87,107 +81,105 @@ export function InsulinRows({
 
   return (
     <div className="flex flex-col rounded-card border border-line bg-surface px-4">
-      {ROWS.filter(({ type }) => shown.includes(type)).map(
-        ({ type, name, circle }, index) => {
-          const row = rows[type]
-          const id = INSULIN_ROW_IDS[type]
-          const errorId = `${id}-error`
-          const lineId = `${id}-line`
-          const warningId = `${id}-warning`
-          const mealLine = type === 'rapid' && mealResult !== null
-          const lastLine =
-            type === 'basal' && showLastBasal && lastBasal.isSuccess
-          const describedBy = [
-            row.shownError !== null ? errorId : null,
-            mealLine ? MEAL_LINE_ID : null,
-            lastLine ? lineId : null,
-            type === 'rapid' && rapidWarning !== null ? warningId : null,
-          ]
-            .filter((part) => part !== null)
-            .join(' ')
-          return (
-            <div
-              key={type}
-              className={index > 0 ? 'border-t border-line' : undefined}
-            >
-              <div className="flex min-h-16 items-center gap-2.5">
-                <label
-                  htmlFor={id}
-                  className="flex min-h-16 min-w-0 flex-1 cursor-pointer items-center gap-2.5 text-[17px] font-semibold text-ink"
-                >
-                  <span aria-hidden="true" className={circle}>
-                    <Syringe className="size-4" strokeWidth={2} />
-                  </span>
-                  <span>
-                    <span className="sr-only">Insulina </span>
-                    {name}
-                    {/* "unidades" is written inside the field, only seen. */}
-                    <span className="sr-only"> (unidades)</span>
-                  </span>
-                </label>
-                <div className="flex shrink-0 flex-col">
-                  <NumberInput
-                    id={id}
-                    name={id}
-                    value={row.text}
-                    onValueChange={(text) => onTextChange(type, text)}
-                    onBlur={() =>
-                      onShownErrorChange(
-                        type,
-                        errorOnBlur(
-                          row.text,
-                          row.shownError,
-                          insulinUnitsError(row.text, row.loaded),
-                        ),
-                      )
-                    }
-                    invalid={row.shownError !== null}
-                    describedBy={describedBy === '' ? undefined : describedBy}
-                    suffix="unidades"
-                    boxClassName="w-37"
-                    // `!`: the shared field sets its letter, which otherwise
-                    // wins (UX-103). White like any field (UX-133).
-                    className="h-12 font-display text-2xl! font-semibold"
-                  />
-                </div>
+      {ROWS.map(({ type, name, circle }, index) => {
+        const row = rows[type]
+        const id = INSULIN_ROW_IDS[type]
+        const errorId = `${id}-error`
+        const lineId = `${id}-line`
+        const warningId = `${id}-warning`
+        const mealLine = type === 'rapid' && mealResult !== null
+        const lastLine =
+          type === 'basal' && showLastBasal && lastBasal.isSuccess
+        const describedBy = [
+          row.shownError !== null ? errorId : null,
+          mealLine ? MEAL_LINE_ID : null,
+          lastLine ? lineId : null,
+          type === 'rapid' && rapidWarning !== null ? warningId : null,
+        ]
+          .filter((part) => part !== null)
+          .join(' ')
+        return (
+          <div
+            key={type}
+            className={index > 0 ? 'border-t border-line' : undefined}
+          >
+            <div className="flex min-h-16 items-center gap-2.5">
+              <label
+                htmlFor={id}
+                className="flex min-h-16 min-w-0 flex-1 cursor-pointer items-center gap-2.5 text-[17px] font-semibold text-ink"
+              >
+                <span aria-hidden="true" className={circle}>
+                  <Syringe className="size-4" strokeWidth={2} />
+                </span>
+                <span>
+                  <span className="sr-only">Insulina </span>
+                  {name}
+                  {/* "unidades" is written inside the field, only seen. */}
+                  <span className="sr-only"> (unidades)</span>
+                </span>
+              </label>
+              <div className="flex shrink-0 flex-col">
+                <NumberInput
+                  id={id}
+                  name={id}
+                  value={row.text}
+                  onValueChange={(text) => onTextChange(type, text)}
+                  onBlur={() =>
+                    onShownErrorChange(
+                      type,
+                      errorOnBlur(
+                        row.text,
+                        row.shownError,
+                        insulinUnitsError(row.text, row.loaded),
+                      ),
+                    )
+                  }
+                  invalid={row.shownError !== null}
+                  describedBy={describedBy === '' ? undefined : describedBy}
+                  suffix="unidades"
+                  boxClassName="w-37"
+                  // `!`: the shared field sets its letter, which otherwise
+                  // wins (UX-103). White like any field (UX-133).
+                  className="h-12 font-display text-2xl! font-semibold"
+                />
               </div>
-              {row.shownError !== null && (
-                <div className="pb-3">
-                  <FieldMessage id={errorId}>
-                    {insulinUnitsErrorMessage(row.shownError)}
-                  </FieldMessage>
-                </div>
-              )}
-              {mealLine && <MealLine result={mealResult} />}
-              {type === 'rapid' && (
-                // Always in the page, so the warning is announced when it
-                // shows (WCAG 4.1.3); empty, it takes no room.
-                <div role="status" className="empty:hidden pb-3">
-                  {rapidWarning !== null && (
-                    <FieldMessage id={warningId} tone="warning">
-                      {rapidWarning}
-                    </FieldMessage>
-                  )}
-                </div>
-              )}
-              {lastLine && (
-                <p id={lineId} className={referenceLine}>
-                  {lastBasal.data === null ? (
-                    NO_LAST_BASAL_TEXT
-                  ) : (
-                    <>
-                      Última:{' '}
-                      <span className="font-semibold text-ink">
-                        {lastBasalText(lastBasal.data, new Date(now))}
-                      </span>
-                    </>
-                  )}
-                </p>
-              )}
             </div>
-          )
-        },
-      )}
+            {row.shownError !== null && (
+              <div className="pb-3">
+                <FieldMessage id={errorId}>
+                  {insulinUnitsErrorMessage(row.shownError)}
+                </FieldMessage>
+              </div>
+            )}
+            {mealLine && <MealLine result={mealResult} />}
+            {type === 'rapid' && (
+              // Always in the page, so the warning is announced when it
+              // shows (WCAG 4.1.3); empty, it takes no room.
+              <div role="status" className="empty:hidden pb-3">
+                {rapidWarning !== null && (
+                  <FieldMessage id={warningId} tone="warning">
+                    {rapidWarning}
+                  </FieldMessage>
+                )}
+              </div>
+            )}
+            {lastLine && (
+              <p id={lineId} className={referenceLine}>
+                {lastBasal.data === null ? (
+                  NO_LAST_BASAL_TEXT
+                ) : (
+                  <>
+                    Última:{' '}
+                    <span className="font-semibold text-ink">
+                      {lastBasalText(lastBasal.data, new Date(now))}
+                    </span>
+                  </>
+                )}
+              </p>
+            )}
+          </div>
+        )
+      })}
     </div>
   )
 }

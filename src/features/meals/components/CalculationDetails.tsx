@@ -11,6 +11,8 @@ type Props = {
   lines: readonly string[]
   /** The letter of the number and where it goes in its container. */
   className?: string
+  /** Whether the ⌄ shows next to the number (not in the detail, UX-188). */
+  chevron?: boolean
 }
 
 /**
@@ -19,12 +21,15 @@ type Props = {
  * bubble of #111, pointing to the number, without moving the page. The
  * same button, a tap outside or a scroll close it. VoiceOver reads "29,0 g
  * de HC. Ver la cuenta de Alfajor de chocolate", and the bubble right after.
+ * In the detail of a record, without the ⌄ (UX-188): no row looks like it
+ * leads somewhere else.
  */
 export function CalculationButton({
   label,
   foodName,
   lines,
   className,
+  chevron = true,
 }: Props) {
   const [open, setOpen] = useState(false)
   const id = useId()
@@ -42,7 +47,7 @@ export function CalculationButton({
         className={`inline-flex min-h-11 items-center gap-1 whitespace-nowrap tabular-nums${className === undefined ? '' : ` ${className}`}`}
       >
         {label}
-        <ChevronOpen open={open} />
+        {chevron && <ChevronOpen open={open} />}
       </button>
       <CalculationBubble
         id={id}

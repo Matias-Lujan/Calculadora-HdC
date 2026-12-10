@@ -6,7 +6,10 @@ import type {
   PositiveNumberError,
   QuantityMode,
 } from '../../../../domain/dose/index.ts'
-import { mealLiveWarningMessage } from '../../../../lib/errors.ts'
+import {
+  editSkippedMessage,
+  mealLiveWarningMessage,
+} from '../../../../lib/errors.ts'
 import type { Settings } from '../../../../lib/settings.ts'
 import {
   errorOnBlur,
@@ -15,6 +18,7 @@ import {
   toMealItemInput,
   type RemovedItem,
 } from '../../mealDraft.ts'
+import { skippedSlots, type EditSkippedItem } from '../../mealCopy.ts'
 import type { MealItemDraft } from '../../types.ts'
 import { MealItemCard } from '../MealItemCard.tsx'
 
@@ -25,6 +29,8 @@ type Props = {
   settings: Settings
   shownErrors: Record<number, PositiveNumberError | null>
   removed: RemovedItem | null
+  /** The items "Editar" could not bring, each one in its place. */
+  skipped: readonly EditSkippedItem[]
   undoButtonRef: RefObject<HTMLButtonElement | null>
   onUndo: () => void
   onQuantityChange: (key: number, text: string) => void
@@ -35,7 +41,8 @@ type Props = {
 
 /**
  * The items of the meal, with "Quitaste {nombre}." and its "Deshacer" in
- * the place of the one just removed.
+ * the place of the one just removed. In "Editar", each food that could not
+ * be brought sits in its place, in gray and without a field (UX-183).
  */
 export function MealItemList({
   items,
@@ -44,6 +51,7 @@ export function MealItemList({
   settings,
   shownErrors,
   removed,
+  skipped,
   undoButtonRef,
   onUndo,
   onQuantityChange,
@@ -74,6 +82,20 @@ export function MealItemList({
         </button>
       </li>
     )
+  const slots = skippedSlots(
+    items.map((item) => item.key),
+    skipped,
+  )
+  const skippedRows = (slot: number) =>
+    (slots[slot] ?? []).map((item, index) => (
+      <li
+        key={`skipped-${slot}-${index}`}
+        className="flex min-h-16 flex-col justify-center gap-0.5 border-b border-line py-2 text-ink-soft"
+      >
+        <span className="font-semibold">{item.foodName}</span>
+        <p className="text-sm text-pretty">{editSkippedMessage(item.reason)}</p>
+      </li>
+    ))
 
   return (
     // Rows one under the other in a grouped list, like the insulin, each
@@ -81,6 +103,7 @@ export function MealItemList({
     <ul
       className={`${card} flex flex-col p-0 px-4 [&>li:last-child]:border-b-0`}
     >
+      {skippedRows(0)}
       {items.map((item, index) => (
         <Fragment key={item.key}>
           {removed !== null && undoIndex === index && undoNotice}
@@ -107,9 +130,11 @@ export function MealItemList({
             onModeChange={(mode) => onModeChange(item.key, mode)}
             onRemove={() => onRemove(item.key)}
           />
+          {index < items.length - 1 && skippedRows(index + 1)}
         </Fragment>
       ))}
       {removed !== null && undoIndex === items.length && undoNotice}
+      {items.length > 0 && skippedRows(items.length)}
     </ul>
   )
 }

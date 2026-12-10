@@ -13,6 +13,7 @@ import { NewLabelFoodPage } from './features/foods/pages/NewLabelFoodPage.tsx'
 import { RangeSampleChart } from './features/meals/components/RangeSampleChart.tsx'
 import { GlucoseChartPage } from './features/meals/pages/GlucoseChartPage.tsx'
 import { HistoryPage } from './features/meals/pages/HistoryPage.tsx'
+import { EditEntryPage } from './features/meals/pages/EditEntryPage.tsx'
 import { MealDetailPage } from './features/meals/pages/MealDetailPage.tsx'
 import { MealSheetPage } from './features/meals/pages/MealSheetPage.tsx'
 import { ExercisePage } from './features/settings/pages/ExercisePage.tsx'
@@ -75,6 +76,11 @@ export const router = createBrowserRouter([
       {
         path: 'history/:mealId',
         Component: MealDetailPage,
+        ErrorBoundary: RouteErrorBoundary,
+      },
+      {
+        path: 'history/:mealId/edit',
+        Component: EditEntryPage,
         ErrorBoundary: RouteErrorBoundary,
       },
       {

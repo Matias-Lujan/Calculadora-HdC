@@ -398,8 +398,6 @@ export type MealProblem =
     }
   // "Anotar" (M18): nothing to save, neither what was eaten nor insulin.
   | { code: 'NOTHING' }
-  // Correcting an insulin (M18): its row, the only one, emptied.
-  | { code: 'NO_UNITS'; insulinType: 'rapid' | 'basal' }
 
 /**
  * The message next to "Guardar" that names the first problem: what
@@ -422,39 +420,31 @@ export function mealProblemMessage(problem: MealProblem): string {
         : 'Revisá la insulina rápida.'
     case 'NOTHING':
       return NOTHING_TO_SAVE_MESSAGE
-    case 'NO_UNITS':
-      return 'Escribí cuántas unidades te pusiste.'
   }
 }
 
 /**
- * Why an item of a saved meal is not brought back by "Repetir" or
- * "Corregir" (spec §6.6; src/features/meals/mealCopy.ts). Declared here, and
- * not in the feature, because lib does not import features.
+ * Why an item of a saved meal is not brought back by "Editar" (spec §6.6;
+ * src/features/meals/mealCopy.ts). Declared here, and not in the feature,
+ * because lib does not import features.
  */
 export type MealCopySkipReason =
   'NOT_IN_CATALOG' | 'MISSING_COOKING_FACTOR' | 'NO_UNIT_WEIGHT'
 
-/** The notice of an item that "Repetir" or "Corregir" could not bring. */
-export function mealCopySkipMessage(
-  foodName: string,
-  reason: MealCopySkipReason,
-): string {
-  const start = `No se pudo traer “${foodName}”: `
+/**
+ * An item of a saved meal that "Editar" could not bring (M24, UX-183),
+ * shown in its place: saving leaves the meal without it.
+ */
+export function editSkippedMessage(reason: MealCopySkipReason): string {
   switch (reason) {
     case 'NOT_IN_CATALOG':
-      return `${start}ya no está en Alimentos.`
+      return 'Ya no está en Alimentos: al guardar, la comida queda sin él.'
     case 'MISSING_COOKING_FACTOR':
-      return `${start}falta cuánto rinde al cocinarlo.`
+      return 'Falta cuánto rinde al cocinarlo: al guardar, la comida queda sin él.'
     case 'NO_UNIT_WEIGHT':
-      return `${start}ya no tiene peso por unidad.`
+      return 'Ya no tiene peso por unidad: al guardar, la comida queda sin él.'
   }
 }
-
-// A correction saved, but the corrected meal could not be deleted (spec
-// §6.7, "Corregir").
-export const CORRECTION_DELETE_ERROR_MESSAGE =
-  'Se guardó la corrección, pero no se pudo borrar la comida anterior. Borrala desde el historial.'
 
 // The meal total when the ratio is not valid (INVALID_RATIO, spec §8.4).
 export const INVALID_RATIO_MESSAGE =

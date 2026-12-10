@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisión 12 · Editar</title>
+<link rel="stylesheet" href="config-base.css">
+<link rel="stylesheet" href="editar-base.css">
+<style>
+  .changes{background:var(--surface);border:1px solid var(--line)}
+</style>
+</head>
+<body>
+<h1>Editar</h1>
+
+<div class="row">
+
+<div class="col">
+  <p class="cap">1 · El detalle</p>
+  <p class="capsub">Todo lo anotado a esa hora en una sola pantalla: la comida y su insulina, sin flechas a otro lado. "Editar" arriba, "Borrar" abajo.</p>
+  <div class="phone">
+    <div class="status"><span>21:14</span><span>●●● ▮</span></div>
+    <div class="scroll">
+      <div class="nav"><span class="act plain">‹ Historial</span><span class="act">Editar</span></div>
+      <div class="title">Ayer, 21:00</div>
+      <div class="sum">
+        <div class="big">99 g de HC</div>
+        <div class="dose">Dosis calculada: <b style="font-size:24px">6,60</b> unidades</div>
+        <div class="small">Ratio: 1 unidad cada 15 g de HC</div>
+      </div>
+      <div class="zh">Comida</div>
+      <div class="items">
+        <div class="it"><span class="nm">Arroz largo fino</span><span class="br">Molinos Ejemplo</span><div class="ln"><span>250 g cocidos</span><span class="hc">75 g de HC</span></div></div>
+        <div class="it"><span class="nm">Banana</span><div class="ln"><span>120 g</span><span class="hc">24 g de HC</span></div></div>
+      </div>
+      <div class="zh">Insulina</div>
+      <div class="items">
+        <div class="fit"><span class="mark"><svg viewBox="0 0 16 16"><path d="M3 13l3-3m0 0l5-5 2 2-5 5m-2-2l2 2" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></span><div class="who"><div class="nm">Rápida</div></div><b style="font-variant-numeric:tabular-nums">6 unidades</b></div>
+      </div>
+      <div class="dellink">🗑 Borrar</div>
+    </div>
+    <div class="tabbar"><span>☼<br>Hoy</span><b>◷<br>Historial</b><span>◍<br>Alimentos</span></div>
+  </div>
+</div>
+
+<div class="col">
+  <p class="cap">2 · Editar</p>
+  <p class="capsub">La comida y su insulina, juntas. "Cancelar" arriba, "Guardar" abajo.</p>
+  <div class="phone" style="background:var(--display)">
+    <div class="veil"></div>
+    <div class="esheet">
+      <div class="grab"></div>
+      <div class="ebar"><span class="act">Cancelar</span><span></span></div>
+      <div class="etitle">Editar</div>
+      <div class="date-sub" style="margin-top:-12px">Ayer, 21:00</div>
+      <div class="zh">Comida</div>
+      <div class="items">
+        <div class="fit"><div class="who"><div class="nm">Arroz largo fino</div><div class="hc"><b>75 g de HC</b></div></div><div class="fld">250<small>g cocidos</small></div><span class="xq">✕</span></div>
+        <div class="fit"><div class="who"><div class="nm">Banana</div><div class="hc"><b>30 g de HC</b></div></div><div class="fld">150<small>g</small></div><span class="xq">✕</span></div>
+      </div>
+      <div class="zh">Insulina</div>
+      <div class="items">
+        <div class="fit"><span class="mark"><svg viewBox="0 0 16 16"><path d="M3 13l3-3m0 0l5-5 2 2-5 5m-2-2l2 2" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></span><div class="who"><div class="nm">Rápida</div></div><div class="fld">7<small>unidades</small></div></div>
+        <div class="ref">105 g de HC · la cuenta da <b>7,00</b> unidades</div>
+        <div class="fit"><span class="mark fill"><svg viewBox="0 0 16 16"><path d="M3 13l3-3m0 0l5-5 2 2-5 5m-2-2l2 2" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></span><div class="who"><div class="nm">Lenta</div></div><div class="fld empty"><small>unidades</small></div></div>
+      </div>
+      <div class="savebar">
+        <div class="btn">Guardar</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="col">
+  <p class="cap">3 · Cancelar con cambios</p>
+  <p class="capsub">La pregunta del iPhone. Sin cambios, se cierra sin preguntar.</p>
+  <div class="phone" style="background:var(--display)">
+    <div class="veil" style="background:rgb(12 18 28 / .55)"></div>
+    <div class="esheet" style="filter:brightness(.8)">
+      <div class="grab"></div>
+      <div class="ebar"><span class="act">Cancelar</span><span></span></div>
+      <div class="etitle">Editar</div>
+      <div class="date-sub" style="margin-top:-12px">Ayer, 21:00</div>
+      <div class="zh">Comida</div>
+      <div class="items">
+        <div class="fit"><div class="who"><div class="nm">Arroz largo fino</div><div class="hc"><b>75 g de HC</b></div></div><div class="fld">250<small>g cocidos</small></div><span class="xq">✕</span></div>
+        <div class="fit"><div class="who"><div class="nm">Banana</div><div class="hc"><b>30 g de HC</b></div></div><div class="fld">150<small>g</small></div><span class="xq">✕</span></div>
+      </div>
+    </div>
+    <div class="asheet">
+      <div class="grp"><div class="opt red">Descartar cambios</div></div>
+      <div class="grp"><div class="opt bold">Seguir editando</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="col">
+  <p class="cap">4 · Después de guardar</p>
+  <p class="capsub">De vuelta en el mismo detalle, con lo nuevo.</p>
+  <div class="phone">
+    <div class="status"><span>21:15</span><span>●●● ▮</span></div>
+    <div class="scroll">
+      <div class="nav"><span class="act plain">‹ Historial</span><span class="act">Editar</span></div>
+      <div class="title">Ayer, 21:00</div>
+      <div class="sum">
+        <div class="big">105 g de HC</div>
+        <div class="dose">Dosis calculada: <b style="font-size:24px">7,00</b> unidades</div>
+        <div class="small">Ratio: 1 unidad cada 15 g de HC</div>
+      </div>
+      <div class="zh">Comida</div>
+      <div class="items">
+        <div class="it"><span class="nm">Arroz largo fino</span><span class="br">Molinos Ejemplo</span><div class="ln"><span>250 g cocidos</span><span class="hc">75 g de HC</span></div></div>
+        <div class="it"><span class="nm">Banana</span><div class="ln"><span>150 g</span><span class="hc">30 g de HC</span></div></div>
+      </div>
+      <div class="zh">Insulina</div>
+      <div class="items">
+        <div class="fit"><span class="mark"><svg viewBox="0 0 16 16"><path d="M3 13l3-3m0 0l5-5 2 2-5 5m-2-2l2 2" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></span><div class="who"><div class="nm">Rápida</div></div><b style="font-variant-numeric:tabular-nums">7 unidades</b></div>
+      </div>
+    </div>
+    <div class="tabbar"><span>☼<br>Hoy</span><b>◷<br>Historial</b><span>◍<br>Alimentos</span></div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

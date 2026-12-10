@@ -18,9 +18,11 @@ import {
   releaseLabelPhoto,
 } from '../../../lib/labelPhotoHandoff.ts'
 import {
-  FROM_MEAL_STATE,
+  MEAL_PATH,
   addToMealState,
+  fromMealState,
   isFromMeal,
+  mealReturnPath,
 } from '../../../lib/mealHandoff.ts'
 import { LabelFoodForm } from '../components/LabelFoodForm.tsx'
 import { LabelProgress } from '../components/LabelProgress.tsx'
@@ -65,7 +67,8 @@ function uploadedPath(step: Step): string | null {
  *
  * Opened for the meal (spec §6.6, §14 #61), going back and cancelling
  * return to Comida, and saving goes to Comida with the food, which Comida
- * adds to the meal.
+ * adds to the meal. Opened from the search of "Editar" (M24), the same,
+ * back to "Editar" ("‹ Editar").
  * Opened from the catalog, they return to the catalog and saving
  * shows the food.
  */
@@ -73,7 +76,8 @@ export function NewLabelFoodPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const fromMeal = isFromMeal(location.state)
-  const backTo = fromMeal ? '/meal' : '/foods'
+  const returnTo = mealReturnPath(location.state)
+  const backTo = fromMeal ? returnTo : '/foods'
   const uploadPhoto = useUploadLabelPhoto()
   const transcribe = useTranscribeLabel()
   const deletePhoto = useDeleteLabelPhoto()
@@ -172,7 +176,7 @@ export function NewLabelFoodPage() {
     void navigate('/foods/label', {
       replace: true,
       // Without the photo, but still for the meal.
-      state: fromMeal ? FROM_MEAL_STATE : null,
+      state: fromMeal ? fromMealState(undefined, returnTo) : null,
       preventScrollReset: true,
     })
     // The screen already starts in "Preparando", without a photo.
@@ -208,7 +212,7 @@ export function NewLabelFoodPage() {
 
   function saved(food: Food) {
     if (fromMeal) {
-      void navigate('/meal', { replace: true, state: addToMealState(food) })
+      void navigate(returnTo, { replace: true, state: addToMealState(food) })
     } else {
       void navigate(`/foods/${food.id}`, { replace: true })
     }
@@ -217,7 +221,7 @@ export function NewLabelFoodPage() {
   const back = (
     <Link to={backTo} className={backLink}>
       <ChevronLeft aria-hidden="true" className="shrink-0" />
-      {fromMeal ? 'Comida' : 'Alimentos'}
+      {fromMeal ? (returnTo === MEAL_PATH ? 'Comida' : 'Editar') : 'Alimentos'}
     </Link>
   )
 

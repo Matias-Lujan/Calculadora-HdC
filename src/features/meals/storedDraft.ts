@@ -2,26 +2,18 @@ import { z } from 'zod'
 import { needsCookingFactor } from '../../domain/dose/index.ts'
 import { foodSchema, type Food } from '../../lib/foods.ts'
 import {
-  copiedMeal,
-  type CorrectedEntry,
-  type CorrectedInsulin,
-  type CorrectedMeal,
-  type MealCopyRequest,
-  type SkippedItem,
-} from './mealCopy.ts'
-import {
   UNCOUNTED_NOTES_MAX,
   canUseUnits,
   newItemDraft,
   type UncountedEntryDraft,
 } from './mealDraft.ts'
-import { INSULIN_TYPES, type MealFood, type MealItemDraft } from './types.ts'
+import type { MealFood, MealItemDraft } from './types.ts'
 
-// What is being entered in "Anotar", kept while the app is open (spec §6.6, §14 #61):
-// what is stored, how it is read back, the food that comes back from
-// "Con foto" (or "Agregar a mano") and a saved meal loaded with "Repetir"
-// or "Corregir". Only what the user entered is stored; the calculation and
-// the breakdown are derived again in the render.
+// What is being entered in "Anotar" (and in "Editar"), kept while the app
+// is open (spec §6.6, §14 #61): what is stored, how it is read back and the
+// food that comes back from "Con foto" (or "Agregar a mano"). Only what the
+// user entered is stored; the calculation and the breakdown are derived
+// again in the render.
 
 /** The key of a new entry in progress. */
 export function newClientKey(): string {
@@ -57,34 +49,12 @@ const storedItemSchema = z
   .refine((item) => item.quantityMode === 'grams' || canUseUnits(item.food))
   .refine(({ food }) => isSavableFood(food)) satisfies z.ZodType<MealItemDraft>
 
-const correctedMealSchema = z.object({
-  mealId: z.guid(),
-  eatenAt: z.iso.datetime({ offset: true }),
-  appliedDose: z
-    .object({ text: z.string(), value: z.number().nonnegative() })
-    .nullable(),
-  skipped: z.array(
-    z.object({
-      foodName: z.string(),
-      reason: z.enum([
-        'NOT_IN_CATALOG',
-        'MISSING_COOKING_FACTOR',
-        'NO_UNIT_WEIGHT',
-      ]),
-    }),
-  ),
-}) satisfies z.ZodType<CorrectedMeal>
-
 // The draft of "Anotar" (M18, UX-125): what was eaten and the insulin, in
 // one sheet.
-
-export type { CorrectedEntry, CorrectedInsulin }
 
 /** What is stored of "Anotar": what the user entered, as typed. */
 export type StoredEntryDraft = {
   items: MealItemDraft[]
-  /** What is being corrected ("Corregir", spec §6.7), or null. */
-  correcting: CorrectedEntry | null
   /**
    * The key of the entry (a uuid, spec §7.2): saving it again with the same
    * key does not save it twice. Each new entry gets a new one.
@@ -117,22 +87,12 @@ export function entryChanged(before: KeyedEntry, now: KeyedEntry): boolean {
   )
 }
 
-const correctedInsulinSchema = z.object({
-  kind: z.literal('insulin'),
-  mealId: z.guid(),
-  eatenAt: z.iso.datetime({ offset: true }),
-  insulinType: z.enum(INSULIN_TYPES),
-  loaded: z.object({ text: z.string(), value: z.number().positive() }),
-}) satisfies z.ZodType<CorrectedInsulin>
-
 const storedEntryDraftSchema = z
   .object({
     items: z.array(storedItemSchema),
-    // Without `kind`, a meal (also one kept before M18).
-    correcting: z
-      .union([correctedInsulinSchema, correctedMealSchema])
-      .nullish()
-      .transform((value) => value ?? null),
+    // A draft of an older version correcting a saved record (before M24):
+    // it is dropped, the sheet starts empty.
+    correcting: z.null().optional(),
     clientKey: z
       .guid()
       .optional()
@@ -144,21 +104,15 @@ const storedEntryDraftSchema = z
       .nullish()
       .transform((value) => value ?? null),
     // Missing in a draft of before M18.
-    rapidText: z.string().optional(),
+    rapidText: z.string().default(''),
     basalText: z.string().default(''),
   })
-  // A draft of before M18 correcting a meal with a dose: the dose goes to
-  // "Rápida", as it was loaded, so that saving keeps it exact.
-  .transform(({ rapidText, ...draft }) => ({
-    ...draft,
-    rapidText:
-      rapidText ??
-      (draft.correcting !== null &&
-      !('kind' in draft.correcting) &&
-      draft.correcting.appliedDose !== null &&
-      draft.correcting.appliedDose.value > 0
-        ? draft.correcting.appliedDose.text
-        : ''),
+  .transform(({ items, clientKey, uncounted, rapidText, basalText }) => ({
+    items,
+    clientKey,
+    uncounted,
+    rapidText,
+    basalText,
   }))
   // Something to keep: an item, the box on, or a row of insulin typed.
   .refine(
@@ -170,13 +124,6 @@ const storedEntryDraftSchema = z
   )
   // The box only without items.
   .refine(({ items, uncounted }) => uncounted === null || items.length === 0)
-  // Correcting an insulin, only its row.
-  .refine(
-    ({ items, uncounted, correcting }) =>
-      correcting === null ||
-      !('kind' in correcting) ||
-      (items.length === 0 && uncounted === null),
-  )
   .refine(
     ({ items }) => new Set(items.map((item) => item.key)).size === items.length,
   ) satisfies z.ZodType<StoredEntryDraft>
@@ -184,7 +131,8 @@ const storedEntryDraftSchema = z
 /**
  * The stored draft of "Anotar" (it enters as `unknown`), or null if there
  * is none or it is not valid: then the sheet starts empty, without an
- * error. A draft of before M18 is read without its typed dose.
+ * error. A draft of before M18 is read without its typed dose; one of
+ * before M24 correcting a saved record is not read.
  */
 export function parseStoredEntryDraft(value: unknown): StoredEntryDraft | null {
   const parsed = storedEntryDraftSchema.safeParse(value)
@@ -195,7 +143,6 @@ export function parseStoredEntryDraft(value: unknown): StoredEntryDraft | null {
 export function emptyEntryDraft(): StoredEntryDraft {
   return {
     items: [],
-    correcting: null,
     clientKey: newClientKey(),
     uncounted: null,
     rapidText: '',
@@ -208,17 +155,7 @@ export function nextItemKey(items: readonly MealItemDraft[]): number {
   return items.reduce((next, item) => Math.max(next, item.key + 1), 0)
 }
 
-/**
- * The notices of a saved meal loaded in Inicio: when it was eaten, if it was
- * repeated ("Copiaste la comida de…"; null when correcting or if nothing
- * was loaded), and the items that could not be brought.
- */
-export type CopyNotice = {
-  repeatedFrom: string | null
-  skipped: SkippedItem[]
-}
-
-/** How the sheet "Anotar" starts. */
+/** How the sheets "Anotar" and "Editar" start. */
 export type InitialEntryForm = StoredEntryDraft & {
   /** The key the next picked item gets. */
   nextKey: number
@@ -229,27 +166,35 @@ export type InitialEntryForm = StoredEntryDraft & {
    * much it yields): it is not added and the sheet says why.
    */
   notUsableFood: Pick<Food, 'id' | 'name'> | null
-  copyNotice: CopyNotice | null
 }
 
 /**
- * The sheet when it opens: the stored draft (or an empty one) and, if the
- * photo screen sent a food back, that food as a new item at the end, as if
- * it had been picked in the search. A food that still needs how much it
- * yields is not added (spec §6.4).
+ * The sheet "Anotar" when it opens: the stored draft (or an empty one),
+ * with the food the photo screen sent back (withAddedFood).
  */
 export function initialEntryForm(
   stored: StoredEntryDraft | null,
   addedFood: Food | null,
 ): InitialEntryForm {
-  const draft = stored ?? emptyEntryDraft()
+  return withAddedFood(stored ?? emptyEntryDraft(), addedFood)
+}
+
+/**
+ * A sheet when it opens ("Anotar" or "Editar"), from what it starts with:
+ * if the photo screen (or the manual one) sent a food back, that food as a
+ * new item at the end, as if it had been picked in the search. A food that
+ * still needs how much it yields is not added (spec §6.4).
+ */
+export function withAddedFood(
+  draft: StoredEntryDraft,
+  addedFood: Food | null,
+): InitialEntryForm {
   const nextKey = nextItemKey(draft.items)
   const base = {
     ...draft,
     nextKey,
     focusKey: null,
     notUsableFood: null,
-    copyNotice: null,
   }
   if (addedFood === null) return base
   if (needsCookingFactor(addedFood.state, addedFood.cooking_factor)) {
@@ -258,8 +203,6 @@ export function initialEntryForm(
       notUsableFood: { id: addedFood.id, name: addedFood.name },
     }
   }
-  // Correcting an insulin, only its row: the food is not added.
-  if (draft.correcting !== null && 'kind' in draft.correcting) return base
   return {
     ...base,
     items: [...draft.items, newItemDraft(nextKey, addedFood)],
@@ -272,43 +215,66 @@ export function initialEntryForm(
   }
 }
 
+// The draft of "Editar" (M24, UX-182): kept apart from the one of "Anotar",
+// with the saved entry it edits.
+
+/** What is stored of "Editar": the entry it edits and what the user entered. */
+export type StoredEditDraft = KeyedEntry & {
+  /** The record the detail was opened with ("/history/:mealId/edit"). */
+  mealId: string
+  clientKey: string
+}
+
+const storedEditDraftSchema = z
+  .object({
+    mealId: z.guid(),
+    clientKey: z.guid(),
+    items: z.array(storedItemSchema),
+    uncounted: z
+      .object({ notesText: z.string().max(UNCOUNTED_NOTES_MAX) })
+      .nullable(),
+    rapidText: z.string(),
+    basalText: z.string(),
+  })
+  // The same rules as "Anotar": the box only without items, and one key
+  // per item. An empty edit is kept: saving it says what is missing.
+  .refine(({ items, uncounted }) => uncounted === null || items.length === 0)
+  .refine(
+    ({ items }) => new Set(items.map((item) => item.key)).size === items.length,
+  ) satisfies z.ZodType<StoredEditDraft>
+
 /**
- * The sheet with a saved record loaded ("Repetir" or "Corregir", spec
- * §6.6, §6.7, M18), with today's foods (`foods`, the active ones): what
- * copiedMeal brings. It replaces what was in progress (the detail asked
- * first). If no item of a counted meal could be brought, nothing is loaded:
- * what was in progress (`stored`) stays as it was, and only the notices of
- * the items show.
+ * The stored draft of "Editar" (it enters as `unknown`), or null if there
+ * is none or it is not valid: then the sheet starts from the saved entry.
  */
-export function copiedMealForm(
-  stored: StoredEntryDraft | null,
-  request: MealCopyRequest,
-  foods: readonly Food[],
-): InitialEntryForm {
-  const copy = copiedMeal(request, foods)
-  if (request.kind === 'counted' && copy.items.length === 0) {
-    return {
-      ...initialEntryForm(stored, null),
-      copyNotice: { repeatedFrom: null, skipped: copy.skipped },
-    }
-  }
-  return {
-    items: copy.items,
-    correcting: copy.correcting,
-    // A loaded record replaces what was in progress: a new entry, with a
-    // key of its own (the old one may belong to an entry already saved).
-    clientKey: newClientKey(),
-    uncounted: copy.uncounted,
-    rapidText: copy.rapidText,
-    basalText: copy.basalText,
-    nextKey: nextItemKey(copy.items),
-    focusKey: null,
-    notUsableFood: null,
-    // Correcting, the items not brought stay in the notice of the
-    // correction (correcting.skipped) until saving or cancelling.
-    copyNotice:
-      request.mode === 'repeat'
-        ? { repeatedFrom: request.eatenAt, skipped: copy.skipped }
-        : null,
-  }
+export function parseStoredEditDraft(value: unknown): StoredEditDraft | null {
+  const parsed = storedEditDraftSchema.safeParse(value)
+  return parsed.success ? parsed.data : null
+}
+
+/**
+ * Whether "Editar" still has what it loaded (`loaded`), compared by value
+ * and without calculating: the same foods in the same order, each with its
+ * mode and its quantity as typed, the box with the same description (or
+ * off in both), and the same texts of "Rápida" and "Lenta".
+ */
+export function editUnchanged(loaded: KeyedEntry, now: KeyedEntry): boolean {
+  return (
+    loaded.items.length === now.items.length &&
+    loaded.items.every((item, index) => {
+      const other = now.items[index]
+      return (
+        other !== undefined &&
+        item.food.id === other.food.id &&
+        item.quantityMode === other.quantityMode &&
+        item.quantityText === other.quantityText
+      )
+    }) &&
+    (loaded.uncounted === null
+      ? now.uncounted === null
+      : now.uncounted !== null &&
+        loaded.uncounted.notesText === now.uncounted.notesText) &&
+    loaded.rapidText === now.rapidText &&
+    loaded.basalText === now.basalText
+  )
 }

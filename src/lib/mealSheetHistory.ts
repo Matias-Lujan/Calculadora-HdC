@@ -6,7 +6,7 @@
 // position of its entry here when it opens the sheet; the bar
 // (AppLayout) forgets it when another screen is shown. Lives in lib because
 // both use it. Without it (after a reload, or a sheet opened from another
-// screen, like "Repetir"), closing replaces the entry with Hoy.
+// screen), closing replaces the entry with Hoy.
 
 let openerIndex: number | null = null
 
@@ -45,7 +45,14 @@ export function sheetCloseDelta(): number | null {
   return closeDelta(openerIndex, currentIndex())
 }
 
-/** Whether the screens at `pathname` keep the remembered entry (the sheet and those of a food). */
+/**
+ * Whether the screens at `pathname` keep the remembered entry: the sheets
+ * ("Anotar" and "Editar", whose opener is the detail) and those of a food.
+ */
 export function keepsSheetOpener(pathname: string): boolean {
-  return pathname === '/meal' || pathname.startsWith('/foods/')
+  return (
+    pathname === '/meal' ||
+    /^\/history\/[^/]+\/edit$/.test(pathname) ||
+    pathname.startsWith('/foods/')
+  )
 }

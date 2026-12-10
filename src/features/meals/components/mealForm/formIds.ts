@@ -15,10 +15,6 @@ export const MEAL_LINE_ID = 'entry-meal-line'
 // closes, and to them when no card is left after a removed one.
 export const ADD_FOOD_BUTTON_ID = 'meal-add-food'
 export const SEARCH_FIELD_ID = 'meal-food-search-open'
-// The notices of a saved meal just loaded ("Repetir"), which get the focus.
-export const COPY_NOTICE_ID = 'meal-copy-notice'
-// The notice of a correction, which gets the focus when it is loaded.
-export const CORRECTION_NOTICE_ID = 'meal-correction-notice'
 
 /** The element to take the user to for a problem (UX-14), or null. */
 export function problemElementId(
@@ -33,7 +29,6 @@ export function problemElementId(
     case 'MEAL':
       return MEAL_LINE_ID
     case 'INSULIN':
-    case 'NO_UNITS':
       return INSULIN_ROW_IDS[problem.insulinType]
     case 'NOTHING':
       // Nothing written: the message goes next to "Guardar", and the focus

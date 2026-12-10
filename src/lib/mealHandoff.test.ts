@@ -5,7 +5,9 @@ import {
   addToMealState,
   foodToAddToMeal,
   fromMealState,
+  isEditPath,
   isFromMeal,
+  mealReturnPath,
   nameFromMeal,
 } from './mealHandoff.ts'
 
@@ -80,5 +82,56 @@ describe('foodToAddToMeal', () => {
     expect(
       foodToAddToMeal({ addToMeal: { ...food, state: 'cooked' } }),
     ).toBeNull()
+  })
+})
+
+describe('mealReturnPath (back to "Anotar" or to "Editar")', () => {
+  const editPath = '/history/00000000-0000-4000-8000-000000000002/edit'
+
+  it('goes back to the sheet "Editar" that opened the screen', () => {
+    const state: unknown = JSON.parse(
+      JSON.stringify(fromMealState('milanesa', editPath)),
+    )
+    expect(isFromMeal(state)).toBe(true)
+    expect(nameFromMeal(state)).toBe('milanesa')
+    expect(mealReturnPath(state)).toBe(editPath)
+    expect(mealReturnPath(fromMealState(undefined, editPath))).toBe(editPath)
+  })
+
+  it('without a way back, or opened from "Anotar": "/meal"', () => {
+    expect(mealReturnPath(FROM_MEAL_STATE)).toBe('/meal')
+    expect(mealReturnPath(fromMealState('milanesa'))).toBe('/meal')
+    expect(mealReturnPath(fromMealState(undefined, '/meal'))).toBe('/meal')
+    expect(mealReturnPath(null)).toBe('/meal')
+    expect(mealReturnPath(undefined)).toBe('/meal')
+  })
+
+  it('ignores any other path, and falls back to "/meal"', () => {
+    for (const returnTo of [
+      '/',
+      '/history',
+      '/history/00000000-0000-4000-8000-000000000002',
+      '/history/not-a-guid/edit',
+      '/history/00000000-0000-4000-8000-000000000002/edit/',
+      '/history/00000000-0000-4000-8000-000000000002/edit?x=1',
+      '//evil.example/history/00000000-0000-4000-8000-000000000002/edit',
+      'https://evil.example/meal',
+      '/foods/new',
+      '',
+    ]) {
+      expect(mealReturnPath(fromMealState(undefined, returnTo))).toBe('/meal')
+    }
+  })
+
+  it('a way back that is not text, or a state that is not for the meal', () => {
+    expect(mealReturnPath({ fromMeal: true, returnTo: 3 })).toBe('/meal')
+    expect(isFromMeal({ fromMeal: true, returnTo: 3 })).toBe(false)
+    expect(mealReturnPath({ returnTo: editPath })).toBe('/meal')
+  })
+
+  it('isEditPath: only "/history/<guid>/edit"', () => {
+    expect(isEditPath(editPath)).toBe(true)
+    expect(isEditPath('/history/abc/edit')).toBe(false)
+    expect(isEditPath('/meal')).toBe(false)
   })
 })

@@ -1,14 +1,13 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { Food } from '../../lib/foods.ts'
 import {
-  copiedMeal,
   copyMealItems,
-  mealCopyRequest,
-  mealCopyRequestOf,
-  mealCopyState,
-  type MealCopyRequest,
+  editForm,
+  editableEntry,
+  skippedSlots,
+  type EditableEntry,
 } from './mealCopy.ts'
-import type { CopyableMealItem } from './types.ts'
+import type { CopyableMealItem, SavedMeal, SavedMealItem } from './types.ts'
 
 vi.mock('../../lib/supabase.ts', () => ({ supabase: {} }))
 
@@ -184,227 +183,270 @@ describe('copyMealItems', () => {
   })
 })
 
-const request: MealCopyRequest = {
-  kind: 'counted',
-  mode: 'repeat',
-  mealId: '00000000-0000-4000-8000-0000000000aa',
-  eatenAt: '2026-11-15T11:30:00.123+00:00',
-  appliedDoseUnits: 6.5,
-  items: [inGrams(0, banana, 120)],
-}
+describe('editableEntry', () => {
+  const AT = '2026-11-15T16:05:07.123+00:00'
+  const id = (n: number) => `00000000-0000-4000-8000-00000000010${n}`
 
-const uncountedRequest: MealCopyRequest = {
-  kind: 'unknown_carbs',
-  mode: 'correct',
-  mealId: '00000000-0000-4000-8000-0000000000bb',
-  eatenAt: '2026-11-15T16:05:00.000Z',
-  appliedDoseUnits: null,
-  notes: 'Empanadas de prueba',
-}
-
-const insulinRequest: MealCopyRequest = {
-  kind: 'insulin_only',
-  mode: 'correct',
-  mealId: '00000000-0000-4000-8000-0000000000cc',
-  eatenAt: '2026-11-15T16:05:00.456Z',
-  insulinType: 'rapid',
-  appliedDoseUnits: 128.24 / 15,
-}
-
-describe('copiedMeal', () => {
-  it('repeating brings only the items, never a dose (M18)', () => {
-    expect(copiedMeal(request, [banana])).toEqual({
-      items: [
-        { key: 0, food: banana, quantityMode: 'grams', quantityText: '120' },
-      ],
-      skipped: [],
-      uncounted: null,
-      rapidText: '',
-      basalText: '',
-      correcting: null,
-    })
+  const savedItem = (item: CopyableMealItem): SavedMealItem => ({
+    ...item,
+    food_brand: null,
+    food_state: 'as_eaten',
+    unit_weight_g: null,
+    carbs_per_100g: 20,
+    cooking_factor: null,
+    effective_carbs_per_100g: 20,
+    carbs_g: item.grams * 0.2,
   })
 
-  it('correcting an old meal with its dose inside: the dose in "Rápida", exact, and the items not brought', () => {
-    const copy = copiedMeal(
-      {
-        ...request,
-        mode: 'correct',
-        appliedDoseUnits: 128.24 / 15,
-        items: [inGrams(0, banana, 120), inGrams(1, rice, 200)],
+  const counted = (
+    n: number,
+    applied: number | null = null,
+    items: CopyableMealItem[] = [inGrams(0, banana, 120)],
+  ): SavedMeal => ({
+    kind: 'counted',
+    id: id(n),
+    eaten_at: AT,
+    total_carbs_g: 24,
+    calculated_dose_units: 2.4,
+    applied_dose_units: applied,
+    carb_ratio_g_per_unit: 10,
+    meal_items: items.map(savedItem),
+  })
+
+  const uncounted = (
+    n: number,
+    notes: string | null,
+    applied: number | null = null,
+  ): SavedMeal => ({
+    kind: 'unknown_carbs',
+    id: id(n),
+    eaten_at: AT,
+    applied_dose_units: applied,
+    notes,
+  })
+
+  const insulin = (
+    n: number,
+    type: 'rapid' | 'basal',
+    units: number,
+  ): SavedMeal => ({
+    kind: 'insulin_only',
+    id: id(n),
+    eaten_at: AT,
+    applied_dose_units: units,
+    insulin_type: type,
+  })
+
+  it('a meal with its rapid and basal insulin: one entry, with every id and the exact instant', () => {
+    const meal = counted(1)
+    const entry = editableEntry([
+      meal,
+      insulin(2, 'rapid', 8.55),
+      insulin(3, 'basal', 18),
+    ])
+    expect(entry).toEqual({
+      ids: [id(1), id(2), id(3)],
+      eatenAt: AT,
+      meal: {
+        kind: 'counted',
+        items: meal.kind === 'counted' ? meal.meal_items : [],
       },
-      [banana],
-    )
-    expect(copy.items.map((item) => item.food)).toEqual([banana])
-    expect(copy.rapidText).toBe('8,55')
-    expect(copy.basalText).toBe('')
-    expect(copy.uncounted).toBeNull()
-    expect(copy.correcting).toEqual({
-      mealId: request.mealId,
-      eatenAt: request.eatenAt,
-      // Saved as is while the row keeps "8,55".
-      appliedDose: { text: '8,55', value: 128.24 / 15 },
-      skipped: [{ foodName: rice.name, reason: 'NOT_IN_CATALOG' }],
+      rapid: { text: '8,55', value: 8.55 },
+      basal: { text: '18', value: 18 },
     })
   })
 
-  it('correcting a meal with 0 applied, or without a dose (a new one): "Rápida" empty', () => {
-    for (const appliedDoseUnits of [0, null]) {
-      const copy = copiedMeal(
-        { ...request, mode: 'correct', appliedDoseUnits },
-        [banana],
-      )
-      expect(copy.rapidText).toBe('')
-      expect(copy.correcting).toEqual({
-        mealId: request.mealId,
-        eatenAt: request.eatenAt,
-        appliedDose: null,
-        skipped: [],
-      })
-    }
-  })
-
-  it('correcting a meal not counted without a dose: the box on, with its description', () => {
-    expect(copiedMeal(uncountedRequest, [])).toEqual({
-      items: [],
-      skipped: [],
-      uncounted: { notesText: 'Empanadas de prueba' },
-      rapidText: '',
-      basalText: '',
-      correcting: {
-        mealId: uncountedRequest.mealId,
-        eatenAt: uncountedRequest.eatenAt,
-        appliedDose: null,
-        skipped: [],
-      },
+  it('only an insulin: no meal', () => {
+    expect(editableEntry([insulin(1, 'basal', 7)])).toEqual({
+      ids: [id(1)],
+      eatenAt: AT,
+      meal: null,
+      rapid: null,
+      basal: { text: '7', value: 7 },
     })
   })
 
-  it('correcting a meal not counted with a dose: also "Rápida"; without a description, empty', () => {
-    const copy = copiedMeal(
-      { ...uncountedRequest, appliedDoseUnits: 4, notes: null },
-      [],
-    )
-    expect(copy.uncounted).toEqual({ notesText: '' })
-    expect(copy.rapidText).toBe('4')
-    expect(copy.correcting).toMatchObject({
-      appliedDose: { text: '4', value: 4 },
-    })
-  })
-
-  it('correcting a rapid insulin: only its row, with its exact value and instant', () => {
-    expect(copiedMeal(insulinRequest, [banana])).toEqual({
-      items: [],
-      skipped: [],
-      uncounted: null,
-      rapidText: '8,55',
-      basalText: '',
-      correcting: {
-        kind: 'insulin',
-        mealId: insulinRequest.mealId,
-        eatenAt: insulinRequest.eatenAt,
-        insulinType: 'rapid',
-        loaded: { text: '8,55', value: 128.24 / 15 },
-      },
-    })
-  })
-
-  it('correcting a basal insulin: only "Lenta"', () => {
-    const copy = copiedMeal(
-      { ...insulinRequest, insulinType: 'basal', appliedDoseUnits: 18 },
-      [],
-    )
-    expect(copy.rapidText).toBe('')
-    expect(copy.basalText).toBe('18')
-    expect(copy.correcting).toMatchObject({
-      kind: 'insulin',
-      insulinType: 'basal',
-      loaded: { text: '18', value: 18 },
-    })
-  })
-})
-
-describe('mealCopyRequestOf', () => {
-  const summary = {
-    id: '00000000-0000-4000-8000-0000000000dd',
-    eaten_at: '2026-11-15T16:05:00.000Z',
-  }
-
-  it('a meal not counted and an insulin are only corrected, never repeated', () => {
-    const uncounted = {
-      ...summary,
-      kind: 'unknown_carbs' as const,
-      applied_dose_units: null,
-      notes: 'Algo',
-    }
-    const insulin = {
-      ...summary,
-      kind: 'insulin_only' as const,
-      applied_dose_units: 7,
-      insulin_type: 'basal' as const,
-    }
-    expect(mealCopyRequestOf(uncounted, 'repeat')).toBeNull()
-    expect(mealCopyRequestOf(insulin, 'repeat')).toBeNull()
-    expect(mealCopyRequestOf(uncounted, 'correct')).toEqual({
+  it('a meal not counted, with and without its description', () => {
+    expect(editableEntry([uncounted(1, 'Empanadas')])?.meal).toEqual({
       kind: 'unknown_carbs',
-      mode: 'correct',
-      mealId: summary.id,
-      eatenAt: summary.eaten_at,
-      appliedDoseUnits: null,
-      notes: 'Algo',
+      notes: 'Empanadas',
     })
-    expect(mealCopyRequestOf(insulin, 'correct')).toEqual({
-      kind: 'insulin_only',
-      mode: 'correct',
-      mealId: summary.id,
-      eatenAt: summary.eaten_at,
-      insulinType: 'basal',
-      appliedDoseUnits: 7,
+    expect(editableEntry([uncounted(1, null)])?.meal).toEqual({
+      kind: 'unknown_carbs',
+      notes: null,
     })
+  })
+
+  it('a meal of before M18 with its dose inside: the dose is the rapid, exact', () => {
+    const entry = editableEntry([counted(1, 6.93)])
+    expect(entry?.rapid).toEqual({ text: '6,93', value: 6.93 })
+    expect(entry?.basal).toBeNull()
+    expect(editableEntry([uncounted(1, null, 6.93)])?.rapid).toEqual({
+      text: '6,93',
+      value: 6.93,
+    })
+  })
+
+  it('a meal of before M18 with a dose of 0 or none: no rapid', () => {
+    expect(editableEntry([counted(1, 0)])?.rapid).toBeNull()
+    expect(editableEntry([counted(1, null)])?.rapid).toBeNull()
+    // Then a rapid apart is its only rapid.
+    expect(
+      editableEntry([counted(1, 0), insulin(2, 'rapid', 4)])?.rapid,
+    ).toEqual({ text: '4', value: 4 })
+  })
+
+  it('cannot be edited in one sheet: two meals, two rapids, two basals, or an old dose and a rapid apart', () => {
+    expect(editableEntry([counted(1), uncounted(2, null)])).toBeNull()
+    expect(
+      editableEntry([insulin(1, 'rapid', 3), insulin(2, 'rapid', 4)]),
+    ).toBeNull()
+    expect(
+      editableEntry([insulin(1, 'basal', 3), insulin(2, 'basal', 4)]),
+    ).toBeNull()
+    expect(editableEntry([counted(1, 6.93), insulin(2, 'rapid', 4)])).toBeNull()
+    // An old dose and a basal apart can.
+    expect(
+      editableEntry([counted(1, 6.93), insulin(2, 'basal', 18)]),
+    ).toMatchObject({ rapid: { value: 6.93 }, basal: { value: 18 } })
+  })
+
+  it('without records: null', () => {
+    expect(editableEntry([])).toBeNull()
   })
 })
 
-describe('mealCopyRequest', () => {
-  /** The navigation state survives a reload: as JSON. */
-  const roundTrip = (value: unknown) =>
-    JSON.parse(JSON.stringify(value)) as unknown
+describe('editForm', () => {
+  const UUID =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
 
-  it.each([request, uncountedRequest, insulinRequest])(
-    'reads back the state the detail sends (%#)',
-    (sent) => {
-      expect(mealCopyRequest(roundTrip(mealCopyState(sent)))).toEqual(sent)
-    },
-  )
+  const entry = (
+    meal: EditableEntry['meal'],
+    rapid: EditableEntry['rapid'] = null,
+    basal: EditableEntry['basal'] = null,
+  ): EditableEntry => ({
+    ids: ['00000000-0000-4000-8000-000000000101'],
+    eatenAt: '2026-11-15T16:05:00.000Z',
+    meal,
+    rapid,
+    basal,
+  })
 
-  it('drops the columns it does not use', () => {
-    const state = mealCopyState({
-      ...request,
-      items: [{ ...inGrams(0, banana, 120), carbs_g: 24.24 } as never],
-    })
-    const read = mealCopyRequest(roundTrip(state))
-    expect(read?.kind === 'counted' ? read.items : null).toEqual([
-      inGrams(0, banana, 120),
+  it('a counted meal: its items as copied, the insulins as loaded and a new key', () => {
+    const rapid = { text: '8,55', value: 8.55 }
+    const basal = { text: '18', value: 18 }
+    const form = editForm(
+      entry(
+        {
+          kind: 'counted',
+          items: [inGrams(1, banana, 120), inUnits(0, alfajor, 0.5)],
+        },
+        rapid,
+        basal,
+      ),
+      [banana, alfajor],
+    )
+    expect(form.items).toEqual([
+      { key: 0, food: alfajor, quantityMode: 'units', quantityText: '0,5' },
+      { key: 1, food: banana, quantityMode: 'grams', quantityText: '120' },
+    ])
+    expect(form.skipped).toEqual([])
+    expect(form.uncounted).toBeNull()
+    expect(form.rapidText).toBe('8,55')
+    expect(form.basalText).toBe('18')
+    expect(form.loaded).toEqual({ rapid, basal })
+    expect(form.clientKey).toMatch(UUID)
+    expect(editForm(entry(null), []).clientKey).not.toBe(form.clientKey)
+  })
+
+  it('each item not brought, with its reason, after the copied item before it', () => {
+    const archived = { ...banana, id: '00000000-0000-4000-8000-0000000000ee' }
+    const noUnit = { ...alfajor, unit_weight_g: null, unit_label: null }
+    const rawRice = { ...rice, cooking_factor: null }
+    const form = editForm(
+      entry({
+        kind: 'counted',
+        items: [
+          inGrams(0, archived, 50),
+          inGrams(1, banana, 120),
+          inGrams(2, rice, 100),
+          inUnits(3, alfajor, 1),
+          inGrams(4, banana, 30),
+        ],
+      }),
+      [banana, noUnit, rawRice],
+    )
+    expect(form.items.map((item) => [item.key, item.quantityText])).toEqual([
+      [0, '120'],
+      [1, '30'],
+    ])
+    expect(form.skipped).toEqual([
+      { foodName: archived.name, reason: 'NOT_IN_CATALOG', afterKey: null },
+      { foodName: rice.name, reason: 'MISSING_COOKING_FACTOR', afterKey: 0 },
+      { foodName: alfajor.name, reason: 'NO_UNIT_WEIGHT', afterKey: 0 },
     ])
   })
 
-  it.each([
-    null,
-    undefined,
-    {},
-    { fromMeal: true },
-    { copyMeal: { ...request, kind: undefined } },
-    { copyMeal: { ...request, mode: 'edit' } },
-    { copyMeal: { ...request, mealId: 'abc' } },
-    { copyMeal: { ...request, eatenAt: '2026-11-15' } },
-    { copyMeal: { ...request, appliedDoseUnits: -1 } },
-    { copyMeal: { ...request, items: [] } },
-    { copyMeal: { ...request, items: [{ position: 0 }] } },
-    { copyMeal: { ...uncountedRequest, mode: 'repeat' } },
-    { copyMeal: { ...uncountedRequest, notes: 'a'.repeat(501) } },
-    { copyMeal: { ...insulinRequest, mode: 'repeat' } },
-    { copyMeal: { ...insulinRequest, appliedDoseUnits: 0 } },
-    { copyMeal: { ...insulinRequest, insulinType: 'mixed' } },
-  ])('rejects %j', (state) => {
-    expect(mealCopyRequest(state)).toBeNull()
+  it('no item brought: no items, every one skipped', () => {
+    const form = editForm(
+      entry({ kind: 'counted', items: [inGrams(0, banana, 120)] }),
+      [],
+    )
+    expect(form.items).toEqual([])
+    expect(form.skipped).toEqual([
+      { foodName: banana.name, reason: 'NOT_IN_CATALOG', afterKey: null },
+    ])
+  })
+
+  it('a meal not counted: the box on, with its description or empty', () => {
+    expect(
+      editForm(entry({ kind: 'unknown_carbs', notes: 'Empanadas' }), [])
+        .uncounted,
+    ).toEqual({ notesText: 'Empanadas' })
+    const form = editForm(entry({ kind: 'unknown_carbs', notes: null }), [])
+    expect(form.uncounted).toEqual({ notesText: '' })
+    expect(form.items).toEqual([])
+  })
+
+  it('only an insulin: only its row', () => {
+    const form = editForm(entry(null, null, { text: '7', value: 7 }), [])
+    expect(form).toMatchObject({
+      items: [],
+      skipped: [],
+      uncounted: null,
+      rapidText: '',
+      basalText: '7',
+      loaded: { rapid: null, basal: { text: '7', value: 7 } },
+    })
+  })
+})
+
+describe('skippedSlots', () => {
+  const skip = (foodName: string, afterKey: number | null) => ({
+    foodName,
+    reason: 'NOT_IN_CATALOG' as const,
+    afterKey,
+  })
+
+  it('first, after its item, or at the end if that item was removed', () => {
+    const first = skip('A', null)
+    const afterOne = skip('B', 1)
+    const removed = skip('C', 4)
+    expect(skippedSlots([0, 1, 2], [first, afterOne, removed])).toEqual([
+      [first],
+      [],
+      [afterOne],
+      [removed],
+    ])
+  })
+
+  it('with no items left, every one in the only slot', () => {
+    const first = skip('A', null)
+    const removed = skip('B', 0)
+    expect(skippedSlots([], [first, removed])).toEqual([[first, removed]])
+  })
+
+  it('nothing skipped: empty slots', () => {
+    expect(skippedSlots([3], [])).toEqual([[], []])
   })
 })

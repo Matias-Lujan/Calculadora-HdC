@@ -1,6 +1,7 @@
 import {
   InfiniteQueryObserver,
   QueryClient,
+  type InfiniteData,
   useInfiniteQuery,
   useMutation,
   useQuery,
@@ -12,7 +13,7 @@ import { GlucoseError } from '../../lib/errors.ts'
 import { foodsKeys } from '../../lib/foods.ts'
 import { clearMealDraftOf } from '../../lib/mealDraftStorage.ts'
 import {
-  deleteMeal,
+  deleteEntry,
   fetchDayMealMarks,
   fetchDayWorkouts,
   fetchGlucoseDay,
@@ -36,7 +37,7 @@ import {
   workoutsKeys,
   referenceFoodsOptions,
   scheduleCatchUp,
-  useDeleteMeal,
+  useDeleteEntry,
   useDayWorkouts,
   useMealWorkouts,
   useGlucoseDay,
@@ -191,7 +192,7 @@ describe('useRecentMeals', () => {
   })
 })
 
-describe('useDeleteMeal', () => {
+describe('useDeleteEntry', () => {
   it('after deleting, reads again the list, the shortcuts of Inicio, the marks of the chart and the last basal insulin, not the detail', async () => {
     const client = new QueryClient()
     const invalidate = vi
@@ -200,12 +201,12 @@ describe('useDeleteMeal', () => {
     vi.mocked(useQueryClient).mockReturnValue(client)
     vi.mocked(useMutation).mockClear()
 
-    useDeleteMeal()
+    useDeleteEntry()
     const options = vi.mocked(useMutation).mock.calls[0]?.[0]
-    expect(options?.mutationFn).toBe(deleteMeal)
+    expect(options?.mutationFn).toBe(deleteEntry)
     await options?.onSuccess?.(
       undefined as never,
-      'id' as never,
+      ['id'] as never,
       undefined as never,
       undefined as never,
     )
@@ -214,8 +215,43 @@ describe('useDeleteMeal', () => {
       { queryKey: mealsKeys.recent },
       { queryKey: mealsKeys.glucoseMarks },
       { queryKey: mealsKeys.lastBasal },
-      { queryKey: mealsKeys.entryInsulins },
     ])
+    expect(invalidate.mock.calls.map((call) => call[0])).not.toContainEqual({
+      queryKey: mealsKeys.entry('id'),
+    })
+  })
+
+  it('removes every deleted record from the cached list, keeping the rest', async () => {
+    const client = new QueryClient()
+    vi.spyOn(client, 'invalidateQueries').mockResolvedValue(undefined)
+    vi.mocked(useQueryClient).mockReturnValue(client)
+    vi.mocked(useMutation).mockClear()
+    const row = (id: string) =>
+      ({ id }) as unknown as MealsPage['meals'][number]
+    client.setQueryData<InfiniteData<MealsPage, number>>(mealsKeys.list, {
+      pages: [
+        { meals: [row('meal'), row('rapid'), row('other')], hasMore: true },
+        { meals: [row('basal')], hasMore: false },
+      ],
+      pageParams: [0, 50],
+    })
+
+    useDeleteEntry()
+    const options = vi.mocked(useMutation).mock.calls[0]?.[0]
+    await options?.onSuccess?.(
+      undefined as never,
+      ['meal', 'rapid', 'basal'] as never,
+      undefined as never,
+      undefined as never,
+    )
+    const list = client.getQueryData<InfiniteData<MealsPage, number>>(
+      mealsKeys.list,
+    )
+    expect(list?.pages.map((page) => page.meals.map((m) => m.id))).toEqual([
+      ['other'],
+      [],
+    ])
+    expect(list?.pageParams).toEqual([0, 50])
   })
 })
 
@@ -234,7 +270,7 @@ describe('otherMealSave', () => {
       { kind: 'insulin_only', applied_dose_units: 7, insulin_type: 'rapid' },
     ],
     eatenAt: '2026-11-14T16:05:00.000Z',
-    replaces: null,
+    replaces: [],
     clientKey,
   })
   const pending = (clientKey = KEY, submittedAt = MOUNTED_AT - 1) => ({

@@ -20,8 +20,6 @@ import {
   referenceFoodSchema,
   savedMealSchema,
   type CreateEntryPayload,
-  entryInsulinSchema,
-  type EntryInsulin,
   type EntryToSave,
   type NewMealItem,
   type SavedEntryResult,
@@ -29,7 +27,7 @@ import {
   type NewTableFood,
   type RecentMeal,
   type ReferenceFood,
-  type SavedMeal,
+  type SavedEntry,
 } from './types.ts'
 
 // RLS lets each user insert and read only their own meals (spec §7.3).
@@ -160,46 +158,76 @@ export async function fetchMealsPage(offset: number): Promise<MealsPage> {
   }
 }
 
+const eatenAtSchema = z.object({ eaten_at: z.string() })
+
 /**
- * A saved meal with its items in order, from the values stored in the
- * record (never the catalog). Returns null when it does not exist, is
- * deleted, is another user's or is a counted meal without items. An id that is not a UUID
- * would make Postgres fail (22P02), so it is answered as "not found"
- * without querying (like fetchFood).
+ * Everything noted at the same time as a record (UX-188): the records not
+ * deleted with exactly its eaten_at (the link of an entry, decisions #162),
+ * the meal first and then the insulins, rapid before basal. Each comes from
+ * the values stored in the record (never the catalog), a counted meal with
+ * its items in order. Any record of the entry gives the same entry; `record`
+ * is the one asked for. Returns null when it does not exist, is deleted, is
+ * another user's or is a counted meal without items. An id that is not a
+ * UUID would make Postgres fail (22P02), so it is answered as "not found"
+ * without querying (like fetchFood). Two readings: the instant of the
+ * record, then everything at that instant.
  */
-export async function fetchMeal(id: string): Promise<SavedMeal | null> {
+export async function fetchEntry(id: string): Promise<SavedEntry | null> {
   if (!z.guid().safeParse(id).success) return null
+  const found = await supabase
+    .from('meals')
+    .select('eaten_at')
+    .eq('id', id)
+    .is('deleted_at', null)
+    .maybeSingle()
+  if (found.error) throw found.error
+  if (found.data === null) return null
+  const { eaten_at } = eatenAtSchema.parse(found.data as unknown)
   const { data, error } = await supabase
     .from('meals')
     .select(
       'id, eaten_at, kind, insulin_type, notes, carb_ratio_g_per_unit, total_carbs_g, calculated_dose_units, applied_dose_units, meal_items(position, food_id, food_name, food_brand, food_state, quantity_mode, units, unit_weight_g, grams, carbs_per_100g, cooking_factor, effective_carbs_per_100g, carbs_g)',
     )
-    .eq('id', id)
+    .eq('eaten_at', eaten_at)
     .is('deleted_at', null)
     .or(WITH_ITEMS_IF_COUNTED)
+    // The meals have no insulin_type: null goes first.
+    .order('insulin_type', { ascending: false, nullsFirst: true })
+    .order('created_at', { ascending: true })
+    .order('id', { ascending: true })
     .order('position', { referencedTable: 'meal_items' })
-    .maybeSingle()
   if (error) throw error
-  if (data === null) return null
-  return savedMealSchema.parse(data as unknown)
+  const records = z.array(savedMealSchema).parse(data as unknown)
+  // Postgres reads a UUID in capitals as the same one.
+  const record = records.find(
+    (saved) => saved.id.toLowerCase() === id.toLowerCase(),
+  )
+  // Deleted between both readings, or a counted meal without items.
+  if (record === undefined) return null
+  return { record, records }
 }
 
 /**
- * Soft-deletes a meal (spec §6.7): it leaves the history and cannot be
- * recovered. The client sets the date (the column has no default or
- * trigger). Not filtered by deleted_at is null, like archiveFood (#40):
- * deleting again only overwrites the date. The select policy of meals does
- * not filter deleted meals, so the row comes back, and .single() fails if
- * no row was updated (another user's, or one that does not exist).
+ * Soft-deletes the records of an entry (spec §6.7, UX-188) in a single
+ * request: they leave the history and cannot be recovered. The client sets
+ * the date (the column has no default or trigger). Not filtered by
+ * deleted_at is null, like archiveFood (#40): deleting again only
+ * overwrites the date. The select policy of meals does not filter deleted
+ * meals, so each updated row comes back: fewer rows than ids (another
+ * user's, or one that does not exist) is an error.
  */
-export async function deleteMeal(id: string): Promise<void> {
-  const { error } = await supabase
+export async function deleteEntry(ids: readonly string[]): Promise<void> {
+  if (ids.length === 0) return
+  const { data, error } = await supabase
     .from('meals')
     .update({ deleted_at: new Date().toISOString() })
-    .eq('id', id)
+    .in('id', ids)
     .select('id')
-    .single()
   if (error) throw error
+  const deleted = z.array(insertedIdSchema).parse(data as unknown)
+  if (deleted.length !== ids.length) {
+    throw new Error('Not every record of the entry was deleted')
+  }
 }
 
 /** How many of the last meals the shortcuts of an empty Inicio read. */
@@ -208,8 +236,9 @@ export const RECENT_MEALS_LIMIT = 30
 /**
  * The last meals, for the shortcuts of an empty Inicio (spec §6.6): the
  * RECENT_MEALS_LIMIT most recent ones by eaten_at (like the history: not
- * deleted, with at least one item: only counted meals have items), each with what "Recientes", "A esta
- * hora comiste" and "Repetir" need. The items come in any order.
+ * deleted, with at least one item: only counted meals have items), each
+ * with what "Recientes" and "A esta hora comiste" need. The items come in
+ * any order.
  */
 export async function fetchRecentMeals(): Promise<RecentMeal[]> {
   const { data, error } = await supabase
@@ -245,27 +274,28 @@ export async function fetchLastBasal(): Promise<LastBasal | null> {
 }
 
 /**
- * The second step of a correction (spec §6.7, "Corregir"), after the new
- * records are created: soft-deletes the corrected record. It is not
- * filtered by deleted_at (like deleteMeal): a retry with the same key gets
- * the records already created and finds the corrected one already deleted
- * by the first attempt, and that ends well too (spec §14 #85). Null without
- * one, true if it was deleted and false if that failed (the network, or the
- * record no longer exists): the new records stay saved.
+ * The second step of saving an edit (spec §6.7, #76), after the new records
+ * are created: soft-deletes the records it replaces, in a single request.
+ * It is not filtered by deleted_at (like deleteEntry): a retry with the same
+ * key gets the records already created and finds the replaced ones already
+ * deleted by the first attempt, and that ends well too (spec §14 #85). Each
+ * updated row comes back (as in deleteEntry). Null without ids, true if all
+ * were deleted and false if that failed or fewer rows came back (the
+ * network, or a record that no longer exists): the new records stay saved.
  */
 async function deleteReplaced(
-  replaces: string | null,
+  replaces: readonly string[],
 ): Promise<boolean | null> {
-  if (replaces === null) return null
+  if (replaces.length === 0) return null
   try {
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from('meals')
       .update({ deleted_at: new Date().toISOString() })
-      .eq('id', replaces)
+      .in('id', replaces)
       .select('id')
-      .single()
     if (error) throw error
-    return true
+    const deleted = z.array(insertedIdSchema).parse(data as unknown)
+    return deleted.length === replaces.length
   } catch {
     return false
   }
@@ -278,8 +308,8 @@ async function deleteReplaced(
  * in the order of `records`. First, the reference table foods of a counted
  * meal are resolved to their copy in the catalog (resolveTableFoods). The base derives the key of each
  * record from `clientKey`: a retry of the same entry returns the same ids
- * and creates nothing new. A correction then soft-deletes the corrected
- * record (deleteReplaced): only after creating, never if creating failed.
+ * and creates nothing new. An edit then soft-deletes the records it
+ * replaces (deleteReplaced): only after creating, never if creating failed.
  */
 export async function saveEntry({
   records,
@@ -310,27 +340,6 @@ export async function saveEntry({
     .length(records.length)
     .parse(data as unknown)
   return { ids, replacedDeleted: await deleteReplaced(replaces) }
-}
-
-/**
- * The insulins saved with a meal (M18, "Anotada con esta comida"): the
- * records of only insulin, not deleted, with exactly its eaten_at, other
- * than the meal itself. Rapid before basal (insulin_type, descending).
- */
-export async function fetchEntryInsulins(
-  mealId: string,
-  eatenAt: string,
-): Promise<EntryInsulin[]> {
-  const { data, error } = await supabase
-    .from('meals')
-    .select('id, insulin_type, applied_dose_units')
-    .eq('kind', 'insulin_only')
-    .eq('eaten_at', eatenAt)
-    .is('deleted_at', null)
-    .neq('id', mealId)
-    .order('insulin_type', { ascending: false })
-  if (error) throw error
-  return z.array(entryInsulinSchema).parse(data as unknown)
 }
 
 /**

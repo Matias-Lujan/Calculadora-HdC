@@ -7,7 +7,7 @@ import { button, field, fieldLabel, press } from '../../../components/styles.ts'
 import { formatCarbs, needsCookingFactor } from '../../../domain/dose/index.ts'
 import type { Food } from '../../../lib/foods.ts'
 import { holdLabelPhoto } from '../../../lib/labelPhotoHandoff.ts'
-import { FROM_MEAL_STATE, fromMealState } from '../../../lib/mealHandoff.ts'
+import { fromMealState } from '../../../lib/mealHandoff.ts'
 import type { RecentFood } from '../recentMeals.ts'
 import { pickerResults } from '../tableFoods.ts'
 import type { MealFood } from '../types.ts'
@@ -28,6 +28,8 @@ type Props = {
   onPick: (food: MealFood) => void
   /** "Cancelar" or Escape: closes without picking. */
   onClose: () => void
+  /** The sheet a new food goes back to ("/meal" or the one of "Editar"). */
+  returnTo: string
 }
 
 /**
@@ -38,8 +40,9 @@ type Props = {
  * user's foods first, then the reference table, #51), with the same search
  * as the catalog (spec §6.5). A food eaten cooked without how much it yields
  * is listed but cannot be picked (spec §6.4). Under the results, "Alimento
- * nuevo": with a photo of the label or by hand; saving, both go to Comida
- * with the food added (src/lib/mealHandoff.ts). The photo one opens the
+ * nuevo": with a photo of the label or by hand; saving, both go back to
+ * the sheet (`returnTo`: Comida or "Editar") with the food added
+ * (src/lib/mealHandoff.ts). The photo one opens the
  * camera or the gallery in the same tap (UX-16). Both replace the entry of
  * the open search in the browser history, so going back from them lands on
  * the screen that opened the search (Comida, like their "‹" and
@@ -51,6 +54,7 @@ export function FoodSearchSheet({
   recents,
   onPick,
   onClose,
+  returnTo,
 }: Props) {
   const titleId = useId()
   const newFoodId = useId()
@@ -180,7 +184,7 @@ export function FoodSearchSheet({
                       void navigate('/foods/label', {
                         replace: true,
                         state: {
-                          ...FROM_MEAL_STATE,
+                          ...fromMealState(undefined, returnTo),
                           ...holdLabelPhoto(file),
                         },
                       })
@@ -189,7 +193,7 @@ export function FoodSearchSheet({
                   <Link
                     to="/foods/new"
                     replace
-                    state={fromMealState(trimmed)}
+                    state={fromMealState(trimmed, returnTo)}
                     className={`${button.secondary} min-w-0 flex-1`}
                   >
                     Cargar a mano

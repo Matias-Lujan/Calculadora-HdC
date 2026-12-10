@@ -26,6 +26,12 @@ describe('keepsSheetOpener', () => {
     expect(keepsSheetOpener('/foods/abc/edit')).toBe(true)
   })
 
+  it('the sheet "Editar" keeps it', () => {
+    expect(keepsSheetOpener('/history/abc/edit')).toBe(true)
+    expect(keepsSheetOpener('/history/abc/edit/more')).toBe(false)
+    expect(keepsSheetOpener('/history//edit')).toBe(false)
+  })
+
   it('any other screen forgets it', () => {
     expect(keepsSheetOpener('/')).toBe(false)
     expect(keepsSheetOpener('/glucose')).toBe(false)

@@ -21,7 +21,6 @@ import type {
 } from '../../lib/errors.ts'
 import type { Food } from '../../lib/foods.ts'
 import type { Settings } from '../../lib/settings.ts'
-import type { CorrectedEntry } from './storedDraft.ts'
 import { tableFoodCopy } from './tableFoods.ts'
 import type {
   EntryCountedRecord,
@@ -137,7 +136,7 @@ export function foodErrors(result: ItemResult): MealItemFoodError[] {
 /**
  * A saved value loaded in a field, rounded to be shown (`text`), and the
  * exact value it stands for: while the field keeps that text, the exact one
- * is saved ("Corregir", spec §6.7).
+ * is saved ("Editar", spec §6.6).
  */
 export type LoadedValue<T> = { text: string; value: T }
 
@@ -359,8 +358,7 @@ export type UncountedEntryDraft = {
 /**
  * The units of a row of insulin: null if it is empty (it is not saved);
  * otherwise a number greater than 0 (0 is an error). If the row still holds
- * the text it was loaded with (`loaded`, a correction), the exact loaded
- * value.
+ * the text it was loaded with (`loaded`, editing), the exact loaded value.
  */
 export function insulinUnits(
   text: string,
@@ -382,7 +380,7 @@ export function insulinUnitsError(
   return 'error' in units ? units.error : null
 }
 
-/** What the "Anotar" sheet has, as typed, to save it or to warn. */
+/** What the sheet has, as typed, to save it or to warn. */
 export type EntryInput = {
   items: readonly MealItemDraft[]
   /** calculateMeal of the items. */
@@ -391,24 +389,15 @@ export type EntryInput = {
   uncounted: UncountedEntryDraft | null
   rapidText: string
   basalText: string
-  /** What is being corrected ("Corregir"), or null. */
-  correcting: CorrectedEntry | null
+  /**
+   * The value each row of insulin was loaded with ("Editar"), or null:
+   * while the row keeps that text, the exact value is saved.
+   */
+  loaded: Record<InsulinType, LoadedValue<number> | null>
 }
 
-/**
- * The value a row of insulin was loaded with, when correcting: the insulin
- * corrected, in its row; the dose of an old meal, in "Rápida".
- */
-export function loadedInsulin(
-  correcting: CorrectedEntry | null,
-  insulinType: InsulinType,
-): LoadedValue<number> | null {
-  if (correcting === null) return null
-  if ('kind' in correcting) {
-    return correcting.insulinType === insulinType ? correcting.loaded : null
-  }
-  return insulinType === 'rapid' ? correcting.appliedDose : null
-}
+/** Where an entry is saved: its instant and the records it replaces. */
+export type EntryTarget = { eatenAt: string; replaces: readonly string[] }
 
 /** A counted meal of an entry: the calculation, without a dose. */
 function toEntryCountedRecord(
@@ -432,8 +421,9 @@ function toEntryCountedRecord(
 /**
  * What "Guardar" saves (M18): the records in order (the meal, counted or
  * not; the rapid insulin; the basal one, each only if there is one), at the
- * instant of saving (`now`) or, for a correction, at the exact instant of
- * what it corrects, which it replaces. Or the first thing to fix, in the
+ * instant of `target`, replacing its records ("Anotar": the moment of the
+ * tap, none; "Editar": the instant of the entry, its records). Or the first
+ * thing to fix, in the
  * order of the screen: each item, the meal itself (its total or its dose),
  * "Rápida", "Lenta", and last, that there is nothing to save. With the
  * problem, the key of its item, if it is one.
@@ -442,9 +432,9 @@ export function entryToSave(
   input: EntryInput,
   settings: Settings,
   clientKey: string,
-  now: Date,
+  target: EntryTarget,
 ): { entry: EntryToSave } | { problem: MealProblem; itemKey: number | null } {
-  const { items, result, correcting } = input
+  const { items, result } = input
   const itemProblem = firstItemProblem(items, result)
   if (itemProblem !== null) return itemProblem
   let meal: EntryRecord | null = null
@@ -463,7 +453,7 @@ export function entryToSave(
   ] as const
   const records: EntryRecord[] = meal === null ? [] : [meal]
   for (const [insulinType, text] of rows) {
-    const units = insulinUnits(text, loadedInsulin(correcting, insulinType))
+    const units = insulinUnits(text, input.loaded[insulinType])
     if ('error' in units) {
       return {
         problem: { code: 'INSULIN', insulinType, error: units.error },
@@ -479,20 +469,13 @@ export function entryToSave(
     }
   }
   if (records.length === 0) {
-    // Correcting an insulin, there is only its row: ask for its units.
-    if (correcting !== null && 'kind' in correcting) {
-      return {
-        problem: { code: 'NO_UNITS', insulinType: correcting.insulinType },
-        itemKey: null,
-      }
-    }
     return { problem: { code: 'NOTHING' }, itemKey: null }
   }
   return {
     entry: {
       records,
-      eatenAt: correcting?.eatenAt ?? now.toISOString(),
-      replaces: correcting?.mealId ?? null,
+      eatenAt: target.eatenAt,
+      replaces: [...target.replaces],
       clientKey,
     },
   }
