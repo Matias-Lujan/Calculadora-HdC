@@ -279,6 +279,19 @@ export function theDayText(day: string, now: Date): string {
   return `el ${weekdayAndDate(day, today).toLowerCase()}`
 }
 
+/**
+ * The month of `day` ("YYYY-MM-DD") as a title of the history list
+ * (UX-189): "Noviembre", or "Diciembre 2025" if it is not the current
+ * year, the one of `now` in Buenos Aires.
+ */
+export function monthTitle(day: string, now: Date): string {
+  const [today] = todayAndYesterday(now)
+  const name = MONTHS[Number(day.slice(5, 7)) - 1] ?? ''
+  const title = name.charAt(0).toUpperCase() + name.slice(1)
+  const year = day.slice(0, 4)
+  return year === today.slice(0, 4) ? title : `${title} ${year}`
+}
+
 const MONTHS = [
   'enero',
   'febrero',

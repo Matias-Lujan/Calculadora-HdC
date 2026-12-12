@@ -46,6 +46,8 @@ No cambia el sistema de las revisiones 1, 3 y 5 (personalidad "robusta, confiabl
 
 ### UX-189 — Los días en tarjetas, como Configuración
 
+**Cambio posterior (2026-12-12, a pedido del usuario, decisiones #213):** "Esta semana" y "Semana pasada" quedan; los días más viejos se agrupan por mes ("Noviembre", "Diciembre 2025") en vez de por semana con sus fechas.
+
 - **Pantallas**: Historial, días cerrados (captura del usuario; `scripts/ux-screens/out/rev13/25-historial.png`); para comparar, `32-configuracion.png` y `14-alimentos.png`.
 - **Qué se observa** (lo que vería un director de diseño en dos segundos):
   - Es la única pantalla de pestaña **sin tarjeta**: siete renglones sueltos sobre el fondo, con mucho aire entre ellos y nada que los contenga. Se ve como un borrador.

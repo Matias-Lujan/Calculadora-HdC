@@ -1,13 +1,5 @@
 import { z } from 'zod'
-import {
-  formatCarbsWhole,
-  formatDoseCompact,
-  unitsWord,
-} from '../../domain/dose/index.ts'
-import type { EmphasizedMessage } from '../../lib/errors.ts'
-import type { InsulinNames } from '../../lib/insulins.ts'
 import { eatenDay, theDayText, todayAndYesterday } from './eatenAt.ts'
-import { insulinName } from './history.ts'
 import {
   INSULIN_TYPES,
   type EntryToSave,
@@ -22,24 +14,28 @@ import {
 // it reads it, so it goes away when leaving Hoy.
 
 /**
- * Under the notice, when the meal is not of today (and so not in "Comidas
- * de hoy"): "Está en el historial, el lunes 09/11."; null for a meal of
- * today, in Buenos Aires at `now`.
+ * What the notice says, in one line: "Guardado" for a meal of today, in
+ * Buenos Aires at `now`; "Guardado el lunes 09/11" for one of another day
+ * (always the weekday and the date, also for yesterday), which then carries
+ * "Ver" (`otherDay`).
  */
-export function savedElsewhereText(
+export function savedNoticeText(
   notice: { eatenAt: string },
   now: Date,
-): string | null {
+): { text: string; otherDay: boolean } {
   const day = eatenDay(notice.eatenAt)
   const [today] = todayAndYesterday(now)
-  return day === today ? null : `Está en el historial, ${theDayText(day, now)}.`
+  return day === today
+    ? { text: 'Guardado', otherDay: false }
+    : { text: `Guardado ${theDayText(day, now)}`, otherDay: true }
 }
 
 // The notice after saving in "Anotar" (M18): one notice for everything
-// saved together, with its parts in order. It travels in the key
-// `savedEntry` of the navigation state.
+// saved together. It travels in the key `savedEntry` of the navigation
+// state, with its parts in order; since #214 the notice does not show them,
+// but the state keeps its shape.
 
-/** One part of what was saved, as the notice says it. */
+/** One part of what was saved. */
 export type EntryNoticePart =
   | { kind: 'counted'; totalCarbsG: number }
   | { kind: 'unknown_carbs' }
@@ -103,37 +99,6 @@ export function entrySavedNoticeOf(
           }
         : { kind: 'unknown_carbs' }
     }),
-  }
-}
-
-/**
- * How the notice says one part, with the units in bold: "104,0 g de HC",
- * "Comida sin conteo", "Insulina rápida **7** unidades" ("Fiasp **7**
- * unidades" with a brand, insulinName). The notice keeps only the type, so
- * the name is the one of the settings when it shows.
- */
-export function entryNoticePartText(
-  part: EntryNoticePart,
-  names?: InsulinNames,
-): EmphasizedMessage {
-  switch (part.kind) {
-    case 'counted':
-      return {
-        before: `${formatCarbsWhole(part.totalCarbsG)} g de HC`,
-        strong: '',
-        after: '',
-      }
-    case 'unknown_carbs':
-      return { before: 'Comida sin conteo', strong: '', after: '' }
-    case 'insulin': {
-      const units = formatDoseCompact(part.units)
-      return {
-        before: `${insulinName(part.insulinType, names)} `,
-        strong: units,
-        // The same space that does not break as withUnitsWord.
-        after: ` ${unitsWord(units)}`,
-      }
-    }
   }
 }
 

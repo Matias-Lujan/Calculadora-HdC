@@ -12,12 +12,16 @@ import {
   valueRow,
 } from '../../../components/styles.ts'
 import { LOAD_ERROR_MESSAGE } from '../../../lib/errors.ts'
-import { groupDaysByWeek, groupMealsByDay, inEntryOrder } from '../history.ts'
+import {
+  groupDaysForHistory,
+  groupMealsByDay,
+  inEntryOrder,
+} from '../history.ts'
 import { useMealList } from '../queries.ts'
 
 /**
  * The history (`/history`, spec §6.7): the days with something saved, most
- * recent first, in a white card per week (UX-189). Each day opens its own
+ * recent first, in a white card per week or month (UX-189). Each day opens its own
  * screen.
  */
 export function HistoryPage() {
@@ -28,10 +32,10 @@ export function HistoryPage() {
   // "Esta semana", "Semana pasada" and the current year are the ones of
   // when the list was opened.
   const [now] = useState(() => new Date())
-  const weeks =
+  const groups =
     pages === undefined
       ? undefined
-      : groupDaysByWeek(
+      : groupDaysForHistory(
           groupMealsByDay(
             inEntryOrder(pages.flatMap((page) => page.meals)),
             list.hasNextPage,
@@ -44,25 +48,25 @@ export function HistoryPage() {
       <h1 className={pageTitle}>Historial</h1>
 
       {/* With data, the list stays even if a later refetch fails. */}
-      {weeks !== undefined ? (
-        weeks.length === 0 ? (
+      {groups !== undefined ? (
+        groups.length === 0 ? (
           <div className="flex flex-col items-center gap-1 py-12 text-center text-pretty text-ink-soft">
             <p>Todavía no anotaste nada.</p>
             <p>Lo que anotes en Hoy va a aparecer acá.</p>
           </div>
         ) : (
           <div className="flex flex-col gap-6">
-            {weeks.map((week, index) => (
+            {groups.map((section, index) => (
               <section
-                key={week.monday}
-                aria-labelledby={`week-${week.monday}`}
+                key={section.key}
+                aria-labelledby={`group-${section.key}`}
                 className="flex flex-col gap-2"
               >
-                <h2 id={`week-${week.monday}`} className={groupTitle}>
-                  {week.title}
+                <h2 id={`group-${section.key}`} className={groupTitle}>
+                  {section.title}
                 </h2>
                 <ul className={group}>
-                  {week.days.map((day) => (
+                  {section.days.map((day) => (
                     <li key={day.day}>
                       <Link
                         to={`/history/day/${day.day}`}
@@ -82,7 +86,7 @@ export function HistoryPage() {
                       </Link>
                     </li>
                   ))}
-                  {index === weeks.length - 1 && list.hasNextPage && (
+                  {index === groups.length - 1 && list.hasNextPage && (
                     <li>
                       {/* Disabled while any read is running: a page asked
                           for during a refetch would use an offset about to
