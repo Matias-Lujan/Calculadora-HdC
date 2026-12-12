@@ -45,6 +45,21 @@ Desde el cierre de la etapa 7 la app está publicada sobre `prod`. Lo que sigue 
 | M22 | Ejercicio: cada entrenamiento del Apple Watch (app Fitness) anotado solo, con un atajo del iPhone, y visto en el gráfico de Hoy; no cambia la dosis | Pedido del usuario (2026-12-05) | ✅ PR #80 |
 | M23 | Historial sin ruido visual: cada día con su fecha y el nombre del día, sin conteos, negrita ni líneas | Pedido del usuario con captura del iPhone (2026-12-07); revisión 7 de UX | ✅ PR #76 |
 | M24 | Editar sin trabalenguas: "Editar" siempre a la vista, una hoja para editar la comida y su insulina juntas, y un solo detalle por anotación | Pedido del usuario (2026-12-09); revisión 12 de UX | En curso (`mejora-editar-anotacion`) |
+| M25 | Historial de la misma familia que las demás pantallas: los días en tarjetas por semana, cada día en su pantalla y filas con aire | Pedido del usuario con captura del iPhone (2026-12-12); revisión 13 de UX | En curso (`mejora-historial`) |
+
+### M25 — Historial de la misma familia
+
+**Objetivo**: que el Historial se vea como Configuración y Alimentos, y que sus textos no queden apretados.
+
+Incluye (revisión 13 de UX, camino A, elegido por el usuario el 2026-12-12): los días en tarjetas por semana (UX-189); cada día en su pantalla (UX-190); un solo número de insulina por fila y filas en dos columnas (UX-191); "Ver días anteriores" como renglón (UX-192); el texto de cuando no hay nada (UX-193); cargando y error con la misma forma (UX-194); la comida y su rápida en una fila (UX-195); después de borrar, volver al día (UX-196).
+
+Avance: parte 1 de 3 (la lista: semanas en tarjetas, "Ver días anteriores", texto vacío y forma de carga; UX-189, UX-192 a UX-194) hecha 2026-12-12. Los renglones de día ya enlazan a `/history/day/AAAA-MM-DD`, que todavía no existe: la pantalla del día es la parte 2. Parte 2 de 3 (la pantalla de cada día y la vuelta desde el detalle y al borrar; UX-190, UX-196, #211) hecha 2026-12-12; la pantalla del día reusa la fila de anotación de antes. En `scripts/ux-screens/capture.ts`, `historial-hoy-ayer` pasa a `historial-dia` (la pantalla de ayer) y los detalles entran por la pantalla del día. Parte 3 de 3 (las filas de la pantalla del día: un solo número de insulina, dos columnas y la comida con su rápida en una fila; UX-191, UX-195, #212) hecha 2026-12-12. Las tres partes están hechas.
+
+**Terminada cuando**:
+- [x] El usuario eligió el camino de la revisión.
+- [x] El Historial muestra los días en tarjetas por semana, cada día abre su pantalla y las filas tienen dos columnas.
+- [x] Verificada por el `ux-designer` con capturas (2026-12-12, sin retoques).
+- [ ] Probada en el iPhone con la versión de prueba de la rama.
 
 ### M24 — Editar sin trabalenguas
 

@@ -44,6 +44,20 @@ describe('markedTab (UX-53)', () => {
     expect(markedTab('/history/abc', { back: 'hoy' })).toBe('/history')
   })
 
+  it('a day, and a meal opened from a day, mark Historial (UX-190)', () => {
+    expect(markedTab('/history/day/2026-12-12', { fromHistory: true })).toBe(
+      '/history',
+    )
+    expect(markedTab('/history/day/2026-12-12', null)).toBe('/history')
+    expect(
+      markedTab('/history/abc', {
+        back: 'day',
+        fromDay: '2026-12-12',
+        fromList: true,
+      }),
+    ).toBe('/history')
+  })
+
   it('the screens of a food mark Alimentos, also opened from the meal', () => {
     expect(markedTab('/foods/new', FROM_MEAL_STATE)).toBe('/foods')
     expect(markedTab('/foods/label', null)).toBe('/foods')

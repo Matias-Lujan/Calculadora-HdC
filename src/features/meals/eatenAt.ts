@@ -195,23 +195,78 @@ export function formatDayTitle(day: string, now: Date): string {
   return weekdayAndDate(day, today)
 }
 
+/** The day `count` days after `day` (before, if negative): "YYYY-MM-DD". */
+export function addDays(day: string, count: number): string {
+  const [year = NaN, month = NaN, dayOfMonth = NaN] = day.split('-').map(Number)
+  // Calendar arithmetic in UTC (no time zone).
+  return new Date(Date.UTC(year, month - 1, dayOfMonth + count))
+    .toISOString()
+    .slice(0, 10)
+}
+
+/** The Monday of the week of `day`, weeks from Monday to Sunday. */
+export function mondayOf(day: string): string {
+  const [year = NaN, month = NaN, dayOfMonth = NaN] = day.split('-').map(Number)
+  const weekday = new Date(Date.UTC(year, month - 1, dayOfMonth)).getUTCDay()
+  return addDays(day, -((weekday + 6) % 7))
+}
+
 /**
- * The title of a day of the history list (#186): the date, a dash and the
- * day of the week, for every day, today and yesterday too: "07/12 - Lunes",
- * with the year if it is not the current one ("31/12/2025 - Miércoles").
- * The dates go first and with their zeros, so they line up in a column.
- * `day` is "YYYY-MM-DD" (eatenDay); the current year is the one of `now`
- * in Buenos Aires.
+ * The date of a day with its zeros, "23/11", or "29/12/2025" with
+ * `withYear`. `day` is "YYYY-MM-DD".
  */
-export function formatHistoryDayTitle(day: string, now: Date): string {
+export function formatShortDate(day: string, withYear: boolean): string {
+  const [year = NaN, month = NaN, dayOfMonth = NaN] = day.split('-').map(Number)
+  const date = `${pad(dayOfMonth, 2)}/${pad(month, 2)}`
+  return withYear ? `${date}/${pad(year, 4)}` : date
+}
+
+/**
+ * The title of the screen of a day (UX-190): the day of the week and the
+ * date, "Sábado 12/12", with the year if it is not the current one, the one
+ * of `now` in Buenos Aires ("Viernes 31/12/2027"); never "Hoy" or "Ayer".
+ * Also the text of the link back to it from a detail. `day` is "YYYY-MM-DD".
+ */
+export function formatDayName(day: string, now: Date): string {
+  const [today] = todayAndYesterday(now)
+  return weekdayAndDate(day, today)
+}
+
+const DAY_VALUE = /^\d{4}-\d{2}-\d{2}$/
+
+/**
+ * The instants (ISO strings) where the day of Buenos Aires `day` starts and
+ * where the next one starts: a record is of that day if `from <= eaten_at <
+ * to`. null if `day` is not "YYYY-MM-DD" of an existing date (a typed URL:
+ * "2026-02-30", "hoy", "2026-1-5", a year below 100).
+ */
+export function dayRange(day: string): { from: string; to: string } | null {
+  if (!DAY_VALUE.test(day)) return null
+  const from = eatenAtFromInput(`${day}T00:00`)
+  const to = eatenAtFromInput(`${addDays(day, 1)}T00:00`)
+  return from === null || to === null ? null : { from, to }
+}
+
+/**
+ * A day as a row of the history list (UX-189): the day of the week
+ * ("Sábado"), the date ("12/12") and what VoiceOver reads ("Sábado 12 de
+ * diciembre", with "de 2025" if it is not the current year, the one of
+ * `now` in Buenos Aires). `day` is "YYYY-MM-DD".
+ */
+export function historyDayRow(
+  day: string,
+  now: Date,
+): { weekday: string; date: string; label: string } {
   const [today] = todayAndYesterday(now)
   const [year = NaN, month = NaN, dayOfMonth = NaN] = day.split('-').map(Number)
   const weekday =
     WEEKDAYS[new Date(Date.UTC(year, month - 1, dayOfMonth)).getUTCDay()] ?? ''
-  const date = `${pad(dayOfMonth, 2)}/${pad(month, 2)}`
-  const fullDate =
-    year === Number(today.slice(0, 4)) ? date : `${date}/${pad(year, 4)}`
-  return `${fullDate} - ${weekday}`
+  const label = `${weekday} ${dayOfMonth} de ${MONTHS[month - 1] ?? ''}`
+  return {
+    weekday,
+    date: formatShortDate(day, false),
+    label: year === Number(today.slice(0, 4)) ? label : `${label} de ${year}`,
+  }
 }
 
 /**

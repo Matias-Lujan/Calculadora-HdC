@@ -212,6 +212,7 @@ describe('useDeleteEntry', () => {
     )
     expect(invalidate.mock.calls.map((call) => call[0])).toEqual([
       { queryKey: mealsKeys.list },
+      { queryKey: mealsKeys.days },
       { queryKey: mealsKeys.recent },
       { queryKey: mealsKeys.glucoseMarks },
       { queryKey: mealsKeys.lastBasal },
@@ -252,6 +253,36 @@ describe('useDeleteEntry', () => {
       [],
     ])
     expect(list?.pageParams).toEqual([0, 50])
+  })
+
+  it('removes the deleted records from the screens of the days too (UX-196)', async () => {
+    const client = new QueryClient()
+    vi.spyOn(client, 'invalidateQueries').mockResolvedValue(undefined)
+    vi.mocked(useQueryClient).mockReturnValue(client)
+    vi.mocked(useMutation).mockClear()
+    const row = (id: string) =>
+      ({ id }) as unknown as MealsPage['meals'][number]
+    client.setQueryData(mealsKeys.day('2026-12-12'), [
+      row('meal'),
+      row('rapid'),
+      row('other'),
+    ])
+    client.setQueryData(mealsKeys.day('2026-12-11'), [row('basal')])
+
+    useDeleteEntry()
+    const options = vi.mocked(useMutation).mock.calls[0]?.[0]
+    await options?.onSuccess?.(
+      undefined as never,
+      ['meal', 'rapid'] as never,
+      undefined as never,
+      undefined as never,
+    )
+    const ids = (day: string) =>
+      client
+        .getQueryData<MealsPage['meals']>(mealsKeys.day(day))
+        ?.map((m) => m.id)
+    expect(ids('2026-12-12')).toEqual(['other'])
+    expect(ids('2026-12-11')).toEqual(['basal'])
   })
 })
 

@@ -2,25 +2,29 @@ import type { InfiniteData } from '@tanstack/react-query'
 import { z } from 'zod'
 import {
   formatCarbsWhole,
-  formatDose,
   formatDoseCompact,
   unitsWord,
   withUnitsWord,
 } from '../../domain/dose/index.ts'
 import { insulinDisplayName, type InsulinNames } from '../../lib/insulins.ts'
 import {
+  addDays,
   atMealMoment,
+  dayRange,
   eatenDay,
   formatEatenTime,
   formatMealDateTime,
+  formatShortDate,
+  historyDayRow,
+  mondayOf,
   ofMealMoment,
+  todayAndYesterday,
 } from './eatenAt.ts'
 import type {
   InsulinType,
   LastBasal,
   ListedCountedMeal,
   ListedMeal,
-  MealSummary,
   MealsPage,
   SavedMeal,
 } from './types.ts'
@@ -54,6 +58,15 @@ export function isFromHistoryList(state: unknown): boolean {
 export type DetailBack =
   | { back: 'glucose' }
   | { back: 'meal'; mealId: string; eatenAt: string; kind?: RecordKind }
+  | DayBack
+
+/**
+ * A detail opened from the screen of a day (UX-190): the day ("YYYY-MM-DD"),
+ * for the link back ("‹ Sábado 12/12"), and whether that screen was opened
+ * from the list (then, after deleting the last thing of the day, the detail
+ * goes back to the list, UX-196).
+ */
+export type DayBack = { back: 'day'; fromDay: string; fromList: boolean }
 
 /** The kind of a saved record (spec §6.6). */
 export type RecordKind = ListedMeal['kind']
@@ -66,6 +79,11 @@ const detailBackSchema = z.union([
     eatenAt: z.iso.datetime({ offset: true }),
     // Optional: an entry of the browser history from before M17 has none.
     kind: z.enum(['counted', 'insulin_only', 'unknown_carbs']).optional(),
+  }),
+  z.object({
+    back: z.literal('day'),
+    fromDay: z.string().refine((day) => dayRange(day) !== null),
+    fromList: z.boolean(),
   }),
 ])
 
@@ -211,38 +229,6 @@ export function appliedDoseParts(
   return { number, word: unitsWord(number) }
 }
 
-/**
- * Whether the calculated dose would add nothing next to the applied one:
- * both show the same with 2 decimals ("8,50" and "8,50"). Without an applied
- * dose, it does add something.
- */
-function appliedShowsCalculated(meal: MealSummary): boolean {
-  return (
-    meal.applied_dose_units !== null &&
-    formatDose(meal.applied_dose_units) ===
-      formatDose(meal.calculated_dose_units)
-  )
-}
-
-/**
- * The line under the foods of a row: "80,8 g de HC · calculada 5,39", or
- * only "80,8 g de HC" if the applied dose is the same as the calculated one.
- * "calculada" is joined to its number with a space that does not break
- * (U+00A0), so the line only breaks at " · ".
- */
-export function mealRowDetailText(meal: MealSummary): string {
-  const carbs = `${formatCarbsWhole(meal.total_carbs_g)} g de HC`
-  // Without an applied dose (since M18 the insulin is its own record,
-  // UX-123): "80,8 g de HC · la cuenta daba 5,39", with the same space that
-  // does not break.
-  if (meal.applied_dose_units === null) {
-    return `${carbs} · la cuenta daba ${formatDose(meal.calculated_dose_units)}`
-  }
-  return appliedShowsCalculated(meal)
-    ? carbs
-    : `${carbs} · calculada ${formatDose(meal.calculated_dose_units)}`
-}
-
 /** The title of a record without food counted (M17, #150). */
 export const INSULIN_ONLY_TITLE = 'Insulina'
 
@@ -318,52 +304,129 @@ export function mealRowTitle(meal: ListedMeal, names?: InsulinNames): string {
 }
 
 /**
- * The line under the title of a row: the carbs and the calculated dose of a
- * counted meal (mealRowDetailText), "Sin conteo", or nothing for insulin
- * alone.
+ * What a row says under its title, after the time (UX-191): the carbs of a
+ * counted meal ("81 g de HC"), "Sin conteo", or nothing for insulin alone.
+ * Never the calculated dose: the row has one number of insulin, at its
+ * right.
  */
 export function mealRowSubtitle(meal: ListedMeal): string | null {
-  if (meal.kind === 'counted') return mealRowDetailText(meal)
+  if (meal.kind === 'counted') {
+    return `${formatCarbsWhole(meal.total_carbs_g)} g de HC`
+  }
   if (meal.kind === 'insulin_only') return null
   return UNCOUNTED_CARBS_TEXT
 }
 
 /**
- * Everything a row says, read at once by VoiceOver: "21:00. Arroz, Pan.
- * 80,8 g de HC. Te aplicaste 5,5 unidades. Calculada: 5,39 unidades." (the
- * calculated dose only if the row shows it). Without an applied dose (the
- * insulin is its own record since M18, UX-123): "13:05. Arroz, Pan. 80,8 g
- * de HC. La cuenta daba 5,39 unidades.". The other kinds, without the first
- * person (#150): "13:05. Insulina rápida. 4 unidades." ("13:05. Fiasp. 4
- * unidades." with a brand) and "13:05. Comida sin conteo. Sin conteo." (an
- * old one with its applied dose, "… 4 unidades.").
+ * The gray line under the title of a row (UX-191): the time and what
+ * mealRowSubtitle says, "16:40 · 99 g de HC"; for insulin alone, only the
+ * time.
  */
-export function mealRowLabel(meal: ListedMeal, names?: InsulinNames): string {
+export function mealRowTimeLine(meal: ListedMeal): string {
+  const time = formatEatenTime(meal.eaten_at)
+  const subtitle = mealRowSubtitle(meal)
+  return subtitle === null ? time : `${time} · ${subtitle}`
+}
+
+/** A record of insulin alone, of the history list. */
+export type ListedInsulin = Extract<ListedMeal, { kind: 'insulin_only' }>
+
+/**
+ * A row of the screen of a day (UX-195): a record and, for a meal (counted
+ * or not), the rapid insulin saved with it in the same entry, if it is
+ * joined to it.
+ */
+export type DayRow = { meal: ListedMeal; rapid: ListedInsulin | null }
+
+/**
+ * The rows of the screen of a day (UX-195), from its records in the order
+ * of the list (inEntryOrder). Among the records with the same eaten_at (the
+ * same instant: the same entry), a meal (counted or not) and the rapid
+ * insulin go in one row, in the place of the meal, when they are the only
+ * meal and the only rapid of that instant and the meal has no applied dose
+ * of its own (from before M18). The basal never joins, and neither does an
+ * old entry with two meals or two rapids at the same instant: each record
+ * keeps its own row. Does not modify `meals`.
+ */
+export function dayRows(meals: readonly ListedMeal[]): DayRow[] {
+  const rows: DayRow[] = []
+  let group: ListedMeal[] = []
+  const flush = () => {
+    const food = group.filter((record) => record.kind !== 'insulin_only')
+    const rapids = group.filter(
+      (record): record is ListedInsulin =>
+        record.kind === 'insulin_only' && record.insulin_type === 'rapid',
+    )
+    const [onlyFood] = food
+    const [onlyRapid] = rapids
+    const join =
+      food.length === 1 &&
+      rapids.length === 1 &&
+      onlyFood?.applied_dose_units === null
+    for (const record of group) {
+      if (join && record === onlyRapid) continue
+      rows.push({
+        meal: record,
+        rapid: join && record === onlyFood ? (onlyRapid ?? null) : null,
+      })
+    }
+    group = []
+  }
+  for (const meal of meals) {
+    const first = group[0]
+    if (
+      first !== undefined &&
+      Date.parse(first.eaten_at) !== Date.parse(meal.eaten_at)
+    ) {
+      flush()
+    }
+    group.push(meal)
+  }
+  flush()
+  return rows
+}
+
+/**
+ * The units at the right of a row (UX-191, UX-195): the rapid joined to the
+ * meal, or the applied dose of the record itself (insulin alone, or a meal
+ * from before M18); null if there is none, and then the right stays empty.
+ */
+export function dayRowUnits(row: DayRow): number | null {
+  return row.rapid?.applied_dose_units ?? row.meal.applied_dose_units
+}
+
+/**
+ * Everything a row says, read at once by VoiceOver, starting with the time:
+ * "17:26. Arroz, Banana. 128 g de HC." and, with the rapid joined to it
+ * (UX-195), "Insulina rápida, 8 unidades." (the brand if chosen, #193). A
+ * meal from before M18 with its applied dose: "Te aplicaste 5,5 unidades.".
+ * The other kinds, without the first person (#150): "13:05. Insulina rápida.
+ * 4 unidades." ("13:05. Fiasp. 4 unidades." with a brand) and "13:05.
+ * Comida sin conteo. Sin conteo." (an old one with its applied dose, "… 4
+ * unidades."). Never the calculated dose (UX-191).
+ */
+export function mealRowLabel(
+  meal: ListedMeal,
+  names?: InsulinNames,
+  rapid: ListedInsulin | null = null,
+): string {
   const time = formatEatenTime(meal.eaten_at)
   if (meal.kind === 'insulin_only') {
     return `${time}. ${insulinName(meal.insulin_type, names)}. ${appliedDoseText(meal.applied_dose_units)}.`
   }
-  if (meal.kind === 'unknown_carbs') {
-    const row = `${time}. ${mealRowTitle(meal, names)}. ${UNCOUNTED_CARBS_TEXT}.`
-    return meal.applied_dose_units === null
-      ? row
-      : `${row} ${appliedDoseText(meal.applied_dose_units)}.`
-  }
-  const parts = [
-    formatEatenTime(meal.eaten_at),
-    mealFoodsText(meal),
-    `${formatCarbsWhole(meal.total_carbs_g)} g de HC`,
-  ]
-  if (meal.applied_dose_units === null) {
+  const parts = [time, mealRowTitle(meal, names)]
+  const subtitle = mealRowSubtitle(meal)
+  if (subtitle !== null) parts.push(subtitle)
+  if (meal.applied_dose_units !== null) {
     parts.push(
-      `La cuenta daba ${withUnitsWord(formatDose(meal.calculated_dose_units))}`,
+      meal.kind === 'counted'
+        ? `Te aplicaste ${appliedDoseText(meal.applied_dose_units)}`
+        : appliedDoseText(meal.applied_dose_units),
     )
-  } else {
-    parts.push(`Te aplicaste ${appliedDoseText(meal.applied_dose_units)}`)
   }
-  if (meal.applied_dose_units !== null && !appliedShowsCalculated(meal)) {
+  if (rapid !== null) {
     parts.push(
-      `Calculada: ${withUnitsWord(formatDose(meal.calculated_dose_units))}`,
+      `${insulinName('rapid', names)}, ${appliedDoseText(rapid.applied_dose_units)}`,
     )
   }
   return `${parts.join('. ')}.`
@@ -423,20 +486,117 @@ export function groupMealsByDay(
   }))
 }
 
-const openDaysStateSchema = z.object({ openDays: z.array(z.string()) })
-
 /**
- * The days open in the list, kept in the state of its entry of the browser
- * history (`{ openDays: [...] }`), so going back from a meal finds them open
- * (or folded) as they were and the scroll lands where it was. Anything else
- * (the bar, a typed URL, after deleting) gives every day folded (#172).
+ * The records of `day` in the history list already loaded, in its order
+ * (inEntryOrder), to show the screen of the day at once while it is read
+ * (UX-190); undefined if the list is not loaded, does not have the day, or
+ * the day may go on in a page not loaded yet.
  */
-export function openDaysFromState(state: unknown): string[] {
-  const parsed = openDaysStateSchema.safeParse(state)
-  return parsed.success ? parsed.data.openDays : []
+export function dayMealsFromList(
+  list: InfiniteData<MealsPage, number> | undefined,
+  day: string,
+): ListedMeal[] | undefined {
+  if (list === undefined) return undefined
+  const hasMore = list.pages.at(-1)?.hasMore ?? false
+  const found = groupMealsByDay(
+    inEntryOrder(list.pages.flatMap((page) => page.meals)),
+    hasMore,
+  ).find((group) => group.day === day)
+  return found?.complete === true ? found.meals : undefined
 }
 
-/** The open days with `day` opened, or folded if it was open. */
-export function toggledDays(open: readonly string[], day: string): string[] {
-  return open.includes(day) ? open.filter((d) => d !== day) : [...open, day]
+/**
+ * Where a detail goes once its entry was deleted (UX-196): a number of
+ * entries to go back in the browser history, or a path that replaces the
+ * detail.
+ */
+export type AfterDelete = { delta: number } | { replace: string }
+
+/**
+ * Where to go after deleting the records `deleted` from a detail opened
+ * with `back` (detailBackFromState). From a day: back to it, unless it was
+ * the only thing of the day; then back to the list it was opened from (two
+ * entries back, so the list keeps its scroll), or to the list if the day
+ * was not opened from it. `dayMeals` is what the day showed (undefined if
+ * it is not known: then back to the day, which reads itself again). From
+ * the 24-hour chart, back to it (Hoy). Otherwise, to the list.
+ */
+export function afterDeleteTarget(
+  back: DetailBack | null,
+  dayMeals: readonly Pick<ListedMeal, 'id'>[] | undefined,
+  deleted: readonly string[],
+): AfterDelete {
+  if (back?.back === 'glucose') return { delta: -1 }
+  if (back?.back === 'day') {
+    const left =
+      dayMeals === undefined
+        ? undefined
+        : dayMeals.filter((meal) => !deleted.includes(meal.id))
+    if (left === undefined || left.length > 0) return { delta: -1 }
+    return back.fromList ? { delta: -2 } : { replace: '/history' }
+  }
+  return { replace: '/history' }
+}
+
+/** A day of the history list, as its row shows it (UX-189). */
+export type HistoryDayRow = {
+  /** "YYYY-MM-DD", the day of Buenos Aires (eatenDay). */
+  day: string
+  /** "Sábado". */
+  weekday: string
+  /** "12/12". */
+  date: string
+  /** What VoiceOver reads: "Sábado 12 de diciembre". */
+  label: string
+}
+
+/** A week of the history list, from Monday to Sunday (UX-189). */
+export type HistoryWeek = {
+  /** Its Monday, "YYYY-MM-DD": the same week keeps it across pages. */
+  monday: string
+  /** "Esta semana", "Semana pasada" or "Del 23/11 al 29/11". */
+  title: string
+  days: HistoryDayRow[]
+}
+
+/**
+ * The title of the week that starts on `monday`: "Esta semana" and "Semana
+ * pasada" (the week of today in Buenos Aires at `now`, and the one before),
+ * and any other one by its dates, "Del 23/11 al 29/11", with the year in
+ * both dates if either is not of the current year ("Del 29/12/2025 al
+ * 04/01/2026").
+ */
+export function weekTitle(monday: string, now: Date): string {
+  const [today] = todayAndYesterday(now)
+  const thisMonday = mondayOf(today)
+  if (monday === thisMonday) return 'Esta semana'
+  if (monday === addDays(thisMonday, -7)) return 'Semana pasada'
+  const sunday = addDays(monday, 6)
+  const year = today.slice(0, 4)
+  const withYear = !monday.startsWith(year) || !sunday.startsWith(year)
+  return `Del ${formatShortDate(monday, withYear)} al ${formatShortDate(sunday, withYear)}`
+}
+
+/**
+ * The days with something saved (groupMealsByDay, most recent first),
+ * grouped by week from Monday to Sunday, in the same order. The grouping
+ * is done again over every day loaded, so when a next page brings more
+ * days of the last week, they join its group: one title per week. Does not
+ * modify `days`.
+ */
+export function groupDaysByWeek(
+  days: readonly string[],
+  now: Date,
+): HistoryWeek[] {
+  const weeks = new Map<string, HistoryWeek>()
+  for (const day of days) {
+    const monday = mondayOf(day)
+    let week = weeks.get(monday)
+    if (week === undefined) {
+      week = { monday, title: weekTitle(monday, now), days: [] }
+      weeks.set(monday, week)
+    }
+    week.days.push({ day, ...historyDayRow(day, now) })
+  }
+  return [...weeks.values()]
 }

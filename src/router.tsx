@@ -11,6 +11,7 @@ import { FoodsPage } from './features/foods/pages/FoodsPage.tsx'
 import { NewFoodPage } from './features/foods/pages/NewFoodPage.tsx'
 import { NewLabelFoodPage } from './features/foods/pages/NewLabelFoodPage.tsx'
 import { RangeSampleChart } from './features/meals/components/RangeSampleChart.tsx'
+import { DayPage } from './features/meals/pages/DayPage.tsx'
 import { GlucoseChartPage } from './features/meals/pages/GlucoseChartPage.tsx'
 import { HistoryPage } from './features/meals/pages/HistoryPage.tsx'
 import { EditEntryPage } from './features/meals/pages/EditEntryPage.tsx'
@@ -71,6 +72,11 @@ export const router = createBrowserRouter([
       {
         path: 'history',
         Component: HistoryPage,
+        ErrorBoundary: RouteErrorBoundary,
+      },
+      {
+        path: 'history/day/:day',
+        Component: DayPage,
         ErrorBoundary: RouteErrorBoundary,
       },
       {

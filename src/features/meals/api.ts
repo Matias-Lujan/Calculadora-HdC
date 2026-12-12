@@ -12,6 +12,7 @@ import {
   lastBasalSchema,
   type LastBasal,
   listedMealSchema,
+  type ListedMeal,
   mealMarkSchema,
   type MealMark,
   recentMealSchema,
@@ -126,6 +127,10 @@ function withFoodIds(
 /** Keeps every record but a counted meal without items. */
 const WITH_ITEMS_IF_COUNTED = 'kind.neq.counted,meal_items.not.is.null'
 
+/** What a row of the history shows of a record (listedMealSchema). */
+const LISTED_MEAL_COLUMNS =
+  'id, eaten_at, kind, insulin_type, notes, total_carbs_g, calculated_dose_units, applied_dose_units, meal_items(position, food_name)'
+
 /** Meals per page of the history list. */
 export const MEALS_PAGE_SIZE = 50
 
@@ -140,9 +145,7 @@ export const MEALS_PAGE_SIZE = 50
 export async function fetchMealsPage(offset: number): Promise<MealsPage> {
   const { data, error } = await supabase
     .from('meals')
-    .select(
-      'id, eaten_at, kind, insulin_type, notes, total_carbs_g, calculated_dose_units, applied_dose_units, meal_items(position, food_name)',
-    )
+    .select(LISTED_MEAL_COLUMNS)
     .is('deleted_at', null)
     .or(WITH_ITEMS_IF_COUNTED)
     .order('eaten_at', { ascending: false })
@@ -156,6 +159,30 @@ export async function fetchMealsPage(offset: number): Promise<MealsPage> {
     meals: rows.slice(0, MEALS_PAGE_SIZE),
     hasMore: rows.length > MEALS_PAGE_SIZE,
   }
+}
+
+/**
+ * The records of a day of the history (UX-190), with `from <= eaten_at <
+ * to` (dayRange: the day of Buenos Aires), with the same filters and order
+ * as the list. All of them: a day has far fewer than the 1000 rows a
+ * response can carry.
+ */
+export async function fetchDayMeals(range: {
+  from: string
+  to: string
+}): Promise<ListedMeal[]> {
+  const { data, error } = await supabase
+    .from('meals')
+    .select(LISTED_MEAL_COLUMNS)
+    .is('deleted_at', null)
+    .or(WITH_ITEMS_IF_COUNTED)
+    .gte('eaten_at', range.from)
+    .lt('eaten_at', range.to)
+    .order('eaten_at', { ascending: false })
+    .order('created_at', { ascending: false })
+    .order('id', { ascending: false })
+  if (error) throw error
+  return z.array(listedMealSchema).parse(data as unknown)
 }
 
 const eatenAtSchema = z.object({ eaten_at: z.string() })
