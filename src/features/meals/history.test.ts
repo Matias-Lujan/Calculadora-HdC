@@ -14,7 +14,7 @@ import {
   dayRows,
   detailBackFromState,
   entryDeleteQuestion,
-  groupDaysByWeek,
+  groupDaysForHistory,
   groupMealsByDay,
   inEntryOrder,
   isFromHistoryList,
@@ -27,7 +27,6 @@ import {
   mealRowTitle,
   nextMealsOffset,
   recordName,
-  weekTitle,
   type DayRow,
   type ListedInsulin,
   withoutMeal,
@@ -1183,69 +1182,55 @@ describe('inEntryOrder', () => {
   })
 })
 
-describe('weekTitle', () => {
-  // Saturday 12/12/2026, 21:00 in Buenos Aires (Sunday 00:00 UTC).
+describe('groupDaysForHistory', () => {
+  // Saturday 12/12/2026, 21:00 in Buenos Aires (Sunday 00:00 UTC): this
+  // week starts on Monday 07/12 and the one before on Monday 30/11.
   const now = new Date('2026-12-13T00:00:00Z')
 
-  it('this week and the one before, by the Monday of Buenos Aires', () => {
-    expect(weekTitle('2026-12-07', now)).toBe('Esta semana')
-    expect(weekTitle('2026-11-30', now)).toBe('Semana pasada')
-  })
-
-  it('older weeks by their dates, Monday to Sunday', () => {
-    expect(weekTitle('2026-11-23', now)).toBe('Del 23/11 al 29/11')
-    expect(weekTitle('2026-11-02', now)).toBe('Del 02/11 al 08/11')
-  })
-
-  it('a week of another year, or across the new year, with both years', () => {
-    expect(weekTitle('2025-12-29', now)).toBe('Del 29/12/2025 al 04/01/2026')
-    expect(weekTitle('2025-11-24', now)).toBe('Del 24/11/2025 al 30/11/2025')
-  })
-
-  it('"Esta semana" across the new year', () => {
-    // Friday 01/01/2027, 10:00 in Buenos Aires: the week started in 2026.
-    const newYear = new Date('2027-01-01T13:00:00Z')
-    expect(weekTitle('2026-12-28', newYear)).toBe('Esta semana')
-    expect(weekTitle('2026-12-21', newYear)).toBe('Semana pasada')
-    expect(weekTitle('2026-12-14', newYear)).toBe(
-      'Del 14/12/2026 al 20/12/2026',
-    )
-  })
-})
-
-describe('groupDaysByWeek', () => {
-  // Saturday 12/12/2026, 21:00 in Buenos Aires.
-  const now = new Date('2026-12-13T00:00:00Z')
-
-  function weeks(days: string[], at = now) {
-    return groupDaysByWeek(days, at).map((w) => ({
-      title: w.title,
-      days: w.days.map((d) => d.day),
+  function groups(days: string[], at = now) {
+    return groupDaysForHistory(days, at).map((g) => ({
+      title: g.title,
+      days: g.days.map((d) => d.day),
     }))
   }
 
-  it('no days: no weeks', () => {
-    expect(groupDaysByWeek([], now)).toEqual([])
+  it('no days: no groups', () => {
+    expect(groupDaysForHistory([], now)).toEqual([])
   })
 
-  it('from Monday to Sunday, most recent first, only the days loaded', () => {
+  it('this week and the one before, Monday to Sunday, then by month', () => {
     expect(
-      weeks([
+      groups([
         '2026-12-12',
         '2026-12-07', // Monday
         '2026-12-06', // Sunday of the week before
-        '2026-11-30',
-        '2026-11-25',
+        '2026-11-30', // its Monday, of November
+        '2026-11-29',
+        '2026-11-02',
+        '2026-10-31',
       ]),
     ).toEqual([
       { title: 'Esta semana', days: ['2026-12-12', '2026-12-07'] },
       { title: 'Semana pasada', days: ['2026-12-06', '2026-11-30'] },
-      { title: 'Del 23/11 al 29/11', days: ['2026-11-25'] },
+      { title: 'Noviembre', days: ['2026-11-29', '2026-11-02'] },
+      { title: 'Octubre', days: ['2026-10-31'] },
+    ])
+  })
+
+  it('the days of this month before those two weeks go to the month', () => {
+    // Monday 28/12: this week from 28/12, the one before from 21/12.
+    const late = new Date('2026-12-28T15:00:00Z')
+    expect(
+      groups(['2026-12-28', '2026-12-21', '2026-12-20', '2026-12-01'], late),
+    ).toEqual([
+      { title: 'Esta semana', days: ['2026-12-28'] },
+      { title: 'Semana pasada', days: ['2026-12-21'] },
+      { title: 'Diciembre', days: ['2026-12-20', '2026-12-01'] },
     ])
   })
 
   it('each day with its row', () => {
-    expect(groupDaysByWeek(['2026-12-12'], now)[0]?.days[0]).toEqual({
+    expect(groupDaysForHistory(['2026-12-12'], now)[0]?.days[0]).toEqual({
       day: '2026-12-12',
       weekday: 'Sábado',
       date: '12/12',
@@ -1259,40 +1244,68 @@ describe('groupDaysByWeek', () => {
       [meal(0, { eaten_at: '2026-12-07T02:30:00Z' })],
       false,
     ).map((d) => d.day)
-    expect(weeks(day)).toEqual([
+    expect(groups(day)).toEqual([
       { title: 'Semana pasada', days: ['2026-12-06'] },
     ])
   })
 
-  it('a week across the new year', () => {
-    expect(
-      weeks(['2026-01-02', '2025-12-31', '2025-12-28'], new Date(now)),
-    ).toEqual([
-      {
-        title: 'Del 29/12/2025 al 04/01/2026',
-        days: ['2026-01-02', '2025-12-31'],
-      },
-      { title: 'Del 22/12/2025 al 28/12/2025', days: ['2025-12-28'] },
+  it('a month of another year carries its year', () => {
+    expect(groups(['2026-01-02', '2025-12-31', '2025-11-03'])).toEqual([
+      { title: 'Enero', days: ['2026-01-02'] },
+      { title: 'Diciembre 2025', days: ['2025-12-31'] },
+      { title: 'Noviembre 2025', days: ['2025-11-03'] },
     ])
   })
 
-  it('a week cut by the page is completed by the next one, with one title', () => {
-    const first = ['2026-12-12', '2026-12-01']
-    expect(weeks(first)).toEqual([
+  it('in January, the week before in December of the year before', () => {
+    // Friday 08/01/2027, 10:00 in Buenos Aires: this week from Monday
+    // 04/01/2027, the one before from Monday 28/12/2026.
+    const january = new Date('2027-01-08T13:00:00Z')
+    expect(
+      groups(
+        ['2027-01-05', '2027-01-01', '2026-12-28', '2026-12-27', '2026-11-30'],
+        january,
+      ),
+    ).toEqual([
+      { title: 'Esta semana', days: ['2027-01-05'] },
+      { title: 'Semana pasada', days: ['2027-01-01', '2026-12-28'] },
+      { title: 'Diciembre 2026', days: ['2026-12-27'] },
+      { title: 'Noviembre 2026', days: ['2026-11-30'] },
+    ])
+  })
+
+  it('a month cut by the page is completed by the next one, with one title', () => {
+    const first = ['2026-12-12', '2026-12-01', '2026-11-20']
+    expect(groups(first)).toEqual([
       { title: 'Esta semana', days: ['2026-12-12'] },
       { title: 'Semana pasada', days: ['2026-12-01'] },
+      { title: 'Noviembre', days: ['2026-11-20'] },
     ])
-    // The next page brings the rest of that week and an older one.
-    expect(weeks([...first, '2026-11-30', '2026-11-27'])).toEqual([
+    // The next page brings the rest of November and an older month.
+    expect(groups([...first, '2026-11-05', '2026-10-14'])).toEqual([
       { title: 'Esta semana', days: ['2026-12-12'] },
-      { title: 'Semana pasada', days: ['2026-12-01', '2026-11-30'] },
-      { title: 'Del 23/11 al 29/11', days: ['2026-11-27'] },
+      { title: 'Semana pasada', days: ['2026-12-01'] },
+      { title: 'Noviembre', days: ['2026-11-20', '2026-11-05'] },
+      { title: 'Octubre', days: ['2026-10-14'] },
     ])
+  })
+
+  it('the key of a group stays the same across pages', () => {
+    const keys = (days: string[]) =>
+      groupDaysForHistory(days, now).map((g) => g.key)
+    expect(keys(['2026-12-12', '2026-12-01', '2026-11-20'])).toEqual([
+      'this-week',
+      'last-week',
+      '2026-11',
+    ])
+    expect(
+      keys(['2026-12-12', '2026-12-01', '2026-11-20', '2026-11-05']),
+    ).toEqual(['this-week', 'last-week', '2026-11'])
   })
 
   it('does not modify the input', () => {
     const days = ['2026-12-12', '2026-12-01']
-    groupDaysByWeek(days, now)
+    groupDaysForHistory(days, now)
     expect(days).toEqual(['2026-12-12', '2026-12-01'])
   })
 })

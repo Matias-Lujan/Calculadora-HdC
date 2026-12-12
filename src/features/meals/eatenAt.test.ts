@@ -9,6 +9,7 @@ import {
   formatDayName,
   historyDayRow,
   mondayOf,
+  monthTitle,
   formatEatenAt,
   formatEatenTime,
   formatLongDate,
@@ -694,6 +695,22 @@ describe('ofMealDateTime (the name of the title of the detail, UX-66)', () => {
     expect(formatMealDateTime(iso, now)).toBe('Jueves 12/11, 13:05')
     expect(ofMealDateTime(iso, now)).toBe('del jueves 12/11, 13:05')
     expect(ofMealMoment(iso, now)).toBe('del jueves 12/11 a las 13:05')
+  })
+})
+
+describe('monthTitle', () => {
+  it('with a capital, and the year if it is not the current one', () => {
+    const now = new Date('2026-12-13T00:00:00Z')
+    expect(monthTitle('2026-11-02', now)).toBe('Noviembre')
+    expect(monthTitle('2026-01-31', now)).toBe('Enero')
+    expect(monthTitle('2025-12-31', now)).toBe('Diciembre 2025')
+  })
+
+  it('the current year is the one of Buenos Aires', () => {
+    // 31/12/2026 22:00 in Buenos Aires is already 2027 in UTC.
+    const now = new Date('2027-01-01T01:00:00Z')
+    expect(monthTitle('2026-12-01', now)).toBe('Diciembre')
+    expect(monthTitle('2027-01-01', now)).toBe('Enero 2027')
   })
 })
 

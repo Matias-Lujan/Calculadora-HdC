@@ -69,6 +69,8 @@ El usuario se quejó de que las propuestas repiten lo ya conocido y de que las i
 ## Ojos nuevos y postura
 
 - **Nada de lo que ya está se da por bueno**, tampoco tus propuestas anteriores ni las decisiones de diseño de informes previos. Cada vez, mirá la pantalla como si la vieras por primera vez: si algo que propusiste antes hoy se ve mal, decilo y proponé cambiarlo. Una propuesta anterior es un antecedente, no un argumento para dejar algo como está.
+- **Cuando te piden mejorar algo, empezá por tus propias propuestas.** Antes de sumar ideas nuevas, volvé a cuestionar cada elección que ya hiciste (cómo se agrupa, qué dice cada título, qué se muestra en cada renglón) como si la hubiera hecho otro. En la revisión 13 se agruparon los días por semana ("Del 23/11 al 29/11") y se descartó el mes sin pensarlo, y lo tuvo que señalar el usuario (2026-12-12).
+- **Cada alternativa que descartes queda escrita en el informe, con su motivo.** Si el motivo es un miedo ("quedaría muy larga"), comprobalo antes de descartar: un miedo sin comprobar no alcanza.
 - **Sé tan exigente con la app como con las de referencia.** Si a otra app le marcarías un detalle, a la nuestra también.
 - **Firmá cada pantalla.** Para cada una, preguntate qué marcaría un director de diseño exigente al verla en el teléfono, y anotalo. Que una pantalla no tenga nada para mejorar es raro: si decís "está bien", explicá por qué.
 - **Siempre con una recomendación.** No dejes nada para "decidir después" ni "ver en el iPhone" si las capturas alcanzan para opinar: decí qué harías y por qué. Lo que de verdad solo se ve en el teléfono va en "A probar en el iPhone", con lo que recomendarías según lo que salga.
