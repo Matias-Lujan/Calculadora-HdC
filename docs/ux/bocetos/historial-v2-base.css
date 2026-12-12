@@ -1,0 +1,61 @@
+/* Bocetos de la revisión 13 (Historial homogéneo). Tokens de src/index.css, modo claro. */
+:root {
+  --paper: #f5f4f1;
+  --surface: #ffffff;
+  --sunken: #eae9e5;
+  --ink: #161a20;
+  --ink-soft: #535862;
+  --line: #e2e1dc;
+  --line-strong: #82868e;
+  --accent: #1d3d6e;
+  --accent-soft: #e7edf6;
+  --range: #ddefeb;
+  --range-line: #2e7d73;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background: #d9d8d3;
+  color: var(--ink);
+  font-size: 17px;
+  line-height: 1.4;
+  padding: 24px;
+}
+.fila { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+.rotulo { font-size: 15px; color: var(--ink-soft); margin: 0 0 8px 4px; font-weight: 600; }
+.tel {
+  width: 393px; height: 852px; background: var(--paper);
+  border-radius: 40px; overflow: hidden; position: relative;
+  box-shadow: 0 8px 24px rgb(22 26 32 / 0.16);
+  display: flex; flex-direction: column;
+}
+.estado { height: 54px; display: flex; justify-content: space-between; align-items: center; padding: 0 32px; font-weight: 600; font-size: 16px; }
+.pantalla { flex: 1; overflow: hidden; padding: 8px 16px 0; display: flex; flex-direction: column; }
+.titulo { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; line-height: 34px; margin: 8px 0 24px; }
+.volver { color: var(--accent); font-weight: 500; height: 44px; display: flex; align-items: center; gap: 4px; }
+.grupo-titulo { font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-soft); padding: 0 16px; margin-bottom: 8px; }
+.grupo { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin-bottom: 24px; }
+.r { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 16px; position: relative; }
+.r + .r::before { content: ''; position: absolute; top: 0; left: 16px; right: 0; border-top: 1px solid var(--line); }
+.r .izq { flex: 1; min-width: 0; }
+.r .der { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.chev { color: var(--line-strong); font-size: 20px; line-height: 1; }
+.accion { color: var(--accent); }
+.barra { height: 83px; border-top: 1px solid var(--line); background: var(--surface); display: flex; justify-content: space-around; padding-top: 8px; font-size: 11px; color: var(--ink-soft); }
+.barra div { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 90px; }
+.barra .on { color: var(--accent); font-weight: 600; }
+.ic { width: 26px; height: 26px; border: 2px solid currentColor; border-radius: 50%; }
+/* Registro del día */
+/* Dos columnas: qué fue (con la hora y los HC debajo) a todo el ancho, y la insulina a la derecha.
+   La hora deja de ser una columna fija de la izquierda: el nombre gana ~60 px y casi siempre entra en un renglón. */
+.reg { display: grid; grid-template-columns: 1fr auto; column-gap: 16px; align-items: center; padding: 14px 16px; min-height: 64px; position: relative; }
+.reg .que > span:first-child { line-height: 22px; }
+.reg .que .sub { line-height: 20px; }
+.reg + .reg::before { content: ''; position: absolute; top: 0; left: 16px; right: 0; border-top: 1px solid var(--line); }
+.hora { font-weight: 600; font-variant-numeric: tabular-nums; }
+.que { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.que .sub { font-size: 15px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.cant { display: flex; flex-direction: column; align-items: flex-end; }
+.cant b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.cant small { font-size: 13px; color: var(--ink-soft); }
+.nota { font-size: 13px; color: var(--ink-soft); max-width: 393px; margin-top: 8px; line-height: 1.4; }

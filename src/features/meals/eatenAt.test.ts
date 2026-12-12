@@ -4,7 +4,11 @@ import {
   eatenAtFromInput,
   eatenDay,
   formatDayTitle,
-  formatHistoryDayTitle,
+  addDays,
+  dayRange,
+  formatDayName,
+  historyDayRow,
+  mondayOf,
   formatEatenAt,
   formatEatenTime,
   formatLongDate,
@@ -693,30 +697,120 @@ describe('ofMealDateTime (the name of the title of the detail, UX-66)', () => {
   })
 })
 
-describe('formatHistoryDayTitle', () => {
+describe('historyDayRow', () => {
   // Monday 16/11/2026, 10:00 in Buenos Aires.
   const now = new Date('2026-11-16T13:00:00Z')
 
-  it('today and yesterday are written like any other day', () => {
-    expect(formatHistoryDayTitle('2026-11-16', now)).toBe('16/11 - Lunes')
-    expect(formatHistoryDayTitle('2026-11-15', now)).toBe('15/11 - Domingo')
+  it('the day of the week, the date with its zeros and what VoiceOver reads', () => {
+    expect(historyDayRow('2026-12-12', now)).toEqual({
+      weekday: 'Sábado',
+      date: '12/12',
+      label: 'Sábado 12 de diciembre',
+    })
+    expect(historyDayRow('2026-01-01', now)).toEqual({
+      weekday: 'Jueves',
+      date: '01/01',
+      label: 'Jueves 1 de enero',
+    })
   })
 
-  it('the date keeps its zeros, so every title has the same width', () => {
-    expect(formatHistoryDayTitle('2026-11-09', now)).toBe('09/11 - Lunes')
-    expect(formatHistoryDayTitle('2026-01-01', now)).toBe('01/01 - Jueves')
-  })
-
-  it('another year adds the year', () => {
-    expect(formatHistoryDayTitle('2025-12-31', now)).toBe(
-      '31/12/2025 - Miércoles',
-    )
+  it('another year: the date without it, VoiceOver with it', () => {
+    expect(historyDayRow('2025-12-31', now)).toEqual({
+      weekday: 'Miércoles',
+      date: '31/12',
+      label: 'Miércoles 31 de diciembre de 2025',
+    })
   })
 
   it('the year is the one of Buenos Aires: 1/1 at 01:00 UTC is still 31/12', () => {
     const newYearUtc = new Date('2027-01-01T01:00:00Z')
-    expect(formatHistoryDayTitle('2026-12-31', newYearUtc)).toBe(
-      '31/12 - Jueves',
+    expect(historyDayRow('2026-12-31', newYearUtc).label).toBe(
+      'Jueves 31 de diciembre',
     )
+  })
+})
+
+describe('addDays and mondayOf', () => {
+  it('across months, years and a leap day', () => {
+    expect(addDays('2026-11-30', 1)).toBe('2026-12-01')
+    expect(addDays('2026-01-01', -1)).toBe('2025-12-31')
+    expect(addDays('2028-02-28', 1)).toBe('2028-02-29')
+  })
+
+  it('weeks from Monday to Sunday', () => {
+    expect(mondayOf('2026-11-16')).toBe('2026-11-16') // Monday
+    expect(mondayOf('2026-11-22')).toBe('2026-11-16') // Sunday
+    expect(mondayOf('2026-11-21')).toBe('2026-11-16') // Saturday
+    expect(mondayOf('2026-01-01')).toBe('2025-12-29') // Thursday
+  })
+})
+
+describe('formatDayName (UX-190)', () => {
+  // Saturday 12/12/2026, 10:00 in Buenos Aires.
+  const now = new Date('2026-12-12T13:00:00Z')
+
+  it('the day of the week and the date, also today and yesterday', () => {
+    expect(formatDayName('2026-12-12', now)).toBe('Sábado 12/12')
+    expect(formatDayName('2026-12-11', now)).toBe('Viernes 11/12')
+    expect(formatDayName('2026-01-05', now)).toBe('Lunes 05/01')
+  })
+
+  it('with the year if it is not the current one in Buenos Aires', () => {
+    expect(formatDayName('2025-12-31', now)).toBe('Miércoles 31/12/2025')
+    // 31/12/2026 23:30 in Buenos Aires is already 2027 in UTC.
+    expect(formatDayName('2027-01-01', new Date('2027-01-01T02:30:00Z'))).toBe(
+      'Viernes 01/01/2027',
+    )
+  })
+})
+
+describe('dayRange (UX-190)', () => {
+  it('from 00:00 of the day to 00:00 of the next one, in Buenos Aires', () => {
+    expect(dayRange('2026-12-12')).toEqual({
+      from: '2026-12-12T03:00:00.000Z',
+      to: '2026-12-13T03:00:00.000Z',
+    })
+  })
+
+  it('across months, years and a leap day', () => {
+    expect(dayRange('2026-12-31')).toEqual({
+      from: '2026-12-31T03:00:00.000Z',
+      to: '2027-01-01T03:00:00.000Z',
+    })
+    expect(dayRange('2028-02-29')).toEqual({
+      from: '2028-02-29T03:00:00.000Z',
+      to: '2028-03-01T03:00:00.000Z',
+    })
+  })
+
+  it('a meal of 23:59 is of that day and one of 00:00, of the next one', () => {
+    const range = dayRange('2026-11-14')
+    const inside = (iso: string) =>
+      range !== null &&
+      Date.parse(range.from) <= Date.parse(iso) &&
+      Date.parse(iso) < Date.parse(range.to)
+    expect(inside('2026-11-14T03:00:00Z')).toBe(true) // 00:00
+    expect(inside('2026-11-15T02:59:59Z')).toBe(true) // 23:59:59
+    expect(inside('2026-11-15T03:00:00Z')).toBe(false) // 00:00 of the 15th
+    expect(inside('2026-11-14T02:59:59Z')).toBe(false) // 23:59:59 of the 13th
+  })
+
+  it('null for anything that is not an existing day', () => {
+    for (const day of [
+      '',
+      'hoy',
+      '2026-02-30',
+      '2027-02-29',
+      '2026-13-01',
+      '2026-00-10',
+      '2026-1-5',
+      '2026-12-12T00:00',
+      ' 2026-12-12',
+      '12026-01-01',
+      '0099-01-01',
+      '2026/12/12',
+    ]) {
+      expect(dayRange(day)).toBeNull()
+    }
   })
 })

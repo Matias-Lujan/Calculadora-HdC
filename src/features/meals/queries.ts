@@ -21,6 +21,7 @@ import {
 import {
   deleteEntry,
   fetchDayMealMarks,
+  fetchDayMeals,
   fetchDayWorkouts,
   fetchEntry,
   fetchGlucoseDay,
@@ -39,12 +40,27 @@ import {
   savedReachLatest,
   type ChartReading,
 } from './glucoseChart.ts'
-import { nextMealsOffset, withoutMeal } from './history.ts'
-import type { EntryToSave, MealsPage, SavedEntryResult } from './types.ts'
+import { dayRange } from './eatenAt.ts'
+import {
+  dayMealsFromList,
+  inEntryOrder,
+  nextMealsOffset,
+  withoutMeal,
+} from './history.ts'
+import type {
+  EntryToSave,
+  ListedMeal,
+  MealsPage,
+  SavedEntryResult,
+} from './types.ts'
 
 export const mealsKeys = {
   all: ['meals'] as const,
   list: ['meals', 'list'] as const,
+  // The records of a day of the history (UX-190), "YYYY-MM-DD"; `days` is
+  // the prefix of all of them.
+  days: ['meals', 'day'] as const,
+  day: (day: string) => ['meals', 'day', day] as const,
   // Everything noted at the same time as a record (UX-188), by its id.
   entry: (id: string) => ['meals', 'entry', id] as const,
   // The last meals, for the shortcuts of an empty Comida (spec §6.6).
@@ -131,6 +147,41 @@ export function useMealList() {
 }
 
 /**
+ * The records of a day of the history (UX-190), read by the range of hours
+ * of that day in Buenos Aires (dayRange), in the order of the list. While it
+ * is read, the ones of the list already loaded, if it has the whole day. Not
+ * read for an invalid day. Kept 30 minutes, like the list, so the detail
+ * still knows what the day showed when it deletes (afterDeleteTarget).
+ */
+export function useDayMeals(day: string) {
+  const queryClient = useQueryClient()
+  const range = dayRange(day)
+  return useQuery({
+    queryKey: mealsKeys.day(day),
+    queryFn: async () =>
+      range === null ? [] : inEntryOrder(await fetchDayMeals(range)),
+    enabled: range !== null,
+    placeholderData: () =>
+      dayMealsFromList(
+        queryClient.getQueryData<InfiniteData<MealsPage, number>>(
+          mealsKeys.list,
+        ),
+        day,
+      ),
+    gcTime: 30 * 60 * 1000,
+  })
+}
+
+/**
+ * What the screen of `day` showed (useDayMeals), if it is still in memory;
+ * for where to go after deleting (afterDeleteTarget).
+ */
+export function useCachedDayMeals(): (day: string) => ListedMeal[] | undefined {
+  const queryClient = useQueryClient()
+  return (day) => queryClient.getQueryData<ListedMeal[]>(mealsKeys.day(day))
+}
+
+/**
  * The last meals, for "Recientes" and "A esta hora comiste" (spec §6.6).
  * Under the meals prefix: saving a meal reads them again.
  */
@@ -171,8 +222,14 @@ export function useDeleteEntry() {
         mealsKeys.list,
         (old) => old && ids.reduce(withoutMeal, old),
       )
+      // The same for the screens of the days, where the detail goes back.
+      queryClient.setQueriesData<ListedMeal[]>(
+        { queryKey: mealsKeys.days },
+        (old) => old?.filter((meal) => !ids.includes(meal.id)),
+      )
       return Promise.all([
         queryClient.invalidateQueries({ queryKey: mealsKeys.list }),
+        queryClient.invalidateQueries({ queryKey: mealsKeys.days }),
         queryClient.invalidateQueries({ queryKey: mealsKeys.recent }),
         queryClient.invalidateQueries({ queryKey: mealsKeys.glucoseMarks }),
         queryClient.invalidateQueries({ queryKey: mealsKeys.lastBasal }),

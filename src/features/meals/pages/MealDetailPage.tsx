@@ -7,7 +7,7 @@ import { backLink, button, press } from '../../../components/styles.ts'
 import { LOAD_ERROR_MESSAGE } from '../../../lib/errors.ts'
 import { rememberSheetOpener } from '../../../lib/mealSheetHistory.ts'
 import { MealDetail } from '../components/MealDetail.tsx'
-import { ofMealDateTime } from '../eatenAt.ts'
+import { formatDayName, ofMealDateTime } from '../eatenAt.ts'
 import {
   clearEditDeleteFailed,
   consumeEditReturn,
@@ -48,6 +48,12 @@ function backTarget(
   now: Date,
 ): { to: string; label: string } {
   if (back?.back === 'glucose') return { to: '/glucose', label: 'Hoy' }
+  if (back?.back === 'day') {
+    return {
+      to: `/history/day/${back.fromDay}`,
+      label: formatDayName(back.fromDay, now),
+    }
+  }
   if (back?.back === 'meal') {
     return {
       to: `/history/${back.mealId}`,
@@ -89,8 +95,8 @@ function MealDetailScreen({ behindSheet }: { behindSheet: boolean }) {
     if (stillThere !== null) clearEditDeleteFailed(mealId)
   }, [stillThere, mealId])
   const back = detailBackFromState(state)
-  // Opened from the list or from a mark of a glucose chart
-  // (UX-57), the link goes back in the browser history.
+  // Opened from a day (UX-190), from the list or from a mark of a glucose
+  // chart (UX-57), the link goes back in the browser history.
   const goesBack = isFromHistoryList(state) || back !== null
   const [now] = useState(() => new Date())
   const target = backTarget(back, now)
@@ -120,7 +126,8 @@ function MealDetailScreen({ behindSheet }: { behindSheet: boolean }) {
 
   return (
     <section className="flex flex-col gap-4">
-      {/* Opened from the list, "← Historial" goes back in the browser
+      {/* Opened from a day, "‹ Sábado 12/12" goes back to it (UX-190).
+          Opened from the list, "← Historial" goes back in the browser
           history, so ScrollRestoration puts the list where it was (the
           installed app has no back button); opened from a mark of a glucose
           chart, "‹ Glucosa" or "‹ Comida de hoy, 13:05" too (UX-57).

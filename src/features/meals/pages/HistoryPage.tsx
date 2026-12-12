@@ -1,99 +1,115 @@
+import { ChevronRight } from 'lucide-react'
 import { useState } from 'react'
-import { useLocation, useNavigate } from 'react-router'
+import { Link } from 'react-router'
 import { LoadingShapes } from '../../../components/LoadingShapes.tsx'
 import { Notice } from '../../../components/Notice.tsx'
-import { button, pageTitle } from '../../../components/styles.ts'
-import { LOAD_ERROR_MESSAGE } from '../../../lib/errors.ts'
-import { MealDayGroup } from '../components/MealDayGroup.tsx'
 import {
-  groupMealsByDay,
-  inEntryOrder,
-  openDaysFromState,
-  toggledDays,
-} from '../history.ts'
+  button,
+  group,
+  groupRow,
+  groupTitle,
+  pageTitle,
+  valueRow,
+} from '../../../components/styles.ts'
+import { LOAD_ERROR_MESSAGE } from '../../../lib/errors.ts'
+import { groupDaysByWeek, groupMealsByDay, inEntryOrder } from '../history.ts'
 import { useMealList } from '../queries.ts'
 
 /**
- * The history (`/history`, spec §6.7): saved meals, most recent first,
- * grouped by day, every day folded at first (#172).
+ * The history (`/history`, spec §6.7): the days with something saved, most
+ * recent first, in a white card per week (UX-189). Each day opens its own
+ * screen.
  */
 export function HistoryPage() {
   const list = useMealList()
   // What was saved together keeps its order (meal, rapid, basal) across
   // the pages: they are put in order once they are joined.
   const pages = list.data?.pages
-  const meals =
+  // "Esta semana", "Semana pasada" and the current year are the ones of
+  // when the list was opened.
+  const [now] = useState(() => new Date())
+  const weeks =
     pages === undefined
       ? undefined
-      : inEntryOrder(pages.flatMap((page) => page.meals))
-  const days =
-    meals === undefined ? undefined : groupMealsByDay(meals, list.hasNextPage)
-  const location = useLocation()
-  const navigate = useNavigate()
-  // The current year of the day titles is the one when the list was opened.
-  const [now] = useState(() => new Date())
-  // The open days live in the state of this entry of the browser history:
-  // going back from a meal finds them as they were, so the scroll restored
-  // by ScrollRestoration lands where it was. From the bar, every day is
-  // folded (#172).
-  const openDays = openDaysFromState(location.state)
-
-  function toggle(day: string) {
-    void navigate(location.pathname, {
-      replace: true,
-      state: { openDays: toggledDays(openDays, day) },
-      // A new entry would otherwise open at the top.
-      preventScrollReset: true,
-    })
-  }
+      : groupDaysByWeek(
+          groupMealsByDay(
+            inEntryOrder(pages.flatMap((page) => page.meals)),
+            list.hasNextPage,
+          ).map((day) => day.day),
+          now,
+        )
 
   return (
     <section className="flex flex-col gap-4">
       <h1 className={pageTitle}>Historial</h1>
 
       {/* With data, the list stays even if a later refetch fails. */}
-      {days !== undefined ? (
-        days.length === 0 ? (
-          <p>
-            Acá van a aparecer tus comidas. La primera se carga desde Comida.
-          </p>
+      {weeks !== undefined ? (
+        weeks.length === 0 ? (
+          <div className="flex flex-col items-center gap-1 py-12 text-center text-pretty text-ink-soft">
+            <p>Todavía no anotaste nada.</p>
+            <p>Lo que anotes en Hoy va a aparecer acá.</p>
+          </div>
         ) : (
-          <>
-            <ul className="flex flex-col">
-              {days.map((day) => (
-                <li key={day.day}>
-                  <MealDayGroup
-                    day={day}
-                    open={openDays.includes(day.day)}
-                    onToggle={() => toggle(day.day)}
-                    now={now}
-                  />
-                </li>
-              ))}
-            </ul>
-            {list.hasNextPage && (
-              <div className="flex flex-col gap-3">
-                {/* Disabled while any read is running: a page asked for
-                    during a refetch would use an offset about to change. */}
-                <button
-                  type="button"
-                  className={button.secondary}
-                  disabled={list.isFetching}
-                  onClick={() => {
-                    if (!list.isFetching) void list.fetchNextPage()
-                  }}
-                >
-                  {list.isFetchingNextPage ? 'Cargando…' : 'Ver más'}
-                </button>
-                {/* The retry is "Ver más" again. */}
-                {list.isFetchNextPageError && (
-                  <Notice tone="error" role="alert">
-                    <p>{LOAD_ERROR_MESSAGE}</p>
-                  </Notice>
-                )}
-              </div>
+          <div className="flex flex-col gap-6">
+            {weeks.map((week, index) => (
+              <section
+                key={week.monday}
+                aria-labelledby={`week-${week.monday}`}
+                className="flex flex-col gap-2"
+              >
+                <h2 id={`week-${week.monday}`} className={groupTitle}>
+                  {week.title}
+                </h2>
+                <ul className={group}>
+                  {week.days.map((day) => (
+                    <li key={day.day}>
+                      <Link
+                        to={`/history/day/${day.day}`}
+                        // "‹ Historial" of the day goes back (isFromHistoryList).
+                        state={{ fromHistory: true }}
+                        aria-label={day.label}
+                        className={valueRow.row}
+                      >
+                        <span className={valueRow.label}>{day.weekday}</span>
+                        <span className={`${valueRow.value} tabular-nums`}>
+                          {day.date}
+                        </span>
+                        <ChevronRight
+                          aria-hidden="true"
+                          className={valueRow.chevron}
+                        />
+                      </Link>
+                    </li>
+                  ))}
+                  {index === weeks.length - 1 && list.hasNextPage && (
+                    <li>
+                      {/* Disabled while any read is running: a page asked
+                          for during a refetch would use an offset about to
+                          change. It is also the retry after a failure. */}
+                      <button
+                        type="button"
+                        className={groupRow}
+                        disabled={list.isFetching}
+                        onClick={() => {
+                          if (!list.isFetching) void list.fetchNextPage()
+                        }}
+                      >
+                        {list.isFetchingNextPage
+                          ? 'Cargando…'
+                          : 'Ver días anteriores'}
+                      </button>
+                    </li>
+                  )}
+                </ul>
+              </section>
+            ))}
+            {list.isFetchNextPageError && (
+              <Notice tone="error" role="alert">
+                <p>{LOAD_ERROR_MESSAGE}</p>
+              </Notice>
             )}
-          </>
+          </div>
         )
       ) : list.isError ? (
         <div className="flex flex-col gap-3">
@@ -110,8 +126,8 @@ export function HistoryPage() {
           </button>
         </div>
       ) : (
-        // The days of the list.
-        <LoadingShapes shapes={['h-14', 'h-14', 'h-14']} />
+        // A group title and a card of six rows, the shape of the list.
+        <LoadingShapes shapes={['mx-4 h-4 w-24', 'h-78']} />
       )}
     </section>
   )

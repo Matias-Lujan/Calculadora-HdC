@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Historial B: la huella del día</title>
+<link rel="stylesheet" href="historial-v2-base.css">
+<style>
+  .dia { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 16px; position: relative; }
+  .dia + .dia::before { content: ''; position: absolute; top: 0; left: 16px; right: 0; border-top: 1px solid var(--line); }
+  .dia .arriba { display: flex; align-items: center; gap: 12px; }
+  .pista { position: relative; height: 14px; margin-right: 24px; }
+  .pista::before { content: ''; position: absolute; left: 0; right: 0; top: 6px; border-top: 2px solid var(--sunken); }
+  .pista i { position: absolute; top: 1px; width: 12px; height: 12px; margin-left: -6px; border: 1.5px solid var(--accent); background: var(--surface); border-radius: 3px; }
+  .pista i.l { background: var(--accent); }
+  .pista .tick { position: absolute; top: 3px; height: 8px; border-left: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<div class="fila">
+  <div>
+    <p class="rotulo">B. Cada día con su huella</p>
+    <div class="tel">
+      <div class="estado"><span>17:24</span><span>●●● 63</span></div>
+      <div class="pantalla">
+        <h1 class="titulo">Historial</h1>
+        <p class="grupo-titulo">Esta semana</p>
+        <div class="grupo">
+          <div class="dia"><div class="arriba"><span class="izq" style="flex:1">Sábado</span><span class="der" style="color:var(--ink-soft)">12/12</span><span class="chev">›</span></div>
+            <div class="pista"><span class="tick" style="left:25%"></span><span class="tick" style="left:50%"></span><span class="tick" style="left:75%"></span><i class="l" style="left:33%"></i><i style="left:60%"></i><i style="left:69%"></i><i style="left:72%"></i></div></div>
+          <div class="dia"><div class="arriba"><span class="izq" style="flex:1">Viernes</span><span class="der" style="color:var(--ink-soft)">11/12</span><span class="chev">›</span></div>
+            <div class="pista"><span class="tick" style="left:25%"></span><span class="tick" style="left:50%"></span><span class="tick" style="left:75%"></span><i style="left:35%"></i><i style="left:44%"></i><i style="left:55%"></i><i style="left:88%"></i><i class="l" style="left:92%"></i></div></div>
+          <div class="dia"><div class="arriba"><span class="izq" style="flex:1">Jueves</span><span class="der" style="color:var(--ink-soft)">10/12</span><span class="chev">›</span></div>
+            <div class="pista"><span class="tick" style="left:25%"></span><span class="tick" style="left:50%"></span><span class="tick" style="left:75%"></span><i class="l" style="left:33%"></i><i style="left:54%"></i><i style="left:86%"></i></div></div>
+          <div class="dia"><div class="arriba"><span class="izq" style="flex:1">Miércoles</span><span class="der" style="color:var(--ink-soft)">09/12</span><span class="chev">›</span></div>
+            <div class="pista"><span class="tick" style="left:25%"></span><span class="tick" style="left:50%"></span><span class="tick" style="left:75%"></span><i class="l" style="left:34%"></i><i style="left:37%"></i><i style="left:58%"></i><i style="left:89%"></i></div></div>
+          <div class="dia"><div class="arriba"><span class="izq" style="flex:1">Martes</span><span class="der" style="color:var(--ink-soft)">08/12</span><span class="chev">›</span></div>
+            <div class="pista"><span class="tick" style="left:25%"></span><span class="tick" style="left:50%"></span><span class="tick" style="left:75%"></span><i class="l" style="left:33%"></i><i style="left:52%"></i><i style="left:85%"></i></div></div>
+          <div class="dia"><div class="arriba"><span class="izq" style="flex:1">Lunes</span><span class="der" style="color:var(--ink-soft)">07/12</span><span class="chev">›</span></div>
+            <div class="pista"><span class="tick" style="left:25%"></span><span class="tick" style="left:50%"></span><span class="tick" style="left:75%"></span><i class="l" style="left:33%"></i><i style="left:56%"></i><i style="left:90%"></i></div></div>
+        </div>
+      </div>
+      <div class="barra"><div><span class="ic"></span>Hoy</div><div class="on"><span class="ic"></span>Historial</div><div><span class="ic"></span>Alimentos</div></div>
+    </div>
+  </div>
+</div>
+<p class="nota">Datos inventados. Debajo de cada día, una línea de 0 a 24 h con una marca por cada cosa anotada, en su hora: las mismas marcas del gráfico de Hoy (vacía, comida o rápida; llena, lenta). Las rayitas marcan las 6, las 12 y las 18. Al tocar el día se abre como en A.</p>
+</body>
+</html>

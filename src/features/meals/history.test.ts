@@ -7,23 +7,29 @@ import { createMemoryRouter } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import {
   appliedDoseParts,
+  afterDeleteTarget,
   appliedDoseText,
+  dayMealsFromList,
+  dayRowUnits,
+  dayRows,
   detailBackFromState,
   entryDeleteQuestion,
+  groupDaysByWeek,
   groupMealsByDay,
   inEntryOrder,
   isFromHistoryList,
   isPlainLeftClick,
   lastBasalText,
   mealFoodsText,
-  mealRowDetailText,
   mealRowLabel,
   mealRowSubtitle,
+  mealRowTimeLine,
   mealRowTitle,
   nextMealsOffset,
   recordName,
-  openDaysFromState,
-  toggledDays,
+  weekTitle,
+  type DayRow,
+  type ListedInsulin,
   withoutMeal,
 } from './history.ts'
 import type {
@@ -327,9 +333,101 @@ describe('detailBackFromState', () => {
       { back: 'Today' },
       { back: 'meal', mealId: 'm1' },
       { back: 'meal', mealId: 'm1', eatenAt: 'ayer' },
+      { back: 'day', fromDay: '2026-12-12' },
+      { back: 'day', fromDay: '2026-02-30', fromList: true },
+      { back: 'day', fromDay: 'hoy', fromList: false },
+      { back: 'day', fromDay: '2026-12-12', fromList: 'true' },
     ]) {
       expect(detailBackFromState(state)).toBeNull()
     }
+  })
+
+  it('a detail opened from a day (UX-190), without other keys', () => {
+    const fromDay = { back: 'day', fromDay: '2026-12-12', fromList: true }
+    expect(detailBackFromState(fromDay)).toEqual(fromDay)
+    expect(detailBackFromState({ ...fromDay, editStart: true })).toEqual(
+      fromDay,
+    )
+  })
+})
+
+describe('dayMealsFromList (UX-190)', () => {
+  // 13:05 of 14/11 and 00:30 of 14/11 (03:30Z), and 23:59 of 13/11.
+  const lunch = meal(1, { eaten_at: '2026-11-14T16:05:00+00:00' })
+  const night = meal(2, { eaten_at: '2026-11-14T03:30:00+00:00' })
+  const before = meal(3, { eaten_at: '2026-11-14T02:59:00+00:00' })
+  const list = (meals: ListedMeal[], hasMore: boolean) => ({
+    pages: [{ meals, hasMore }],
+    pageParams: [0],
+  })
+
+  it('the records of the day of Buenos Aires, in the order of the list', () => {
+    expect(
+      dayMealsFromList(list([lunch, night, before], false), '2026-11-14'),
+    ).toEqual([lunch, night])
+    expect(
+      dayMealsFromList(list([lunch, night, before], false), '2026-11-13'),
+    ).toEqual([before])
+  })
+
+  it('nothing without the list, without the day, or with the day maybe going on in the next page', () => {
+    expect(dayMealsFromList(undefined, '2026-11-14')).toBeUndefined()
+    expect(dayMealsFromList(list([lunch], false), '2026-11-15')).toBeUndefined()
+    expect(
+      dayMealsFromList(list([lunch, night], true), '2026-11-14'),
+    ).toBeUndefined()
+    // The day before the last one is complete even with more pages.
+    expect(
+      dayMealsFromList(list([lunch, night, before], true), '2026-11-14'),
+    ).toEqual([lunch, night])
+  })
+})
+
+describe('afterDeleteTarget (UX-196)', () => {
+  const day = (fromList: boolean) =>
+    ({ back: 'day', fromDay: '2026-12-12', fromList }) as const
+  const rows = (...ids: string[]) => ids.map((id) => ({ id }))
+
+  it('from a day with something left, back to the day', () => {
+    expect(
+      afterDeleteTarget(day(true), rows('a', 'b', 'c'), ['a', 'b']),
+    ).toEqual({ delta: -1 })
+    expect(afterDeleteTarget(day(false), rows('a', 'c'), ['a'])).toEqual({
+      delta: -1,
+    })
+  })
+
+  it('from a day whose records are unknown, back to the day', () => {
+    expect(afterDeleteTarget(day(true), undefined, ['a'])).toEqual({
+      delta: -1,
+    })
+  })
+
+  it('the only thing of the day: back to the list, or to /history if the day was not opened from it', () => {
+    expect(afterDeleteTarget(day(true), rows('a', 'b'), ['a', 'b'])).toEqual({
+      delta: -2,
+    })
+    // Already removed from the day by useDeleteEntry.
+    expect(afterDeleteTarget(day(true), [], ['a'])).toEqual({ delta: -2 })
+    expect(afterDeleteTarget(day(false), rows('a'), ['a'])).toEqual({
+      replace: '/history',
+    })
+  })
+
+  it('from the 24-hour chart, back to it; otherwise, to the list', () => {
+    expect(afterDeleteTarget({ back: 'glucose' }, undefined, ['a'])).toEqual({
+      delta: -1,
+    })
+    expect(
+      afterDeleteTarget(
+        { back: 'meal', mealId: 'm', eatenAt: '2026-12-12T16:05:00Z' },
+        undefined,
+        ['a'],
+      ),
+    ).toEqual({ replace: '/history' })
+    expect(afterDeleteTarget(null, rows('a'), ['a'])).toEqual({
+      replace: '/history',
+    })
   })
 })
 
@@ -560,90 +658,33 @@ describe('appliedDoseParts', () => {
   })
 })
 
-describe('mealRowDetailText', () => {
-  it('the carbs and the calculated dose, with 2 decimals', () => {
-    expect(
-      mealRowDetailText(
-        meal(0, {
-          total_carbs_g: 80.84,
-          calculated_dose_units: 80.84 / 15,
-          applied_dose_units: 5.5,
-        }),
-      ),
-    ).toBe('81 g de HC · calculada 5,39')
+describe('mealRowSubtitle and mealRowTimeLine (UX-191)', () => {
+  // 16:05 UTC is 13:05 in Buenos Aires.
+  it('a counted meal: only its carbs, never the calculated dose', () => {
+    const m = meal(0, {
+      total_carbs_g: 80.84,
+      calculated_dose_units: 80.84 / 15,
+      applied_dose_units: null,
+    })
+    expect(mealRowSubtitle(m)).toBe('81 g de HC')
+    expect(mealRowTimeLine(m)).toBe('13:05 · 81 g de HC')
   })
 
-  it('applied equal to the calculated one: only the carbs', () => {
-    expect(
-      mealRowDetailText(
-        meal(0, {
-          total_carbs_g: 105,
-          calculated_dose_units: 7,
-          applied_dose_units: 7,
-        }),
-      ),
-    ).toBe('105 g de HC')
+  it('an old meal with an applied dose: only its carbs too', () => {
+    const m = meal(0, { calculated_dose_units: 8.54, applied_dose_units: 8.55 })
+    expect(mealRowTimeLine(m)).toBe('13:05 · 30 g de HC')
   })
 
-  it('equal as shown with 2 decimals counts as equal', () => {
-    // 8,4966… shows "8,50", as the applied 8,5.
+  it('0 g de HC', () => {
     expect(
-      mealRowDetailText(
-        meal(0, {
-          total_carbs_g: 127.45,
-          calculated_dose_units: 127.45 / 15,
-          applied_dose_units: 8.5,
-        }),
-      ),
-    ).toBe('127 g de HC')
-  })
-
-  it('a difference in the second decimal shows the calculated one', () => {
-    expect(
-      mealRowDetailText(
-        meal(0, { calculated_dose_units: 8.54, applied_dose_units: 8.55 }),
-      ),
-    ).toBe('30 g de HC · calculada 8,54')
-  })
-
-  it('without an applied dose (M18): what the calculation gave', () => {
-    expect(mealRowDetailText(meal(0, { applied_dose_units: null }))).toBe(
-      '30 g de HC · la cuenta daba 2,00',
-    )
-    // Even when it gave 0, never a dash.
-    expect(
-      mealRowDetailText(
-        meal(0, {
-          total_carbs_g: 0,
-          calculated_dose_units: 0,
-          applied_dose_units: null,
-        }),
-      ),
-    ).toBe('0 g de HC · la cuenta daba 0,00')
-  })
-
-  it('an old meal with an applied dose keeps "calculada"', () => {
-    expect(mealRowDetailText(meal(0, { applied_dose_units: 3 }))).toBe(
-      '30 g de HC · calculada 2,00',
-    )
-  })
-
-  it('everything 0: only the carbs', () => {
-    expect(
-      mealRowDetailText(
-        meal(0, {
-          total_carbs_g: 0,
-          calculated_dose_units: 0,
-          applied_dose_units: 0,
-        }),
-      ),
-    ).toBe('0 g de HC')
+      mealRowTimeLine(meal(0, { total_carbs_g: 0, calculated_dose_units: 0 })),
+    ).toBe('13:05 · 0 g de HC')
   })
 })
 
 describe('mealRowLabel', () => {
   // 16:05 UTC is 13:05 in Buenos Aires.
-  it('everything the row says, with the calculated dose when it shows', () => {
+  it('a meal from before M18: its applied dose, without the calculated one', () => {
     expect(
       mealRowLabel(
         meal(0, {
@@ -657,19 +698,13 @@ describe('mealRowLabel', () => {
         }),
       ),
     ).toBe(
-      '13:05. Arroz largo fino, Pan de campo. 81 g de HC. Te aplicaste 5,5 unidades. Calculada: 5,39 unidades.',
+      '13:05. Arroz largo fino, Pan de campo. 81 g de HC. Te aplicaste 5,5 unidades.',
     )
   })
 
-  it('applied equal to the calculated one: without the calculated dose', () => {
-    expect(mealRowLabel(meal(0))).toBe(
-      '13:05. Arroz de prueba. 30 g de HC. Te aplicaste 2 unidades.',
-    )
-  })
-
-  it('without an applied dose (M18): what the calculation gave', () => {
+  it('without an applied dose (M18) nor rapid: only the carbs', () => {
     expect(mealRowLabel(meal(0, { applied_dose_units: null }))).toBe(
-      '13:05. Arroz de prueba. 30 g de HC. La cuenta daba 2,00 unidades.',
+      '13:05. Arroz de prueba. 30 g de HC.',
     )
   })
 
@@ -852,125 +887,6 @@ describe('groupMealsByDay', () => {
   })
 })
 
-describe('openDaysFromState', () => {
-  it('the open days of the entry', () => {
-    expect(
-      openDaysFromState({ openDays: ['2026-11-14', '2026-11-12'] }),
-    ).toEqual(['2026-11-14', '2026-11-12'])
-  })
-
-  it('after the browser history clones it', () => {
-    expect(
-      openDaysFromState(structuredClone({ openDays: ['2026-11-14'] })),
-    ).toEqual(['2026-11-14'])
-  })
-
-  it('the entry with every day folded', () => {
-    expect(openDaysFromState({ openDays: [] })).toEqual([])
-  })
-
-  it.each([
-    ['null', null],
-    ['undefined', undefined],
-    ['{}', {}],
-    ['the state of a row', { fromHistory: true }],
-    ['openDays as text', { openDays: '2026-11-14' }],
-    ['openDays with a number', { openDays: [1] }],
-    ['an array', ['2026-11-14']],
-  ])('%s: every day folded', (_, state) => {
-    expect(openDaysFromState(state)).toEqual([])
-  })
-})
-
-describe('toggledDays', () => {
-  it('opens a folded day, at the end', () => {
-    expect(toggledDays(['2026-11-14'], '2026-11-12')).toEqual([
-      '2026-11-14',
-      '2026-11-12',
-    ])
-  })
-
-  it('folds an open day', () => {
-    expect(toggledDays(['2026-11-14', '2026-11-12'], '2026-11-14')).toEqual([
-      '2026-11-12',
-    ])
-  })
-
-  it('does not modify the input', () => {
-    const open = ['2026-11-14']
-    toggledDays(open, '2026-11-12')
-    toggledDays(open, '2026-11-14')
-    expect(open).toEqual(['2026-11-14'])
-  })
-})
-
-// The open days and the scroll restoration, as HistoryPage does it: a toggle
-// replaces the entry of the list with the new state and preventScrollReset.
-describe('the open days with the scroll restoration of react-router', () => {
-  function setup() {
-    const router = createMemoryRouter(
-      [{ path: '/' }, { path: '/history' }, { path: '/history/:mealId' }],
-      { initialEntries: ['/', '/history'] },
-    )
-    const scroll = { y: 0 }
-    router.enableScrollRestoration({}, () => scroll.y)
-    return { router, scroll }
-  }
-
-  type Router = ReturnType<typeof setup>['router']
-
-  function toggle(router: Router, day: string) {
-    const open = openDaysFromState(router.state.location.state)
-    return router.navigate('/history', {
-      replace: true,
-      state: { openDays: toggledDays(open, day) },
-      preventScrollReset: true,
-    })
-  }
-
-  it('a toggle does not move the list nor add an entry', async () => {
-    const { router, scroll } = setup()
-    scroll.y = 800
-    await toggle(router, '2026-11-14')
-    expect(router.state.historyAction).toBe('REPLACE')
-    expect(router.state.preventScrollReset).toBe(true)
-    expect(openDaysFromState(router.state.location.state)).toEqual([
-      '2026-11-14',
-    ])
-    // Back leaves /history: no entry was added.
-    await router.navigate(-1)
-    expect(router.state.location.pathname).toBe('/')
-  })
-
-  it('back from a meal: the same days open and the same scroll', async () => {
-    const { router, scroll } = setup()
-    await toggle(router, '2026-11-16')
-    await toggle(router, '2026-11-15')
-    await toggle(router, '2026-11-16') // folds it again
-    await toggle(router, '2026-11-12')
-    scroll.y = 2400
-    await router.navigate('/history/x', { state: { fromHistory: true } })
-    scroll.y = 0
-    await router.navigate(-1)
-    expect(router.state.location.pathname).toBe('/history')
-    expect(openDaysFromState(router.state.location.state)).toEqual([
-      '2026-11-15',
-      '2026-11-12',
-    ])
-    expect(router.state.restoreScrollPosition).toBe(2400)
-  })
-
-  it('"Historial" in the bar: every day folded, at the top', async () => {
-    const { router } = setup()
-    await toggle(router, '2026-11-16')
-    await toggle(router, '2026-11-15')
-    await router.navigate('/history/x', { state: { fromHistory: true } })
-    await router.navigate('/history') // the NavLink
-    expect(openDaysFromState(router.state.location.state)).toEqual([])
-    expect(router.state.restoreScrollPosition).toBeNull()
-  })
-})
-
 // --- Added by the tester ---
 
 describe('groupMealsByDay: bordes', () => {
@@ -1086,7 +1002,7 @@ describe('the three kinds of record in the list (M17)', () => {
   it('a counted row keeps its texts', () => {
     const m = meal(0, { total_carbs_g: 30, calculated_dose_units: 2 })
     expect(mealRowTitle(m)).toBe(mealFoodsText(m))
-    expect(mealRowSubtitle(m)).toBe(mealRowDetailText(m))
+    expect(mealRowSubtitle(m)).toBe('30 g de HC')
   })
 
   it('the name of each kind, for the detail and the link back', () => {
@@ -1264,5 +1180,286 @@ describe('inEntryOrder', () => {
 
   it('an empty list', () => {
     expect(inEntryOrder([])).toEqual([])
+  })
+})
+
+describe('weekTitle', () => {
+  // Saturday 12/12/2026, 21:00 in Buenos Aires (Sunday 00:00 UTC).
+  const now = new Date('2026-12-13T00:00:00Z')
+
+  it('this week and the one before, by the Monday of Buenos Aires', () => {
+    expect(weekTitle('2026-12-07', now)).toBe('Esta semana')
+    expect(weekTitle('2026-11-30', now)).toBe('Semana pasada')
+  })
+
+  it('older weeks by their dates, Monday to Sunday', () => {
+    expect(weekTitle('2026-11-23', now)).toBe('Del 23/11 al 29/11')
+    expect(weekTitle('2026-11-02', now)).toBe('Del 02/11 al 08/11')
+  })
+
+  it('a week of another year, or across the new year, with both years', () => {
+    expect(weekTitle('2025-12-29', now)).toBe('Del 29/12/2025 al 04/01/2026')
+    expect(weekTitle('2025-11-24', now)).toBe('Del 24/11/2025 al 30/11/2025')
+  })
+
+  it('"Esta semana" across the new year', () => {
+    // Friday 01/01/2027, 10:00 in Buenos Aires: the week started in 2026.
+    const newYear = new Date('2027-01-01T13:00:00Z')
+    expect(weekTitle('2026-12-28', newYear)).toBe('Esta semana')
+    expect(weekTitle('2026-12-21', newYear)).toBe('Semana pasada')
+    expect(weekTitle('2026-12-14', newYear)).toBe(
+      'Del 14/12/2026 al 20/12/2026',
+    )
+  })
+})
+
+describe('groupDaysByWeek', () => {
+  // Saturday 12/12/2026, 21:00 in Buenos Aires.
+  const now = new Date('2026-12-13T00:00:00Z')
+
+  function weeks(days: string[], at = now) {
+    return groupDaysByWeek(days, at).map((w) => ({
+      title: w.title,
+      days: w.days.map((d) => d.day),
+    }))
+  }
+
+  it('no days: no weeks', () => {
+    expect(groupDaysByWeek([], now)).toEqual([])
+  })
+
+  it('from Monday to Sunday, most recent first, only the days loaded', () => {
+    expect(
+      weeks([
+        '2026-12-12',
+        '2026-12-07', // Monday
+        '2026-12-06', // Sunday of the week before
+        '2026-11-30',
+        '2026-11-25',
+      ]),
+    ).toEqual([
+      { title: 'Esta semana', days: ['2026-12-12', '2026-12-07'] },
+      { title: 'Semana pasada', days: ['2026-12-06', '2026-11-30'] },
+      { title: 'Del 23/11 al 29/11', days: ['2026-11-25'] },
+    ])
+  })
+
+  it('each day with its row', () => {
+    expect(groupDaysByWeek(['2026-12-12'], now)[0]?.days[0]).toEqual({
+      day: '2026-12-12',
+      weekday: 'Sábado',
+      date: '12/12',
+      label: 'Sábado 12 de diciembre',
+    })
+  })
+
+  it('the days of Buenos Aires: a meal of Sunday 23:30 is of that week', () => {
+    // Sunday 06/12 23:30 in Buenos Aires is Monday 07/12 02:30 UTC.
+    const day = groupMealsByDay(
+      [meal(0, { eaten_at: '2026-12-07T02:30:00Z' })],
+      false,
+    ).map((d) => d.day)
+    expect(weeks(day)).toEqual([
+      { title: 'Semana pasada', days: ['2026-12-06'] },
+    ])
+  })
+
+  it('a week across the new year', () => {
+    expect(
+      weeks(['2026-01-02', '2025-12-31', '2025-12-28'], new Date(now)),
+    ).toEqual([
+      {
+        title: 'Del 29/12/2025 al 04/01/2026',
+        days: ['2026-01-02', '2025-12-31'],
+      },
+      { title: 'Del 22/12/2025 al 28/12/2025', days: ['2025-12-28'] },
+    ])
+  })
+
+  it('a week cut by the page is completed by the next one, with one title', () => {
+    const first = ['2026-12-12', '2026-12-01']
+    expect(weeks(first)).toEqual([
+      { title: 'Esta semana', days: ['2026-12-12'] },
+      { title: 'Semana pasada', days: ['2026-12-01'] },
+    ])
+    // The next page brings the rest of that week and an older one.
+    expect(weeks([...first, '2026-11-30', '2026-11-27'])).toEqual([
+      { title: 'Esta semana', days: ['2026-12-12'] },
+      { title: 'Semana pasada', days: ['2026-12-01', '2026-11-30'] },
+      { title: 'Del 23/11 al 29/11', days: ['2026-11-27'] },
+    ])
+  })
+
+  it('does not modify the input', () => {
+    const days = ['2026-12-12', '2026-12-01']
+    groupDaysByWeek(days, now)
+    expect(days).toEqual(['2026-12-12', '2026-12-01'])
+  })
+})
+
+describe('dayRows (UX-195)', () => {
+  // 16:05:00.123 UTC is 13:05 in Buenos Aires.
+  const AT = '2026-11-14T16:05:00.123+00:00'
+  const insulin = (
+    n: number,
+    insulin_type: 'rapid' | 'basal',
+    units = 8,
+    eaten_at = AT,
+  ): ListedInsulin => ({
+    kind: 'insulin_only',
+    id: `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`,
+    eaten_at,
+    applied_dose_units: units,
+    insulin_type,
+  })
+  const uncounted = (n: number, notes: string | null = null): ListedMeal => ({
+    kind: 'unknown_carbs',
+    id: `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`,
+    eaten_at: AT,
+    applied_dose_units: null,
+    notes,
+  })
+  const counted = (n: number, eaten_at = AT) =>
+    meal(n, { eaten_at, applied_dose_units: null, total_carbs_g: 128.24 })
+  const shape = (rows: DayRow[]) =>
+    rows.map((row) => [row.meal.id.slice(-2), row.rapid?.id.slice(-2) ?? null])
+
+  it('a meal and its rapid at the same exact instant: one row', () => {
+    const rows = dayRows([counted(1), insulin(2, 'rapid')])
+    expect(shape(rows)).toEqual([['01', '02']])
+    expect(dayRowUnits(rows[0] as DayRow)).toBe(8)
+  })
+
+  it('the same instant written another way joins too', () => {
+    const rows = dayRows([
+      counted(1),
+      insulin(2, 'rapid', 8, '2026-11-14T13:05:00.123-03:00'),
+    ])
+    expect(shape(rows)).toEqual([['01', '02']])
+  })
+
+  it('a meal not counted joins its rapid too', () => {
+    expect(shape(dayRows([uncounted(1), insulin(2, 'rapid')]))).toEqual([
+      ['01', '02'],
+    ])
+  })
+
+  it('a millisecond apart: not the same entry, two rows', () => {
+    const rows = dayRows([
+      counted(1),
+      insulin(2, 'rapid', 8, '2026-11-14T16:05:00.124+00:00'),
+    ])
+    expect(shape(rows)).toEqual([
+      ['01', null],
+      ['02', null],
+    ])
+  })
+
+  it('the basal never joins: meal with its rapid, then the basal alone', () => {
+    const rows = dayRows([counted(1), insulin(2, 'rapid'), insulin(3, 'basal')])
+    expect(shape(rows)).toEqual([
+      ['01', '02'],
+      ['03', null],
+    ])
+  })
+
+  it('a meal and only a basal: two rows, the meal without units', () => {
+    const rows = dayRows([counted(1), insulin(2, 'basal', 20)])
+    expect(shape(rows)).toEqual([
+      ['01', null],
+      ['02', null],
+    ])
+    expect(dayRowUnits(rows[0] as DayRow)).toBeNull()
+    expect(dayRowUnits(rows[1] as DayRow)).toBe(20)
+  })
+
+  it('insulin alone, without a meal at that instant: its own row', () => {
+    expect(shape(dayRows([insulin(1, 'rapid')]))).toEqual([['01', null]])
+  })
+
+  it('an old entry with two rapids at the same instant: nothing joins', () => {
+    expect(
+      shape(dayRows([counted(1), insulin(2, 'rapid'), insulin(3, 'rapid')])),
+    ).toEqual([
+      ['01', null],
+      ['02', null],
+      ['03', null],
+    ])
+  })
+
+  it('an old entry with two meals and one rapid: nothing joins', () => {
+    expect(
+      shape(dayRows([counted(1), uncounted(2), insulin(3, 'rapid')])),
+    ).toEqual([
+      ['01', null],
+      ['02', null],
+      ['03', null],
+    ])
+  })
+
+  it('a meal from before M18 shows its saved dose and does not join', () => {
+    const old = meal(1, { eaten_at: AT, applied_dose_units: 5.5 })
+    const rows = dayRows([old, insulin(2, 'rapid')])
+    expect(shape(rows)).toEqual([
+      ['01', null],
+      ['02', null],
+    ])
+    expect(dayRowUnits(rows[0] as DayRow)).toBe(5.5)
+  })
+
+  it('other instants keep their rows and their order', () => {
+    const later = '2026-11-14T20:00:00+00:00'
+    const rows = dayRows([
+      counted(1, later),
+      insulin(2, 'rapid', 3, later),
+      insulin(3, 'basal'),
+      counted(4),
+      insulin(5, 'rapid'),
+    ])
+    expect(shape(rows)).toEqual([
+      ['01', '02'],
+      ['03', null],
+      ['04', '05'],
+    ])
+  })
+
+  it('no records: no rows; does not modify the input', () => {
+    expect(dayRows([])).toEqual([])
+    const input = [counted(1), insulin(2, 'rapid')]
+    const before = structuredClone(input)
+    dayRows(input)
+    expect(input).toEqual(before)
+  })
+
+  it('what VoiceOver reads of a joined row, with the brand if chosen', () => {
+    const food = meal(1, {
+      eaten_at: AT,
+      applied_dose_units: null,
+      total_carbs_g: 128.24,
+      meal_items: [
+        { position: 0, food_name: 'Alfajor de chocolate' },
+        { position: 1, food_name: 'Arroz largo fino' },
+        { position: 2, food_name: 'Banana' },
+      ],
+    })
+    expect(mealRowLabel(food, undefined, insulin(2, 'rapid'))).toBe(
+      '13:05. Alfajor de chocolate, Arroz largo fino, Banana. 128 g de HC. Insulina rápida, 8 unidades.',
+    )
+    expect(
+      mealRowLabel(
+        food,
+        { rapid_insulin_name: 'Fiasp', basal_insulin_name: null },
+        insulin(2, 'rapid', 1),
+      ),
+    ).toBe(
+      '13:05. Alfajor de chocolate, Arroz largo fino, Banana. 128 g de HC. Fiasp, 1 unidad.',
+    )
+    expect(
+      mealRowLabel(
+        uncounted(3, 'Empanadas'),
+        undefined,
+        insulin(4, 'rapid', 2.5),
+      ),
+    ).toBe('13:05. Empanadas. Sin conteo. Insulina rápida, 2,5 unidades.')
   })
 })

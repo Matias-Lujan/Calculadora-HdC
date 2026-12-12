@@ -41,7 +41,7 @@ import {
 } from './features/foods/labelForm.ts'
 import {
   formatDayTitle,
-  formatHistoryDayTitle,
+  historyDayRow,
   formatMealDateTime,
 } from './features/meals/eatenAt.ts'
 import {
@@ -83,7 +83,7 @@ import {
 } from './features/meals/glucoseChart.ts'
 import {
   appliedDoseText,
-  mealRowDetailText,
+  mealRowTimeLine,
   mealRowLabel,
 } from './features/meals/history.ts'
 import {
@@ -419,7 +419,7 @@ describe('plain words on the screen', () => {
     expectPlain([
       appliedDoseText(null),
       appliedDoseText(8.5),
-      mealRowDetailText(meal),
+      mealRowTimeLine(meal),
       mealRowLabel(meal),
       mealRowLabel({ ...meal, applied_dose_units: 8.5 }),
       formatMealDateTime(meal.eaten_at, now),
@@ -428,8 +428,8 @@ describe('plain words on the screen', () => {
       ...['2026-11-16', '2026-11-15', '2026-11-14', '2025-11-14'].map((day) =>
         formatDayTitle(day, now),
       ),
-      ...['2026-11-16', '2025-11-14'].map((day) =>
-        formatHistoryDayTitle(day, now),
+      ...['2026-11-16', '2025-11-14'].map(
+        (day) => historyDayRow(day, now).label,
       ),
     ])
   })

@@ -1,11 +1,15 @@
 import { Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import { FieldMessage } from '../../../components/FieldMessage.tsx'
 import { button } from '../../../components/styles.ts'
 import { DELETE_ERROR_MESSAGE } from '../../../lib/errors.ts'
-import { entryDeleteQuestion } from '../history.ts'
-import { useDeleteEntry } from '../queries.ts'
+import {
+  afterDeleteTarget,
+  detailBackFromState,
+  entryDeleteQuestion,
+} from '../history.ts'
+import { useCachedDayMeals, useDeleteEntry } from '../queries.ts'
 import type { SavedMeal } from '../types.ts'
 
 type Props = {
@@ -20,6 +24,8 @@ type Props = {
 export function DeleteEntrySection({ records }: Props) {
   const del = useDeleteEntry()
   const navigate = useNavigate()
+  const back = detailBackFromState(useLocation().state)
+  const cachedDayMeals = useCachedDayMeals()
   const [confirming, setConfirming] = useState(false)
   // "Hoy" and "Ayer" are relative to when the detail was opened.
   const [now] = useState(() => new Date())
@@ -42,9 +48,20 @@ export function DeleteEntrySection({ records }: Props) {
   // per-call callbacks don't run once the component is unmounted, for
   // example if the detail is read again meanwhile and the record is gone).
   // The navigate from the data router keeps working after unmount.
+  // Where to go is decided once it is deleted (UX-196): back to the day it
+  // was opened from, which no longer shows it (useDeleteEntry), or to the
+  // list if it was the only thing of the day; back to Hoy from its chart.
   function handleConfirm() {
-    void del.mutateAsync(records.map((record) => record.id)).then(
-      () => navigate('/history', { replace: true }),
+    const ids = records.map((record) => record.id)
+    void del.mutateAsync(ids).then(
+      () => {
+        const dayMeals =
+          back?.back === 'day' ? cachedDayMeals(back.fromDay) : undefined
+        const target = afterDeleteTarget(back, dayMeals, ids)
+        return 'delta' in target
+          ? navigate(target.delta)
+          : navigate(target.replace, { replace: true })
+      },
       () => {}, // the error is shown from del.isError
     )
   }

@@ -1,62 +1,63 @@
 import { Link } from 'react-router'
 import { useSettings } from '../../../lib/settings.ts'
-import { formatEatenTime } from '../eatenAt.ts'
 import {
   appliedDoseParts,
+  dayRowUnits,
   mealRowLabel,
-  mealRowSubtitle,
+  mealRowTimeLine,
   mealRowTitle,
+  type DayBack,
+  type DayRow,
 } from '../history.ts'
-import type { ListedMeal } from '../types.ts'
 
 type Props = {
-  meal: ListedMeal
-  /** Extra classes for the row (the fade of a meal just saved, UX-59). */
-  className?: string
+  /** The record, and the rapid joined to it (UX-195, dayRows). */
+  row: DayRow
+  /** The day it is shown in: the detail goes back to it (UX-190). */
+  dayBack: DayBack
 }
 
 /**
- * A record in a day of the history list (UX-11), in three columns: the time;
- * the names of its foods and, under them, its carbs and the calculated dose
- * (for the other kinds, #150: "Insulina" alone, or the description and
- * "Sin conteo"); and the applied dose, big, at the right (nothing without
- * one). VoiceOver reads
- * the whole row at once (mealRowLabel). The state tells the detail it was
- * opened from the list (isFromHistoryList).
+ * A row of the screen of a day of the history (UX-191, UX-195), in two
+ * columns: at the left, what it was (the foods, the description of a meal
+ * not counted or the name of the insulin, at most two lines) and, under it
+ * in gray, the time and the carbs ("16:40 · 99 g de HC"); at the right, its
+ * only number of insulin (the rapid saved with the meal, the insulin alone,
+ * or the applied dose of a meal from before M18), with "unidades" under it;
+ * nothing without one. VoiceOver reads the whole row at once (mealRowLabel).
+ * It opens the detail of the record (of the meal, when the rapid is joined
+ * to it), whose state tells the day it was opened from, to go back to it.
  */
-export function MealListItem({ meal, className = '' }: Props) {
-  const applied = appliedDoseParts(meal.applied_dose_units)
-  const subtitle = mealRowSubtitle(meal)
+export function MealListItem({ row, dayBack }: Props) {
+  const { meal, rapid } = row
+  const applied = appliedDoseParts(dayRowUnits(row))
   // The brand of each insulin, if chosen (#193); while it loads, without it.
   const names = useSettings().data
   return (
     <Link
       to={`/history/${meal.id}`}
-      state={{ fromHistory: true }}
-      aria-label={mealRowLabel(meal, names)}
-      className={`flex min-h-14 w-full items-start gap-3 py-3 ${className}`}
+      state={dayBack}
+      aria-label={mealRowLabel(meal, names, rapid)}
+      className="grid min-h-16 w-full grid-cols-[1fr_auto] items-center gap-x-4 py-3.5"
     >
-      <span className="shrink-0 font-semibold tabular-nums">
-        {formatEatenTime(meal.eaten_at)}
-      </span>
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+      <span className="flex min-w-0 flex-col gap-0.5">
         {/* Many foods, or a long description: at most two lines, cut with "…". */}
         <span className="line-clamp-2 break-words">
           {mealRowTitle(meal, names)}
         </span>
-        {subtitle !== null && (
-          <span className="text-sm text-ink-soft tabular-nums">{subtitle}</span>
-        )}
+        <span className="text-sm text-ink-soft tabular-nums">
+          {mealRowTimeLine(meal)}
+        </span>
       </span>
-      {/* Without an applied dose (a meal, whose insulin is its own record
-          since M18, UX-123), the right column stays empty. */}
-      {applied !== null && (
-        <span className="flex shrink-0 flex-col items-end">
-          <span className="font-display text-xl leading-6 font-semibold tabular-nums">
+      {applied !== null ? (
+        <span className="flex flex-col items-end">
+          <span className="text-base font-semibold tabular-nums">
             {applied.number}
           </span>
           <span className="text-xs text-ink-soft">{applied.word}</span>
         </span>
+      ) : (
+        <span />
       )}
     </Link>
   )
