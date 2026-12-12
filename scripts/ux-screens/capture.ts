@@ -1107,7 +1107,7 @@ function buildStates(
     {
       name: 'hoy-comida-guardada',
       description:
-        'Hoy después de guardar una comida desde la hoja (se guarda de verdad; UX-59): «Guardado», los hidratos y la dosis, arriba del gráfico.',
+        'Hoy después de guardar una comida desde la hoja (se guarda de verdad; UX-59, #214): la píldora «✓ Guardado» arriba de la barra de anotar (se va sola a los 2,5 s).',
       run: async (page) => {
         await buildMeal(page)
         await saveButton(page).click()

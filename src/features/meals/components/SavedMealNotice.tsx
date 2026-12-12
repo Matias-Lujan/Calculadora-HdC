@@ -1,86 +1,76 @@
-import { X } from 'lucide-react'
+import { Check } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { Notice } from '../../../components/Notice.tsx'
 import { button } from '../../../components/styles.ts'
-import { useSettings } from '../../../lib/settings.ts'
-import {
-  entryNoticePartText,
-  savedElsewhereText,
-  type EntrySavedNotice,
-} from '../savedNotice.ts'
+import { savedNoticeText, type EntrySavedNotice } from '../savedNotice.ts'
+
+/** How long the notice stays: a meal of today, and one that carries "Ver". */
+const TODAY_MS = 2500
+const OTHER_DAY_MS = 5000
+/** The fade out; with "Reducir movimiento" it goes at once, then waits it. */
+const FADE_MS = 200
 
 type SavedMealNoticeProps = {
   notice: EntrySavedNotice
   now: Date
-  /** The ✕ (UX-78): the notice goes only when the person closes it. */
+  /** A tap on the notice: it goes at once. */
   onClose: () => void
+  /** Its time ran out and it faded: it goes without moving the focus. */
+  onExpire: () => void
 }
 
 /**
- * The notice of what was just saved (UX-59, M18), floating over the chart
- * of Hoy with its shadow (UX-82; where it floats is up to the page):
- * "Guardado" and each part saved, in order, and if it is not of today,
- * where it is in the history. With a ✕ in the corner, on the row of its
- * first line, so it adds no height (UX-78).
+ * The notice of what was just saved (UX-59, M18, #214): a small pill in one
+ * line, "✓ Guardado", or "✓ Guardado el lunes 09/11" with "Ver" when the
+ * meal is not of today. It goes by itself (2.5 s, or 5 s with "Ver") with
+ * a short fade; a tap anywhere but "Ver" closes it at once. Where it
+ * floats is up to the page.
  */
 export function SavedMealNotice({
   notice,
   now,
   onClose,
+  onExpire,
 }: SavedMealNoticeProps) {
-  const settings = useSettings()
-  const close = (
-    <button
-      type="button"
-      aria-label="Cerrar aviso"
-      className="absolute top-1.5 right-1.5 flex size-11 items-center justify-center rounded-full active:brightness-90"
-      onClick={onClose}
-    >
-      <X aria-hidden="true" className="size-5" />
-    </button>
-  )
-  const elsewhere = savedElsewhereText(notice, now)
-  // The brand of each insulin, if chosen (#193).
-  const names = settings.data
+  // Read once: the text and its time do not change while it is there.
+  const [{ text, otherDay }] = useState(() => savedNoticeText(notice, now))
+  const [leaving, setLeaving] = useState(false)
+  useEffect(() => {
+    const timer = setTimeout(
+      () => setLeaving(true),
+      otherDay ? OTHER_DAY_MS : TODAY_MS,
+    )
+    return () => clearTimeout(timer)
+  }, [otherDay])
+  useEffect(() => {
+    if (!leaving) return
+    const timer = setTimeout(onExpire, FADE_MS)
+    return () => clearTimeout(timer)
+  }, [leaving, onExpire])
+
   const [firstId] = notice.ids
   return (
-    <div className="relative rounded-card text-success shadow-level-2 ring-1 ring-success/25">
-      <Notice tone="success">
-        <div role="status" className="flex flex-col gap-0.5">
-          <p className="pr-8 font-semibold">Guardado</p>
-          {/* Each part on one line of its own if they do not fit together
-              (verification of UX-82, so it covers less of the chart). */}
-          <p className="flex flex-wrap gap-x-1.5 text-sm">
-            {notice.parts.map((part, index) => {
-              const { before, strong, after } = entryNoticePartText(part, names)
-              return (
-                <span
-                  key={index}
-                  className="font-display whitespace-nowrap tabular-nums"
-                >
-                  {index > 0 && <span aria-hidden="true">· </span>}
-                  {before}
-                  {strong !== '' && (
-                    <strong className="font-bold">{strong}</strong>
-                  )}
-                  {after}
-                </span>
-              )
-            })}
-          </p>
-          {elsewhere !== null && <p>{elsewhere}</p>}
-        </div>
-        {elsewhere !== null && firstId !== undefined && (
-          <Link
-            to={`/history/${firstId}`}
-            aria-label="Ver en el historial"
-            className={`${button.text} self-start`}
-          >
-            Ver
-          </Link>
-        )}
-      </Notice>
-      {close}
+    <div
+      role="status"
+      className={`flex min-h-11 items-center rounded-full bg-success-soft text-success shadow-level-2 ring-1 ring-success/25 motion-safe:transition-opacity motion-safe:duration-200 ${leaving ? 'pointer-events-none opacity-0' : 'pointer-events-auto'}`}
+    >
+      <button
+        type="button"
+        className="flex min-h-11 items-center gap-2 rounded-full pr-4 pl-3 font-semibold active:brightness-90"
+        onClick={onClose}
+      >
+        <Check aria-hidden="true" className="size-5 shrink-0" />
+        {text}
+      </button>
+      {otherDay && firstId !== undefined && (
+        <Link
+          to={`/history/${firstId}`}
+          aria-label="Ver en el historial"
+          className={`${button.text} -ml-1 pr-4`}
+        >
+          Ver
+        </Link>
+      )}
     </div>
   )
 }

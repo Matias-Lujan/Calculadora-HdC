@@ -1,5 +1,5 @@
 import { Pencil } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { LoadingShapes } from '../../../components/LoadingShapes.tsx'
 import { Notice } from '../../../components/Notice.tsx'
@@ -60,7 +60,7 @@ import { useNow } from '../useNow.ts'
  * a mark for each meal saved in those hours. When they do not reach it, they
  * are read again a few times (M20).
  */
-/** The row of the value on Hoy: the focus goes there when the notice closes. */
+/** The row of the value on Hoy: the focus goes there when the notice is tapped. */
 const TOP_ROW_ID = 'glucose-top-row'
 
 export function GlucoseChartPage() {
@@ -110,11 +110,14 @@ export function GlucoseChartPage() {
     }
   }, [hadNotice, navigate, location.pathname])
 
+  // A tap on the notice: the button tapped goes away, so the focus goes to
+  // the row of the value.
   function closeNotice() {
     setSaved(null)
-    // The focus goes to the row of the value (UX-78).
     document.getElementById(TOP_ROW_ID)?.focus()
   }
+  // When it goes by itself, the focus does not move (#214).
+  const expireNotice = useCallback(() => setSaved(null), [])
   // The period of Configuración (UX-162), or 24 h while it has not arrived;
   // once the user picks one here, that one stays (it does not jump when the
   // settings arrive), and it does not change the setting.
@@ -232,13 +235,15 @@ export function GlucoseChartPage() {
       />
       {/* Floating 12 px over the bar to note (72 px) and the tab bar, in
           reach of the thumb (UX-82): it covers the hours of the chart while
-          it is there, and nothing moves. It goes only with its ✕ (UX-78). */}
+          it is there, and nothing moves. A small pill, centered, that goes
+          by itself (#214); only the pill takes taps. */}
       {saved !== null && (
-        <div className="fixed inset-x-0 bottom-[calc(148px+env(safe-area-inset-bottom))] z-20 mx-auto max-w-md px-4 motion-safe:animate-enter">
+        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(148px+env(safe-area-inset-bottom))] z-20 mx-auto flex max-w-md justify-center px-4 motion-safe:animate-fade">
           <SavedMealNotice
             notice={saved}
             now={new Date(now)}
             onClose={closeNotice}
+            onExpire={expireNotice}
           />
         </div>
       )}

@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { CALC_VERSION } from '../../domain/dose/index.ts'
 import {
-  entryNoticePartText,
   entrySavedNoticeFromState,
   entrySavedNoticeOf,
   entrySavedNoticeState,
-  savedElsewhereText,
+  savedNoticeText,
 } from './savedNotice.ts'
 
 // Invented data.
@@ -13,25 +12,25 @@ import {
 // Monday 16/11/2026, 13:05 in Buenos Aires.
 const notice = { eatenAt: '2026-11-16T16:05:00.000Z' }
 
-describe('savedElsewhereText', () => {
-  it('a meal of today is in "Comidas de hoy": nothing', () => {
-    expect(
-      savedElsewhereText(notice, new Date('2026-11-17T02:30:00Z')),
-    ).toBeNull()
+describe('savedNoticeText', () => {
+  it('a meal of today: only "Guardado"', () => {
+    // 23:30 of the 16th in Buenos Aires, the last minutes of the day.
+    expect(savedNoticeText(notice, new Date('2026-11-17T02:30:00Z'))).toEqual({
+      text: 'Guardado',
+      otherDay: false,
+    })
   })
 
-  it('another day: where it is in the history', () => {
+  it('another day, also yesterday: the weekday and the date', () => {
     // 00:30 of the 17th in Buenos Aires.
     const now = new Date('2026-11-17T03:30:00Z')
-    expect(savedElsewhereText(notice, now)).toBe(
-      'Está en el historial, el lunes 16/11.',
-    )
+    expect(savedNoticeText(notice, now)).toEqual({
+      text: 'Guardado el lunes 16/11',
+      otherDay: true,
+    })
     expect(
-      savedElsewhereText(
-        { ...notice, eatenAt: '2026-11-20T15:00:00.000Z' },
-        now,
-      ),
-    ).toBe('Está en el historial, el viernes 20/11.')
+      savedNoticeText({ ...notice, eatenAt: '2026-11-20T15:00:00.000Z' }, now),
+    ).toEqual({ text: 'Guardado el viernes 20/11', otherDay: true })
   })
 })
 
@@ -69,40 +68,22 @@ describe('the notice of "Anotar" (M18)', () => {
     clientKey: '00000000-0000-4000-8000-0000000000aa',
   }
 
-  it('says each part in order: the meal, the rapid and the basal', () => {
+  it('keeps each part in order: the meal, the rapid and the basal', () => {
     const notice = entrySavedNoticeOf(saved, { ids, replacedDeleted: null })
     expect(notice.ids).toEqual(ids)
-    expect(notice.parts.map((part) => entryNoticePartText(part))).toEqual([
-      { before: '104 g de HC', strong: '', after: '' },
-      { before: 'Insulina rápida ', strong: '7', after: '\u00a0unidades' },
-      { before: 'Insulina lenta ', strong: '18', after: '\u00a0unidades' },
+    expect(notice.parts).toEqual([
+      { kind: 'counted', totalCarbsG: 104 },
+      { kind: 'insulin', insulinType: 'rapid', units: 7 },
+      { kind: 'insulin', insulinType: 'basal', units: 18 },
     ])
-    // With a brand chosen, it replaces the type (#193).
-    const names = { rapid_insulin_name: 'Fiasp', basal_insulin_name: null }
-    expect(
-      notice.parts.map((part) => entryNoticePartText(part, names))[1],
-    ).toEqual({ before: 'Fiasp ', strong: '7', after: ' unidades' })
   })
 
-  it('a meal not counted, and one unit', () => {
+  it('a meal not counted', () => {
     const notice = entrySavedNoticeOf(
-      {
-        ...saved,
-        records: [
-          { kind: 'unknown_carbs', notes: null },
-          {
-            kind: 'insulin_only',
-            applied_dose_units: 1,
-            insulin_type: 'rapid',
-          },
-        ],
-      },
-      { ids: ids.slice(0, 2), replacedDeleted: null },
+      { ...saved, records: [{ kind: 'unknown_carbs', notes: null }] },
+      { ids: ids.slice(0, 1), replacedDeleted: null },
     )
-    expect(notice.parts.map((part) => entryNoticePartText(part))).toEqual([
-      { before: 'Comida sin conteo', strong: '', after: '' },
-      { before: 'Insulina rápida ', strong: '1', after: '\u00a0unidad' },
-    ])
+    expect(notice.parts).toEqual([{ kind: 'unknown_carbs' }])
   })
 
   it('reads a state saved before M24, with the old correction', () => {
@@ -128,15 +109,5 @@ describe('the notice of "Anotar" (M18)', () => {
     expect(
       entrySavedNoticeFromState({ savedEntry: { ...notice, parts: [] } }),
     ).toBeNull()
-  })
-
-  it('says where it is when it is not of today', () => {
-    const notice = entrySavedNoticeOf(saved, { ids, replacedDeleted: null })
-    expect(
-      savedElsewhereText(notice, new Date('2026-11-16T20:00:00Z')),
-    ).toBeNull()
-    expect(savedElsewhereText(notice, new Date('2026-11-18T20:00:00Z'))).toBe(
-      'Está en el historial, el lunes 16/11.',
-    )
   })
 })
