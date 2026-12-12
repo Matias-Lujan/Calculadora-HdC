@@ -14,9 +14,9 @@ import {
   eatenDay,
   formatEatenTime,
   formatMealDateTime,
-  formatShortDate,
   historyDayRow,
   mondayOf,
+  monthTitle,
   ofMealMoment,
   todayAndYesterday,
 } from './eatenAt.ts'
@@ -550,53 +550,50 @@ export type HistoryDayRow = {
   label: string
 }
 
-/** A week of the history list, from Monday to Sunday (UX-189). */
-export type HistoryWeek = {
-  /** Its Monday, "YYYY-MM-DD": the same week keeps it across pages. */
-  monday: string
-  /** "Esta semana", "Semana pasada" or "Del 23/11 al 29/11". */
+/**
+ * A group of the history list (UX-189): "Esta semana", "Semana pasada"
+ * (weeks from Monday to Sunday) or a month, for the older days.
+ */
+export type HistoryGroup = {
+  /** "this-week", "last-week" or the month, "YYYY-MM": kept across pages. */
+  key: string
+  /** "Esta semana", "Semana pasada", "Noviembre" or "Diciembre 2025". */
   title: string
   days: HistoryDayRow[]
 }
 
 /**
- * The title of the week that starts on `monday`: "Esta semana" and "Semana
- * pasada" (the week of today in Buenos Aires at `now`, and the one before),
- * and any other one by its dates, "Del 23/11 al 29/11", with the year in
- * both dates if either is not of the current year ("Del 29/12/2025 al
- * 04/01/2026").
- */
-export function weekTitle(monday: string, now: Date): string {
-  const [today] = todayAndYesterday(now)
-  const thisMonday = mondayOf(today)
-  if (monday === thisMonday) return 'Esta semana'
-  if (monday === addDays(thisMonday, -7)) return 'Semana pasada'
-  const sunday = addDays(monday, 6)
-  const year = today.slice(0, 4)
-  const withYear = !monday.startsWith(year) || !sunday.startsWith(year)
-  return `Del ${formatShortDate(monday, withYear)} al ${formatShortDate(sunday, withYear)}`
-}
-
-/**
  * The days with something saved (groupMealsByDay, most recent first),
- * grouped by week from Monday to Sunday, in the same order. The grouping
- * is done again over every day loaded, so when a next page brings more
- * days of the last week, they join its group: one title per week. Does not
- * modify `days`.
+ * grouped for the list, in the same order: the days of this week (Monday
+ * to Sunday, of today in Buenos Aires at `now`) in "Esta semana", those of
+ * the week before in "Semana pasada", and the older ones by month
+ * ("Noviembre", "Diciembre 2025" if not of the current year). Each day is
+ * in one group only: the days of a month that fall in those two weeks are
+ * not in its month. The grouping is done again over every day loaded, so
+ * when a next page brings more days of the last month, they join its
+ * group: one title per group. Does not modify `days`.
  */
-export function groupDaysByWeek(
+export function groupDaysForHistory(
   days: readonly string[],
   now: Date,
-): HistoryWeek[] {
-  const weeks = new Map<string, HistoryWeek>()
+): HistoryGroup[] {
+  const [today] = todayAndYesterday(now)
+  const thisMonday = mondayOf(today)
+  const lastMonday = addDays(thisMonday, -7)
+  const groups = new Map<string, HistoryGroup>()
   for (const day of days) {
-    const monday = mondayOf(day)
-    let week = weeks.get(monday)
-    if (week === undefined) {
-      week = { monday, title: weekTitle(monday, now), days: [] }
-      weeks.set(monday, week)
+    const [key, title] =
+      day >= thisMonday
+        ? ['this-week', 'Esta semana']
+        : day >= lastMonday
+          ? ['last-week', 'Semana pasada']
+          : [day.slice(0, 7), monthTitle(day, now)]
+    let group = groups.get(key)
+    if (group === undefined) {
+      group = { key, title, days: [] }
+      groups.set(key, group)
     }
-    week.days.push({ day, ...historyDayRow(day, now) })
+    group.days.push({ day, ...historyDayRow(day, now) })
   }
-  return [...weeks.values()]
+  return [...groups.values()]
 }
