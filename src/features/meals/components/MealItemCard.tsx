@@ -14,7 +14,8 @@ import {
   mealItemErrorMessage,
   quantityErrorMessage,
 } from '../../../lib/errors.ts'
-import { TABLE_VALUE_INFO, isFromTable } from '../../../lib/foodText.ts'
+import { tableOf } from '../../../lib/foodText.ts'
+import { REFERENCE_TABLE_TEXTS } from '../../../lib/referenceTables.ts'
 import { foodLines, itemCalculationLines, itemCarbsText } from '../breakdown.ts'
 import { canUseUnits, foodErrors } from '../mealDraft.ts'
 import type { MealItemDraft } from '../types.ts'
@@ -84,6 +85,7 @@ export function MealItemCard({
   onRemove,
 }: Props) {
   const { food } = item
+  const table = tableOf(food)
   const inputId = `meal-item-${item.key}-quantity`
   const errorId = `${inputId}-error`
   const warningId = (index: number) => `${inputId}-warning-${index}`
@@ -116,7 +118,9 @@ export function MealItemCard({
               (spec §14 #51 (8)). */}
           <div className="flex flex-wrap items-center gap-x-1.5">
             <span className="font-semibold">{food.name}</span>
-            {isFromTable(food) && <InfoTip text={TABLE_VALUE_INFO} />}
+            {table !== null && (
+              <InfoTip text={REFERENCE_TABLE_TEXTS[table].info} />
+            )}
           </div>
           {food.brand !== null && (
             <span className="text-sm text-ink-soft">{food.brand}</span>

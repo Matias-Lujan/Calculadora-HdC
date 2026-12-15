@@ -521,6 +521,11 @@ describe('referenceFoodSchema', () => {
     expect(referenceFoodSchema.parse(refRow)).toEqual(refRow)
   })
 
+  it('accepts a Ciqual row', () => {
+    const row = { ...refRow, reference_db: 'ciqual' }
+    expect(referenceFoodSchema.parse(row)).toEqual(row)
+  })
+
   it('accepts 0 g of HC', () => {
     expect(
       referenceFoodSchema.safeParse({ ...refRow, carbs_per_100g: 0 }).success,

@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { needsCookingFactor } from '../../domain/dose/index.ts'
 import { foodSchema, type Food } from '../../lib/foods.ts'
+import { isReferenceTable } from '../../lib/referenceTables.ts'
 import {
   UNCOUNTED_NOTES_MAX,
   canUseUnits,
@@ -32,7 +33,7 @@ function isSavableFood(food: MealFood): boolean {
   return (
     food.id !== null ||
     (food.source === 'reference' &&
-      food.reference_db === 'usda_fdc' &&
+      isReferenceTable(food.reference_db) &&
       food.reference_code !== null &&
       food.state === 'as_eaten')
   )

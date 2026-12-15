@@ -97,7 +97,8 @@ import {
   ratioSavedText,
 } from './features/settings/ratio.ts'
 import * as errors from './lib/errors.ts'
-import { TABLE_VALUE_INFO, cookedPer100gText } from './lib/foodText.ts'
+import { cookedPer100gText } from './lib/foodText.ts'
+import { REFERENCE_TABLE_TEXTS } from './lib/referenceTables.ts'
 
 // Plain words on the screen (CLAUDE.md rule 4, spec §14 #48 and #52): no
 // text the app shows says "factor", "estado", "asimilables", where a food
@@ -263,7 +264,10 @@ describe('plain words on the screen', () => {
 
   it('the texts of a food', () => {
     expectPlain([
-      TABLE_VALUE_INFO,
+      // The name, the detail and the ⓘ of each table name its country (which
+      // "estado" would catch in "Estados Unidos") and its database on
+      // purpose, like the USDA attribution (M26): only the picks are checked.
+      ...Object.values(REFERENCE_TABLE_TEXTS).map((texts) => texts.pick),
       ...[2.6, 0.9, 4.5, 8 / 3, 1e307].map(cookedPer100gText),
       carbsLabel(null),
       carbsLabel('as_eaten'),

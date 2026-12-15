@@ -1,5 +1,6 @@
 import type { Food } from '../../lib/foods.ts'
 import { isFromTable } from '../../lib/foodText.ts'
+import { isReferenceTable } from '../../lib/referenceTables.ts'
 import { searchFoods } from '../../lib/search.ts'
 import type { MealFood, NewTableFood, ReferenceFood } from './types.ts'
 
@@ -22,7 +23,7 @@ export function tableFoodAsMealFood(ref: ReferenceFood): MealFood {
     cooking_factor: null,
     unit_weight_g: null,
     unit_label: null,
-    reference_db: 'usda_fdc',
+    reference_db: ref.reference_db,
     reference_code: ref.reference_code,
     reference_description: ref.description_original,
     notes: null,
@@ -45,16 +46,30 @@ export function pickerResults(
 ): { catalog: Food[]; table: MealFood[] } {
   if (query.trim() === '') return { catalog: [], table: [] }
   const catalog = searchFoods(foods, query)
+  // By table and code: the same code can be in two tables.
+  const key = (food: Pick<Food, 'reference_db' | 'reference_code'>) =>
+    `${food.reference_db}:${food.reference_code}`
   const copied = new Set(
     catalog
       .filter((food) => isFromTable(food) && food.reference_code !== null)
-      .map((food) => food.reference_code),
+      .map(key),
   )
   const table = searchFoods(
-    tableFoods.filter((food) => !copied.has(food.reference_code)),
+    tableFoods.filter((food) => !copied.has(key(food))),
     query,
   )
   return { catalog, table }
+}
+
+/**
+ * The table foods of the tables the user has on (M26): an unknown value in
+ * `tables` matches nothing.
+ */
+export function enabledTableFoods(
+  refs: readonly ReferenceFood[],
+  tables: readonly string[],
+): ReferenceFood[] {
+  return refs.filter((ref) => tables.includes(ref.reference_db))
 }
 
 /**
@@ -65,13 +80,16 @@ export function tableFoodCopy(food: MealFood): NewTableFood {
   if (food.reference_code === null) {
     throw new Error('A reference table food has no code')
   }
+  if (!isReferenceTable(food.reference_db)) {
+    throw new Error('A reference table food has no table')
+  }
   return {
     name: food.name,
     brand: null,
     source: 'reference',
     state: food.state,
     carbs_per_100g: food.carbs_per_100g,
-    reference_db: 'usda_fdc',
+    reference_db: food.reference_db,
     reference_code: food.reference_code,
     reference_description: food.reference_description,
   }
