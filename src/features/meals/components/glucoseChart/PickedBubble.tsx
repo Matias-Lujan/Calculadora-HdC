@@ -1,5 +1,6 @@
-import { SportShoe, Syringe, Utensils } from 'lucide-react'
-import type { Ref } from 'react'
+import { Syringe, Utensils } from 'lucide-react'
+import { createElement, type Ref } from 'react'
+import { workoutIcon } from '../../../../lib/workoutIcon.ts'
 import { chartGapText, clockText } from '../../glucose.ts'
 import type { ChartPick } from '../../glucoseChart.ts'
 import type { LaneMeal } from './chartLayout.ts'
@@ -58,10 +59,10 @@ export function PickedNear({
       {during !== null ? (
         <span className={`whitespace-nowrap ${duringClassName}`}>
           ·{' '}
-          <SportShoe
-            aria-hidden="true"
-            className={`inline size-3.5 align-[-2px] ${shoeClassName}`}
-          />{' '}
+          {createElement(workoutIcon(during), {
+            'aria-hidden': true,
+            className: `inline size-3.5 align-[-2px] ${shoeClassName}`,
+          })}{' '}
           {during}
         </span>
       ) : null}

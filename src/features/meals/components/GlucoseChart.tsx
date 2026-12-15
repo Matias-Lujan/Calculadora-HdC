@@ -35,6 +35,7 @@ import {
   type ChartReading,
   type GlucoseRange,
 } from '../glucoseChart.ts'
+import { sharedWorkoutIcon } from '../../../lib/workoutIcon.ts'
 import { workoutName } from '../../../lib/workoutText.ts'
 import type { DetailBack } from '../history.ts'
 import type { ChartWorkout, MealMark } from '../types.ts'
@@ -576,7 +577,14 @@ export function GlucoseChart({
             endsNow={endsNow}
             now={now}
           />
-          <WorkoutRibbon spans={workoutSpans} plotW={plotW} plotH={plotH} />
+          <WorkoutRibbon
+            spans={workoutSpans}
+            plotW={plotW}
+            plotH={plotH}
+            Icon={sharedWorkoutIcon(
+              windowWorkouts.map(({ workout }) => workout.activity_type),
+            )}
+          />
           <MealLines
             groups={groups}
             marks={marks}
