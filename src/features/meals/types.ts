@@ -3,6 +3,10 @@ import type { QuantityMode } from '../../domain/dose/index.ts'
 import type { Tables, TablesInsert } from '../../lib/database.types.ts'
 import { GLUCOSE_ERROR_CODES } from '../../lib/errors.ts'
 import type { Food } from '../../lib/foods.ts'
+import {
+  REFERENCE_TABLES,
+  type ReferenceTable,
+} from '../../lib/referenceTables.ts'
 
 type ReferenceFoodRow = Pick<
   Tables<'reference_foods'>,
@@ -15,13 +19,14 @@ type ReferenceFoodRow = Pick<
 >
 
 /**
- * A food of the reference table (spec §5.2), as the meal screen reads it.
- * Only the USDA rows of foods eaten as they are (`as_eaten`) are read: a
+ * A food of the reference tables (spec §5.2), as the meal screen reads it.
+ * Only the rows of the tables the app brings (M26) of foods eaten as they
+ * are (`as_eaten`) are read: a
  * `raw_cooked` one would need a cooking factor the table does not have
  * (spec §6.2, §14 #51).
  */
 export const referenceFoodSchema = z.object({
-  reference_db: z.literal('usda_fdc'),
+  reference_db: z.enum(REFERENCE_TABLES),
   reference_code: z.string(),
   description_original: z.string(),
   name_es: z.string(),
@@ -72,7 +77,7 @@ export type NewTableFood = Required<
   >
 > & {
   source: 'reference'
-  reference_db: 'usda_fdc'
+  reference_db: ReferenceTable
   reference_code: string
 }
 

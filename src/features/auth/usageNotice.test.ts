@@ -16,6 +16,7 @@ const settings: Settings = {
   low_line_mgdl: 70,
   rapid_insulin_name: null,
   basal_insulin_name: null,
+  reference_tables: ['usda_fdc', 'ciqual'],
 }
 
 describe('mustAcceptUsageNotice', () => {

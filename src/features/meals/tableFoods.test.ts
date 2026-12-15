@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Food } from '../../lib/foods.ts'
 import {
+  enabledTableFoods,
   pickerResults,
   tableFoodAsMealFood,
   tableFoodCopy,
@@ -23,6 +24,11 @@ function ref(
     state: 'as_eaten',
     carbs_per_100g: carbs,
   }
+}
+
+/** An invented entry of the table of France. */
+function ciqual(code: string, name: string, carbs = 30): ReferenceFood {
+  return { ...ref(code, name, carbs), reference_db: 'ciqual' }
 }
 
 const table: MealFood[] = [
@@ -248,6 +254,67 @@ describe('tableFoodCopy', () => {
       reference_code: null,
     }
     expect(() => tableFoodCopy(food)).toThrow()
+  })
+
+  it('a Ciqual entry gives a Ciqual copy', () => {
+    const food = tableFoodAsMealFood(ciqual('1000', 'Ñoquis'))
+    expect(food.reference_db).toBe('ciqual')
+    expect(tableFoodCopy(food)).toMatchObject({
+      reference_db: 'ciqual',
+      reference_code: '1000',
+    })
+  })
+
+  it.each([null, 'argenfoods'] as const)(
+    'throws with reference_db %j',
+    (db) => {
+      const food: MealFood = {
+        ...tableFoodAsMealFood(ref('900013', 'Pera')),
+        reference_db: db,
+      }
+      expect(() => tableFoodCopy(food)).toThrow()
+    },
+  )
+})
+
+describe('two tables (M26)', () => {
+  const usda1000 = tableFoodAsMealFood(ref('1000', 'Ñoquis de papa'))
+  const ciqual1000 = tableFoodAsMealFood(ciqual('1000', 'Ñoquis de papa'))
+
+  it('a USDA copy with code 1000 does not hide the Ciqual entry 1000', () => {
+    const results = pickerResults(
+      [copyOf(usda1000, '00000000-0000-4000-8000-0000000000e1')],
+      [usda1000, ciqual1000],
+      'ñoquis',
+    )
+    expect(results.catalog).toHaveLength(1)
+    expect(results.table).toEqual([ciqual1000])
+  })
+
+  it('a Ciqual copy hides only the Ciqual entry', () => {
+    const results = pickerResults(
+      [copyOf(ciqual1000, '00000000-0000-4000-8000-0000000000e2')],
+      [usda1000, ciqual1000],
+      'ñoquis',
+    )
+    expect(results.table).toEqual([usda1000])
+  })
+
+  const refs = [ref('1', 'Banana'), ciqual('2', 'Pizza')]
+
+  it.each([
+    [
+      ['usda_fdc', 'ciqual'],
+      ['1', '2'],
+    ],
+    [['ciqual'], ['2']],
+    [['usda_fdc'], ['1']],
+    [[], []],
+    [['bedca'], []],
+  ])('enabledTableFoods with %j', (tables, codes) => {
+    expect(
+      enabledTableFoods(refs, tables).map((r) => r.reference_code),
+    ).toEqual(codes)
   })
 })
 

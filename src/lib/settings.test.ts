@@ -24,11 +24,19 @@ const row: Settings = {
   low_line_mgdl: 70,
   rapid_insulin_name: null,
   basal_insulin_name: null,
+  reference_tables: ['usda_fdc', 'ciqual'],
 }
 
 describe('settingsSchema', () => {
   it('accepts a valid row', () => {
     expect(settingsSchema.parse(row)).toEqual(row)
+  })
+
+  it('accepts no food tables on, and a table this version does not know', () => {
+    for (const reference_tables of [[], ['usda_fdc', 'other_table']]) {
+      const value = { ...row, reference_tables }
+      expect(settingsSchema.parse(value)).toEqual(value)
+    }
   })
 
   it('accepts a dose threshold that is not configured yet (null)', () => {

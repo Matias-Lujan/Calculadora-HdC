@@ -60,7 +60,7 @@ No hace falta Docker: se trabaja siempre contra proyectos de Supabase en la nube
    - Data API activada, con la **exposición automática de tablas desactivada**: las migraciones dan los permisos de cada tabla;
    - **registro de usuarios deshabilitado** (Authentication → Sign In / Providers), con email y contraseña;
    - sin límite de duración de la sesión ni timeout por inactividad, para no tener que volver a loguearse.
-2. **Base de datos**: con la Supabase CLI (viene como dependencia del proyecto), vincular el proyecto y aplicar las migraciones de `supabase/migrations/`. Crean las tablas con sus políticas de RLS, el bucket de fotos y la tabla de alimentos de USDA.
+2. **Base de datos**: con la Supabase CLI (viene como dependencia del proyecto), vincular el proyecto y aplicar las migraciones de `supabase/migrations/`. Crean las tablas con sus políticas de RLS, el bucket de fotos y las tablas de alimentos de USDA y Ciqual.
 
    ```bash
    npx supabase link --project-ref <ref del proyecto>
@@ -88,6 +88,7 @@ En el iPhone, la app se instala desde Safari con "Compartir → Agregar a inicio
 ## Fuentes de datos
 
 - **USDA FoodData Central** (dominio público, CC0): https://fdc.nal.usda.gov/. La tabla de alimentos de la app (185 alimentos, en `reference_foods`) sale de SR Legacy (abril de 2018), con los HC sin fibra; la lista elegida y el script que arma la migración están en `scripts/usda-seed/`. Cita: U.S. Department of Agriculture, Agricultural Research Service, Beltsville Human Nutrition Research Center. FoodData Central. Available from https://fdc.nal.usda.gov/.
+- **Ciqual 2025** (ANSES, Francia; Licence Ouverte / Etalab 2.0, que permite redistribuir citando la fuente): https://ciqual.anses.fr/. Una selección de 888 platos y comidas preparadas, traducida al español, con los HC sin fibra (`Glucides`, constituyente 31000); la lista elegida y el script que arma la migración están en `scripts/ciqual-seed/`. Cita: Anses. 2025. Table de composition nutritionnelle des aliments Ciqual.
 - **ARGENFOODS**, Universidad Nacional de Luján: https://www.argenfood.unlu.edu.ar/. Sus datos **no se incluyen** en este repositorio ni se redistribuyen: no tienen una licencia de redistribución publicada. Cada usuario los consulta y los carga en su propia base.
 
 ## Licencia

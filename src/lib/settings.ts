@@ -28,6 +28,7 @@ export type Settings = Pick<
   | 'low_line_mgdl'
   | 'rapid_insulin_name'
   | 'basal_insulin_name'
+  | 'reference_tables'
 > & { chart_default_period: ChartPeriodSetting }
 
 /** Validates a settings row coming from Supabase (it enters as `unknown`). */
@@ -44,10 +45,12 @@ export const settingsSchema = z.object({
   low_line_mgdl: z.number(),
   rapid_insulin_name: z.string().nullable(),
   basal_insulin_name: z.string().nullable(),
+  // Not an enum: a table added later does not break this version (M26).
+  reference_tables: z.array(z.string()),
 }) satisfies z.ZodType<Settings>
 
 export const SETTINGS_COLUMNS =
-  'user_id, carb_ratio_g_per_unit, max_dose_warning_units, max_item_grams_warning, usage_notice_accepted_at, chart_default_period, chart_show_extremes, range_low_mgdl, range_high_mgdl, low_line_mgdl, rapid_insulin_name, basal_insulin_name'
+  'user_id, carb_ratio_g_per_unit, max_dose_warning_units, max_item_grams_warning, usage_notice_accepted_at, chart_default_period, chart_show_extremes, range_low_mgdl, range_high_mgdl, low_line_mgdl, rapid_insulin_name, basal_insulin_name, reference_tables'
 
 // RLS returns only the user's own row (spec §7.3).
 export async function fetchSettings(): Promise<Settings> {

@@ -284,7 +284,7 @@ console.log('\nB no puede escribir datos de A')
   // The preferences (plan M19): B cannot change A's; A can change their own
   // and then leaves them as they were, so the run can be repeated.
   const columns =
-    'chart_default_period, chart_show_extremes, range_low_mgdl, range_high_mgdl, low_line_mgdl, rapid_insulin_name, basal_insulin_name'
+    'chart_default_period, chart_show_extremes, range_low_mgdl, range_high_mgdl, low_line_mgdl, rapid_insulin_name, basal_insulin_name, reference_tables'
   const readOwn = async () =>
     a.supabase.from('user_settings').select(columns).single()
   const changed = {
@@ -295,6 +295,7 @@ console.log('\nB no puede escribir datos de A')
     low_line_mgdl: 60,
     rapid_insulin_name: 'rls-check rápida',
     basal_insulin_name: 'rls-check lenta',
+    reference_tables: ['ciqual'],
   }
   const before = await readOwn()
   const { data } = await b.supabase
@@ -461,6 +462,15 @@ console.log('\nreference_foods')
     'reference_foods: tiene el seed de USDA',
     seeded.error === null && (seeded.count ?? 0) > 0,
     seeded.error?.message ?? `${seeded.count} filas`,
+  )
+  const ciqual = await b.supabase
+    .from('reference_foods')
+    .select('id', { count: 'exact', head: true })
+    .eq('reference_db', 'ciqual')
+  check(
+    'reference_foods: tiene el seed de Ciqual',
+    ciqual.error === null && (ciqual.count ?? 0) > 0,
+    ciqual.error?.message ?? `${ciqual.count} filas`,
   )
   const update = await b.supabase
     .from('reference_foods')
@@ -1066,6 +1076,11 @@ console.log('\nControles de la base (red de seguridad)')
       'un nombre de insulina de más de 24 caracteres',
       { basal_insulin_name: 'x'.repeat(25) },
     ],
+    [
+      'una tabla de referencia que no se ofrece',
+      { reference_tables: ['argenfoods'] },
+    ],
+    ['una tabla de referencia que no existe', { reference_tables: ['x'] }],
   ] as const) {
     const wrong = await a.supabase
       .from('user_settings')

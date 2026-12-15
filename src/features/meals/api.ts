@@ -1,6 +1,7 @@
 import { FunctionsHttpError } from '@supabase/supabase-js'
 import { z } from 'zod'
 import { GlucoseError, UnauthorizedError } from '../../lib/errors.ts'
+import { REFERENCE_TABLES } from '../../lib/referenceTables.ts'
 import { supabase } from '../../lib/supabase.ts'
 import { mealWindow } from './glucoseChart.ts'
 import { glucoseSuccessSchema } from '../../../supabase/functions/glucose-latest/contract.ts'
@@ -37,21 +38,32 @@ import {
 const insertedIdSchema = z.object({ id: z.string() })
 
 /**
- * The USDA foods of the reference table (spec §5.2) that are eaten as they
- * are (`as_eaten`, spec §14 #51), all at once: they are
- * fewer than the 1000 rows a Supabase response is cut at. Any signed-in
- * user can read them (spec §7.3).
+ * The foods of the tables the app brings (spec §5.2, M26) that are eaten as
+ * they are (`as_eaten`, spec §14 #51), all of every table: one request per
+ * table, at the same time, so each one stays under the 1000 rows a Supabase
+ * response is cut at. If one fails, it throws. Any signed-in user can read
+ * them (spec §7.3).
  */
 export async function fetchReferenceFoods(): Promise<ReferenceFood[]> {
-  const { data, error } = await supabase
-    .from('reference_foods')
-    .select(
-      'reference_db, reference_code, description_original, name_es, state, carbs_per_100g',
-    )
-    .eq('reference_db', 'usda_fdc')
-    .eq('state', 'as_eaten')
-  if (error) throw error
-  return z.array(referenceFoodSchema).parse(data as unknown)
+  const tables = await Promise.all(
+    REFERENCE_TABLES.map(async (db) => {
+      const { data, error } = await supabase
+        .from('reference_foods')
+        .select(
+          'reference_db, reference_code, description_original, name_es, state, carbs_per_100g',
+        )
+        .eq('reference_db', db)
+        .eq('state', 'as_eaten')
+      if (error) throw error
+      return z.array(referenceFoodSchema).parse(data as unknown)
+    }),
+  )
+  return tables.flat()
+}
+
+/** The key of a table food: the same code can be in two tables. */
+function tableKey(copy: NewTableFood): string {
+  return `${copy.reference_db}:${copy.reference_code}`
 }
 
 /**
@@ -86,9 +98,9 @@ export async function findOrCreateTableFood(
 }
 
 /**
- * Resolves each reference table food of the items (one per code, in order)
- * to its copy in the catalog, with findOrCreateTableFood: the id of each
- * copy, by code. If one fails, its error is thrown; the copies already
+ * Resolves each reference table food of the items (one per table and code,
+ * in order) to its copy in the catalog, with findOrCreateTableFood: the id
+ * of each copy, by tableKey. If one fails, its error is thrown; the copies already
  * created stay, and a retry finds them (spec §14 #51).
  */
 async function resolveTableFoods(
@@ -96,11 +108,8 @@ async function resolveTableFoods(
 ): Promise<Map<string, string>> {
   const copies = new Map<string, string>()
   for (const { food } of items) {
-    if ('copy' in food && !copies.has(food.copy.reference_code)) {
-      copies.set(
-        food.copy.reference_code,
-        await findOrCreateTableFood(food.copy),
-      )
+    if ('copy' in food && !copies.has(tableKey(food.copy))) {
+      copies.set(tableKey(food.copy), await findOrCreateTableFood(food.copy))
     }
   }
   return copies
@@ -112,7 +121,7 @@ function withFoodIds(
   copies: Map<string, string>,
 ): (Omit<NewMealItem, 'food'> & { food_id: string })[] {
   return items.map(({ food, ...row }) => {
-    const foodId = 'id' in food ? food.id : copies.get(food.copy.reference_code)
+    const foodId = 'id' in food ? food.id : copies.get(tableKey(food.copy))
     if (foodId === undefined) throw new Error('A table food was not resolved')
     return { ...row, food_id: foodId }
   })

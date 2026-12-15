@@ -9,6 +9,8 @@ import type { Food } from '../../../lib/foods.ts'
 import { holdLabelPhoto } from '../../../lib/labelPhotoHandoff.ts'
 import { fromMealState } from '../../../lib/mealHandoff.ts'
 import type { RecentFood } from '../recentMeals.ts'
+import { tableOf } from '../../../lib/foodText.ts'
+import { REFERENCE_TABLE_TEXTS } from '../../../lib/referenceTables.ts'
 import { pickerResults } from '../tableFoods.ts'
 import type { MealFood } from '../types.ts'
 import { sheetPanel, SheetHandle } from '../../../components/Sheet.tsx'
@@ -158,7 +160,9 @@ export function FoodSearchSheet({
                     </li>
                   ))}
                   {results.table.map((food) => (
-                    <li key={`table-${food.reference_code ?? food.name}`}>
+                    <li
+                      key={`table-${food.reference_db}-${food.reference_code ?? food.name}`}
+                    >
                       <PickRow
                         food={food}
                         detail={tableDetail(food)}
@@ -208,8 +212,14 @@ export function FoodSearchSheet({
   )
 }
 
-/** "De la tabla · 75,0 g de HC cada 100 g" ("… 100 g crudos" if cooked). */
+/**
+ * "Tabla de Francia · 32,0 g de HC cada 100 g" ("… 100 g crudos" if
+ * cooked), with the table it comes from (M26).
+ */
 function tableDetail(food: MealFood): string {
-  const per100 = `De la tabla · ${formatCarbs(food.carbs_per_100g)} g de HC cada 100 g`
+  const table = tableOf(food)
+  const from =
+    table === null ? 'De la tabla' : REFERENCE_TABLE_TEXTS[table].pick
+  const per100 = `${from} · ${formatCarbs(food.carbs_per_100g)} g de HC cada 100 g`
   return food.state === 'raw_cooked' ? `${per100} crudos` : per100
 }

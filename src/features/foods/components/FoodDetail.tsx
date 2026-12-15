@@ -5,7 +5,8 @@ import { MissingFactorBadge } from '../../../components/MissingFactorBadge.tsx'
 import { button, pageTitle } from '../../../components/styles.ts'
 import { needsCookingFactor } from '../../../domain/dose/index.ts'
 import type { Food } from '../../../lib/foods.ts'
-import { TABLE_VALUE_INFO, isFromTable } from '../../../lib/foodText.ts'
+import { tableOf } from '../../../lib/foodText.ts'
+import { REFERENCE_TABLE_TEXTS } from '../../../lib/referenceTables.ts'
 import { addToMealState } from '../../../lib/mealHandoff.ts'
 import { foodDetailMainAction, foodDetailRows } from '../foodDetail.ts'
 import { ArchiveFoodSection } from './ArchiveFoodSection.tsx'
@@ -27,6 +28,7 @@ type Props = {
 export function FoodDetail({ food }: Props) {
   const navigate = useNavigate()
   const action = foodDetailMainAction(food)
+  const table = tableOf(food)
 
   return (
     <article className="flex flex-col gap-4">
@@ -38,10 +40,12 @@ export function FoodDetail({ food }: Props) {
             Archivado
           </span>
         )}
-        {isFromTable(food) && (
+        {table !== null && (
           <div className="flex flex-wrap items-center gap-x-1.5">
-            <p className="text-sm text-ink-soft">De la tabla de alimentos</p>
-            <InfoTip text={TABLE_VALUE_INFO} />
+            <p className="text-sm text-ink-soft">
+              {REFERENCE_TABLE_TEXTS[table].detail}
+            </p>
+            <InfoTip text={REFERENCE_TABLE_TEXTS[table].info} />
           </div>
         )}
       </header>

@@ -1,0 +1,4442 @@
+[
+  {
+    "alim_code": 1033,
+    "ciqual_name": "Nuggets ou croquette panée de poulet (contenant du soja), préemballé",
+    "name_es": "Nuggets de pollo con soja, envasados"
+  },
+  {
+    "alim_code": 4004,
+    "ciqual_name": "Chips de pommes de terre nature ou aromatisées",
+    "name_es": "Papas fritas de paquete"
+  },
+  {
+    "alim_code": 4015,
+    "ciqual_name": "Pomme de terre poêlée, avec matière grasse",
+    "name_es": "Papas salteadas con aceite"
+  },
+  {
+    "alim_code": 4017,
+    "ciqual_name": "Purée de pomme de terre, à base de flocons, reconstituée avec lait entier et matière grasse",
+    "name_es": "Puré de papas instantáneo con leche entera y manteca"
+  },
+  {
+    "alim_code": 4018,
+    "ciqual_name": "Purée de pomme de terre, avec lait et beurre, sans sel ajouté",
+    "name_es": "Puré de papas casero con leche y manteca, sin sal"
+  },
+  {
+    "alim_code": 4019,
+    "ciqual_name": "Purée de pomme de terre, à base de flocons, reconstituée avec lait demi-écrémé et eau, non salée",
+    "name_es": "Puré de papas instantáneo con leche descremada y agua"
+  },
+  {
+    "alim_code": 4021,
+    "ciqual_name": "Pomme de terre dauphine, surgelée, cuite",
+    "name_es": "Bocaditos de papa (papas dauphine), congelados, cocidos"
+  },
+  {
+    "alim_code": 4025,
+    "ciqual_name": "Potatoes ou wedges ou quartiers de pommes de terre épicés, surgelées, cuites",
+    "name_es": "Papas en gajos condimentadas, congeladas, cocidas"
+  },
+  {
+    "alim_code": 4027,
+    "ciqual_name": "Pomme de terre sautée/poêlée/rissolée, préfrite, surgelée, cuite",
+    "name_es": "Papas salteadas congeladas, cocidas"
+  },
+  {
+    "alim_code": 4030,
+    "ciqual_name": "Frites de pommes de terre, surgelées, rôties/cuites au four",
+    "name_es": "Papas fritas congeladas, al horno"
+  },
+  {
+    "alim_code": 4032,
+    "ciqual_name": "Frites de pommes de terre, surgelées, cuites en friteuse",
+    "name_es": "Papas fritas congeladas, en freidora"
+  },
+  {
+    "alim_code": 4034,
+    "ciqual_name": "Pomme de terre duchesse, surgelée, cuite",
+    "name_es": "Papas duquesa, congeladas, cocidas"
+  },
+  {
+    "alim_code": 4035,
+    "ciqual_name": "Pomme de terre noisette, surgelée, cuite",
+    "name_es": "Papas noisette (bolitas), congeladas, cocidas"
+  },
+  {
+    "alim_code": 4036,
+    "ciqual_name": "Pomme de terre sautée/poêlée/rissolée à la graisse de canard",
+    "name_es": "Papas salteadas en grasa de pato"
+  },
+  {
+    "alim_code": 4037,
+    "ciqual_name": "Chips de pommes de terre nature ou aromatisées, à l'ancienne",
+    "name_es": "Papas fritas de paquete, artesanales"
+  },
+  {
+    "alim_code": 4038,
+    "ciqual_name": "Chips de pommes de terre nature ou aromatisées, allégées en matière grasse (et assimilés )",
+    "name_es": "Papas fritas de paquete, light"
+  },
+  {
+    "alim_code": 4039,
+    "ciqual_name": "Rostis ou galette de pomme de terre",
+    "name_es": "Rösti (tortita de papa rallada)"
+  },
+  {
+    "alim_code": 4040,
+    "ciqual_name": "Purée de pomme de terre, avec lait et beurre, salée",
+    "name_es": "Puré de papas casero con leche y manteca"
+  },
+  {
+    "alim_code": 4041,
+    "ciqual_name": "Aligot (purée de pomme de terre à la tomme fraîche), préemballé",
+    "name_es": "Puré de papas con queso (aligot), envasado"
+  },
+  {
+    "alim_code": 4047,
+    "ciqual_name": "Purée de pomme de terre (aliment moyen)",
+    "name_es": "Puré de papas (promedio)"
+  },
+  {
+    "alim_code": 4048,
+    "ciqual_name": "Pomme de terre, cuite (aliment moyen)",
+    "name_es": "Papa cocida (promedio)"
+  },
+  {
+    "alim_code": 4050,
+    "ciqual_name": "Chips de pommes de terre nature ou aromatisées, sans sel ajouté",
+    "name_es": "Papas fritas de paquete, sin sal"
+  },
+  {
+    "alim_code": 4103,
+    "ciqual_name": "Patate douce, purée, cuisinée à la crème",
+    "name_es": "Puré de batata con crema"
+  },
+  {
+    "alim_code": 7002,
+    "ciqual_name": "Pain au levain",
+    "name_es": "Pan de masa madre"
+  },
+  {
+    "alim_code": 7004,
+    "ciqual_name": "Pain blanc, passé au grille-pain",
+    "name_es": "Pan blanco tostado"
+  },
+  {
+    "alim_code": 7010,
+    "ciqual_name": "Pain bis (à la farine T80 ou T110)",
+    "name_es": "Pan semi-integral"
+  },
+  {
+    "alim_code": 7098,
+    "ciqual_name": "Pain aux céréales et/ou aux graines, préemballé",
+    "name_es": "Pan de semillas y cereales, envasado"
+  },
+  {
+    "alim_code": 7099,
+    "ciqual_name": "Pain de campagne, préemballé",
+    "name_es": "Pan de campo, envasado"
+  },
+  {
+    "alim_code": 7100,
+    "ciqual_name": "Pain de campagne",
+    "name_es": "Pan de campo"
+  },
+  {
+    "alim_code": 7106,
+    "ciqual_name": "Pain complet au seigle, préemballé",
+    "name_es": "Pan integral de centeno, envasado"
+  },
+  {
+    "alim_code": 7107,
+    "ciqual_name": "Pain aux graines sans gluten, préemballé",
+    "name_es": "Pan de semillas sin TACC, envasado"
+  },
+  {
+    "alim_code": 7109,
+    "ciqual_name": "Pain de mie complet, sans croûte, préemballé",
+    "name_es": "Pan de miga integral, envasado"
+  },
+  {
+    "alim_code": 7110,
+    "ciqual_name": "Pain complet ou intégral (à la farine T150)",
+    "name_es": "Pan integral de panadería"
+  },
+  {
+    "alim_code": 7111,
+    "ciqual_name": "Pain de mie complet, préemballé",
+    "name_es": "Pan lactal integral, envasado"
+  },
+  {
+    "alim_code": 7113,
+    "ciqual_name": "Pain de mie aux céréales et/ou graines, préemballé",
+    "name_es": "Pan lactal de semillas, envasado"
+  },
+  {
+    "alim_code": 7114,
+    "ciqual_name": "Pain azyme, préemballé",
+    "name_es": "Pan ácimo (matzá)"
+  },
+  {
+    "alim_code": 7115,
+    "ciqual_name": "Pain au son",
+    "name_es": "Pan de salvado"
+  },
+  {
+    "alim_code": 7116,
+    "ciqual_name": "Pain de mie blanc sans gluten, préemballé",
+    "name_es": "Pan lactal sin TACC, envasado"
+  },
+  {
+    "alim_code": 7117,
+    "ciqual_name": "Pain de mie blanc, sans sucres ajoutés, préemballé",
+    "name_es": "Pan lactal blanco sin azúcar agregada, envasado"
+  },
+  {
+    "alim_code": 7130,
+    "ciqual_name": "Pain sans gluten, préemballé",
+    "name_es": "Pan sin TACC, envasado"
+  },
+  {
+    "alim_code": 7160,
+    "ciqual_name": "Pain blanc, sans sel ajouté",
+    "name_es": "Pan blanco sin sal"
+  },
+  {
+    "alim_code": 7170,
+    "ciqual_name": "Pain panini",
+    "name_es": "Pan para panini"
+  },
+  {
+    "alim_code": 7200,
+    "ciqual_name": "Pain de mie blanc, préemballé",
+    "name_es": "Pan lactal blanco, envasado"
+  },
+  {
+    "alim_code": 7201,
+    "ciqual_name": "Pain de mie blanc, sans croûte, préemballé",
+    "name_es": "Pan de miga blanco, envasado"
+  },
+  {
+    "alim_code": 7210,
+    "ciqual_name": "Pain de mie brioché, préemballé",
+    "name_es": "Pan lactal tipo brioche, envasado"
+  },
+  {
+    "alim_code": 7225,
+    "ciqual_name": "Pain brioché ou viennois, artisanal",
+    "name_es": "Pan brioche de panadería"
+  },
+  {
+    "alim_code": 7255,
+    "ciqual_name": "Pain aux céréales et/ou graines",
+    "name_es": "Pan de semillas y cereales"
+  },
+  {
+    "alim_code": 7256,
+    "ciqual_name": "Muffin anglais complet, petit pain spécial, préemballé",
+    "name_es": "Muffin inglés integral (pan), envasado"
+  },
+  {
+    "alim_code": 7257,
+    "ciqual_name": "Muffin anglais, petit pain spécial, préemballé",
+    "name_es": "Muffin inglés (pan), envasado"
+  },
+  {
+    "alim_code": 7258,
+    "ciqual_name": "Pain bagel",
+    "name_es": "Bagel"
+  },
+  {
+    "alim_code": 7259,
+    "ciqual_name": "Pain pour burger ou hot dog (bun), préemballé",
+    "name_es": "Pan de hamburguesa o de pancho, envasado"
+  },
+  {
+    "alim_code": 7262,
+    "ciqual_name": "Pain pour burger ou hot dog (bun) complet, préemballé",
+    "name_es": "Pan de hamburguesa o de pancho integral, envasado"
+  },
+  {
+    "alim_code": 7263,
+    "ciqual_name": "Bretzel, pain frais",
+    "name_es": "Pretzel (pan)"
+  },
+  {
+    "alim_code": 7300,
+    "ciqual_name": "Biscotte classique",
+    "name_es": "Tostadas de paquete"
+  },
+  {
+    "alim_code": 7301,
+    "ciqual_name": "Biscotte briochée",
+    "name_es": "Tostadas de paquete dulces (tipo brioche)"
+  },
+  {
+    "alim_code": 7310,
+    "ciqual_name": "Biscotte, sans sel ajouté",
+    "name_es": "Tostadas de paquete sin sal"
+  },
+  {
+    "alim_code": 7330,
+    "ciqual_name": "Biscotte aux céréales",
+    "name_es": "Tostadas de paquete con cereales"
+  },
+  {
+    "alim_code": 7340,
+    "ciqual_name": "Biscotte au blé complet",
+    "name_es": "Tostadas de paquete integrales"
+  },
+  {
+    "alim_code": 7347,
+    "ciqual_name": "Cracker de table aux graines",
+    "name_es": "Galletitas crackers con semillas"
+  },
+  {
+    "alim_code": 7348,
+    "ciqual_name": "Cracker de table au fromage et aux graines",
+    "name_es": "Galletitas crackers con queso y semillas"
+  },
+  {
+    "alim_code": 7349,
+    "ciqual_name": "Cracker de table au blé complet",
+    "name_es": "Galletitas crackers integrales"
+  },
+  {
+    "alim_code": 7351,
+    "ciqual_name": "Cracker de table au froment",
+    "name_es": "Galletitas de agua (crackers)"
+  },
+  {
+    "alim_code": 7352,
+    "ciqual_name": "Galette de riz complet soufflé",
+    "name_es": "Galletas de arroz integral inflado"
+  },
+  {
+    "alim_code": 7353,
+    "ciqual_name": "Galette de céréales soufflées",
+    "name_es": "Galletas de cereales inflados"
+  },
+  {
+    "alim_code": 7354,
+    "ciqual_name": "Galette de maïs soufflé",
+    "name_es": "Galletas de maíz inflado"
+  },
+  {
+    "alim_code": 7355,
+    "ciqual_name": "Galette de riz soufflé, nappée de chocolat",
+    "name_es": "Galleta de arroz bañada en chocolate"
+  },
+  {
+    "alim_code": 7356,
+    "ciqual_name": "Galette de maïs soufflé, nappée de chocolat",
+    "name_es": "Galleta de maíz bañada en chocolate"
+  },
+  {
+    "alim_code": 7357,
+    "ciqual_name": "Galette de céréale(s) soufflée(s), aux graines",
+    "name_es": "Galletas de cereales inflados con semillas"
+  },
+  {
+    "alim_code": 7359,
+    "ciqual_name": "Tartine croustillante au seigle, source ou riche en fibres",
+    "name_es": "Pan crocante de centeno (tipo sueco)"
+  },
+  {
+    "alim_code": 7400,
+    "ciqual_name": "Pain grillé au froment, tranches, préemballé",
+    "name_es": "Pan tostado en rebanadas, envasado"
+  },
+  {
+    "alim_code": 7402,
+    "ciqual_name": "Pain grillé au blé complet, tranches, préemballé",
+    "name_es": "Pan tostado integral en rebanadas, envasado"
+  },
+  {
+    "alim_code": 7403,
+    "ciqual_name": "Pain grillé brioché, tranches, préemballé",
+    "name_es": "Pan tostado tipo brioche en rebanadas, envasado"
+  },
+  {
+    "alim_code": 7425,
+    "ciqual_name": "Pain grillé aux céréales, tranches, préemballé",
+    "name_es": "Pan tostado con cereales en rebanadas, envasado"
+  },
+  {
+    "alim_code": 7432,
+    "ciqual_name": "Croûton nature, préemballé",
+    "name_es": "Croutons (cubitos de pan tostado)"
+  },
+  {
+    "alim_code": 7600,
+    "ciqual_name": "Viennoiserie (aliment moyen)",
+    "name_es": "Factura (promedio)"
+  },
+  {
+    "alim_code": 7603,
+    "ciqual_name": "Croissant, sans précision (aliment moyen)",
+    "name_es": "Medialuna (promedio)"
+  },
+  {
+    "alim_code": 7615,
+    "ciqual_name": "Croissant ordinaire, artisanal",
+    "name_es": "Medialuna común, de panadería"
+  },
+  {
+    "alim_code": 7616,
+    "ciqual_name": "Croissant ordinaire, préemballé",
+    "name_es": "Medialuna común, envasada"
+  },
+  {
+    "alim_code": 7619,
+    "ciqual_name": "Croissant pur beurre, sans précision (aliment moyen)",
+    "name_es": "Medialuna de manteca (promedio)"
+  },
+  {
+    "alim_code": 7620,
+    "ciqual_name": "Croissant pur beurre, artisanal",
+    "name_es": "Medialuna de manteca, de panadería"
+  },
+  {
+    "alim_code": 7621,
+    "ciqual_name": "Croissant pur beurre, préemballé",
+    "name_es": "Medialuna de manteca, envasada"
+  },
+  {
+    "alim_code": 7650,
+    "ciqual_name": "Croissant aux amandes, artisanal",
+    "name_es": "Croissant de almendras"
+  },
+  {
+    "alim_code": 7710,
+    "ciqual_name": "Pain au lait, artisanal",
+    "name_es": "Pan de leche, de panadería"
+  },
+  {
+    "alim_code": 7711,
+    "ciqual_name": "Pain au lait, préemballé",
+    "name_es": "Pan de leche, envasado"
+  },
+  {
+    "alim_code": 7712,
+    "ciqual_name": "Pain au lait aux pépites de chocolat, préemballé",
+    "name_es": "Pan de leche con chips de chocolate, envasado"
+  },
+  {
+    "alim_code": 7719,
+    "ciqual_name": "Panettone (brioche italienne aux raisins secs et écorces d'orange confite), préemballée",
+    "name_es": "Pan dulce (panettone), envasado"
+  },
+  {
+    "alim_code": 7720,
+    "ciqual_name": "Pain aux raisins (viennoiserie), artisanal",
+    "name_es": "Caracol de pasas (factura)"
+  },
+  {
+    "alim_code": 7730,
+    "ciqual_name": "Pain au chocolat, artisanal",
+    "name_es": "Factura rellena de chocolate, de panadería"
+  },
+  {
+    "alim_code": 7733,
+    "ciqual_name": "Pain au chocolat, préemballé",
+    "name_es": "Factura rellena de chocolate, envasada"
+  },
+  {
+    "alim_code": 7735,
+    "ciqual_name": "Brioche (ou briochettes) aux pépites de chocolat ou fourrée au chocolat, préemballée",
+    "name_es": "Brioche con chips o relleno de chocolate, envasado"
+  },
+  {
+    "alim_code": 7738,
+    "ciqual_name": "Brioche fourrée aux fruits, préemballée",
+    "name_es": "Brioche relleno de frutas, envasado"
+  },
+  {
+    "alim_code": 7739,
+    "ciqual_name": "Brioche fourrée crème pâtissière (type \"chinois\"), préemballée",
+    "name_es": "Brioche relleno de crema pastelera, envasado"
+  },
+  {
+    "alim_code": 7740,
+    "ciqual_name": "Brioche nature, préemballée",
+    "name_es": "Brioche, envasado"
+  },
+  {
+    "alim_code": 7744,
+    "ciqual_name": "Couronne des rois (brioche) aux fruits confits, préemballée",
+    "name_es": "Rosca con frutas abrillantadas, envasada"
+  },
+  {
+    "alim_code": 7745,
+    "ciqual_name": "Brioche pur beurre (ex : gâche vendéenne) nature, préemballée",
+    "name_es": "Brioche de manteca, envasado"
+  },
+  {
+    "alim_code": 7746,
+    "ciqual_name": "Brioche, sans précision (aliment moyen)",
+    "name_es": "Brioche (promedio)"
+  },
+  {
+    "alim_code": 7811,
+    "ciqual_name": "Focaccia, garnie",
+    "name_es": "Focaccia rellena"
+  },
+  {
+    "alim_code": 7812,
+    "ciqual_name": "Fougasse, garnie",
+    "name_es": "Fougasse rellena (pan provenzal tipo focaccia)"
+  },
+  {
+    "alim_code": 7813,
+    "ciqual_name": "Tortilla souple (à garnir), à base de maïs",
+    "name_es": "Tortilla de maíz (para tacos)"
+  },
+  {
+    "alim_code": 7814,
+    "ciqual_name": "Cake salé (garniture : fromage, légumes, viande, poisson, volaille, etc.), préemballé",
+    "name_es": "Budín salado (de queso, verduras o carne), envasado"
+  },
+  {
+    "alim_code": 7815,
+    "ciqual_name": "Tortilla souple (à garnir), à base de blé",
+    "name_es": "Tortilla de trigo (para wraps o fajitas)"
+  },
+  {
+    "alim_code": 8296,
+    "ciqual_name": "Terrine ou mousse de légumes, premballée",
+    "name_es": "Terrina de verduras, envasada"
+  },
+  {
+    "alim_code": 8297,
+    "ciqual_name": "Flan de légumes aux oeufs",
+    "name_es": "Flan de verduras con huevo"
+  },
+  {
+    "alim_code": 8612,
+    "ciqual_name": "Tripes à la tomate ou à la provençale, préemballées",
+    "name_es": "Mondongo con salsa de tomate, envasado"
+  },
+  {
+    "alim_code": 8704,
+    "ciqual_name": "Boudin noir, grillé/poêlé",
+    "name_es": "Morcilla a la plancha"
+  },
+  {
+    "alim_code": 9081,
+    "ciqual_name": "Blé dur (grains entiers), précuit, cuit, sans sel ajouté",
+    "name_es": "Trigo en grano precocido, cocido"
+  },
+  {
+    "alim_code": 9082,
+    "ciqual_name": "Blé dur précuit, cuisiné, en sachet micro-ondable",
+    "name_es": "Trigo precocido condimentado, en sobre para microondas"
+  },
+  {
+    "alim_code": 9085,
+    "ciqual_name": "Nouilles asiatiques cuisinées (boeuf, poulet, légumes…) non instantanées",
+    "name_es": "Wok de fideos con carne o pollo y verduras"
+  },
+  {
+    "alim_code": 9107,
+    "ciqual_name": "Riz blanc, précuit, cuit, sans sel ajouté",
+    "name_es": "Arroz instantáneo, cocido"
+  },
+  {
+    "alim_code": 9110,
+    "ciqual_name": "Riz rouge, cuit, sans sel ajouté",
+    "name_es": "Arroz rojo cocido"
+  },
+  {
+    "alim_code": 9111,
+    "ciqual_name": "Riz sauvage, cuit, sans sel ajouté",
+    "name_es": "Arroz salvaje cocido"
+  },
+  {
+    "alim_code": 9230,
+    "ciqual_name": "Pop-corn ou maïs éclaté, à l'huile, salé",
+    "name_es": "Pochoclo salado (con aceite)"
+  },
+  {
+    "alim_code": 9231,
+    "ciqual_name": "Pop-corn ou maïs éclaté, sans huile, non salé",
+    "name_es": "Pochoclo sin aceite ni sal"
+  },
+  {
+    "alim_code": 9232,
+    "ciqual_name": "Pop-corn ou maïs éclaté, au caramel",
+    "name_es": "Pochoclo acaramelado"
+  },
+  {
+    "alim_code": 9685,
+    "ciqual_name": "Semoule ou graine de couscous complète, cuite, sans sel ajouté",
+    "name_es": "Cuscús integral cocido"
+  },
+  {
+    "alim_code": 9824,
+    "ciqual_name": "Pâtes sèches, sans gluten, cuites, sans sel ajouté",
+    "name_es": "Fideos sin TACC, cocidos"
+  },
+  {
+    "alim_code": 9875,
+    "ciqual_name": "Pâtes sèches, sans gluten (à base de riz et maïs), cuites, sans sel ajouté",
+    "name_es": "Fideos sin TACC de arroz y maíz, cocidos"
+  },
+  {
+    "alim_code": 9876,
+    "ciqual_name": "Pâtes sèches, sans gluten (à base de lentilles corail), cuites, sans sel ajouté",
+    "name_es": "Fideos de lentejas, cocidos"
+  },
+  {
+    "alim_code": 9877,
+    "ciqual_name": "Pâtes sèches, semi-complètes, cuites, sans sel ajouté",
+    "name_es": "Fideos semi-integrales, cocidos"
+  },
+  {
+    "alim_code": 9903,
+    "ciqual_name": "Vermicelle de soja, cuite, sans sel ajouté",
+    "name_es": "Fideos de soja, cocidos"
+  },
+  {
+    "alim_code": 10002,
+    "ciqual_name": "Calmar ou calamar ou encornet, à la romaine (beignet), préemballé",
+    "name_es": "Rabas a la romana, envasadas"
+  },
+  {
+    "alim_code": 10012,
+    "ciqual_name": "Langoustine, panée, frite",
+    "name_es": "Langostinos empanados fritos"
+  },
+  {
+    "alim_code": 10023,
+    "ciqual_name": "Beignet de crevette",
+    "name_es": "Buñuelo de langostinos"
+  },
+  {
+    "alim_code": 10082,
+    "ciqual_name": "Moules marinières (oignons et vin blanc), préemballées",
+    "name_es": "Mejillones a la marinera, envasados"
+  },
+  {
+    "alim_code": 11510,
+    "ciqual_name": "Vermicelles multicolores",
+    "name_es": "Granas de colores (para decorar)"
+  },
+  {
+    "alim_code": 13038,
+    "ciqual_name": "Compote de pomme, préemballée",
+    "name_es": "Compota de manzana, envasada"
+  },
+  {
+    "alim_code": 13151,
+    "ciqual_name": "Compote de pomme, allégée en sucres, rayon ambiant",
+    "name_es": "Compota de manzana reducida en azúcar"
+  },
+  {
+    "alim_code": 13153,
+    "ciqual_name": "Purée de fruits, tout type de fruits, type \"compote sans sucres ajoutés\", rayon ambiant",
+    "name_es": "Puré de frutas sin azúcar agregada"
+  },
+  {
+    "alim_code": 13185,
+    "ciqual_name": "Compote ou assimilé, tout type de fruits, sans précision sur la teneur en sucres (allégée en sucres ou non, sans sucres ajoutés…) ni sur le rayon (aliment moyen)",
+    "name_es": "Compota de frutas (promedio)"
+  },
+  {
+    "alim_code": 13187,
+    "ciqual_name": "Purée de pommes, type \"compote sans sucres ajoutés\", rayon ambiant",
+    "name_es": "Puré de manzana sin azúcar agregada"
+  },
+  {
+    "alim_code": 13204,
+    "ciqual_name": "Compote de pêche, préemballée",
+    "name_es": "Compota de durazno, envasada"
+  },
+  {
+    "alim_code": 13205,
+    "ciqual_name": "Compote d'abricot, préemballée",
+    "name_es": "Compota de damasco, envasada"
+  },
+  {
+    "alim_code": 13211,
+    "ciqual_name": "Compote, autres fruits, préemballée",
+    "name_es": "Compota de otras frutas, envasada"
+  },
+  {
+    "alim_code": 13706,
+    "ciqual_name": "Macédoine ou cocktail ou salade de fruits, au sirop, appertisé, égoutté",
+    "name_es": "Ensalada de frutas en almíbar, escurrida"
+  },
+  {
+    "alim_code": 13707,
+    "ciqual_name": "Macédoine ou cocktail ou salade de fruits, au sirop, appertisé, non égoutté",
+    "name_es": "Ensalada de frutas en almíbar, con el almíbar"
+  },
+  {
+    "alim_code": 13708,
+    "ciqual_name": "Macédoine ou cocktail ou salade de fruits, au sirop léger, appertisé, égoutté",
+    "name_es": "Ensalada de frutas en almíbar liviano, escurrida"
+  },
+  {
+    "alim_code": 13709,
+    "ciqual_name": "Macédoine ou cocktail ou salade de fruits, au sirop léger, appertisé, non égoutté",
+    "name_es": "Ensalada de frutas en almíbar liviano, con el almíbar"
+  },
+  {
+    "alim_code": 13714,
+    "ciqual_name": "Abricot au sirop, appertisé, égoutté",
+    "name_es": "Damascos en almíbar, escurridos"
+  },
+  {
+    "alim_code": 13715,
+    "ciqual_name": "Abricot au sirop, appertisé, non égoutté",
+    "name_es": "Damascos en almíbar, con el almíbar"
+  },
+  {
+    "alim_code": 13716,
+    "ciqual_name": "Ananas au jus d'ananas, appertisé, égoutté",
+    "name_es": "Ananá en su jugo, en lata, escurrido"
+  },
+  {
+    "alim_code": 13717,
+    "ciqual_name": "Ananas au jus d'ananas, appertisé, non égoutté",
+    "name_es": "Ananá en su jugo, en lata, con el jugo"
+  },
+  {
+    "alim_code": 13718,
+    "ciqual_name": "Ananas au sirop léger, appertisé, égoutté",
+    "name_es": "Ananá en almíbar liviano, escurrido"
+  },
+  {
+    "alim_code": 13730,
+    "ciqual_name": "Pêche, sans noyau, au sirop léger, appertisée, égouttée",
+    "name_es": "Duraznos en almíbar liviano, escurridos"
+  },
+  {
+    "alim_code": 13731,
+    "ciqual_name": "Pêche, sans noyau, au sirop léger, appertisée, non égouttée",
+    "name_es": "Duraznos en almíbar liviano, con el almíbar"
+  },
+  {
+    "alim_code": 13734,
+    "ciqual_name": "Poire au sirop léger, appertisée, égouttée",
+    "name_es": "Peras en almíbar liviano, escurridas"
+  },
+  {
+    "alim_code": 13735,
+    "ciqual_name": "Poire au sirop léger, appertisée, non égouttée",
+    "name_es": "Peras en almíbar liviano, con el almíbar"
+  },
+  {
+    "alim_code": 15013,
+    "ciqual_name": "Crème de marron ou confiture de châtaigne, préemballée",
+    "name_es": "Dulce de castañas"
+  },
+  {
+    "alim_code": 15058,
+    "ciqual_name": "Cacahuète caramélisée ou chouchou",
+    "name_es": "Garrapiñada de maní"
+  },
+  {
+    "alim_code": 15201,
+    "ciqual_name": "Pâte d'amande, préemballée",
+    "name_es": "Mazapán"
+  },
+  {
+    "alim_code": 19027,
+    "ciqual_name": "Lait concentré sucré, entier",
+    "name_es": "Leche condensada"
+  },
+  {
+    "alim_code": 19508,
+    "ciqual_name": "Lait fermenté ou yaourt à boire, aromatisé, sucré",
+    "name_es": "Yogur bebible saborizado"
+  },
+  {
+    "alim_code": 19516,
+    "ciqual_name": "Lait fermenté à boire, aromatisé, sucré, au L Casei",
+    "name_es": "Leche fermentada bebible saborizada (L. casei)"
+  },
+  {
+    "alim_code": 19535,
+    "ciqual_name": "Lait fermenté ou yaourt à boire, aux fruits, sucré",
+    "name_es": "Yogur bebible con frutas"
+  },
+  {
+    "alim_code": 19552,
+    "ciqual_name": "Yaourt à la grecque sur lit de fruits, sucré",
+    "name_es": "Yogur griego con colchón de frutas"
+  },
+  {
+    "alim_code": 19557,
+    "ciqual_name": "Yaourt ou lait fermenté, sur lit de fruits, sucré",
+    "name_es": "Yogur con colchón de frutas"
+  },
+  {
+    "alim_code": 19559,
+    "ciqual_name": "Yaourt ou lait fermenté, aromatisé, 0% MG, avec édulcorants",
+    "name_es": "Yogur saborizado descremado, con edulcorante"
+  },
+  {
+    "alim_code": 19572,
+    "ciqual_name": "Fromage frais type petit suisse, aromatisé chocolat, sucré",
+    "name_es": "Petit suisse de chocolate"
+  },
+  {
+    "alim_code": 19575,
+    "ciqual_name": "Yaourt ou lait fermenté, aromatisé, sucré",
+    "name_es": "Yogur saborizado"
+  },
+  {
+    "alim_code": 19577,
+    "ciqual_name": "Yaourt ou lait fermenté, aromatisé, à la crème, sucré",
+    "name_es": "Yogur cremoso saborizado"
+  },
+  {
+    "alim_code": 19579,
+    "ciqual_name": "Yaourt ou lait fermenté, aux céréales",
+    "name_es": "Yogur con cereales"
+  },
+  {
+    "alim_code": 19580,
+    "ciqual_name": "Yaourt ou lait fermenté, aux copeaux de chocolat, à la crème, sucré",
+    "name_es": "Yogur cremoso con chips de chocolate"
+  },
+  {
+    "alim_code": 19581,
+    "ciqual_name": "Yaourt ou lait fermenté, aux fruits, 0% MG, avec édulcorants",
+    "name_es": "Yogur con frutas descremado, con edulcorante"
+  },
+  {
+    "alim_code": 19587,
+    "ciqual_name": "Yaourt ou lait fermenté, aux fruits, sucré",
+    "name_es": "Yogur con frutas"
+  },
+  {
+    "alim_code": 19589,
+    "ciqual_name": "Yaourt ou lait fermenté, aux fruits, à la crème, sucré",
+    "name_es": "Yogur cremoso con frutas"
+  },
+  {
+    "alim_code": 19593,
+    "ciqual_name": "Yaourt ou lait fermenté, nature",
+    "name_es": "Yogur natural"
+  },
+  {
+    "alim_code": 19594,
+    "ciqual_name": "Yaourt ou lait fermenté, nature, 0% MG",
+    "name_es": "Yogur natural descremado"
+  },
+  {
+    "alim_code": 19598,
+    "ciqual_name": "Yaourt ou lait fermenté, nature, à la crème",
+    "name_es": "Yogur natural cremoso"
+  },
+  {
+    "alim_code": 19599,
+    "ciqual_name": "Yaourt ou lait fermenté, nature, sucré",
+    "name_es": "Yogur natural azucarado"
+  },
+  {
+    "alim_code": 19646,
+    "ciqual_name": "Fromage blanc, nature, 2-3% MG",
+    "name_es": "Queso blanco batido natural"
+  },
+  {
+    "alim_code": 19657,
+    "ciqual_name": "Fromage blanc ou spécialité laitière, aux fruits, 2-3% MG, sucré",
+    "name_es": "Queso blanco batido con frutas, azucarado"
+  },
+  {
+    "alim_code": 19666,
+    "ciqual_name": "Fromage frais type petit suisse, nature, 10% MG environ",
+    "name_es": "Petit suisse natural"
+  },
+  {
+    "alim_code": 19673,
+    "ciqual_name": "Crème dessert, allégée en matière grasse, rayon frais",
+    "name_es": "Postre lácteo light"
+  },
+  {
+    "alim_code": 19674,
+    "ciqual_name": "Flan aux oeufs, rayon frais",
+    "name_es": "Flan de huevo, envasado"
+  },
+  {
+    "alim_code": 19679,
+    "ciqual_name": "Lait gélifié aromatisé, nappé caramel, rayon frais",
+    "name_es": "Postre gelificado con caramelo, envasado"
+  },
+  {
+    "alim_code": 19680,
+    "ciqual_name": "Lait gélifié aromatisé, rayon frais",
+    "name_es": "Postre gelificado saborizado, envasado"
+  },
+  {
+    "alim_code": 19681,
+    "ciqual_name": "Liégeois ou viennois (chocolat, café, caramel ou vanille), rayon frais",
+    "name_es": "Postre lácteo con crema chantilly (chocolate, café o vainilla)"
+  },
+  {
+    "alim_code": 19684,
+    "ciqual_name": "Oeufs au lait, rayon frais",
+    "name_es": "Postre de huevos y leche, envasado"
+  },
+  {
+    "alim_code": 19685,
+    "ciqual_name": "Panna cotta, avec préparations de fruits ou caramel, rayon frais",
+    "name_es": "Panna cotta con frutas o caramelo"
+  },
+  {
+    "alim_code": 19688,
+    "ciqual_name": "Baba au rhum, rayon frais",
+    "name_es": "Baba al ron, refrigerado"
+  },
+  {
+    "alim_code": 19698,
+    "ciqual_name": "Tiramisu au café, rayon frais",
+    "name_es": "Tiramisú de café"
+  },
+  {
+    "alim_code": 19699,
+    "ciqual_name": "Tiramisu aux fruits, rayon frais",
+    "name_es": "Tiramisú de frutas"
+  },
+  {
+    "alim_code": 19719,
+    "ciqual_name": "Fromage frais type petit suisse, aux fruits, 2-3% MG, sucré",
+    "name_es": "Petit suisse de frutas"
+  },
+  {
+    "alim_code": 19852,
+    "ciqual_name": "Mousse à la crème de marrons, rayon frais",
+    "name_es": "Mousse de crema de castañas"
+  },
+  {
+    "alim_code": 19860,
+    "ciqual_name": "Yaourt à la grecque nature",
+    "name_es": "Yogur griego natural"
+  },
+  {
+    "alim_code": 19862,
+    "ciqual_name": "Yaourt à la grecque aromatisé, sucré",
+    "name_es": "Yogur griego saborizado"
+  },
+  {
+    "alim_code": 19865,
+    "ciqual_name": "Kéfir de lait",
+    "name_es": "Kéfir de leche"
+  },
+  {
+    "alim_code": 20036,
+    "ciqual_name": "Petits pois, appertisés, égouttés",
+    "name_es": "Arvejas en lata, escurridas"
+  },
+  {
+    "alim_code": 20051,
+    "ciqual_name": "Macédoine de légumes, appertisée, égouttée",
+    "name_es": "Jardinera de verduras, en lata"
+  },
+  {
+    "alim_code": 20066,
+    "ciqual_name": "Maïs doux, appertisé, égoutté",
+    "name_es": "Choclo en granos, en lata"
+  },
+  {
+    "alim_code": 20093,
+    "ciqual_name": "Petits pois et carottes, appertisés, égouttés",
+    "name_es": "Arvejas con zanahoria, en lata"
+  },
+  {
+    "alim_code": 20194,
+    "ciqual_name": "Haricots blancs à la sauce tomate, appertisés",
+    "name_es": "Porotos blancos con salsa de tomate, en lata"
+  },
+  {
+    "alim_code": 20240,
+    "ciqual_name": "Piperade basquaise, préemballée",
+    "name_es": "Revuelto de morrones y tomate (piperade), envasado"
+  },
+  {
+    "alim_code": 20298,
+    "ciqual_name": "Carotte, purée cuisinée à la crème, préemballée",
+    "name_es": "Puré de zanahoria con crema, envasado"
+  },
+  {
+    "alim_code": 20498,
+    "ciqual_name": "Poêlée de légumes assaisonnés aux champignons (\"champêtre\"), surgelée",
+    "name_es": "Salteado de verduras con champiñones, congelado"
+  },
+  {
+    "alim_code": 20510,
+    "ciqual_name": "Lentille, cuisinée, appertisée, égouttée",
+    "name_es": "Lentejas en lata, escurridas"
+  },
+  {
+    "alim_code": 20511,
+    "ciqual_name": "Haricot blanc, appertisé, égoutté",
+    "name_es": "Porotos blancos en lata, escurridos"
+  },
+  {
+    "alim_code": 20524,
+    "ciqual_name": "Haricot rouge, appertisé, égoutté",
+    "name_es": "Porotos colorados en lata, escurridos"
+  },
+  {
+    "alim_code": 20532,
+    "ciqual_name": "Pois chiche, appertisé, égoutté",
+    "name_es": "Garbanzos en lata, escurridos"
+  },
+  {
+    "alim_code": 20700,
+    "ciqual_name": "Légume sec, cuit (aliment moyen)",
+    "name_es": "Legumbres cocidas (promedio)"
+  },
+  {
+    "alim_code": 20914,
+    "ciqual_name": "Galette ou pavé au soja",
+    "name_es": "Medallón de soja"
+  },
+  {
+    "alim_code": 20921,
+    "ciqual_name": "Dessert au soja, aromatisé, sucré, non enrichi, rayon frais",
+    "name_es": "Postre de soja saborizado"
+  },
+  {
+    "alim_code": 20922,
+    "ciqual_name": "Dessert végétal sans soja (amande, avoine, chanvre, coco, riz), aromatisé, sucré, non enrichi, rayon frais",
+    "name_es": "Postre vegetal sin soja saborizado"
+  },
+  {
+    "alim_code": 22500,
+    "ciqual_name": "Omelette nature, faite maison",
+    "name_es": "Omelette casera"
+  },
+  {
+    "alim_code": 22506,
+    "ciqual_name": "Omelette au fromage, faite maison",
+    "name_es": "Omelette de queso, casera"
+  },
+  {
+    "alim_code": 22507,
+    "ciqual_name": "Omelette aux lardons, faite maison",
+    "name_es": "Omelette de panceta, casera"
+  },
+  {
+    "alim_code": 22508,
+    "ciqual_name": "Omelette aux champignons, faite maison",
+    "name_es": "Omelette de champiñones, casera"
+  },
+  {
+    "alim_code": 22510,
+    "ciqual_name": "Tortilla espagnole aux oignons (omelette aux pommes de terre et oignons), préemballée",
+    "name_es": "Tortilla de papa y cebolla, envasada"
+  },
+  {
+    "alim_code": 22511,
+    "ciqual_name": "Omelette, garnitures diverses : légumes, fromages, viandes... (aliment moyen)",
+    "name_es": "Omelette (promedio)"
+  },
+  {
+    "alim_code": 23000,
+    "ciqual_name": "Gâteau (aliment moyen)",
+    "name_es": "Torta (promedio)"
+  },
+  {
+    "alim_code": 23001,
+    "ciqual_name": "Cheesecake, préemballé",
+    "name_es": "Cheesecake (torta de queso), envasado"
+  },
+  {
+    "alim_code": 23005,
+    "ciqual_name": "Gâteau Paris-Brest (pâte à choux crème mousseline praliné)",
+    "name_es": "Torta París-Brest (masa bomba con crema de praliné)"
+  },
+  {
+    "alim_code": 23006,
+    "ciqual_name": "Forêt noire, pâtisserie type génoise au chocolat et crème multi-couches, avec ou sans cerises",
+    "name_es": "Torta selva negra"
+  },
+  {
+    "alim_code": 23008,
+    "ciqual_name": "Entremets type Opéra",
+    "name_es": "Torta Ópera (café y chocolate)"
+  },
+  {
+    "alim_code": 23009,
+    "ciqual_name": "Fraisier ou framboisier",
+    "name_es": "Torta de frutillas o frambuesas con crema"
+  },
+  {
+    "alim_code": 23021,
+    "ciqual_name": "Baba au rhum, artisanal",
+    "name_es": "Baba al ron, de pastelería"
+  },
+  {
+    "alim_code": 23024,
+    "ciqual_name": "Macaron moelleux fourré à la confiture ou à la crème",
+    "name_es": "Macaron relleno (de merengue de almendras)"
+  },
+  {
+    "alim_code": 23027,
+    "ciqual_name": "Macaron sec",
+    "name_es": "Macarrón de almendra (galletita)"
+  },
+  {
+    "alim_code": 23030,
+    "ciqual_name": "Bûche de Noël pâtissière",
+    "name_es": "Tronco de Navidad (arrollado)"
+  },
+  {
+    "alim_code": 23031,
+    "ciqual_name": "Brownie au chocolat et aux fruits à coques, préemballé",
+    "name_es": "Brownie con nueces, envasado"
+  },
+  {
+    "alim_code": 23032,
+    "ciqual_name": "Brownie au chocolat, préemballé",
+    "name_es": "Brownie, envasado"
+  },
+  {
+    "alim_code": 23033,
+    "ciqual_name": "Rocher coco ou congolais (petit gâteau à la noix de coco), préemballé",
+    "name_es": "Coquitos (masitas de coco)"
+  },
+  {
+    "alim_code": 23050,
+    "ciqual_name": "Biscuit de Savoie",
+    "name_es": "Bizcochuelo esponjoso (de Saboya)"
+  },
+  {
+    "alim_code": 23080,
+    "ciqual_name": "Quatre-quarts (beurre, oeufs, sucre, farine), artisanal",
+    "name_es": "Budín de manteca (cuatro cuartos), de panadería"
+  },
+  {
+    "alim_code": 23081,
+    "ciqual_name": "Quatre-quarts (beurre, oeufs, sucre, farine), préemballé",
+    "name_es": "Budín de manteca (cuatro cuartos), envasado"
+  },
+  {
+    "alim_code": 23082,
+    "ciqual_name": "Barre pâtissière, préemballée",
+    "name_es": "Barrita de bizcochuelo, envasada"
+  },
+  {
+    "alim_code": 23103,
+    "ciqual_name": "Gâteau moelleux au citron, préemballé",
+    "name_es": "Budín de limón, envasado"
+  },
+  {
+    "alim_code": 23121,
+    "ciqual_name": "Far breton aux pruneaux",
+    "name_es": "Budín de ciruelas pasas (far breton)"
+  },
+  {
+    "alim_code": 23200,
+    "ciqual_name": "Pain d'épices, préemballé",
+    "name_es": "Pan de especias (de jengibre), envasado"
+  },
+  {
+    "alim_code": 23426,
+    "ciqual_name": "Pâte feuilletée, pur beurre, préemballée, cuite",
+    "name_es": "Masa de hojaldre horneada"
+  },
+  {
+    "alim_code": 23442,
+    "ciqual_name": "Pâte sablée, préemballée, cuite",
+    "name_es": "Masa dulce de tarta (sablée), horneada"
+  },
+  {
+    "alim_code": 23456,
+    "ciqual_name": "Chou à la crème chantilly, Saint-honoré",
+    "name_es": "Bomba de crema chantilly (Saint-Honoré)"
+  },
+  {
+    "alim_code": 23457,
+    "ciqual_name": "Chou à la crème pâtissière",
+    "name_es": "Bomba de crema pastelera"
+  },
+  {
+    "alim_code": 23467,
+    "ciqual_name": "Chouquette",
+    "name_es": "Bolitas de masa bomba con azúcar"
+  },
+  {
+    "alim_code": 23472,
+    "ciqual_name": "Profiterole avec glace vanille et sauce chocolat",
+    "name_es": "Profiteroles con helado y salsa de chocolate"
+  },
+  {
+    "alim_code": 23474,
+    "ciqual_name": "Profiteroles (crème pâtissière et sauce chocolat), rayon frais",
+    "name_es": "Profiteroles con crema pastelera y salsa de chocolate"
+  },
+  {
+    "alim_code": 23477,
+    "ciqual_name": "Éclair",
+    "name_es": "Éclair (palito de masa bomba con crema)"
+  },
+  {
+    "alim_code": 23479,
+    "ciqual_name": "Tarte aux fruits et crème pâtissière",
+    "name_es": "Tarta de frutas con crema pastelera"
+  },
+  {
+    "alim_code": 23480,
+    "ciqual_name": "Chausson aux pommes",
+    "name_es": "Factura de hojaldre rellena de manzana"
+  },
+  {
+    "alim_code": 23481,
+    "ciqual_name": "Tarte normande aux pommes (garniture farine, oeufs, crème, sucre, calvados), artisanale",
+    "name_es": "Tarta de manzana con crema (normanda)"
+  },
+  {
+    "alim_code": 23485,
+    "ciqual_name": "Tarte au citron",
+    "name_es": "Tarta de limón"
+  },
+  {
+    "alim_code": 23490,
+    "ciqual_name": "Tarte ou tartelette aux pommes",
+    "name_es": "Tarta de manzana"
+  },
+  {
+    "alim_code": 23491,
+    "ciqual_name": "Tarte aux fraises, artisanale",
+    "name_es": "Tarta de frutillas"
+  },
+  {
+    "alim_code": 23493,
+    "ciqual_name": "Crumble aux pommes, préemballé",
+    "name_es": "Crumble de manzana, envasado"
+  },
+  {
+    "alim_code": 23494,
+    "ciqual_name": "Tarte aux abricots",
+    "name_es": "Tarta de damascos"
+  },
+  {
+    "alim_code": 23495,
+    "ciqual_name": "Tarte aux fruits rouges",
+    "name_es": "Tarta de frutos rojos"
+  },
+  {
+    "alim_code": 23496,
+    "ciqual_name": "Tarte tatin aux pommes",
+    "name_es": "Tarta tatin de manzana (invertida)"
+  },
+  {
+    "alim_code": 23497,
+    "ciqual_name": "Tarte au chocolat, fabrication artisanale",
+    "name_es": "Tarta de chocolate, de pastelería"
+  },
+  {
+    "alim_code": 23498,
+    "ciqual_name": "Tarte ou tartelette aux fruits (aliment moyen)",
+    "name_es": "Tarta o tarteleta de frutas (promedio)"
+  },
+  {
+    "alim_code": 23525,
+    "ciqual_name": "Flan pâtissier aux oeufs ou à la parisienne",
+    "name_es": "Tarta de flan (flan pastelero)"
+  },
+  {
+    "alim_code": 23531,
+    "ciqual_name": "Charlotte aux fruits",
+    "name_es": "Charlotte de frutas"
+  },
+  {
+    "alim_code": 23534,
+    "ciqual_name": "Gâteau de semoule aux raisins et caramel, rayon frais",
+    "name_es": "Budín de sémola con pasas y caramelo"
+  },
+  {
+    "alim_code": 23536,
+    "ciqual_name": "Gâteau de riz au caramel, rayon frais",
+    "name_es": "Budín de arroz con caramelo"
+  },
+  {
+    "alim_code": 23540,
+    "ciqual_name": "Gâteau moka ou gâteau au café",
+    "name_es": "Torta moka (de café)"
+  },
+  {
+    "alim_code": 23585,
+    "ciqual_name": "Gâteau au chocolat, préemballé",
+    "name_es": "Torta de chocolate, envasada"
+  },
+  {
+    "alim_code": 23586,
+    "ciqual_name": "Gâteau au chocolat type fondant ou mi-cuit, préemballé",
+    "name_es": "Torta húmeda de chocolate, envasada"
+  },
+  {
+    "alim_code": 23588,
+    "ciqual_name": "Gâteau ou cake au yaourt, préemballé",
+    "name_es": "Budín de yogur, envasado"
+  },
+  {
+    "alim_code": 23594,
+    "ciqual_name": "Gâteau moelleux nature type génoise, préemballé",
+    "name_es": "Bizcochuelo (genovesa), envasado"
+  },
+  {
+    "alim_code": 23680,
+    "ciqual_name": "Galette des rois feuilletée, fourrée à la pomme",
+    "name_es": "Pastel de hojaldre relleno de manzana"
+  },
+  {
+    "alim_code": 23684,
+    "ciqual_name": "Galette des rois feuilletée, fourrée frangipane, et Pithiviers",
+    "name_es": "Pastel de hojaldre con crema de almendras"
+  },
+  {
+    "alim_code": 23799,
+    "ciqual_name": "Crêpe, nature, préemballée, rayon frais",
+    "name_es": "Panqueque solo, envasado, refrigerado"
+  },
+  {
+    "alim_code": 23800,
+    "ciqual_name": "Crêpe, nature, préemballée, rayon température ambiante",
+    "name_es": "Panqueque solo, envasado"
+  },
+  {
+    "alim_code": 23802,
+    "ciqual_name": "Gâteau basque à la crème pâtissière",
+    "name_es": "Pastel vasco con crema pastelera"
+  },
+  {
+    "alim_code": 23803,
+    "ciqual_name": "Gâteau basque aux cerises",
+    "name_es": "Pastel vasco de cerezas"
+  },
+  {
+    "alim_code": 23804,
+    "ciqual_name": "Crêpe fourrée au chocolat et aux billes de céréales croustillantes, préemballée",
+    "name_es": "Panqueque relleno de chocolate y cereal crocante, envasado"
+  },
+  {
+    "alim_code": 23805,
+    "ciqual_name": "Blinis",
+    "name_es": "Blinis (panqueques chiquitos salados)"
+  },
+  {
+    "alim_code": 23815,
+    "ciqual_name": "Crêpe fourrée au sucre, préemballée",
+    "name_es": "Panqueque con azúcar, envasado"
+  },
+  {
+    "alim_code": 23820,
+    "ciqual_name": "Crêpe fourrée à la confiture, faite maison",
+    "name_es": "Panqueque con mermelada, casero"
+  },
+  {
+    "alim_code": 23821,
+    "ciqual_name": "Crêpe fourrée au chocolat ou à la pâte à tartiner chocolat et noisettes, faite maison",
+    "name_es": "Panqueque con chocolate o pasta de avellanas, casero"
+  },
+  {
+    "alim_code": 23827,
+    "ciqual_name": "Pancake (petite crêpe épaisse), sucrée, préemballée",
+    "name_es": "Pancakes dulces, envasados"
+  },
+  {
+    "alim_code": 23828,
+    "ciqual_name": "Pancake (petite crêpe épaisse), fourrée à la pâte à tartiner chocolat noisette, préemballée",
+    "name_es": "Pancakes rellenos de chocolate y avellanas, envasados"
+  },
+  {
+    "alim_code": 23829,
+    "ciqual_name": "Crêpe fourrée au chocolat, préemballée",
+    "name_es": "Panqueque relleno de chocolate, envasado"
+  },
+  {
+    "alim_code": 23830,
+    "ciqual_name": "Crêpe fourrée fraise, préemballée",
+    "name_es": "Panqueque relleno de frutilla, envasado"
+  },
+  {
+    "alim_code": 23849,
+    "ciqual_name": "Gaufre fine fourrée au miel, au caramel ou à la vergeoise, préemballée",
+    "name_es": "Waffle fino relleno de miel o caramelo, envasado"
+  },
+  {
+    "alim_code": 23850,
+    "ciqual_name": "Gaufre bruxelloise ou liégeoise nature, artisanale",
+    "name_es": "Waffle de panadería"
+  },
+  {
+    "alim_code": 23851,
+    "ciqual_name": "Gaufre moelleuse (type bruxelloise ou liégeoise), nature ou sucrée, préemballée",
+    "name_es": "Waffle esponjoso, envasado"
+  },
+  {
+    "alim_code": 23852,
+    "ciqual_name": "Gaufre moelleuse (type bruxelloise ou liégeoise), au chocolat, préemballée",
+    "name_es": "Waffle esponjoso con chocolate, envasado"
+  },
+  {
+    "alim_code": 23853,
+    "ciqual_name": "Gaufre croustillante (fine ou sèche), nature ou sucrée, préemballée",
+    "name_es": "Waffle crocante, envasado"
+  },
+  {
+    "alim_code": 23880,
+    "ciqual_name": "Beignet ou donut rond moelleux, sans fourrage, saupoudré de sucre",
+    "name_es": "Bola de fraile o dona sin relleno, con azúcar"
+  },
+  {
+    "alim_code": 23881,
+    "ciqual_name": "Beignet ou donut fourré aux fruits (fourrage type confiture), préemballé",
+    "name_es": "Dona rellena de mermelada, envasada"
+  },
+  {
+    "alim_code": 23885,
+    "ciqual_name": "Beignet ou donut fourré ou nappé goût chocolat ou chocolat noisette, préemballé",
+    "name_es": "Dona rellena o bañada de chocolate, envasada"
+  },
+  {
+    "alim_code": 23900,
+    "ciqual_name": "Pâtisserie (aliment moyen)",
+    "name_es": "Pastelería (promedio)"
+  },
+  {
+    "alim_code": 23909,
+    "ciqual_name": "Cake aux fruits (confits et/ou raisins secs), préemballé",
+    "name_es": "Budín inglés con frutas abrillantadas, envasado"
+  },
+  {
+    "alim_code": 23925,
+    "ciqual_name": "Gâteau marbré au chocolat, préemballé",
+    "name_es": "Budín marmolado, envasado"
+  },
+  {
+    "alim_code": 23935,
+    "ciqual_name": "Gâteau moelleux nature, préemballé",
+    "name_es": "Budín simple, envasado"
+  },
+  {
+    "alim_code": 23937,
+    "ciqual_name": "Gâteau moelleux aux fruits, préemballé",
+    "name_es": "Budín de frutas, envasado"
+  },
+  {
+    "alim_code": 23938,
+    "ciqual_name": "Gâteau moelleux aux fruits à coque, type gâteau creusois, préemballé",
+    "name_es": "Budín de frutos secos, envasado"
+  },
+  {
+    "alim_code": 23939,
+    "ciqual_name": "Gâteau moelleux fourré au chocolat, type mini-cake, mini-roulé, ourson…, préemballé",
+    "name_es": "Mini budín o arrollado relleno de chocolate, envasado"
+  },
+  {
+    "alim_code": 23941,
+    "ciqual_name": "Gâteau moelleux fourré aux fruits type mini-roulé ou mini-cake fourré, préemballé",
+    "name_es": "Mini budín o arrollado relleno de frutas, envasado"
+  },
+  {
+    "alim_code": 23943,
+    "ciqual_name": "Gâteau moelleux aux pépites de chocolat, type mini-cake, préemballé",
+    "name_es": "Mini budín con chips de chocolate, envasado"
+  },
+  {
+    "alim_code": 23944,
+    "ciqual_name": "Gâteau moelleux fourré au chocolat et enrobé ou nappé de chocolat, préemballé",
+    "name_es": "Bizcochito relleno y bañado en chocolate, envasado"
+  },
+  {
+    "alim_code": 23945,
+    "ciqual_name": "Gâteau moelleux fourré au chocolat et au lait, enrobé de chocolat, préemballé",
+    "name_es": "Bizcochito relleno de leche bañado en chocolate, envasado"
+  },
+  {
+    "alim_code": 23951,
+    "ciqual_name": "Muffin, aux fruits (myrtilles et autres), préemballé",
+    "name_es": "Muffin de frutas (arándanos), envasado"
+  },
+  {
+    "alim_code": 23952,
+    "ciqual_name": "Muffin, au chocolat, préemballé",
+    "name_es": "Muffin de chocolate, envasado"
+  },
+  {
+    "alim_code": 24000,
+    "ciqual_name": "Biscuit sec, sans précision",
+    "name_es": "Galletitas dulces (promedio)"
+  },
+  {
+    "alim_code": 24001,
+    "ciqual_name": "Biscuit sec nature",
+    "name_es": "Galletitas dulces simples (tipo María)"
+  },
+  {
+    "alim_code": 24009,
+    "ciqual_name": "Spéculoos",
+    "name_es": "Galletitas especiadas (speculoos)"
+  },
+  {
+    "alim_code": 24011,
+    "ciqual_name": "Biscuit sec, assortiment",
+    "name_es": "Galletitas dulces surtidas"
+  },
+  {
+    "alim_code": 24013,
+    "ciqual_name": "Biscuit sec, sans sucres ajoutés, avec édulcorant",
+    "name_es": "Galletitas dulces sin azúcar agregada, con edulcorante"
+  },
+  {
+    "alim_code": 24014,
+    "ciqual_name": "Biscuit sec avec tablette de chocolat et fourrage au lait",
+    "name_es": "Galletitas con chocolate y relleno de leche"
+  },
+  {
+    "alim_code": 24015,
+    "ciqual_name": "Biscuit sec petit beurre",
+    "name_es": "Galletitas petit beurre"
+  },
+  {
+    "alim_code": 24016,
+    "ciqual_name": "Biscuit sec avec tablette de chocolat",
+    "name_es": "Galletitas con tableta de chocolate"
+  },
+  {
+    "alim_code": 24017,
+    "ciqual_name": "Biscuit sec petit beurre au chocolat (tablette ou pépites)",
+    "name_es": "Galletitas petit beurre con chocolate"
+  },
+  {
+    "alim_code": 24018,
+    "ciqual_name": "Biscuit sec sans gluten, petit beurre",
+    "name_es": "Galletitas petit beurre sin TACC"
+  },
+  {
+    "alim_code": 24019,
+    "ciqual_name": "Biscuit sec sans gluten, au chocolat",
+    "name_es": "Galletitas de chocolate sin TACC"
+  },
+  {
+    "alim_code": 24020,
+    "ciqual_name": "Biscuit sec aux céréales complètes",
+    "name_es": "Galletitas de cereales integrales"
+  },
+  {
+    "alim_code": 24021,
+    "ciqual_name": "Biscuit sec petit beurre au blé complet",
+    "name_es": "Galletitas petit beurre integrales"
+  },
+  {
+    "alim_code": 24028,
+    "ciqual_name": "Biscuit sec au sésame, non enrichi",
+    "name_es": "Galletitas de sésamo"
+  },
+  {
+    "alim_code": 24034,
+    "ciqual_name": "Biscuit sec pour petit déjeuner, sans chocolat, non enrichi",
+    "name_es": "Galletitas de desayuno"
+  },
+  {
+    "alim_code": 24035,
+    "ciqual_name": "Biscuit sec pour petit déjeuner, allégé en sucres",
+    "name_es": "Galletitas de desayuno reducidas en azúcar"
+  },
+  {
+    "alim_code": 24036,
+    "ciqual_name": "Biscuit sec au chocolat, non enrichi",
+    "name_es": "Galletitas de chocolate"
+  },
+  {
+    "alim_code": 24037,
+    "ciqual_name": "Biscuit sec fourré à la pâte ou purée de fruits (ex : figue)",
+    "name_es": "Galletitas rellenas de dulce de fruta (tipo higo)"
+  },
+  {
+    "alim_code": 24038,
+    "ciqual_name": "Biscuit sec, sablé, nappé de chocolat",
+    "name_es": "Galletitas sablé bañadas en chocolate"
+  },
+  {
+    "alim_code": 24040,
+    "ciqual_name": "Biscuit sec pour petit déjeuner, au chocolat, non enrichi",
+    "name_es": "Galletitas de desayuno con chocolate"
+  },
+  {
+    "alim_code": 24048,
+    "ciqual_name": "Biscuit sec, sablé, galette ou palet, autre que pur beurre",
+    "name_es": "Galletitas sablé"
+  },
+  {
+    "alim_code": 24049,
+    "ciqual_name": "Biscuit sec, sablé, galette ou palet, au beurre",
+    "name_es": "Galletitas sablé de manteca"
+  },
+  {
+    "alim_code": 24050,
+    "ciqual_name": "Biscuit sec, sablé, galette ou palet, au beurre, au chocolat",
+    "name_es": "Galletitas sablé de manteca con chocolate"
+  },
+  {
+    "alim_code": 24051,
+    "ciqual_name": "Biscuit (génoise), nappé de chocolat, type barquette",
+    "name_es": "Barquitos de bizcochuelo bañados en chocolate"
+  },
+  {
+    "alim_code": 24052,
+    "ciqual_name": "Biscuit sec (tartelette), nappé au chocolat, préemballé",
+    "name_es": "Tarteletas bañadas en chocolate (galletitas)"
+  },
+  {
+    "alim_code": 24054,
+    "ciqual_name": "Biscuit sec, sablé, galette ou palet, aux fruits",
+    "name_es": "Galletitas sablé con frutas"
+  },
+  {
+    "alim_code": 24056,
+    "ciqual_name": "Florentin (biscuit sec au chocolat et aux amandes)",
+    "name_es": "Florentinas (galletitas de chocolate y almendras)"
+  },
+  {
+    "alim_code": 24057,
+    "ciqual_name": "Biscuit sec, sablé, fourré aux fruits type lunette de Romans",
+    "name_es": "Galletitas rellenas de mermelada (tipo linzer)"
+  },
+  {
+    "alim_code": 24061,
+    "ciqual_name": "Biscuit meringué fourré (chocolat, noisette, noix de coco…), nappé ou sur base de chocolat",
+    "name_es": "Galletitas con merengue y chocolate"
+  },
+  {
+    "alim_code": 24070,
+    "ciqual_name": "Biscuit sec à la noix de coco",
+    "name_es": "Galletitas de coco"
+  },
+  {
+    "alim_code": 24071,
+    "ciqual_name": "Sablé pâtissier, artisanal",
+    "name_es": "Masitas sablé, de panadería"
+  },
+  {
+    "alim_code": 24224,
+    "ciqual_name": "Biscuit au chocolat fourré (\"sandwiché\") parfum vanille, rond, noir et blanc",
+    "name_es": "Galletitas negras rellenas de crema de vainilla"
+  },
+  {
+    "alim_code": 24225,
+    "ciqual_name": "Goûter sec fourré (\"sandwiché\") parfum lait ou vanille",
+    "name_es": "Galletitas rellenas sabor vainilla"
+  },
+  {
+    "alim_code": 24230,
+    "ciqual_name": "Goûter sec fourré (\"sandwiché\") parfum chocolat, au blé complet",
+    "name_es": "Galletitas integrales rellenas sabor chocolate"
+  },
+  {
+    "alim_code": 24231,
+    "ciqual_name": "Goûter sec fourré (\"sandwiché\") parfum chocolat",
+    "name_es": "Galletitas rellenas sabor chocolate"
+  },
+  {
+    "alim_code": 24240,
+    "ciqual_name": "Goûter sec fourré (\"sandwiché\") parfum fruits",
+    "name_es": "Galletitas rellenas sabor frutas"
+  },
+  {
+    "alim_code": 24300,
+    "ciqual_name": "Gaufrette (éventail, cigarette…), sans fourrage",
+    "name_es": "Barquillos (sin relleno)"
+  },
+  {
+    "alim_code": 24311,
+    "ciqual_name": "Gaufrette fourrée et/ou enrobée de chocolat",
+    "name_es": "Obleas rellenas bañadas en chocolate"
+  },
+  {
+    "alim_code": 24312,
+    "ciqual_name": "Gaufrette fourrée, aux fruits à coque (noisette, amande, praliné, etc.), avec ou sans chocolat",
+    "name_es": "Obleas rellenas de avellanas o praliné"
+  },
+  {
+    "alim_code": 24313,
+    "ciqual_name": "Gaufrette, fourrée vanille",
+    "name_es": "Obleas rellenas de vainilla"
+  },
+  {
+    "alim_code": 24320,
+    "ciqual_name": "Gaufrette fourrée, aux fruits",
+    "name_es": "Obleas rellenas de frutas"
+  },
+  {
+    "alim_code": 24430,
+    "ciqual_name": "Biscuit sec aux oeufs à la cuillère (cuiller) ou boudoir",
+    "name_es": "Vainillas (bizcochos)"
+  },
+  {
+    "alim_code": 24441,
+    "ciqual_name": "Biscuit sec, type langue de chat ou cigarette russe",
+    "name_es": "Lenguas de gato"
+  },
+  {
+    "alim_code": 24614,
+    "ciqual_name": "Biscuit sec croquant aux amandes (ex. canistrelli)",
+    "name_es": "Galletitas crocantes de almendras (tipo cantuccini)"
+  },
+  {
+    "alim_code": 24615,
+    "ciqual_name": "Biscuit sec fin ou tuile, aux amandes",
+    "name_es": "Tejas de almendra"
+  },
+  {
+    "alim_code": 24616,
+    "ciqual_name": "Biscuit sec fin ou tuile, saveur citron ou orange",
+    "name_es": "Tejas de limón o naranja"
+  },
+  {
+    "alim_code": 24630,
+    "ciqual_name": "Madeleine, pur beurre, préemballée",
+    "name_es": "Magdalena de manteca, envasada"
+  },
+  {
+    "alim_code": 24631,
+    "ciqual_name": "Madeleine au chocolat (nappage, pépites ou fourrage…), préemballée",
+    "name_es": "Magdalena con chocolate, envasada"
+  },
+  {
+    "alim_code": 24632,
+    "ciqual_name": "Madeleine ordinaire, préemballée",
+    "name_es": "Magdalena común, envasada"
+  },
+  {
+    "alim_code": 24654,
+    "ciqual_name": "Biscuit sec ou galette à l'avoine, nappée de chocolat",
+    "name_es": "Galletitas de avena bañadas en chocolate"
+  },
+  {
+    "alim_code": 24655,
+    "ciqual_name": "Biscuit sec ou galette à l'avoine",
+    "name_es": "Galletitas de avena"
+  },
+  {
+    "alim_code": 24656,
+    "ciqual_name": "Cookie aux cranberries et au chocolat blanc, préemballé",
+    "name_es": "Cookies de arándanos y chocolate blanco"
+  },
+  {
+    "alim_code": 24657,
+    "ciqual_name": "Biscuit sec, type batonnet, stick, vrille ou torsade, nappé de chocolat",
+    "name_es": "Palitos de galletita bañados en chocolate"
+  },
+  {
+    "alim_code": 24658,
+    "ciqual_name": "Biscuit sec feuilleté, type palmier ou autres, nappé de chocolat",
+    "name_es": "Palmeritas bañadas en chocolate"
+  },
+  {
+    "alim_code": 24659,
+    "ciqual_name": "Biscuit sec feuilleté, type palmier ou autres, préemballé",
+    "name_es": "Palmeritas, envasadas"
+  },
+  {
+    "alim_code": 24660,
+    "ciqual_name": "Biscuit sec feuilleté, type palmier ou autres, artisanal",
+    "name_es": "Palmeritas, de panadería"
+  },
+  {
+    "alim_code": 24663,
+    "ciqual_name": "Tarte aux poires amandine",
+    "name_es": "Tarta de peras y almendras"
+  },
+  {
+    "alim_code": 24664,
+    "ciqual_name": "Gâteau aux amandes type financier, préemballé",
+    "name_es": "Financier (pastelito de almendras), envasado"
+  },
+  {
+    "alim_code": 24666,
+    "ciqual_name": "Mille-feuille",
+    "name_es": "Milhojas"
+  },
+  {
+    "alim_code": 24674,
+    "ciqual_name": "Gâteau moelleux sans gluten (cake, madeleine…), préemballé",
+    "name_es": "Budín o magdalena sin TACC, envasado"
+  },
+  {
+    "alim_code": 24675,
+    "ciqual_name": "Gâteau moelleux sans gluten (cake, brownie…), au chocolat, préemballé",
+    "name_es": "Torta o brownie de chocolate sin TACC, envasado"
+  },
+  {
+    "alim_code": 24676,
+    "ciqual_name": "Cookie au chocolat et aux fruits à coque (noisettes, amandes, noix de pécan…), préemballé",
+    "name_es": "Cookies de chocolate y frutos secos"
+  },
+  {
+    "alim_code": 24678,
+    "ciqual_name": "Biscuit (génoise), nappé aux fruits, type barquette",
+    "name_es": "Barquitos de bizcochuelo con fruta"
+  },
+  {
+    "alim_code": 24679,
+    "ciqual_name": "Biscuit sec (tartelette), nappé aux fruits, préemballé",
+    "name_es": "Tarteletas con fruta (galletitas)"
+  },
+  {
+    "alim_code": 24680,
+    "ciqual_name": "Biscuit moelleux fourré à l'orange et enrobé de sucre glace",
+    "name_es": "Bizcochito relleno de naranja con azúcar impalpable"
+  },
+  {
+    "alim_code": 24684,
+    "ciqual_name": "Cookie au chocolat, préemballé",
+    "name_es": "Cookies con chips de chocolate"
+  },
+  {
+    "alim_code": 24685,
+    "ciqual_name": "Cône ou cornet classique, pour glace",
+    "name_es": "Cucurucho de helado (solo el cono)"
+  },
+  {
+    "alim_code": 24686,
+    "ciqual_name": "Biscuit (génoise), fourré aux fruits (ex : orange, cerise…), nappé de chocolat",
+    "name_es": "Bizcochitos con naranja bañados en chocolate"
+  },
+  {
+    "alim_code": 24687,
+    "ciqual_name": "Cookie aux pépites de chocolat et à la noix de coco, préemballé",
+    "name_es": "Cookies de chocolate y coco"
+  },
+  {
+    "alim_code": 24998,
+    "ciqual_name": "Poisson blanc en sauce, préemballé (aliment moyen)",
+    "name_es": "Pescado blanco en salsa, envasado (promedio)"
+  },
+  {
+    "alim_code": 24999,
+    "ciqual_name": "Dessert (aliment moyen)",
+    "name_es": "Postre (promedio)"
+  },
+  {
+    "alim_code": 25001,
+    "ciqual_name": "Blanquette de veau, préemballée",
+    "name_es": "Ternera en salsa blanca (blanquette), envasada"
+  },
+  {
+    "alim_code": 25002,
+    "ciqual_name": "Cassoulet, appertisé",
+    "name_es": "Cassoulet (guiso de porotos con carne), en lata"
+  },
+  {
+    "alim_code": 25003,
+    "ciqual_name": "Choucroute garnie, préemballée",
+    "name_es": "Chucrut con salchichas y cerdo, envasado"
+  },
+  {
+    "alim_code": 25009,
+    "ciqual_name": "Hachis parmentier à la viande, préemballé",
+    "name_es": "Pastel de papa, envasado"
+  },
+  {
+    "alim_code": 25010,
+    "ciqual_name": "Petit salé ou saucisse aux lentilles, préemballé",
+    "name_es": "Guiso de lentejas con salchicha o panceta, envasado"
+  },
+  {
+    "alim_code": 25013,
+    "ciqual_name": "Pot-au-feu, préemballé",
+    "name_es": "Puchero (carne hervida con verduras), envasado"
+  },
+  {
+    "alim_code": 25018,
+    "ciqual_name": "Ratatouille cuisinée, préemballée",
+    "name_es": "Ratatouille (verduras guisadas), envasada"
+  },
+  {
+    "alim_code": 25019,
+    "ciqual_name": "Ravioli au boeuf, sauce tomate, appertisé",
+    "name_es": "Ravioles de carne con salsa de tomate, en lata"
+  },
+  {
+    "alim_code": 25020,
+    "ciqual_name": "Soufflé au fromage",
+    "name_es": "Soufflé de queso"
+  },
+  {
+    "alim_code": 25026,
+    "ciqual_name": "Épinard à la crème, préemballé",
+    "name_es": "Espinaca a la crema, envasada"
+  },
+  {
+    "alim_code": 25029,
+    "ciqual_name": "Couscous au mouton",
+    "name_es": "Cuscús con cordero"
+  },
+  {
+    "alim_code": 25031,
+    "ciqual_name": "Paëlla, préemballée",
+    "name_es": "Paella, envasada"
+  },
+  {
+    "alim_code": 25033,
+    "ciqual_name": "Boeuf bourguignon, préemballé",
+    "name_es": "Carne guisada al vino (bourguignon), envasada"
+  },
+  {
+    "alim_code": 25038,
+    "ciqual_name": "Gratin ou cassolette de poisson et / ou fruits de mer, préemballé, cuit",
+    "name_es": "Gratinado de pescado o mariscos, envasado"
+  },
+  {
+    "alim_code": 25043,
+    "ciqual_name": "Couscous à la viande ou au poulet, allégé en matière grasse, préemballé,",
+    "name_es": "Cuscús con carne o pollo, bajo en grasa, envasado"
+  },
+  {
+    "alim_code": 25052,
+    "ciqual_name": "Gratin d'aubergine, préemballé",
+    "name_es": "Berenjenas gratinadas, envasadas"
+  },
+  {
+    "alim_code": 25056,
+    "ciqual_name": "Gratin dauphinois, préemballé",
+    "name_es": "Papas gratinadas a la crema, envasadas"
+  },
+  {
+    "alim_code": 25057,
+    "ciqual_name": "Poêlée de pommes de terre préfrites, lardons ou poulet, et autres, sans légumes verts, préemballée",
+    "name_es": "Papas salteadas con panceta o pollo, envasadas"
+  },
+  {
+    "alim_code": 25058,
+    "ciqual_name": "Canard en sauce (poivre vert, chasseur, etc.), préemballé",
+    "name_es": "Pato en salsa, envasado"
+  },
+  {
+    "alim_code": 25063,
+    "ciqual_name": "Lapin à la moutarde, préemballé",
+    "name_es": "Conejo a la mostaza, envasado"
+  },
+  {
+    "alim_code": 25065,
+    "ciqual_name": "Boeuf aux carottes, préemballé",
+    "name_es": "Carne guisada con zanahorias, envasada"
+  },
+  {
+    "alim_code": 25071,
+    "ciqual_name": "Potée auvergnate (chou et porc)",
+    "name_es": "Guiso de repollo y cerdo"
+  },
+  {
+    "alim_code": 25073,
+    "ciqual_name": "Endive au jambon, préemballée",
+    "name_es": "Endivias con jamón gratinadas, envasadas"
+  },
+  {
+    "alim_code": 25081,
+    "ciqual_name": "Lasagnes ou canellonis à la viande (bolognaise), préemballés",
+    "name_es": "Lasaña o canelones de carne (bolognesa), envasados"
+  },
+  {
+    "alim_code": 25085,
+    "ciqual_name": "Pâtes à la bolognaise (spaghetti, tagliatelles…), préemballées",
+    "name_es": "Fideos con salsa bolognesa, envasados"
+  },
+  {
+    "alim_code": 25086,
+    "ciqual_name": "Poisson blanc à la bordelaise (chapelure, huile…), préemballé",
+    "name_es": "Pescado blanco gratinado con pan rallado, envasado"
+  },
+  {
+    "alim_code": 25088,
+    "ciqual_name": "Riz cantonais, préemballé",
+    "name_es": "Arroz cantonés (arroz frito con jamón y huevo), envasado"
+  },
+  {
+    "alim_code": 25089,
+    "ciqual_name": "Cordon bleu de volaille, préemballé",
+    "name_es": "Cordon bleu de pollo (relleno de jamón y queso), envasado"
+  },
+  {
+    "alim_code": 25098,
+    "ciqual_name": "Cassoulet au porc, appertisé",
+    "name_es": "Cassoulet con cerdo, en lata"
+  },
+  {
+    "alim_code": 25099,
+    "ciqual_name": "Cassoulet au canard ou oie, appertisé",
+    "name_es": "Cassoulet con pato, en lata"
+  },
+  {
+    "alim_code": 25101,
+    "ciqual_name": "Gratin de chou-fleur, préemballé",
+    "name_es": "Coliflor gratinada, envasada"
+  },
+  {
+    "alim_code": 25103,
+    "ciqual_name": "Tomate farcie, préemballée",
+    "name_es": "Tomate relleno, envasado"
+  },
+  {
+    "alim_code": 25106,
+    "ciqual_name": "Chou farci, préemballé",
+    "name_es": "Repollo relleno, envasado"
+  },
+  {
+    "alim_code": 25107,
+    "ciqual_name": "Couscous au poisson",
+    "name_es": "Cuscús con pescado"
+  },
+  {
+    "alim_code": 25108,
+    "ciqual_name": "Samossa ou samoussa ou brick garni, préemballé, cuit",
+    "name_es": "Samosa (empanadita frita de masa fina), envasada"
+  },
+  {
+    "alim_code": 25110,
+    "ciqual_name": "Ravioli chinois à la vapeur à la crevette, cuit",
+    "name_es": "Empanadita china al vapor de langostinos (dim sum)"
+  },
+  {
+    "alim_code": 25111,
+    "ciqual_name": "Chili con carne, préemballé",
+    "name_es": "Chili con carne, envasado"
+  },
+  {
+    "alim_code": 25121,
+    "ciqual_name": "Coq au vin",
+    "name_es": "Pollo al vino tinto"
+  },
+  {
+    "alim_code": 25122,
+    "ciqual_name": "Gratin de pâtes au jambon, préemballé",
+    "name_es": "Fideos gratinados con jamón, envasados"
+  },
+  {
+    "alim_code": 25123,
+    "ciqual_name": "Moussaka, préemballée",
+    "name_es": "Musaka (berenjenas con carne gratinadas), envasada"
+  },
+  {
+    "alim_code": 25124,
+    "ciqual_name": "Navarin d'agneau aux légumes",
+    "name_es": "Guiso de cordero con verduras"
+  },
+  {
+    "alim_code": 25125,
+    "ciqual_name": "Paupiette de veau",
+    "name_es": "Arrollado de ternera relleno"
+  },
+  {
+    "alim_code": 25126,
+    "ciqual_name": "Paupiette de volaille",
+    "name_es": "Arrollado de pollo relleno"
+  },
+  {
+    "alim_code": 25127,
+    "ciqual_name": "Couscous royal (avec plusieurs viandes), préemballé",
+    "name_es": "Cuscús con varias carnes, envasado"
+  },
+  {
+    "alim_code": 25128,
+    "ciqual_name": "Poisson blanc à la provençale ou niçoise (sauce tomate), préemballé",
+    "name_es": "Pescado blanco con salsa de tomate, envasado"
+  },
+  {
+    "alim_code": 25131,
+    "ciqual_name": "Lasagnes ou cannellonis aux légumes, préemballées, cuits",
+    "name_es": "Lasaña o canelones de verdura, envasados"
+  },
+  {
+    "alim_code": 25135,
+    "ciqual_name": "Pâtes à la carbonara (spaghetti, tagliatelles…), préemballées",
+    "name_es": "Fideos a la carbonara, envasados"
+  },
+  {
+    "alim_code": 25137,
+    "ciqual_name": "Tartiflette (pommes de terre, reblochon, lardons…), préemballée",
+    "name_es": "Papas gratinadas con queso y panceta (tartiflette)"
+  },
+  {
+    "alim_code": 25138,
+    "ciqual_name": "Couscous au poulet",
+    "name_es": "Cuscús con pollo"
+  },
+  {
+    "alim_code": 25139,
+    "ciqual_name": "Lasagnes ou cannellonis au poisson, préemballées",
+    "name_es": "Lasaña o canelones de pescado, envasados"
+  },
+  {
+    "alim_code": 25140,
+    "ciqual_name": "Poisson blanc à la florentine (sauce aux épinards), préemballé",
+    "name_es": "Pescado blanco con salsa de espinaca, envasado"
+  },
+  {
+    "alim_code": 25141,
+    "ciqual_name": "Poisson blanc à la marinière (sauce aux oignons, vin blanc, moules), préemballé",
+    "name_es": "Pescado blanco a la marinera con mejillones, envasado"
+  },
+  {
+    "alim_code": 25142,
+    "ciqual_name": "Poisson blanc à la sauce moutarde, préemballé",
+    "name_es": "Pescado blanco con salsa de mostaza, envasado"
+  },
+  {
+    "alim_code": 25143,
+    "ciqual_name": "Poisson blanc à la parisienne (sauce aux champignons), préemballé",
+    "name_es": "Pescado blanco con salsa de champiñones, envasado"
+  },
+  {
+    "alim_code": 25149,
+    "ciqual_name": "Pâtes fraîches farcies (ex : raviolis, tortellinis, ravioles du Dauphiné), au fromage, préemballées, cuites",
+    "name_es": "Ravioles o capeletis de queso, frescos, cocidos"
+  },
+  {
+    "alim_code": 25150,
+    "ciqual_name": "Couscous de légumes, préemballé",
+    "name_es": "Cuscús con verduras, envasado"
+  },
+  {
+    "alim_code": 25152,
+    "ciqual_name": "Couscous à la viande, préemballé",
+    "name_es": "Cuscús con carne, envasado"
+  },
+  {
+    "alim_code": 25154,
+    "ciqual_name": "Gratin de poisson et purée ou brandade aux pommes de terre ou parmentier de poisson, préemballé",
+    "name_es": "Pastel de papa con pescado, envasado"
+  },
+  {
+    "alim_code": 25155,
+    "ciqual_name": "Pâtes fraîches farcies (ex : raviolis, tortellinis), au fromage et aux légumes, préemballées, cuites",
+    "name_es": "Ravioles o capeletis de queso y verdura, frescos, cocidos"
+  },
+  {
+    "alim_code": 25158,
+    "ciqual_name": "Pâtes fraîches farcies (ex : raviolis, tortellinis), au boeuf (ex : bolognaise), préemballées, cuites",
+    "name_es": "Ravioles o capeletis de carne, frescos, cocidos"
+  },
+  {
+    "alim_code": 25162,
+    "ciqual_name": "Gratin de légumes, préemballé",
+    "name_es": "Verduras gratinadas, envasadas"
+  },
+  {
+    "alim_code": 25163,
+    "ciqual_name": "Boulettes au boeuf, cuites",
+    "name_es": "Albóndigas de carne, cocidas"
+  },
+  {
+    "alim_code": 25164,
+    "ciqual_name": "Osso buco de veau à la milanaise (jarret de porc , légumes, vin blanc)",
+    "name_es": "Osobuco a la milanesa (con verduras y vino blanco)"
+  },
+  {
+    "alim_code": 25169,
+    "ciqual_name": "Spécialité chinoise type bouchée à la vapeur, préemballée, cuite",
+    "name_es": "Bocadito chino al vapor (dim sum), envasado"
+  },
+  {
+    "alim_code": 25172,
+    "ciqual_name": "Viande en sauce (aliment moyen)",
+    "name_es": "Carne en salsa (promedio)"
+  },
+  {
+    "alim_code": 25173,
+    "ciqual_name": "Escalope panée, viennoise ou milanaise, veau, cuite",
+    "name_es": "Milanesa de ternera, cocida"
+  },
+  {
+    "alim_code": 25174,
+    "ciqual_name": "Poulet au curry et au lait de coco, préemballé",
+    "name_es": "Pollo al curry con leche de coco, envasado"
+  },
+  {
+    "alim_code": 25183,
+    "ciqual_name": "Nouilles aux crevettes, préemballées, sautées/poêlées",
+    "name_es": "Fideos salteados con langostinos, envasados"
+  },
+  {
+    "alim_code": 25188,
+    "ciqual_name": "Risotto, aux fruits de mer, préemballé",
+    "name_es": "Risotto de mariscos, envasado"
+  },
+  {
+    "alim_code": 25189,
+    "ciqual_name": "Risotto, aux fromages, préemballé",
+    "name_es": "Risotto de quesos, envasado"
+  },
+  {
+    "alim_code": 25190,
+    "ciqual_name": "Poulet basquaise, préemballé",
+    "name_es": "Pollo a la vasca (con morrones y tomate), envasado"
+  },
+  {
+    "alim_code": 25192,
+    "ciqual_name": "Ravioli aux légumes, à la sauce tomate, appertisés",
+    "name_es": "Ravioles de verdura con salsa de tomate, en lata"
+  },
+  {
+    "alim_code": 25193,
+    "ciqual_name": "Pâtes fraîches farcies (ex : raviolis, tortellinis), aux légumes, préemballées, cuites",
+    "name_es": "Ravioles o capeletis de verdura, frescos, cocidos"
+  },
+  {
+    "alim_code": 25196,
+    "ciqual_name": "Riste d'aubergines (aubergines, tomates, oignons), préemballée",
+    "name_es": "Guiso de berenjenas, tomate y cebolla, envasado"
+  },
+  {
+    "alim_code": 25198,
+    "ciqual_name": "Pâtes en sauce aux fromages (spaghetti, tagliatelles…), préemballées",
+    "name_es": "Fideos con salsa de quesos, envasados"
+  },
+  {
+    "alim_code": 25204,
+    "ciqual_name": "Tajine de poulet, préemballé",
+    "name_es": "Tajín de pollo (guiso marroquí), envasado"
+  },
+  {
+    "alim_code": 25205,
+    "ciqual_name": "Chop suey (porc ou poulet, légumes), préemballé",
+    "name_es": "Chop suey de cerdo o pollo con verduras, envasado"
+  },
+  {
+    "alim_code": 25207,
+    "ciqual_name": "Porc au caramel, préemballé",
+    "name_es": "Cerdo al caramelo, envasado"
+  },
+  {
+    "alim_code": 25208,
+    "ciqual_name": "Palet ou galette de légumes, préfrit, surgelé, cuit",
+    "name_es": "Medallón de verduras, congelado, cocido"
+  },
+  {
+    "alim_code": 25210,
+    "ciqual_name": "Saumon farci, préemballé",
+    "name_es": "Salmón relleno, envasado"
+  },
+  {
+    "alim_code": 25211,
+    "ciqual_name": "Boulettes au boeuf, à la sauce tomate, préemballées",
+    "name_es": "Albóndigas con salsa de tomate, envasadas"
+  },
+  {
+    "alim_code": 25213,
+    "ciqual_name": "Paupiette de veau, préemballée, rôtie/cuite au four",
+    "name_es": "Arrollado de ternera relleno, envasado, al horno"
+  },
+  {
+    "alim_code": 25216,
+    "ciqual_name": "Pâtes fraîches farcies (ex : raviolis, tortellinis), cuites (aliment moyen)",
+    "name_es": "Ravioles o capeletis, cocidos (promedio)"
+  },
+  {
+    "alim_code": 25217,
+    "ciqual_name": "Feuille de vigne farcie au riz ou dolmas, égouttée, préemballée",
+    "name_es": "Hojas de parra rellenas de arroz, envasadas"
+  },
+  {
+    "alim_code": 25219,
+    "ciqual_name": "Lasagnes ou cannellonis aux légumes et au fromage de chèvre, préemballés, cuits",
+    "name_es": "Lasaña o canelones de verdura y queso de cabra, envasados"
+  },
+  {
+    "alim_code": 25221,
+    "ciqual_name": "Boulettes au boeuf et à l'agneau (type kefta), préemballées, cuites",
+    "name_es": "Albóndigas de carne y cordero (kefta), cocidas"
+  },
+  {
+    "alim_code": 25222,
+    "ciqual_name": "Boulettes au porc et au boeuf (à la suédoise), préemballées, cuites",
+    "name_es": "Albóndigas suecas de cerdo y carne, cocidas"
+  },
+  {
+    "alim_code": 25223,
+    "ciqual_name": "Bouchées ou émincé végétal au soja et blé (convient aux véganes ou végétaliens), préemballé",
+    "name_es": "Trocitos de soja y trigo, veganos, envasados"
+  },
+  {
+    "alim_code": 25224,
+    "ciqual_name": "Bouchées ou émincé au soja et blé  (ne convient pas aux véganes ou végétaliens), préemballé",
+    "name_es": "Trocitos de soja y trigo, no veganos, envasados"
+  },
+  {
+    "alim_code": 25225,
+    "ciqual_name": "Nuggets ou croquette panée de blé (sans soja), préemballé",
+    "name_es": "Nuggets de trigo (sin soja), envasados"
+  },
+  {
+    "alim_code": 25226,
+    "ciqual_name": "Nuggets ou croquette panée de soja et blé (ne convient pas aux véganes ou végétaliens), préemballé",
+    "name_es": "Nuggets de soja y trigo, no veganos, envasados"
+  },
+  {
+    "alim_code": 25227,
+    "ciqual_name": "Nuggets ou croquette panée de soja et blé (convient aux véganes ou végétaliens), préemballé",
+    "name_es": "Nuggets de soja y trigo, veganos, envasados"
+  },
+  {
+    "alim_code": 25228,
+    "ciqual_name": "Pané soja et blé (ne convient pas aux véganes ou végétaliens)",
+    "name_es": "Milanesa de soja y trigo"
+  },
+  {
+    "alim_code": 25229,
+    "ciqual_name": "Bâtonnet pané soja et blé (convient aux véganes ou végétaliens), préemballée",
+    "name_es": "Bastoncitos empanados de soja y trigo, veganos, envasados"
+  },
+  {
+    "alim_code": 25230,
+    "ciqual_name": "Pané soja, blé et fromage, type cordon bleu, préemballé",
+    "name_es": "Milanesa de soja rellena de queso, envasada"
+  },
+  {
+    "alim_code": 25231,
+    "ciqual_name": "Ravioli au tofu, à la sauce tomate, préemballés",
+    "name_es": "Ravioles de tofu con salsa de tomate, envasados"
+  },
+  {
+    "alim_code": 25232,
+    "ciqual_name": "Saucisse végétale au blé ou seitan, préemballé",
+    "name_es": "Salchicha vegetal de seitán"
+  },
+  {
+    "alim_code": 25233,
+    "ciqual_name": "Galette de céréales au fromage (sans soja), préemballée",
+    "name_es": "Medallón de cereales con queso, envasado"
+  },
+  {
+    "alim_code": 25234,
+    "ciqual_name": "Galette de céréales aux légumes (sans soja), préemballée",
+    "name_es": "Medallón de cereales con verduras, envasado"
+  },
+  {
+    "alim_code": 25238,
+    "ciqual_name": "Gratin de légumes, fait maison",
+    "name_es": "Verduras gratinadas caseras"
+  },
+  {
+    "alim_code": 25242,
+    "ciqual_name": "Paëlla (poulet fruit de mer, chorizo, colin), fait maison",
+    "name_es": "Paella casera (pollo, mariscos y chorizo)"
+  },
+  {
+    "alim_code": 25243,
+    "ciqual_name": "Nouilles asiatiques instantanées, aromatisées, cuites",
+    "name_es": "Fideos instantáneos (tipo ramen), cocidos"
+  },
+  {
+    "alim_code": 25396,
+    "ciqual_name": "Feuilleté ou friand jambon fromage, préemballé",
+    "name_es": "Hojaldre relleno de jamón y queso, envasado"
+  },
+  {
+    "alim_code": 25401,
+    "ciqual_name": "Feuilleté ou friand au fromage, préemballé, cuit",
+    "name_es": "Hojaldre relleno de queso, envasado"
+  },
+  {
+    "alim_code": 25402,
+    "ciqual_name": "Feuilleté ou friand à la viande, préemballé",
+    "name_es": "Hojaldre relleno de carne, envasado"
+  },
+  {
+    "alim_code": 25403,
+    "ciqual_name": "Hot-dog, préemballé",
+    "name_es": "Pancho (hot dog), envasado"
+  },
+  {
+    "alim_code": 25404,
+    "ciqual_name": "Pizza au fromage ou pizza margherita, préemballée",
+    "name_es": "Pizza de muzzarella, envasada"
+  },
+  {
+    "alim_code": 25405,
+    "ciqual_name": "Quiche lorraine, préemballée",
+    "name_es": "Quiche lorraine (tarta de panceta y queso), envasada"
+  },
+  {
+    "alim_code": 25409,
+    "ciqual_name": "Crêpe ou galette béchamel et jambon, préemballée",
+    "name_es": "Panqueque de jamón con salsa blanca, envasado"
+  },
+  {
+    "alim_code": 25410,
+    "ciqual_name": "Crêpe ou galette béchamel, jambon et fromage, préemballée",
+    "name_es": "Panqueque de jamón y queso con salsa blanca, envasado"
+  },
+  {
+    "alim_code": 25411,
+    "ciqual_name": "Crêpe ou galette béchamel et champignon, préemballée, surgelée",
+    "name_es": "Panqueque de champiñones con salsa blanca, congelado"
+  },
+  {
+    "alim_code": 25412,
+    "ciqual_name": "Bouchée à la reine, à la viande/volaille/quenelle",
+    "name_es": "Volován de pollo o carne"
+  },
+  {
+    "alim_code": 25413,
+    "ciqual_name": "Hamburger, de restauration rapide",
+    "name_es": "Hamburguesa de comida rápida"
+  },
+  {
+    "alim_code": 25414,
+    "ciqual_name": "Cheeseburger, de restauration rapide",
+    "name_es": "Hamburguesa con queso de comida rápida"
+  },
+  {
+    "alim_code": 25416,
+    "ciqual_name": "Burger au poisson, de restauration rapide",
+    "name_es": "Hamburguesa de pescado de comida rápida"
+  },
+  {
+    "alim_code": 25417,
+    "ciqual_name": "Tarte aux légumes, préemballée",
+    "name_es": "Tarta de verduras, envasada"
+  },
+  {
+    "alim_code": 25418,
+    "ciqual_name": "Croissant au jambon fromage, fait maison",
+    "name_es": "Medialuna de jamón y queso, casera"
+  },
+  {
+    "alim_code": 25419,
+    "ciqual_name": "Rouleau de printemps",
+    "name_es": "Rollito fresco de papel de arroz (estilo vietnamita)"
+  },
+  {
+    "alim_code": 25428,
+    "ciqual_name": "Sandwich grec ou kebab, pita, crudités",
+    "name_es": "Sándwich de kebab en pan árabe con verduras"
+  },
+  {
+    "alim_code": 25429,
+    "ciqual_name": "Sandwich grec ou kebab, baguette, crudités",
+    "name_es": "Sándwich de kebab en baguette con verduras"
+  },
+  {
+    "alim_code": 25431,
+    "ciqual_name": "Sandwich baguette, thon crudités mayonnaise, fait maison",
+    "name_es": "Sándwich de baguette de atún, verduras y mayonesa, casero"
+  },
+  {
+    "alim_code": 25434,
+    "ciqual_name": "Sandwich panini, jambon cru mozzarella, tomates",
+    "name_es": "Panini de jamón crudo, muzzarella y tomate"
+  },
+  {
+    "alim_code": 25435,
+    "ciqual_name": "Pizza jambon fromage, préemballée",
+    "name_es": "Pizza de jamón y queso, envasada"
+  },
+  {
+    "alim_code": 25438,
+    "ciqual_name": "Samoussa ou samossa ou brick garni, fait maison, cuit",
+    "name_es": "Samosa (empanadita frita de masa fina), casera"
+  },
+  {
+    "alim_code": 25444,
+    "ciqual_name": "Tarte au fromage, préemballée",
+    "name_es": "Tarta de queso salada, envasada"
+  },
+  {
+    "alim_code": 25454,
+    "ciqual_name": "Tarte à la provençale, préemballée",
+    "name_es": "Tarta provenzal (tomate y verduras), envasada"
+  },
+  {
+    "alim_code": 25456,
+    "ciqual_name": "Sushi ou maki aux produits de la mer",
+    "name_es": "Sushi o maki de pescado o mariscos"
+  },
+  {
+    "alim_code": 25457,
+    "ciqual_name": "Pizza à la viande, type bolognaise, préemballée",
+    "name_es": "Pizza de carne (bolognesa), envasada"
+  },
+  {
+    "alim_code": 25459,
+    "ciqual_name": "Burritos au boeuf",
+    "name_es": "Burrito de carne"
+  },
+  {
+    "alim_code": 25460,
+    "ciqual_name": "Fajita au poulet, préparé maison avec un kit",
+    "name_es": "Fajita de pollo casera"
+  },
+  {
+    "alim_code": 25462,
+    "ciqual_name": "Pizza au chorizo ou salami, préemballée",
+    "name_es": "Pizza de salame o chorizo, envasada"
+  },
+  {
+    "alim_code": 25463,
+    "ciqual_name": "Pizza aux fruits de mer, préemballée",
+    "name_es": "Pizza de mariscos, envasada"
+  },
+  {
+    "alim_code": 25464,
+    "ciqual_name": "Pizza au saumon, préemballée",
+    "name_es": "Pizza de salmón, envasada"
+  },
+  {
+    "alim_code": 25468,
+    "ciqual_name": "Pizza au chèvre et lardons, préemballée",
+    "name_es": "Pizza de queso de cabra y panceta, envasada"
+  },
+  {
+    "alim_code": 25472,
+    "ciqual_name": "Pizza aux légumes ou pizza 4 saisons, préemballée",
+    "name_es": "Pizza de verduras, envasada"
+  },
+  {
+    "alim_code": 25475,
+    "ciqual_name": "Sandwich baguette, jambon, oeuf, crudités, beurre",
+    "name_es": "Sándwich de baguette de jamón, huevo y verduras"
+  },
+  {
+    "alim_code": 25476,
+    "ciqual_name": "Sandwich baguette, poulet crudités mayonnaise, fait maison",
+    "name_es": "Sándwich de baguette de pollo, verduras y mayonesa, casero"
+  },
+  {
+    "alim_code": 25477,
+    "ciqual_name": "Pizza champignons fromage, préemballée",
+    "name_es": "Pizza de champiñones y queso, envasada"
+  },
+  {
+    "alim_code": 25478,
+    "ciqual_name": "Pizza aux fromages, préemballée",
+    "name_es": "Pizza de cuatro quesos, envasada"
+  },
+  {
+    "alim_code": 25485,
+    "ciqual_name": "Sandwich baguette, jambon emmental, préemballé",
+    "name_es": "Sándwich de baguette de jamón y queso, envasado"
+  },
+  {
+    "alim_code": 25488,
+    "ciqual_name": "Sandwich baguette, saumon fumé beurre",
+    "name_es": "Sándwich de baguette de salmón ahumado y manteca"
+  },
+  {
+    "alim_code": 25490,
+    "ciqual_name": "Sandwich baguette, thon maïs crudités, préemballé",
+    "name_es": "Sándwich de baguette de atún, choclo y verduras, envasado"
+  },
+  {
+    "alim_code": 25502,
+    "ciqual_name": "Burger au poulet, de restauration rapide",
+    "name_es": "Hamburguesa de pollo de comida rápida"
+  },
+  {
+    "alim_code": 25503,
+    "ciqual_name": "Bouchée à la reine, au poisson et fruits de mer, faite maison",
+    "name_es": "Volován de pescado y mariscos, casero"
+  },
+  {
+    "alim_code": 25506,
+    "ciqual_name": "Brochette mixte de viande",
+    "name_es": "Brochette mixta de carnes"
+  },
+  {
+    "alim_code": 25508,
+    "ciqual_name": "Feuilleté ou friand jambon fromage, fait maison",
+    "name_es": "Hojaldre relleno de jamón y queso, casero"
+  },
+  {
+    "alim_code": 25510,
+    "ciqual_name": "Gnocchi à la pomme de terre, cuit",
+    "name_es": "Ñoquis de papa, cocidos"
+  },
+  {
+    "alim_code": 25511,
+    "ciqual_name": "Légumes farcis (sauf tomate)",
+    "name_es": "Verduras rellenas"
+  },
+  {
+    "alim_code": 25512,
+    "ciqual_name": "Nuggets ou croquette panée de volaille, préemballé",
+    "name_es": "Nuggets de ave, envasados"
+  },
+  {
+    "alim_code": 25513,
+    "ciqual_name": "Pan bagnat",
+    "name_es": "Sándwich de atún, huevo y verduras (pan bagnat)"
+  },
+  {
+    "alim_code": 25516,
+    "ciqual_name": "Pizza (aliment moyen)",
+    "name_es": "Pizza (promedio)"
+  },
+  {
+    "alim_code": 25517,
+    "ciqual_name": "Sandwich baguette, jambon beurre, fait maison",
+    "name_es": "Sándwich de baguette de jamón y manteca, casero"
+  },
+  {
+    "alim_code": 25518,
+    "ciqual_name": "Sandwich baguette, camembert beurre, fait maison",
+    "name_es": "Sándwich de baguette de camembert y manteca, casero"
+  },
+  {
+    "alim_code": 25519,
+    "ciqual_name": "Sandwich baguette, pâté cornichons",
+    "name_es": "Sándwich de baguette de paté y pepinillos"
+  },
+  {
+    "alim_code": 25520,
+    "ciqual_name": "Sandwich baguette, saucisson beurre, fait maison",
+    "name_es": "Sándwich de baguette de salamín y manteca, casero"
+  },
+  {
+    "alim_code": 25521,
+    "ciqual_name": "Sandwich baguette, jambon emmental beurre",
+    "name_es": "Sándwich de baguette de jamón, queso y manteca"
+  },
+  {
+    "alim_code": 25522,
+    "ciqual_name": "Sandwich (aliment moyen)",
+    "name_es": "Sándwich (promedio)"
+  },
+  {
+    "alim_code": 25523,
+    "ciqual_name": "Toasts ou canapés salés, garnitures diverses, préemballés",
+    "name_es": "Canapés salados surtidos, envasados"
+  },
+  {
+    "alim_code": 25524,
+    "ciqual_name": "Tomate à la provençale, fait maison",
+    "name_es": "Tomates a la provenzal caseros"
+  },
+  {
+    "alim_code": 25528,
+    "ciqual_name": "Pissaladière, préemballée",
+    "name_es": "Pizza de cebolla con anchoas (pissaladière), envasada"
+  },
+  {
+    "alim_code": 25529,
+    "ciqual_name": "Tarte à l'oignon, préemballée",
+    "name_es": "Tarta de cebolla, envasada"
+  },
+  {
+    "alim_code": 25530,
+    "ciqual_name": "Sandwich baguette, crudités diverses mayonnaise",
+    "name_es": "Sándwich de baguette de verduras y mayonesa"
+  },
+  {
+    "alim_code": 25531,
+    "ciqual_name": "Sandwich baguette, dinde crudités mayonnaise",
+    "name_es": "Sándwich de baguette de pavo, verduras y mayonesa"
+  },
+  {
+    "alim_code": 25532,
+    "ciqual_name": "Sandwich baguette, oeuf crudités mayonnaise",
+    "name_es": "Sándwich de baguette de huevo, verduras y mayonesa"
+  },
+  {
+    "alim_code": 25533,
+    "ciqual_name": "Sandwich baguette, porc crudités mayonnaise",
+    "name_es": "Sándwich de baguette de cerdo, verduras y mayonesa"
+  },
+  {
+    "alim_code": 25535,
+    "ciqual_name": "Sandwich baguette, merguez ketchup moutarde",
+    "name_es": "Sándwich de baguette de salchicha con ketchup y mostaza"
+  },
+  {
+    "alim_code": 25536,
+    "ciqual_name": "Sandwich baguette, salami beurre",
+    "name_es": "Sándwich de baguette de salame y manteca"
+  },
+  {
+    "alim_code": 25539,
+    "ciqual_name": "Brochette de poisson",
+    "name_es": "Brochette de pescado"
+  },
+  {
+    "alim_code": 25540,
+    "ciqual_name": "Brochette de crevettes",
+    "name_es": "Brochette de langostinos"
+  },
+  {
+    "alim_code": 25541,
+    "ciqual_name": "Brochette d'agneau",
+    "name_es": "Brochette de cordero"
+  },
+  {
+    "alim_code": 25542,
+    "ciqual_name": "Croque-madame, fait maison",
+    "name_es": "Tostado de jamón y queso con huevo (croque-madame)"
+  },
+  {
+    "alim_code": 25543,
+    "ciqual_name": "Sandwich baguette (aliment moyen)",
+    "name_es": "Sándwich de baguette (promedio)"
+  },
+  {
+    "alim_code": 25547,
+    "ciqual_name": "Croque-monsieur, préemballé",
+    "name_es": "Tostado de jamón y queso (croque-monsieur), envasado"
+  },
+  {
+    "alim_code": 25548,
+    "ciqual_name": "Pizza jambon fromage champignons ou pizza royale, reine ou regina, préemballée",
+    "name_es": "Pizza especial (jamón, queso y champiñones), envasada"
+  },
+  {
+    "alim_code": 25549,
+    "ciqual_name": "Crêpe ou galette béchamel et fromage, préemballée",
+    "name_es": "Panqueque de queso con salsa blanca, envasado"
+  },
+  {
+    "alim_code": 25550,
+    "ciqual_name": "Flammenkueche ou tarte flambée aux lardons, préemballée",
+    "name_es": "Pizza alsaciana de panceta y cebolla (flammkuchen)"
+  },
+  {
+    "alim_code": 25551,
+    "ciqual_name": "Beignet de viande, volaille ou poisson, fait maison, cuit",
+    "name_es": "Buñuelo de carne, pollo o pescado, casero"
+  },
+  {
+    "alim_code": 25552,
+    "ciqual_name": "Crêpe ou galette béchamel, jambon et fromage et champignon, préemballée",
+    "name_es": "Panqueque de jamón, queso y champiñones, envasado"
+  },
+  {
+    "alim_code": 25553,
+    "ciqual_name": "Tarte ou tourte aux poireaux, préemballée",
+    "name_es": "Tarta de puerro, envasada"
+  },
+  {
+    "alim_code": 25555,
+    "ciqual_name": "Tarte au saumon, préemballée",
+    "name_es": "Tarta de salmón, envasada"
+  },
+  {
+    "alim_code": 25556,
+    "ciqual_name": "Beignet de légumes",
+    "name_es": "Buñuelos de verdura"
+  },
+  {
+    "alim_code": 25557,
+    "ciqual_name": "Brick à l'oeuf, fait maison, cuit",
+    "name_es": "Empanadita frita de masa fina con huevo, casera"
+  },
+  {
+    "alim_code": 25558,
+    "ciqual_name": "Samossa ou samoussa ou brick au boeuf, fait maison, cuit",
+    "name_es": "Empanadita frita de masa fina de carne, casera"
+  },
+  {
+    "alim_code": 25559,
+    "ciqual_name": "Brick à la pomme de terre, fait maison, cuit",
+    "name_es": "Empanadita frita de masa fina de papa, casera"
+  },
+  {
+    "alim_code": 25560,
+    "ciqual_name": "Tourte au riesling (porc, riesling, champignons), préemballée",
+    "name_es": "Pastel de cerdo y champiñones al vino, envasado"
+  },
+  {
+    "alim_code": 25561,
+    "ciqual_name": "Tarte à la tomate, préemballée",
+    "name_es": "Tarta de tomate, envasada"
+  },
+  {
+    "alim_code": 25562,
+    "ciqual_name": "Crêpe ou galette complète (oeuf, jambon, fromage), préemballée",
+    "name_es": "Panqueque completo (huevo, jamón y queso), envasado"
+  },
+  {
+    "alim_code": 25565,
+    "ciqual_name": "Yakitori (brochettes japonaises grillées en sauce)",
+    "name_es": "Yakitori (brochettes japonesas con salsa)"
+  },
+  {
+    "alim_code": 25568,
+    "ciqual_name": "Pastilla au poulet, préemballée",
+    "name_es": "Pastel de pollo en masa filo (pastilla), envasado"
+  },
+  {
+    "alim_code": 25570,
+    "ciqual_name": "Pizza aux lardons, oignons et fromage, préemballée",
+    "name_es": "Pizza de panceta, cebolla y queso, envasada"
+  },
+  {
+    "alim_code": 25571,
+    "ciqual_name": "Falafel ou boulette de pois-chiche et/ou fève, vente à emporter",
+    "name_es": "Falafel, para llevar"
+  },
+  {
+    "alim_code": 25573,
+    "ciqual_name": "Tarte ou quiche salée (aliment moyen)",
+    "name_es": "Tarta o quiche salada (promedio)"
+  },
+  {
+    "alim_code": 25575,
+    "ciqual_name": "Sandwich pain de mie complet, thon crudités, préemballé",
+    "name_es": "Sándwich integral de atún y verduras, envasado"
+  },
+  {
+    "alim_code": 25576,
+    "ciqual_name": "Sandwich pain de mie complet, jambon fromage, préemballé",
+    "name_es": "Sándwich integral de jamón y queso, envasado"
+  },
+  {
+    "alim_code": 25577,
+    "ciqual_name": "Sandwich pain de mie complet, poulet crudités, préemballé",
+    "name_es": "Sándwich integral de pollo y verduras, envasado"
+  },
+  {
+    "alim_code": 25578,
+    "ciqual_name": "Feuilleté ou friand salé (aliment moyen)",
+    "name_es": "Hojaldre relleno salado (promedio)"
+  },
+  {
+    "alim_code": 25580,
+    "ciqual_name": "Bouchée à la reine, garnie (aliment moyen)",
+    "name_es": "Volován relleno (promedio)"
+  },
+  {
+    "alim_code": 25581,
+    "ciqual_name": "Crêpe ou galette béchamel et champignon, préemballée, cuite",
+    "name_es": "Panqueque de champiñones con salsa blanca, envasado, cocido"
+  },
+  {
+    "alim_code": 25582,
+    "ciqual_name": "Nem ou pâté impérial, au poulet, préemballé, cuit",
+    "name_es": "Arrolladito primavera de pollo, envasado"
+  },
+  {
+    "alim_code": 25583,
+    "ciqual_name": "Nem ou pâté impérial, au porc, préemballé, cuit",
+    "name_es": "Arrolladito primavera de cerdo, envasado"
+  },
+  {
+    "alim_code": 25584,
+    "ciqual_name": "Nem ou pâté impérial, aux crevettes et/ou au crabe, préemballé, cuit",
+    "name_es": "Arrolladito primavera de langostinos o cangrejo, envasado"
+  },
+  {
+    "alim_code": 25587,
+    "ciqual_name": "Parmentier de canard, préemballé, cuit",
+    "name_es": "Pastel de papa con pato, envasado"
+  },
+  {
+    "alim_code": 25588,
+    "ciqual_name": "Gratin de légumes en sauce blanche type béchamel, préemballé, cuit",
+    "name_es": "Verduras gratinadas con salsa blanca, envasadas"
+  },
+  {
+    "alim_code": 25589,
+    "ciqual_name": "Boulette végétale au soja et/ou blé, préemballée",
+    "name_es": "Albóndigas vegetales de soja o trigo, envasadas"
+  },
+  {
+    "alim_code": 25590,
+    "ciqual_name": "Falafel ou boulette de pois-chiche et/ou fève, préemballé",
+    "name_es": "Falafel, envasado"
+  },
+  {
+    "alim_code": 25591,
+    "ciqual_name": "Galette ou pavé aux lentilles, soja et légumes, préemballé",
+    "name_es": "Medallón de lentejas, soja y verduras, envasado"
+  },
+  {
+    "alim_code": 25592,
+    "ciqual_name": "Galette ou pavé au blé (seitan) et légumes, préemballé",
+    "name_es": "Medallón de seitán y verduras, envasado"
+  },
+  {
+    "alim_code": 25593,
+    "ciqual_name": "Galette ou pavé au blé et soja (convient aux véganes ou végétaliens), préemballé",
+    "name_es": "Medallón de trigo y soja, vegano, envasado"
+  },
+  {
+    "alim_code": 25594,
+    "ciqual_name": "Galette ou pavé au blé et soja (ne convient pas aux véganes ou végétaliens), préemballé",
+    "name_es": "Medallón de trigo y soja, no vegano, envasado"
+  },
+  {
+    "alim_code": 25595,
+    "ciqual_name": "Galette ou pavé au soja et fromage, préemballé",
+    "name_es": "Medallón de soja y queso, envasado"
+  },
+  {
+    "alim_code": 25596,
+    "ciqual_name": "Galette ou pavé au soja et légumes, préemballé",
+    "name_es": "Medallón de soja y verduras, envasado"
+  },
+  {
+    "alim_code": 25597,
+    "ciqual_name": "Galette ou pavé au soja, fromage et légumes, préemballé",
+    "name_es": "Medallón de soja, queso y verduras, envasado"
+  },
+  {
+    "alim_code": 25599,
+    "ciqual_name": "Sandwich pain de mie complet, jambon, préemballé",
+    "name_es": "Sándwich integral de jamón, envasado"
+  },
+  {
+    "alim_code": 25600,
+    "ciqual_name": "Salade de céleri rémoulade, préemballée",
+    "name_es": "Ensalada de apionabo con mayonesa, envasada"
+  },
+  {
+    "alim_code": 25601,
+    "ciqual_name": "Salade de thon et légumes, appertisée",
+    "name_es": "Ensalada de atún y verduras, en lata"
+  },
+  {
+    "alim_code": 25602,
+    "ciqual_name": "Salade composée avec viande ou poisson, appertisée",
+    "name_es": "Ensalada mixta con carne o pescado, en lata"
+  },
+  {
+    "alim_code": 25605,
+    "ciqual_name": "Champignons à la grecque, préemballés",
+    "name_es": "Champiñones a la griega, envasados"
+  },
+  {
+    "alim_code": 25606,
+    "ciqual_name": "Salade de pommes de terre, faite maison",
+    "name_es": "Ensalada de papa casera"
+  },
+  {
+    "alim_code": 25608,
+    "ciqual_name": "Taboulé ou salade de semoule aux légumes, préemballé",
+    "name_es": "Tabulé (ensalada de cuscús con verduras), envasado"
+  },
+  {
+    "alim_code": 25614,
+    "ciqual_name": "Salade de riz, appertisée",
+    "name_es": "Ensalada de arroz, en lata"
+  },
+  {
+    "alim_code": 25615,
+    "ciqual_name": "Salade de pâtes au fromage et légumes, avec sauce",
+    "name_es": "Ensalada de fideos con queso y verduras"
+  },
+  {
+    "alim_code": 25619,
+    "ciqual_name": "Salade de pâtes aux légumes et poisson ou viande, avec sauce, préemballée",
+    "name_es": "Ensalada de fideos con verduras y carne o pescado, envasada"
+  },
+  {
+    "alim_code": 25625,
+    "ciqual_name": "Crêpe ou galette au poisson et / ou fruits de mer, préemballée",
+    "name_es": "Panqueque de pescado o mariscos, envasado"
+  },
+  {
+    "alim_code": 25626,
+    "ciqual_name": "Macédoine de légumes en salade, avec sauce, préemballée",
+    "name_es": "Ensalada rusa (verduras con mayonesa), envasada"
+  },
+  {
+    "alim_code": 25628,
+    "ciqual_name": "Salade César au poulet (salade verte, fromage, croûtons, sauce), préemballée",
+    "name_es": "Ensalada César con pollo, envasada"
+  },
+  {
+    "alim_code": 25629,
+    "ciqual_name": "Salade végétarienne à base de boulgour et/ou quinoa et légumes, préemballée",
+    "name_es": "Ensalada de trigo burgol o quinoa con verduras, envasada"
+  },
+  {
+    "alim_code": 25632,
+    "ciqual_name": "Sandwich baguette, thon crudités mayonnaise, vente à emporter",
+    "name_es": "Sándwich de baguette de atún, verduras y mayonesa, para llevar"
+  },
+  {
+    "alim_code": 25633,
+    "ciqual_name": "Sandwich baguette, jambon beurre, vente à emporter",
+    "name_es": "Sándwich de baguette de jamón y manteca, para llevar"
+  },
+  {
+    "alim_code": 25634,
+    "ciqual_name": "Sandwich baguette, jambon emmental, vente à emporter",
+    "name_es": "Sándwich de baguette de jamón y queso, para llevar"
+  },
+  {
+    "alim_code": 25635,
+    "ciqual_name": "Lasagnes ou cannellonis au fromage et aux épinards, préemballés",
+    "name_es": "Lasaña o canelones de queso y espinaca, envasados"
+  },
+  {
+    "alim_code": 25638,
+    "ciqual_name": "Sandwich baguette, poulet crudités mayonnaise, vente à emporter",
+    "name_es": "Sándwich de baguette de pollo y mayonesa, para llevar"
+  },
+  {
+    "alim_code": 25639,
+    "ciqual_name": "Sandwich baguette, saucisson beurre, vente à emporter",
+    "name_es": "Sándwich de baguette de salamín y manteca, para llevar"
+  },
+  {
+    "alim_code": 25640,
+    "ciqual_name": "Sandwich baguette, camembert beurre, vente à emporter",
+    "name_es": "Sándwich de baguette de camembert y manteca, para llevar"
+  },
+  {
+    "alim_code": 25641,
+    "ciqual_name": "Sandwich pain de mie complet, saucisson ou rosette, préemballé",
+    "name_es": "Sándwich integral de salamín, envasado"
+  },
+  {
+    "alim_code": 25642,
+    "ciqual_name": "Salade de céleri et carotte rémoulade, préemballée",
+    "name_es": "Ensalada de apionabo y zanahoria con mayonesa, envasada"
+  },
+  {
+    "alim_code": 25643,
+    "ciqual_name": "Burger au poulet, préemballé",
+    "name_es": "Hamburguesa de pollo, envasada"
+  },
+  {
+    "alim_code": 25644,
+    "ciqual_name": "Cheeseburger, préemballé",
+    "name_es": "Hamburguesa con queso, envasada"
+  },
+  {
+    "alim_code": 25645,
+    "ciqual_name": "Sandwich pain de mie complet, bacon crudités, préemballé",
+    "name_es": "Sándwich integral de panceta y verduras, envasado"
+  },
+  {
+    "alim_code": 25646,
+    "ciqual_name": "Wrap végétarien fromage crudités",
+    "name_es": "Wrap vegetariano de queso y verduras"
+  },
+  {
+    "alim_code": 25647,
+    "ciqual_name": "Wrap poulet crudités",
+    "name_es": "Wrap de pollo y verduras"
+  },
+  {
+    "alim_code": 25648,
+    "ciqual_name": "Wrap jambon crudités",
+    "name_es": "Wrap de jamón y verduras"
+  },
+  {
+    "alim_code": 25649,
+    "ciqual_name": "Crêpe ou galette chèvre, lardon, préemballée",
+    "name_es": "Panqueque de queso de cabra y panceta, envasado"
+  },
+  {
+    "alim_code": 25650,
+    "ciqual_name": "Sandwich pain de mie complet, thon oeuf crudités, préemballé",
+    "name_es": "Sándwich integral de atún, huevo y verduras, envasado"
+  },
+  {
+    "alim_code": 25651,
+    "ciqual_name": "Sandwich pain de mie complet, saumon fumé, préemballé",
+    "name_es": "Sándwich integral de salmón ahumado, envasado"
+  },
+  {
+    "alim_code": 25652,
+    "ciqual_name": "Sandwich pain de mie complet, jambon oeuf crudités, préemballé",
+    "name_es": "Sándwich integral de jamón, huevo y verduras, envasado"
+  },
+  {
+    "alim_code": 25653,
+    "ciqual_name": "Sandwich pain de mie complet, jambon fromage crudités, préemballé",
+    "name_es": "Sándwich integral de jamón, queso y verduras, envasado"
+  },
+  {
+    "alim_code": 25654,
+    "ciqual_name": "Sandwich pain de mie complet, jambon crudités, préemballé",
+    "name_es": "Sándwich integral de jamón y verduras, envasado"
+  },
+  {
+    "alim_code": 25655,
+    "ciqual_name": "Sandwich pain viennois, jambon oeuf crudités, préemballé",
+    "name_es": "Sándwich en pan de leche de jamón, huevo y verduras"
+  },
+  {
+    "alim_code": 25656,
+    "ciqual_name": "Sandwich pain viennois, thon oeuf crudités, préemballé",
+    "name_es": "Sándwich en pan de leche de atún, huevo y verduras"
+  },
+  {
+    "alim_code": 25657,
+    "ciqual_name": "Sandwich pain viennois, poulet oeuf crudités, préemballé",
+    "name_es": "Sándwich en pan de leche de pollo, huevo y verduras"
+  },
+  {
+    "alim_code": 25658,
+    "ciqual_name": "Sandwich pain viennois, poulet crudités, préemballé",
+    "name_es": "Sándwich en pan de leche de pollo y verduras"
+  },
+  {
+    "alim_code": 25659,
+    "ciqual_name": "Sandwich pain polaire, poulet crudités, préemballé",
+    "name_es": "Sándwich en pan chato de pollo y verduras"
+  },
+  {
+    "alim_code": 25660,
+    "ciqual_name": "Sandwich pain polaire, saumon, préemballé",
+    "name_es": "Sándwich en pan chato de salmón"
+  },
+  {
+    "alim_code": 25661,
+    "ciqual_name": "Sandwich pain polaire, jambon fromage, préemballé",
+    "name_es": "Sándwich en pan chato de jamón y queso"
+  },
+  {
+    "alim_code": 25662,
+    "ciqual_name": "Sandwich pain de mie complet, poulet, préemballé",
+    "name_es": "Sándwich integral de pollo, envasado"
+  },
+  {
+    "alim_code": 25663,
+    "ciqual_name": "Sandwich baguette, poulet crudités, préemballé",
+    "name_es": "Sándwich de baguette de pollo y verduras, envasado"
+  },
+  {
+    "alim_code": 25665,
+    "ciqual_name": "Salade de pomme de terre à la saucisse, préemballée",
+    "name_es": "Ensalada de papa con salchicha, envasada"
+  },
+  {
+    "alim_code": 25666,
+    "ciqual_name": "Salade composée à base de crudités, charcuterie et fromage, avec sauce, préemballée",
+    "name_es": "Ensalada de verduras, fiambre y queso, envasada"
+  },
+  {
+    "alim_code": 25667,
+    "ciqual_name": "Salade composée à base de crudités et produits de la mer, avec sauce, préemballée",
+    "name_es": "Ensalada de verduras y mariscos, envasada"
+  },
+  {
+    "alim_code": 25668,
+    "ciqual_name": "Salade composée à base de crudités, oeuf et produits de la mer, avec sauce, préemballée",
+    "name_es": "Ensalada de verduras, huevo y mariscos, envasada"
+  },
+  {
+    "alim_code": 25669,
+    "ciqual_name": "Salade composée à base de crudités, poulet et fromage, avec sauce, préemballée",
+    "name_es": "Ensalada de verduras, pollo y queso, envasada"
+  },
+  {
+    "alim_code": 25670,
+    "ciqual_name": "Salade composée à base de crudités et poulet, avec sauce, préemballée",
+    "name_es": "Ensalada de verduras y pollo, envasada"
+  },
+  {
+    "alim_code": 25671,
+    "ciqual_name": "Pizza au chèvre, préemballée",
+    "name_es": "Pizza de queso de cabra, envasada"
+  },
+  {
+    "alim_code": 25674,
+    "ciqual_name": "Nem ou pâté impérial, préemballé, cuit (aliment moyen)",
+    "name_es": "Arrolladito primavera (promedio)"
+  },
+  {
+    "alim_code": 25900,
+    "ciqual_name": "Soupe aux lentilles, préemballée à réchauffer",
+    "name_es": "Sopa de lentejas, envasada"
+  },
+  {
+    "alim_code": 25901,
+    "ciqual_name": "Soupe à la volaille et aux légumes, préemballée à réchauffer",
+    "name_es": "Sopa de pollo y verduras, envasada"
+  },
+  {
+    "alim_code": 25903,
+    "ciqual_name": "Soupe aux légumes variés, préemballée à réchauffer",
+    "name_es": "Sopa de verduras, envasada"
+  },
+  {
+    "alim_code": 25904,
+    "ciqual_name": "Soupe de poissons et/ou crustacés, préemballée à réchauffer",
+    "name_es": "Sopa de pescado o mariscos, envasada"
+  },
+  {
+    "alim_code": 25905,
+    "ciqual_name": "Soupe aux légumes variés, déshydratée reconstituée",
+    "name_es": "Sopa de verduras, de sobre"
+  },
+  {
+    "alim_code": 25907,
+    "ciqual_name": "Soupe aux poireaux et pommes de terre, préemballée à réchauffer",
+    "name_es": "Sopa de puerro y papa, envasada"
+  },
+  {
+    "alim_code": 25908,
+    "ciqual_name": "Soupe à la volaille et aux vermicelles, préemballée à réchauffer",
+    "name_es": "Sopa de pollo con fideos, envasada"
+  },
+  {
+    "alim_code": 25909,
+    "ciqual_name": "Bouillon de viande et légumes type pot-au-feu, prêt à consommer",
+    "name_es": "Caldo de carne y verduras (tipo puchero)"
+  },
+  {
+    "alim_code": 25910,
+    "ciqual_name": "Soupe à l'oignon, préemballée à réchauffer",
+    "name_es": "Sopa de cebolla, envasada"
+  },
+  {
+    "alim_code": 25912,
+    "ciqual_name": "Soupe aux champignons, préemballée à réchauffer",
+    "name_es": "Sopa de champiñones, envasada"
+  },
+  {
+    "alim_code": 25913,
+    "ciqual_name": "Soupe à la carotte, préemballée à réchauffer",
+    "name_es": "Sopa de zanahoria, envasada"
+  },
+  {
+    "alim_code": 25914,
+    "ciqual_name": "Soupe à la tomate, préemballée à réchauffer",
+    "name_es": "Sopa de tomate, envasada"
+  },
+  {
+    "alim_code": 25916,
+    "ciqual_name": "Soupe minestrone, préemballée à réchauffer",
+    "name_es": "Sopa minestrone, envasada"
+  },
+  {
+    "alim_code": 25917,
+    "ciqual_name": "Soupe au pistou, déshydratée reconstituée",
+    "name_es": "Sopa de verduras al pesto, de sobre"
+  },
+  {
+    "alim_code": 25919,
+    "ciqual_name": "Soupe de poissons et/ou crustacés, déshydratée reconstituée",
+    "name_es": "Sopa de pescado o mariscos, de sobre"
+  },
+  {
+    "alim_code": 25923,
+    "ciqual_name": "Soupe asiatique, avec pâtes, déshydratée reconstituée",
+    "name_es": "Sopa asiática con fideos, de sobre"
+  },
+  {
+    "alim_code": 25925,
+    "ciqual_name": "Soupe aux poireaux et pommes de terre, déshydratée reconstituée",
+    "name_es": "Sopa de puerro y papa, de sobre"
+  },
+  {
+    "alim_code": 25928,
+    "ciqual_name": "Soupe à la volaille et aux légumes, déshydratée reconstituée",
+    "name_es": "Sopa de pollo y verduras, de sobre"
+  },
+  {
+    "alim_code": 25930,
+    "ciqual_name": "Bouillon de boeuf, déshydraté reconstitué",
+    "name_es": "Caldo de carne (de cubito)"
+  },
+  {
+    "alim_code": 25932,
+    "ciqual_name": "Soupe aux asperges, déshydratée reconstituée",
+    "name_es": "Sopa de espárragos, de sobre"
+  },
+  {
+    "alim_code": 25933,
+    "ciqual_name": "Soupe à la tomate et aux vermicelles, préemballée à réchauffer",
+    "name_es": "Sopa de tomate con fideos, envasada"
+  },
+  {
+    "alim_code": 25934,
+    "ciqual_name": "Soupe aux céréales et aux légumes, déshydratée reconstituée",
+    "name_es": "Sopa de cereales y verduras, de sobre"
+  },
+  {
+    "alim_code": 25935,
+    "ciqual_name": "Soupe à la tomate, déshydratée reconstituée",
+    "name_es": "Sopa de tomate, de sobre"
+  },
+  {
+    "alim_code": 25936,
+    "ciqual_name": "Soupe aux champignons, déshydratée reconstituée",
+    "name_es": "Sopa de champiñones, de sobre"
+  },
+  {
+    "alim_code": 25942,
+    "ciqual_name": "Soupe à l'oignon, déshydratée reconstituée",
+    "name_es": "Sopa de cebolla, de sobre"
+  },
+  {
+    "alim_code": 25945,
+    "ciqual_name": "Soupe au potiron, préemballée à réchauffer",
+    "name_es": "Sopa de zapallo, envasada"
+  },
+  {
+    "alim_code": 25948,
+    "ciqual_name": "Bouillon de légumes, déshydraté reconstitué",
+    "name_es": "Caldo de verduras (de cubito)"
+  },
+  {
+    "alim_code": 25949,
+    "ciqual_name": "Soupe à la tomate et aux vermicelles, déshydratée reconstituée",
+    "name_es": "Sopa de tomate con fideos, de sobre"
+  },
+  {
+    "alim_code": 25950,
+    "ciqual_name": "Soupe à la volaille et aux vermicelles, déshydratée reconstituée",
+    "name_es": "Sopa de pollo con fideos, de sobre"
+  },
+  {
+    "alim_code": 25953,
+    "ciqual_name": "Soupe au pistou, préemballée à réchauffer",
+    "name_es": "Sopa de verduras al pesto, envasada"
+  },
+  {
+    "alim_code": 25954,
+    "ciqual_name": "Soupe au potiron, déshydratée reconstituée",
+    "name_es": "Sopa de zapallo, de sobre"
+  },
+  {
+    "alim_code": 25955,
+    "ciqual_name": "Soupe asiatique, avec pâtes, préemballée à réchauffer",
+    "name_es": "Sopa asiática con fideos, envasada"
+  },
+  {
+    "alim_code": 25956,
+    "ciqual_name": "Soupe minestrone, déshydratée reconstituée",
+    "name_es": "Sopa minestrone, de sobre"
+  },
+  {
+    "alim_code": 25957,
+    "ciqual_name": "Soupe au cresson, déshydratée reconstituée",
+    "name_es": "Sopa de berro, de sobre"
+  },
+  {
+    "alim_code": 25958,
+    "ciqual_name": "Soupe au cresson, préemballée à réchauffer",
+    "name_es": "Sopa de berro, envasada"
+  },
+  {
+    "alim_code": 25962,
+    "ciqual_name": "Soupe aux légumes avec fromage, préemballée à réchauffer",
+    "name_es": "Sopa de verduras con queso, envasada"
+  },
+  {
+    "alim_code": 25963,
+    "ciqual_name": "Soupe aux légumes verts, préemballée à réchauffer",
+    "name_es": "Sopa de verduras verdes, envasada"
+  },
+  {
+    "alim_code": 25964,
+    "ciqual_name": "Soupe aux légumes verts, déshydratée reconstituée",
+    "name_es": "Sopa de verduras verdes, de sobre"
+  },
+  {
+    "alim_code": 25965,
+    "ciqual_name": "Soupe aux pois cassés, préemballée à réchauffer",
+    "name_es": "Sopa de arvejas partidas, envasada"
+  },
+  {
+    "alim_code": 25967,
+    "ciqual_name": "Soupe froide type gaspacho ou gazpacho, préemballée",
+    "name_es": "Gazpacho (sopa fría de tomate), envasado"
+  },
+  {
+    "alim_code": 25968,
+    "ciqual_name": "Soupe aux asperges, préemballée à réchauffer",
+    "name_es": "Sopa de espárragos, envasada"
+  },
+  {
+    "alim_code": 25969,
+    "ciqual_name": "Soupe (aliment moyen)",
+    "name_es": "Sopa (promedio)"
+  },
+  {
+    "alim_code": 25972,
+    "ciqual_name": "Soupe miso, déshydratée reconstituée",
+    "name_es": "Sopa miso, de sobre"
+  },
+  {
+    "alim_code": 25973,
+    "ciqual_name": "Soupe aux légumes et aux vermicelles, déshydratée reconstituée",
+    "name_es": "Sopa de verduras con fideos, de sobre"
+  },
+  {
+    "alim_code": 25974,
+    "ciqual_name": "Soupe aux légumes et aux vermicelles, préemballée à réchauffer",
+    "name_es": "Sopa de verduras con fideos, envasada"
+  },
+  {
+    "alim_code": 25975,
+    "ciqual_name": "Soupe au boeuf et aux vermicelles, déshydratée reconstituée",
+    "name_es": "Sopa de carne con fideos, de sobre"
+  },
+  {
+    "alim_code": 25976,
+    "ciqual_name": "Soupe asiatique, avec poulet et pâtes, préemballée à réchauffer",
+    "name_es": "Sopa asiática con pollo y fideos, envasada"
+  },
+  {
+    "alim_code": 26028,
+    "ciqual_name": "Nuggets ou croquette panée de poisson, préemballé",
+    "name_es": "Nuggets de pescado, envasados"
+  },
+  {
+    "alim_code": 26030,
+    "ciqual_name": "Poisson pané, frit",
+    "name_es": "Milanesa de pescado frita"
+  },
+  {
+    "alim_code": 26046,
+    "ciqual_name": "Surimi, bâtonnets, tranche ou râpé saveur crabe",
+    "name_es": "Kanikama (palitos de surimi)"
+  },
+  {
+    "alim_code": 26124,
+    "ciqual_name": "Merlan, pané",
+    "name_es": "Pescado empanado (merlán)"
+  },
+  {
+    "alim_code": 26256,
+    "ciqual_name": "Ficelle picarde, préemballée",
+    "name_es": "Panqueque de jamón y champiñones gratinado, envasado"
+  },
+  {
+    "alim_code": 26257,
+    "ciqual_name": "Salade de carottes râpées, avec sauce, préemballée",
+    "name_es": "Ensalada de zanahoria rallada con aderezo, envasada"
+  },
+  {
+    "alim_code": 26258,
+    "ciqual_name": "Salade de betterave, avec sauce, préemballée",
+    "name_es": "Ensalada de remolacha con aderezo, envasada"
+  },
+  {
+    "alim_code": 26259,
+    "ciqual_name": "Salade de chou et carotte ou coleslaw, avec sauce, préemballée",
+    "name_es": "Ensalada coleslaw (repollo y zanahoria), envasada"
+  },
+  {
+    "alim_code": 26260,
+    "ciqual_name": "Salade de concombre à la crème/fromage blanc, préemballée",
+    "name_es": "Ensalada de pepino con crema, envasada"
+  },
+  {
+    "alim_code": 26261,
+    "ciqual_name": "Salade de lentilles et saucisse fumée, préemballée",
+    "name_es": "Ensalada de lentejas con salchicha ahumada, envasada"
+  },
+  {
+    "alim_code": 26262,
+    "ciqual_name": "Salade grecque, avec sauce, préemballée",
+    "name_es": "Ensalada griega, envasada"
+  },
+  {
+    "alim_code": 26263,
+    "ciqual_name": "Salade de riz au thon et légumes, avec sauce, préemballée",
+    "name_es": "Ensalada de arroz con atún y verduras, envasada"
+  },
+  {
+    "alim_code": 26266,
+    "ciqual_name": "Croissant au jambon fromage, préemballé",
+    "name_es": "Medialuna de jamón y queso, envasada"
+  },
+  {
+    "alim_code": 26267,
+    "ciqual_name": "Tarte épinard chèvre, préemballée",
+    "name_es": "Tarta de espinaca y queso de cabra, envasada"
+  },
+  {
+    "alim_code": 26269,
+    "ciqual_name": "Taboulé ou salade de semoule au poulet, préemballé",
+    "name_es": "Tabulé con pollo, envasado"
+  },
+  {
+    "alim_code": 26270,
+    "ciqual_name": "Pizza au thon, préemballée",
+    "name_es": "Pizza de atún, envasada"
+  },
+  {
+    "alim_code": 26271,
+    "ciqual_name": "Pizza kebab, préemballée",
+    "name_es": "Pizza con carne de kebab, envasada"
+  },
+  {
+    "alim_code": 26272,
+    "ciqual_name": "Pizza au poulet, préemballée",
+    "name_es": "Pizza de pollo, envasada"
+  },
+  {
+    "alim_code": 26273,
+    "ciqual_name": "Pizza type raclette ou tartiflette, préemballée",
+    "name_es": "Pizza de papa, queso y panceta, envasada"
+  },
+  {
+    "alim_code": 26274,
+    "ciqual_name": "Pizza au speck ou jambon cru, préemballée",
+    "name_es": "Pizza de jamón crudo, envasada"
+  },
+  {
+    "alim_code": 26276,
+    "ciqual_name": "Salade de pâtes au surimi, avec sauce, préemballée",
+    "name_es": "Ensalada de fideos con kanikama, envasada"
+  },
+  {
+    "alim_code": 26277,
+    "ciqual_name": "Salade Alaska au surimi, ananas, carottes, avec sauce, préemballée",
+    "name_es": "Ensalada de kanikama, ananá y zanahoria, envasada"
+  },
+  {
+    "alim_code": 26278,
+    "ciqual_name": "Salade de pâtes au poulet, fromage et crudités, avec sauce, préemballée",
+    "name_es": "Ensalada de fideos con pollo, queso y verduras, envasada"
+  },
+  {
+    "alim_code": 26279,
+    "ciqual_name": "Salade de pâtes aux poulet, oeuf, fromage et crudités, avec sauce, préemballée",
+    "name_es": "Ensalada de fideos con pollo, huevo, queso y verduras"
+  },
+  {
+    "alim_code": 26280,
+    "ciqual_name": "Salade de pâtes au jambon cru, fromage et crudités, avec sauce, préemballée",
+    "name_es": "Ensalada de fideos con jamón crudo, queso y verduras"
+  },
+  {
+    "alim_code": 26281,
+    "ciqual_name": "Salade de chou rouge, avec sauce, préemballée",
+    "name_es": "Ensalada de repollo colorado con aderezo, envasada"
+  },
+  {
+    "alim_code": 26282,
+    "ciqual_name": "Salade de pâtes au poulet et crudités, avec sauce, préemballée",
+    "name_es": "Ensalada de fideos con pollo y verduras, envasada"
+  },
+  {
+    "alim_code": 30011,
+    "ciqual_name": "Saucisse de Toulouse cuite",
+    "name_es": "Chorizo fresco cocido (tipo Toulouse)"
+  },
+  {
+    "alim_code": 30131,
+    "ciqual_name": "Saucisse de volaille type knack",
+    "name_es": "Salchicha de pollo tipo Viena"
+  },
+  {
+    "alim_code": 30181,
+    "ciqual_name": "Haché végétal à base de soja, préemballé",
+    "name_es": "Carne picada vegetal de soja, envasada"
+  },
+  {
+    "alim_code": 30746,
+    "ciqual_name": "Saucisse cocktail",
+    "name_es": "Salchichitas de copetín"
+  },
+  {
+    "alim_code": 30780,
+    "ciqual_name": "Saucisse (aliment moyen)",
+    "name_es": "Salchicha (promedio)"
+  },
+  {
+    "alim_code": 30886,
+    "ciqual_name": "Gelée, autres fruits ou mélange de fruits (extra ou classique)",
+    "name_es": "Jalea de frutas"
+  },
+  {
+    "alim_code": 30887,
+    "ciqual_name": "Confiture, autres fruits ou mélange de fruits, allégée en sucres (extra ou classique)",
+    "name_es": "Mermelada de otras frutas, light"
+  },
+  {
+    "alim_code": 30889,
+    "ciqual_name": "Marmelade ou confiture d'orange, allégée en sucres",
+    "name_es": "Mermelada de naranja light"
+  },
+  {
+    "alim_code": 30990,
+    "ciqual_name": "Confiture de mûre (extra ou classique)",
+    "name_es": "Mermelada de mora"
+  },
+  {
+    "alim_code": 30993,
+    "ciqual_name": "Confiture de pêche (extra ou classique)",
+    "name_es": "Mermelada de durazno"
+  },
+  {
+    "alim_code": 30994,
+    "ciqual_name": "Confiture de figue (extra ou classique)",
+    "name_es": "Mermelada de higo"
+  },
+  {
+    "alim_code": 30995,
+    "ciqual_name": "Confiture de fraise, allégée en sucres",
+    "name_es": "Mermelada de frutilla light"
+  },
+  {
+    "alim_code": 30996,
+    "ciqual_name": "Confiture d'abricot, allégée en sucres",
+    "name_es": "Mermelada de damasco light"
+  },
+  {
+    "alim_code": 30997,
+    "ciqual_name": "Confiture de framboise, allégée en sucres",
+    "name_es": "Mermelada de frambuesa light"
+  },
+  {
+    "alim_code": 31000,
+    "ciqual_name": "Barre chocolatée biscuitée",
+    "name_es": "Barra de chocolate con galletita"
+  },
+  {
+    "alim_code": 31001,
+    "ciqual_name": "Barre chocolatée non biscuitée enrobée",
+    "name_es": "Barra de chocolate rellena"
+  },
+  {
+    "alim_code": 31002,
+    "ciqual_name": "Barre à la noix de coco, enrobée de chocolat",
+    "name_es": "Barra de coco bañada en chocolate"
+  },
+  {
+    "alim_code": 31004,
+    "ciqual_name": "Chocolat au lait, tablette",
+    "name_es": "Chocolate con leche (tableta)"
+  },
+  {
+    "alim_code": 31005,
+    "ciqual_name": "Chocolat noir 50 % de cacao environ, tablette",
+    "name_es": "Chocolate semiamargo (tableta)"
+  },
+  {
+    "alim_code": 31006,
+    "ciqual_name": "Confiture ou marmelade ou gelée, tout type de fruits, non allégée en sucres (aliment moyen)",
+    "name_es": "Mermelada (promedio)"
+  },
+  {
+    "alim_code": 31009,
+    "ciqual_name": "Chocolat au lait aux céréales croustillantes, tablette",
+    "name_es": "Chocolate con leche y arroz inflado (tableta)"
+  },
+  {
+    "alim_code": 31010,
+    "ciqual_name": "Chocolat blanc, tablette",
+    "name_es": "Chocolate blanco (tableta)"
+  },
+  {
+    "alim_code": 31012,
+    "ciqual_name": "Barre ou confiserie chocolatée au lait",
+    "name_es": "Golosina de chocolate con leche"
+  },
+  {
+    "alim_code": 31013,
+    "ciqual_name": "Sorbet, bâtonnet",
+    "name_es": "Sorbete en palito"
+  },
+  {
+    "alim_code": 31014,
+    "ciqual_name": "Pâte de fruits",
+    "name_es": "Pasta de frutas (golosina)"
+  },
+  {
+    "alim_code": 31017,
+    "ciqual_name": "Sucre roux",
+    "name_es": "Azúcar rubia"
+  },
+  {
+    "alim_code": 31018,
+    "ciqual_name": "Chocolat au lait aux fruits secs (noisettes, amandes, raisins, praline), tablette",
+    "name_es": "Chocolate con leche y frutos secos (tableta)"
+  },
+  {
+    "alim_code": 31020,
+    "ciqual_name": "Chocolat au lait sans sucres ajoutés, avec édulcorants, tablette",
+    "name_es": "Chocolate con leche sin azúcar agregada (tableta)"
+  },
+  {
+    "alim_code": 31023,
+    "ciqual_name": "Marron glacé",
+    "name_es": "Castaña glaseada (marron glacé)"
+  },
+  {
+    "alim_code": 31024,
+    "ciqual_name": "Confiture de fraise (extra ou classique)",
+    "name_es": "Mermelada de frutilla"
+  },
+  {
+    "alim_code": 31026,
+    "ciqual_name": "Chocolat blanc aux fruits secs (noisettes, amandes, raisins, praliné) , tablette",
+    "name_es": "Chocolate blanco con frutos secos (tableta)"
+  },
+  {
+    "alim_code": 31027,
+    "ciqual_name": "Fruit confit",
+    "name_es": "Fruta abrillantada"
+  },
+  {
+    "alim_code": 31028,
+    "ciqual_name": "Bonbon dragéifié",
+    "name_es": "Confites (caramelos grageados)"
+  },
+  {
+    "alim_code": 31030,
+    "ciqual_name": "Chocolat noir sans sucres ajoutés, avec édulcorants, en tablette",
+    "name_es": "Chocolate amargo sin azúcar agregada (tableta)"
+  },
+  {
+    "alim_code": 31032,
+    "ciqual_name": "Pâte à tartiner chocolat et noisette",
+    "name_es": "Pasta de chocolate y avellanas para untar"
+  },
+  {
+    "alim_code": 31034,
+    "ciqual_name": "Sirop d'érable",
+    "name_es": "Jarabe de arce (maple)"
+  },
+  {
+    "alim_code": 31035,
+    "ciqual_name": "Barre glacée chocolatée",
+    "name_es": "Barra helada de chocolate (tipo golosina)"
+  },
+  {
+    "alim_code": 31037,
+    "ciqual_name": "Confiture d'abricot (extra ou classique)",
+    "name_es": "Mermelada de damasco"
+  },
+  {
+    "alim_code": 31038,
+    "ciqual_name": "Confiture de cerise (extra ou classique)",
+    "name_es": "Mermelada de cereza"
+  },
+  {
+    "alim_code": 31039,
+    "ciqual_name": "Marmelade d'orange ou confiture d'orange (extra ou classique)",
+    "name_es": "Mermelada de naranja"
+  },
+  {
+    "alim_code": 31040,
+    "ciqual_name": "Confiture de lait",
+    "name_es": "Dulce de leche"
+  },
+  {
+    "alim_code": 31041,
+    "ciqual_name": "Confiserie au chocolat dragéifiée",
+    "name_es": "Confites de chocolate"
+  },
+  {
+    "alim_code": 31042,
+    "ciqual_name": "Cacahuète enrobée de chocolat dragéifiée",
+    "name_es": "Maní con chocolate confitado"
+  },
+  {
+    "alim_code": 31044,
+    "ciqual_name": "Sucre vanillé",
+    "name_es": "Azúcar vainillada"
+  },
+  {
+    "alim_code": 31046,
+    "ciqual_name": "Caramel liquide ou nappage caramel",
+    "name_es": "Caramelo líquido"
+  },
+  {
+    "alim_code": 31050,
+    "ciqual_name": "Guimauve ou marshmallow",
+    "name_es": "Malvavisco (marshmallow)"
+  },
+  {
+    "alim_code": 31053,
+    "ciqual_name": "Confiture de prune, par ex. mirabelle, quetsche, reine-claude (extra ou classique)",
+    "name_es": "Mermelada de ciruela"
+  },
+  {
+    "alim_code": 31059,
+    "ciqual_name": "Bonbon dur et sucette",
+    "name_es": "Caramelos duros y chupetines"
+  },
+  {
+    "alim_code": 31060,
+    "ciqual_name": "Bonbon gélifié",
+    "name_es": "Gomitas"
+  },
+  {
+    "alim_code": 31062,
+    "ciqual_name": "Confiture de framboise (extra ou classique)",
+    "name_es": "Mermelada de frambuesa"
+  },
+  {
+    "alim_code": 31063,
+    "ciqual_name": "Bouchée chocolat fourrage fruits à coques et/ou praliné",
+    "name_es": "Bombón de chocolate relleno de praliné o frutos secos"
+  },
+  {
+    "alim_code": 31066,
+    "ciqual_name": "Rocher chocolat fourré praliné",
+    "name_es": "Bombón de chocolate y avellanas con praliné"
+  },
+  {
+    "alim_code": 31068,
+    "ciqual_name": "Confiture de myrtille (extra ou classique)",
+    "name_es": "Mermelada de arándanos"
+  },
+  {
+    "alim_code": 31069,
+    "ciqual_name": "Chocolat noir aux fruits (orange, framboise, poire), tablette",
+    "name_es": "Chocolate amargo con frutas (tableta)"
+  },
+  {
+    "alim_code": 31070,
+    "ciqual_name": "Chocolat noir aux fruits secs (noisettes, amandes, raisins, praline), tablette",
+    "name_es": "Chocolate amargo con frutos secos (tableta)"
+  },
+  {
+    "alim_code": 31071,
+    "ciqual_name": "Barre chocolatée aux fruits secs",
+    "name_es": "Barra de chocolate con frutos secos"
+  },
+  {
+    "alim_code": 31072,
+    "ciqual_name": "Chocolat noir fourrage confiseur à la menthe",
+    "name_es": "Chocolate amargo relleno de menta"
+  },
+  {
+    "alim_code": 31073,
+    "ciqual_name": "Gâteau moelleux fourré au chocolat et au lait, enrobé de chocolat, préemballé, rayon frais",
+    "name_es": "Bizcochito relleno de leche bañado en chocolate, refrigerado"
+  },
+  {
+    "alim_code": 31074,
+    "ciqual_name": "Chocolat noir 70 % de cacao environ, de dégustation, tablette",
+    "name_es": "Chocolate amargo 70 % (tableta)"
+  },
+  {
+    "alim_code": 31080,
+    "ciqual_name": "Chocolat noir fourré praliné, tablette",
+    "name_es": "Chocolate amargo relleno de praliné (tableta)"
+  },
+  {
+    "alim_code": 31081,
+    "ciqual_name": "Bonbon tendre, au caramel",
+    "name_es": "Caramelos masticables de leche (toffee)"
+  },
+  {
+    "alim_code": 31083,
+    "ciqual_name": "Confiture, autres fruits ou mélange de fruits (extra ou classique)",
+    "name_es": "Mermelada de otras frutas"
+  },
+  {
+    "alim_code": 31084,
+    "ciqual_name": "Chocolat au lait fourré au praliné, tablette",
+    "name_es": "Chocolate con leche relleno de praliné (tableta)"
+  },
+  {
+    "alim_code": 31085,
+    "ciqual_name": "Chocolat noir 40% de cacao et plus, à pâtisser, tablette",
+    "name_es": "Chocolate para repostería (tableta)"
+  },
+  {
+    "alim_code": 31089,
+    "ciqual_name": "Sirop d'agave",
+    "name_es": "Jarabe de agave"
+  },
+  {
+    "alim_code": 31091,
+    "ciqual_name": "Bouchée/bonbon au chocolat fourrage gaufrettes ou biscuit",
+    "name_es": "Bombón de chocolate con oblea o galletita"
+  },
+  {
+    "alim_code": 31093,
+    "ciqual_name": "Guimauve ou marshmallow, enrobé de chocolat",
+    "name_es": "Malvavisco bañado en chocolate"
+  },
+  {
+    "alim_code": 31094,
+    "ciqual_name": "Bonbon dur, au caramel",
+    "name_es": "Caramelos duros de leche"
+  },
+  {
+    "alim_code": 31097,
+    "ciqual_name": "Bonbon tendre",
+    "name_es": "Caramelos masticables"
+  },
+  {
+    "alim_code": 31098,
+    "ciqual_name": "Barre chocolat au lait avec nougat",
+    "name_es": "Barra de chocolate con leche y turrón"
+  },
+  {
+    "alim_code": 31100,
+    "ciqual_name": "Barre céréalière pour petit déjeuner au lait, au chocolat ou non, enrichie en vitamines et minéraux",
+    "name_es": "Barra de cereal con leche, para desayuno"
+  },
+  {
+    "alim_code": 31106,
+    "ciqual_name": "Barre céréalière au chocolat",
+    "name_es": "Barra de cereal con chocolate"
+  },
+  {
+    "alim_code": 31112,
+    "ciqual_name": "Bonbon gélifié à la réglisse, type rouleau ou batonnet",
+    "name_es": "Regaliz (tiras o palitos)"
+  },
+  {
+    "alim_code": 31113,
+    "ciqual_name": "Barre céréalière aux fruits",
+    "name_es": "Barra de cereal con frutas"
+  },
+  {
+    "alim_code": 31114,
+    "ciqual_name": "Barre céréalière aux amandes ou noisettes",
+    "name_es": "Barra de cereal con almendras o avellanas"
+  },
+  {
+    "alim_code": 31115,
+    "ciqual_name": "Barre céréalière au chocolat et aux fruits",
+    "name_es": "Barra de cereal con chocolate y frutas"
+  },
+  {
+    "alim_code": 31120,
+    "ciqual_name": "Chocolat, tablette (aliment moyen)",
+    "name_es": "Chocolate en tableta (promedio)"
+  },
+  {
+    "alim_code": 31122,
+    "ciqual_name": "Bonbon tendre, au caramel enrobé de chocolat",
+    "name_es": "Caramelos masticables de leche bañados en chocolate"
+  },
+  {
+    "alim_code": 31127,
+    "ciqual_name": "Nougat tendre",
+    "name_es": "Turrón blando"
+  },
+  {
+    "alim_code": 31128,
+    "ciqual_name": "Bonbon dur et sucette, sans sucres",
+    "name_es": "Caramelos duros sin azúcar"
+  },
+  {
+    "alim_code": 32000,
+    "ciqual_name": "Grains de blé soufflés au miel ou caramel, enrichis en vitamines et minéraux",
+    "name_es": "Trigo inflado con miel o caramelo"
+  },
+  {
+    "alim_code": 32001,
+    "ciqual_name": "Céréales pour petit déjeuner chocolatées, non fourrées, enrichies en vitamines et minéraux",
+    "name_es": "Cereales de chocolate"
+  },
+  {
+    "alim_code": 32003,
+    "ciqual_name": "Céréales pour petit déjeuner (aliment moyen)",
+    "name_es": "Cereales de desayuno (promedio)"
+  },
+  {
+    "alim_code": 32004,
+    "ciqual_name": "Muesli (aliment moyen)",
+    "name_es": "Muesli (promedio)"
+  },
+  {
+    "alim_code": 32005,
+    "ciqual_name": "Pétales de maïs nature, enrichis en vitamines et minéraux",
+    "name_es": "Copos de maíz naturales"
+  },
+  {
+    "alim_code": 32006,
+    "ciqual_name": "Riz soufflé nature, enrichi en vitamines et minéraux",
+    "name_es": "Arroz inflado natural"
+  },
+  {
+    "alim_code": 32008,
+    "ciqual_name": "Céréales pour petit déjeuner riches en fibres, au chocolat, enrichies en vitamines et minéraux",
+    "name_es": "Cereales ricos en fibra con chocolate"
+  },
+  {
+    "alim_code": 32016,
+    "ciqual_name": "Céréales pour petit déjeuner fourrées au chocolat ou chocolat-noisettes, enrichies en vitamines et minéraux",
+    "name_es": "Cereales rellenos de chocolate o avellanas"
+  },
+  {
+    "alim_code": 32018,
+    "ciqual_name": "Céréales pour petit déjeuner fourrées au lait ou à la vanille, enrichies en vitamines et minéraux",
+    "name_es": "Cereales rellenos de vainilla o leche"
+  },
+  {
+    "alim_code": 32022,
+    "ciqual_name": "Pétales de céréales au chocolat, avec ou sans fruits à coque, enrichis en vitamines et minéraux",
+    "name_es": "Copos de cereales con chocolate"
+  },
+  {
+    "alim_code": 32023,
+    "ciqual_name": "Pétales de céréales aux fruits, enrichis en vitamines et minéraux",
+    "name_es": "Copos de cereales con frutas"
+  },
+  {
+    "alim_code": 32025,
+    "ciqual_name": "Pétales de céréales aux fruits à coque, enrichis en vitamines et minéraux",
+    "name_es": "Copos de cereales con frutos secos"
+  },
+  {
+    "alim_code": 32030,
+    "ciqual_name": "Pétales de céréales, nature, sucrées, enrichies en vitamines et minéraux",
+    "name_es": "Copos de cereales azucarados"
+  },
+  {
+    "alim_code": 32033,
+    "ciqual_name": "Céréales pour petit déjeuner riches en fibres, aux fruits ou fruits à coque, enrichies en vitamines et minéraux",
+    "name_es": "Cereales ricos en fibra con frutas o frutos secos"
+  },
+  {
+    "alim_code": 32035,
+    "ciqual_name": "Céréales pour petit déjeuner riches en fibres, nature, enrichies en vitamines et minéraux",
+    "name_es": "Cereales ricos en fibra naturales"
+  },
+  {
+    "alim_code": 32037,
+    "ciqual_name": "Céréales pour petit déjeuner au chocolat et caramel, extrudées, enrichies en vitamines et minéraux",
+    "name_es": "Cereales de chocolate y caramelo"
+  },
+  {
+    "alim_code": 32041,
+    "ciqual_name": "Mélange de flocons de céréales, nature, non enrichi en vitamines et minéraux",
+    "name_es": "Mezcla de copos de cereales naturales"
+  },
+  {
+    "alim_code": 32043,
+    "ciqual_name": "Pétales de céréales, nature, sans sucres ajoutés, non enrichies en vitamines et minéraux",
+    "name_es": "Copos de cereales sin azúcar agregada"
+  },
+  {
+    "alim_code": 32111,
+    "ciqual_name": "Muesli croustillant aux fruits, avec ou sans fruits à coque et/ou graines, enrichi en vitamines et minéraux",
+    "name_es": "Granola con frutas"
+  },
+  {
+    "alim_code": 32112,
+    "ciqual_name": "Muesli croustillant au chocolat, enrichi en vitamines et minéraux",
+    "name_es": "Granola con chocolate"
+  },
+  {
+    "alim_code": 32113,
+    "ciqual_name": "Muesli floconneux aux fruits, fruits à coque et/ou graines, sans sucres ajoutés, non enrichi",
+    "name_es": "Muesli sin azúcar agregada"
+  },
+  {
+    "alim_code": 32121,
+    "ciqual_name": "Pétales de maïs glacés au sucre, enrichis en vitamines et minéraux",
+    "name_es": "Copos de maíz azucarados"
+  },
+  {
+    "alim_code": 32131,
+    "ciqual_name": "Riz soufflé chocolaté, enrichi en vitamines et minéraux",
+    "name_es": "Arroz inflado con chocolate"
+  },
+  {
+    "alim_code": 32133,
+    "ciqual_name": "Boules de maïs soufflées au miel, enrichies en vitamines et minéraux",
+    "name_es": "Bolitas de maíz con miel"
+  },
+  {
+    "alim_code": 32138,
+    "ciqual_name": "Muesli floconneux aux fruits, fruits à coque et/ou graines, non enrichi en vitamines et minéraux",
+    "name_es": "Muesli con frutas y frutos secos"
+  },
+  {
+    "alim_code": 32140,
+    "ciqual_name": "Flocons d'avoine",
+    "name_es": "Avena en copos"
+  },
+  {
+    "alim_code": 32142,
+    "ciqual_name": "Céréales pour petit déjeuner au miel ou caramel, soufflées ou extrudées, enrichies en vitamines et minéraux",
+    "name_es": "Cereales inflados con miel o caramelo"
+  },
+  {
+    "alim_code": 32144,
+    "ciqual_name": "Muesli croustillant aux fruits à coque et/ou graines uniquement, enrichi en vitamines et minéraux",
+    "name_es": "Granola de frutos secos y semillas"
+  },
+  {
+    "alim_code": 36027,
+    "ciqual_name": "Nuggets ou croquette panée de poulet, préemballé",
+    "name_es": "Nuggets de pollo, envasados"
+  },
+  {
+    "alim_code": 36035,
+    "ciqual_name": "Poulet, manchons marinés, préemballés, rôtis/cuits au four",
+    "name_es": "Alitas de pollo marinadas, al horno"
+  },
+  {
+    "alim_code": 36036,
+    "ciqual_name": "Escalope panée, viennoise ou milanaise, poulet, cuite",
+    "name_es": "Milanesa de pollo, cocida"
+  },
+  {
+    "alim_code": 36318,
+    "ciqual_name": "Escalope panée, viennoise ou milanaise, dinde, cuite",
+    "name_es": "Milanesa de pavo, cocida"
+  },
+  {
+    "alim_code": 38105,
+    "ciqual_name": "Chips de maïs ou tortilla chips, aromatisé",
+    "name_es": "Nachos (chips de maíz) saborizados"
+  },
+  {
+    "alim_code": 38106,
+    "ciqual_name": "Biscuit ou cracker apéritif, soufflé, goût pomme de terre",
+    "name_es": "Snack inflado sabor papa"
+  },
+  {
+    "alim_code": 38107,
+    "ciqual_name": "Biscuit ou cracker apéritif, mini bretzel ou sticks",
+    "name_es": "Palitos salados y mini pretzels"
+  },
+  {
+    "alim_code": 38399,
+    "ciqual_name": "Biscuit ou cracker apéritif (aliment moyen)",
+    "name_es": "Galletitas de copetín (promedio)"
+  },
+  {
+    "alim_code": 38401,
+    "ciqual_name": "Biscuit ou cracker apéritif, à base de blé, au fromage",
+    "name_es": "Galletitas de copetín de queso"
+  },
+  {
+    "alim_code": 38402,
+    "ciqual_name": "Biscuit ou cracker apéritif, à base de blé, nature ou aromatisé",
+    "name_es": "Galletitas de copetín saborizadas"
+  },
+  {
+    "alim_code": 38404,
+    "ciqual_name": "Biscuit ou cracker apéritif, soufflé, goût cacahuète",
+    "name_es": "Snack inflado sabor maní"
+  },
+  {
+    "alim_code": 38405,
+    "ciqual_name": "Biscuit ou cracker apéritif, tuile, à base de pomme de terre",
+    "name_es": "Papas de tubo (tipo tejas)"
+  },
+  {
+    "alim_code": 38406,
+    "ciqual_name": "Cacahuète enrobée d'un biscuit salé ou aromatisé, pour apéritif",
+    "name_es": "Maní saborizado con cobertura crocante"
+  },
+  {
+    "alim_code": 38407,
+    "ciqual_name": "Biscuit ou cracker apéritif, feuilleté (flûtes, torsades, palmiers…), sans fromage",
+    "name_es": "Palitos de hojaldre salados"
+  },
+  {
+    "alim_code": 38410,
+    "ciqual_name": "Biscuit ou cracker apéritif, feuilleté (flûtes, torsades, palmiers…), au fromage",
+    "name_es": "Palitos de hojaldre con queso"
+  },
+  {
+    "alim_code": 38414,
+    "ciqual_name": "Gressin, au sésame",
+    "name_es": "Grisines con sésamo"
+  },
+  {
+    "alim_code": 38416,
+    "ciqual_name": "Biscuit ou cracker apéritif, à base de riz et cacahuètes enrobées, mélange japonais",
+    "name_es": "Mix japonés de galletitas de arroz y maní"
+  },
+  {
+    "alim_code": 38417,
+    "ciqual_name": "Chips de maïs ou tortilla chips, nature",
+    "name_es": "Nachos (chips de maíz) naturales"
+  },
+  {
+    "alim_code": 38420,
+    "ciqual_name": "Biscuit ou cracker apéritif, soufflé, nature",
+    "name_es": "Snack inflado de maíz natural"
+  },
+  {
+    "alim_code": 38421,
+    "ciqual_name": "Biscuit ou cracker apéritif, soufflé, goût fromage",
+    "name_es": "Chizitos (snack inflado de queso)"
+  },
+  {
+    "alim_code": 38422,
+    "ciqual_name": "Biscuit ou cracker apéritif, soufflé, sans précision (aliment moyen)",
+    "name_es": "Snack inflado (promedio)"
+  },
+  {
+    "alim_code": 38500,
+    "ciqual_name": "Croûton, à l'ail, aux fines herbes ou aux oignons, préemballé",
+    "name_es": "Croutons al ajo o a las hierbas"
+  },
+  {
+    "alim_code": 38501,
+    "ciqual_name": "Croûton, au fromage, préemballé",
+    "name_es": "Croutons de queso"
+  },
+  {
+    "alim_code": 39001,
+    "ciqual_name": "Milkshake, de restauration rapide",
+    "name_es": "Milkshake de comida rápida"
+  },
+  {
+    "alim_code": 39200,
+    "ciqual_name": "Crème dessert au chocolat, rayon frais",
+    "name_es": "Postre lácteo de chocolate"
+  },
+  {
+    "alim_code": 39206,
+    "ciqual_name": "Mousse au chocolat (base laitière), rayon frais",
+    "name_es": "Mousse de chocolate (base láctea), envasada"
+  },
+  {
+    "alim_code": 39209,
+    "ciqual_name": "Crème caramel, rayon frais",
+    "name_es": "Flan con caramelo, envasado"
+  },
+  {
+    "alim_code": 39210,
+    "ciqual_name": "Mousse au chocolat traditionnelle, rayon frais",
+    "name_es": "Mousse de chocolate tradicional, envasada"
+  },
+  {
+    "alim_code": 39211,
+    "ciqual_name": "Crème aux oeufs (petit pot de crème chocolat, vanille, etc.), rayon frais",
+    "name_es": "Postre de crema y huevo (chocolate o vainilla)"
+  },
+  {
+    "alim_code": 39212,
+    "ciqual_name": "Riz au lait vanille, cannelle ou nature, rayon frais",
+    "name_es": "Arroz con leche, envasado"
+  },
+  {
+    "alim_code": 39213,
+    "ciqual_name": "Crème brûlée, rayon frais",
+    "name_es": "Crème brûlée (crema quemada), envasada"
+  },
+  {
+    "alim_code": 39214,
+    "ciqual_name": "Crème dessert à la vanille, appertisée",
+    "name_es": "Postre de vainilla, en lata"
+  },
+  {
+    "alim_code": 39215,
+    "ciqual_name": "Ile flottante, rayon frais",
+    "name_es": "Isla flotante (merengue sobre crema inglesa)"
+  },
+  {
+    "alim_code": 39216,
+    "ciqual_name": "Clafoutis aux fruits, rayon frais",
+    "name_es": "Clafoutis de frutas (budín de frutas al horno)"
+  },
+  {
+    "alim_code": 39218,
+    "ciqual_name": "Semoule au lait, rayon frais",
+    "name_es": "Sémola con leche, envasada"
+  },
+  {
+    "alim_code": 39220,
+    "ciqual_name": "Liégeois aux fruits, rayon frais",
+    "name_es": "Postre lácteo de frutas con crema chantilly"
+  },
+  {
+    "alim_code": 39229,
+    "ciqual_name": "Crème dessert à la vanille, rayon frais",
+    "name_es": "Postre lácteo de vainilla"
+  },
+  {
+    "alim_code": 39230,
+    "ciqual_name": "Crème dessert, rayon frais (aliment moyen)",
+    "name_es": "Postre lácteo (promedio)"
+  },
+  {
+    "alim_code": 39234,
+    "ciqual_name": "Gâteau au chocolat, coeur fondant, rayon frais",
+    "name_es": "Volcán de chocolate, envasado"
+  },
+  {
+    "alim_code": 39235,
+    "ciqual_name": "Mousse liégeoise (chocolat, café, caramel ou vanille), rayon frais",
+    "name_es": "Mousse con crema chantilly (chocolate, café o vainilla)"
+  },
+  {
+    "alim_code": 39236,
+    "ciqual_name": "Pain perdu",
+    "name_es": "Torrejas (pan con huevo y leche, frito)"
+  },
+  {
+    "alim_code": 39246,
+    "ciqual_name": "Crème dessert au café, rayon frais",
+    "name_es": "Postre lácteo de café"
+  },
+  {
+    "alim_code": 39247,
+    "ciqual_name": "Crème dessert au caramel, rayon frais",
+    "name_es": "Postre lácteo de caramelo"
+  },
+  {
+    "alim_code": 39248,
+    "ciqual_name": "Mousse au chocolat végétale, rayon frais",
+    "name_es": "Mousse de chocolate vegetal"
+  },
+  {
+    "alim_code": 39250,
+    "ciqual_name": "Mousse aux fruits, au fromage frais, sucrée, rayon frais",
+    "name_es": "Mousse de frutas con queso blanco"
+  },
+  {
+    "alim_code": 39251,
+    "ciqual_name": "Riz au lait, au caramel, rayon frais",
+    "name_es": "Arroz con leche con caramelo, envasado"
+  },
+  {
+    "alim_code": 39252,
+    "ciqual_name": "Riz au lait, rhum raisins, rayon frais",
+    "name_es": "Arroz con leche con pasas al ron, envasado"
+  },
+  {
+    "alim_code": 39253,
+    "ciqual_name": "Mousse au chocolat ou café, sur ganache, rayon frais",
+    "name_es": "Mousse de chocolate o café sobre ganache"
+  },
+  {
+    "alim_code": 39401,
+    "ciqual_name": "Pêche melba",
+    "name_es": "Durazno Melba (con helado)"
+  },
+  {
+    "alim_code": 39500,
+    "ciqual_name": "Glace à l'eau ou sorbet ou crème glacée, tout parfum (aliment moyen)",
+    "name_es": "Helado o sorbete (promedio)"
+  },
+  {
+    "alim_code": 39502,
+    "ciqual_name": "Dessert glacé type mystère ou vacherin",
+    "name_es": "Almendrado (postre helado con merengue)"
+  },
+  {
+    "alim_code": 39503,
+    "ciqual_name": "Glace ou crème glacée, bâtonnet enrobage chocolat",
+    "name_es": "Palito helado de crema bañado en chocolate"
+  },
+  {
+    "alim_code": 39505,
+    "ciqual_name": "Crème dessert, appertisée (aliment moyen)",
+    "name_es": "Postre lácteo en lata (promedio)"
+  },
+  {
+    "alim_code": 39506,
+    "ciqual_name": "Crème dessert au chocolat, appertisée",
+    "name_es": "Postre de chocolate, en lata"
+  },
+  {
+    "alim_code": 39512,
+    "ciqual_name": "Dessert glacé type sundae",
+    "name_es": "Sundae (helado con salsa)"
+  },
+  {
+    "alim_code": 39516,
+    "ciqual_name": "Dessert glacé feuilleté, à partager",
+    "name_es": "Postre helado de capas con chocolate crocante"
+  },
+  {
+    "alim_code": 39519,
+    "ciqual_name": "Poire belle Hélène",
+    "name_es": "Pera Bella Helena (con helado y chocolate)"
+  },
+  {
+    "alim_code": 39520,
+    "ciqual_name": "Glace ou crème glacée, gourmande, en bac",
+    "name_es": "Helado de crema premium, pote grande"
+  },
+  {
+    "alim_code": 39521,
+    "ciqual_name": "Glace ou crème glacée, gourmande, en pot",
+    "name_es": "Helado de crema premium, pote chico"
+  },
+  {
+    "alim_code": 39522,
+    "ciqual_name": "Glace ou crème glacée, mini cône",
+    "name_es": "Mini cucurucho helado"
+  },
+  {
+    "alim_code": 39523,
+    "ciqual_name": "Glace ou crème glacée, pot individuel",
+    "name_es": "Helado de crema, vasito individual"
+  },
+  {
+    "alim_code": 39524,
+    "ciqual_name": "Sorbet, en bac",
+    "name_es": "Sorbete, pote grande"
+  },
+  {
+    "alim_code": 39525,
+    "ciqual_name": "Sorbet, pot individuel",
+    "name_es": "Sorbete, vasito individual"
+  },
+  {
+    "alim_code": 39526,
+    "ciqual_name": "Glace à l'eau",
+    "name_es": "Helado de agua (palito)"
+  },
+  {
+    "alim_code": 39527,
+    "ciqual_name": "Glace ou crème glacée, bac ou pot (aliment moyen)",
+    "name_es": "Helado de crema (promedio)"
+  },
+  {
+    "alim_code": 39528,
+    "ciqual_name": "Sorbet, cône",
+    "name_es": "Sorbete en cucurucho"
+  },
+  {
+    "alim_code": 39529,
+    "ciqual_name": "Nougat glacé",
+    "name_es": "Turrón helado"
+  },
+  {
+    "alim_code": 39530,
+    "ciqual_name": "Citron givré ou orange givrée (sorbet)",
+    "name_es": "Limón o naranja rellenos de sorbete"
+  },
+  {
+    "alim_code": 39531,
+    "ciqual_name": "Glace ou crème glacée, petit pot enfant",
+    "name_es": "Helado de crema, vasito para chicos"
+  },
+  {
+    "alim_code": 39532,
+    "ciqual_name": "Coupe glacée type café ou chocolat liégeois",
+    "name_es": "Copa helada de café o chocolate con crema"
+  },
+  {
+    "alim_code": 39533,
+    "ciqual_name": "Bûche glacée",
+    "name_es": "Torta helada (tronco)"
+  },
+  {
+    "alim_code": 39534,
+    "ciqual_name": "Coupe glacée parfum pêche Melba ou poire Belle-Hélène",
+    "name_es": "Copa helada Melba o Bella Helena"
+  },
+  {
+    "alim_code": 39535,
+    "ciqual_name": "Glace ou crème glacée, bâtonnet enrobage fruits",
+    "name_es": "Palito helado de crema con cobertura de fruta"
+  },
+  {
+    "alim_code": 39710,
+    "ciqual_name": "Crème pâtissière instantanée, reconstituée",
+    "name_es": "Crema pastelera instantánea, preparada"
+  },
+  {
+    "alim_code": 51511,
+    "ciqual_name": "Frik (blé dur immature concassé), cuit, sans sel ajouté",
+    "name_es": "Trigo verde partido (frik), cocido"
+  },
+  {
+    "alim_code": 53101,
+    "ciqual_name": "Banane plantain, cuite",
+    "name_es": "Plátano macho cocido"
+  },
+  {
+    "alim_code": 54034,
+    "ciqual_name": "Manioc, racine cuite",
+    "name_es": "Mandioca cocida"
+  },
+  {
+    "alim_code": 96778,
+    "ciqual_name": "Pâte à pizza, préemballée, cuite",
+    "name_es": "Prepizza (masa de pizza cocida)"
+  }
+]

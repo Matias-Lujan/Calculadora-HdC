@@ -693,22 +693,53 @@ const refRow = {
   carbs_per_100g: 20.229999999999997,
 }
 
+// The same code, in the table of France.
+const ciqualRow = {
+  ...refRow,
+  reference_db: 'ciqual',
+  description_original: 'Banane, inventée',
+  carbs_per_100g: 19.7,
+}
+
 describe('fetchReferenceFoods', () => {
-  it('reads the USDA rows with their columns and validates them', async () => {
-    fake.state.results = [{ data: [refRow], error: null }]
-    await expect(fetchReferenceFoods()).resolves.toEqual([refRow])
-    expect(fake.state.chains[0]?.table).toBe('reference_foods')
-    expect(methods(0)).toEqual(['select', 'eq', 'eq'])
-    expect(argsOf(0, 'select')).toEqual([
-      'reference_db, reference_code, description_original, name_es, state, carbs_per_100g',
+  it('reads each table in its own request, with its columns, and joins them', async () => {
+    fake.state.results = [
+      { data: [refRow], error: null },
+      { data: [ciqualRow], error: null },
+    ]
+    await expect(fetchReferenceFoods()).resolves.toEqual([refRow, ciqualRow])
+    expect(fake.state.chains.map((chain) => chain.table)).toEqual([
+      'reference_foods',
+      'reference_foods',
     ])
-    const eqCalls = fake.state.chains[0]?.calls
-      .filter((c) => c.method === 'eq')
-      .map((c) => c.args)
-    expect(eqCalls).toEqual([
-      ['reference_db', 'usda_fdc'],
-      ['state', 'as_eaten'],
-    ])
+    for (const [index, db] of ['usda_fdc', 'ciqual'].entries()) {
+      expect(methods(index)).toEqual(['select', 'eq', 'eq'])
+      expect(argsOf(index, 'select')).toEqual([
+        'reference_db, reference_code, description_original, name_es, state, carbs_per_100g',
+      ])
+      const eqCalls = fake.state.chains[index]?.calls
+        .filter((c) => c.method === 'eq')
+        .map((c) => c.args)
+      expect(eqCalls).toEqual([
+        ['reference_db', db],
+        ['state', 'as_eaten'],
+      ])
+    }
+  })
+
+  it('if one table fails, rejects', async () => {
+    const error = { message: 'x', code: '500' }
+    fake.state.results = [
+      { data: [refRow], error: null },
+      { data: null, error },
+    ]
+    await expect(fetchReferenceFoods()).rejects.toBe(error)
+  })
+
+  it('if one request rejects, rejects', async () => {
+    const network = new Error('network')
+    fake.state.results = [network, { data: [ciqualRow], error: null }]
+    await expect(fetchReferenceFoods()).rejects.toBe(network)
   })
 
   it('keeps the binary noise of the HC exactly (tester)', async () => {
@@ -717,20 +748,25 @@ describe('fetchReferenceFoods', () => {
         data: [{ ...refRow, carbs_per_100g: 11.459999999999999 }],
         error: null,
       },
+      { data: [], error: null },
     ]
     const [row] = await fetchReferenceFoods()
     expect(row?.carbs_per_100g).toBe(11.459999999999999)
     expect(row?.carbs_per_100g).not.toBe(11.46)
   })
 
-  it('an empty table is an empty list', async () => {
-    fake.state.results = [{ data: [], error: null }]
+  it('empty tables are an empty list', async () => {
+    fake.state.results = [
+      { data: [], error: null },
+      { data: [], error: null },
+    ]
     await expect(fetchReferenceFoods()).resolves.toEqual([])
   })
 
   it('a raw_cooked row (the query filters them out) throws', async () => {
     fake.state.results = [
       { data: [refRow, { ...refRow, state: 'raw_cooked' }], error: null },
+      { data: [], error: null },
     ]
     await expect(fetchReferenceFoods()).rejects.toThrow()
   })
@@ -738,13 +774,17 @@ describe('fetchReferenceFoods', () => {
   it('an invalid row throws', async () => {
     fake.state.results = [
       { data: [refRow, { ...refRow, carbs_per_100g: 'x' }], error: null },
+      { data: [], error: null },
     ]
     await expect(fetchReferenceFoods()).rejects.toThrow()
   })
 
   it('a Supabase error is thrown as is', async () => {
     const error = { message: 'JWT expired', code: 'PGRST301' }
-    fake.state.results = [{ data: null, error }]
+    fake.state.results = [
+      { data: null, error },
+      { data: [], error: null },
+    ]
     await expect(fetchReferenceFoods()).rejects.toBe(error)
   })
 })
@@ -894,6 +934,53 @@ describe('saveEntry with foods of the reference table', () => {
     const rows = payloadOf(1).items
     expect(rows.map((r) => r.food_id)).toEqual([COPY_ID, COPY_ID])
     expect(rows.map((r) => r.grams)).toEqual([120, 80])
+  })
+
+  const ciqualCopy: NewTableFood = {
+    ...copy,
+    reference_db: 'ciqual',
+    reference_description: 'Banane, inventée',
+    carbs_per_100g: 19.7,
+  }
+  const ciqualItem = (position: number, grams = 100): NewMealItem => ({
+    ...tableItem(position, grams),
+    food: { copy: ciqualCopy },
+  })
+  const CIQUAL_COPY_ID = '00000000-0000-4000-8000-0000000000c3'
+
+  it('the same code in two tables: one lookup each, each item its copy', async () => {
+    fake.state.results = [
+      { data: { id: COPY_ID }, error: null },
+      { data: null, error: null },
+      { data: { id: CIQUAL_COPY_ID }, error: null },
+      { data: [MEAL_ID], error: null },
+    ]
+    await createMeal(withItems([tableItem(0), ciqualItem(1)]), CLIENT_KEY)
+    expect(tables()).toEqual(['foods', 'foods', 'foods', 'rpc:create_entry'])
+    const dbOf = (index: number) =>
+      fake.state.chains[index]?.calls
+        .filter((c) => c.method === 'eq')
+        .map((c) => c.args)
+    expect(dbOf(0)).toContainEqual(['reference_db', 'usda_fdc'])
+    expect(dbOf(1)).toContainEqual(['reference_db', 'ciqual'])
+    expect(argsOf(2, 'insert')).toEqual([ciqualCopy])
+    expect(payloadOf(3).items.map((r) => r.food_id)).toEqual([
+      COPY_ID,
+      CIQUAL_COPY_ID,
+    ])
+  })
+
+  it('the same Ciqual entry twice is resolved once', async () => {
+    fake.state.results = [
+      { data: { id: CIQUAL_COPY_ID }, error: null },
+      { data: [MEAL_ID], error: null },
+    ]
+    await createMeal(withItems([ciqualItem(0), ciqualItem(1, 50)]), CLIENT_KEY)
+    expect(tables()).toEqual(['foods', 'rpc:create_entry'])
+    expect(payloadOf(1).items.map((r) => r.food_id)).toEqual([
+      CIQUAL_COPY_ID,
+      CIQUAL_COPY_ID,
+    ])
   })
 
   it('a mixed meal: each item gets its food, in order', async () => {

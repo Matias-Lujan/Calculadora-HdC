@@ -48,7 +48,7 @@ export const foodSchema = z.object({
   cooking_factor: z.number().nullable(),
   unit_weight_g: z.number().nullable(),
   unit_label: z.string().nullable(),
-  reference_db: z.enum(['usda_fdc', 'argenfoods']).nullable(),
+  reference_db: z.enum(['usda_fdc', 'argenfoods', 'ciqual']).nullable(),
   reference_code: z.string().nullable(),
   reference_description: z.string().nullable(),
   notes: z.string().nullable(),

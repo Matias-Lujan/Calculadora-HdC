@@ -246,6 +246,19 @@ describe('the draft of "Anotar" (M18)', () => {
   const parse = (value: unknown) =>
     parseStoredEntryDraft(JSON.parse(JSON.stringify(value)) as unknown)
 
+  it('a draft with a food of the table of France is read back', () => {
+    const pizza = tableFoodAsMealFood({
+      reference_db: 'ciqual',
+      reference_code: '25000',
+      description_original: 'Pizza, inventée',
+      name_es: 'Pizza de prueba',
+      state: 'as_eaten',
+      carbs_per_100g: 27.5,
+    })
+    const withPizza = { ...full, items: [{ ...item, food: pizza }] }
+    expect(parse(withPizza)).toEqual(withPizza)
+  })
+
   it('is read back as it was stored', () => {
     expect(parse(full)).toEqual(full)
     // An older version wrote `correcting: null` when it corrected nothing.

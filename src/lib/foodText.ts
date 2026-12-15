@@ -1,5 +1,6 @@
 import { cookedGramsPer100gRaw, formatGrams } from '../domain/dose/index.ts'
 import type { Food } from './foods.ts'
+import { isReferenceTable, type ReferenceTable } from './referenceTables.ts'
 
 // Texts about a food shared by the catalog (features/foods) and the meal
 // screen (features/meals): a feature does not import another feature's
@@ -17,17 +18,22 @@ export function cookedPer100gText(factor: number): string | null {
   return `100 g crudos rinden ${formatGrams(grams)} g cocidos`
 }
 
-/** The ⓘ of a food that came from the reference table (spec §5.1). */
-export const TABLE_VALUE_INFO =
-  'Es un valor promedio de una tabla de alimentos.'
-
 /**
- * Whether a food came from the reference table: picked from it, or its
- * copy in the catalog. ARGENFOODS foods were typed by the user, so they
- * do not count.
+ * The table a food came from (spec §6.2, M26): picked from it, or its copy
+ * in the catalog. null for any other food; ARGENFOODS foods were typed by
+ * the user, so they do not count.
  */
+export function tableOf(
+  food: Pick<Food, 'source' | 'reference_db'>,
+): ReferenceTable | null {
+  return food.source === 'reference' && isReferenceTable(food.reference_db)
+    ? food.reference_db
+    : null
+}
+
+/** Whether a food came from one of the tables (tableOf). */
 export function isFromTable(
   food: Pick<Food, 'source' | 'reference_db'>,
 ): boolean {
-  return food.source === 'reference' && food.reference_db === 'usda_fdc'
+  return tableOf(food) !== null
 }

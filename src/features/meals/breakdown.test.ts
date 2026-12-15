@@ -759,6 +759,7 @@ describe('savedItemLines: the same lines the meal screen showed', () => {
     low_line_mgdl: 70,
     rapid_insulin_name: null,
     basal_insulin_name: null,
+    reference_tables: ['usda_fdc', 'ciqual'],
   }
 
   function draftOf(input: MealItemInput, key: number): MealItemDraft {

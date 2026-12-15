@@ -19,6 +19,7 @@ import { useSession } from '../../../lib/useSession.ts'
 import { ChartSettings } from '../components/ChartSettings.tsx'
 import { DoseSettings } from '../components/DoseSettings.tsx'
 import { InsulinSettings } from '../components/InsulinSettings.tsx'
+import { TableSettings } from '../components/TableSettings.tsx'
 import { WorkoutKeyCard } from '../components/WorkoutKeyCard.tsx'
 import { useSignOut } from '../queries.ts'
 import type { RangeSample } from '../types.ts'
@@ -26,8 +27,8 @@ import type { RangeSample } from '../types.ts'
 /**
  * Configuración (`/settings`, spec §6.8): opens from Hoy (UX-53, UX-71).
  * A list of groups of rows, as the settings of the iPhone (UX-173), each a
- * `section` with its `h2`, 24 px apart: "Dosis", "Insulinas", "Gráfico"
- * and "Cuenta"; and the foot.
+ * `section` with its `h2`, 24 px apart: "Dosis", "Insulinas", "Gráfico",
+ * "Tablas de alimentos" and "Cuenta"; and the foot.
  * `RangeSample` is the chart of example of the range (UX-164): the chart
  * is of features/meals, so the router gives it.
  */
@@ -54,6 +55,7 @@ export function SettingsPage({ RangeSample }: { RangeSample: RangeSample }) {
           <DoseSettings saved={settings.data} />
           <InsulinSettings saved={settings.data} />
           <ChartSettings saved={settings.data} RangeSample={RangeSample} />
+          <TableSettings saved={settings.data} />
         </>
       ) : settings.isError ? (
         <div className="flex flex-col gap-3">
@@ -71,8 +73,8 @@ export function SettingsPage({ RangeSample }: { RangeSample: RangeSample }) {
         </div>
       ) : (
         // One shape for each group that needs the settings: "Dosis",
-        // "Insulinas" and "Gráfico".
-        <LoadingShapes shapes={['h-48', 'h-32', 'h-60']} />
+        // "Insulinas", "Gráfico" and "Tablas de alimentos".
+        <LoadingShapes shapes={['h-48', 'h-32', 'h-60', 'h-40']} />
       )}
 
       <WorkoutKeyCard />
@@ -109,11 +111,12 @@ export function SettingsPage({ RangeSample }: { RangeSample: RangeSample }) {
       </section>
 
       {/* At the foot, in small (UX-25), 16 px in like the titles of the
-          groups (UX-166): the USDA attribution for the table of foods
-          (spec §5.2, §14 #50) and the reminder of what the app is not. */}
+          groups (UX-166): the attribution of the two tables of foods
+          (spec §5.2, §14 #50, M26) and the reminder of what the app is
+          not. */}
       <footer className="flex flex-col gap-2 px-4 text-xs text-ink-soft">
         <p>
-          Los valores de la tabla de alimentos son de{' '}
+          Los valores de las tablas de alimentos son de{' '}
           <a
             href="https://fdc.nal.usda.gov/"
             target="_blank"
@@ -122,7 +125,16 @@ export function SettingsPage({ RangeSample }: { RangeSample: RangeSample }) {
           >
             USDA FoodData Central
           </a>
-          , del Departamento de Agricultura de EE. UU. (dominio público).
+          , del Departamento de Agricultura de EE. UU. (dominio público), y de{' '}
+          <a
+            href="https://ciqual.anses.fr/"
+            target="_blank"
+            rel="noreferrer"
+            className="text-accent underline"
+          >
+            Ciqual 2025
+          </a>
+          , de ANSES (Francia), con Licencia Abierta Etalab 2.0.
         </p>
         <p>No es un dispositivo médico.</p>
       </footer>

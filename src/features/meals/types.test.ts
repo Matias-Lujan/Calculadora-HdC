@@ -463,6 +463,7 @@ describe('savedMealSchema', () => {
       low_line_mgdl: 70,
       rapid_insulin_name: null,
       basal_insulin_name: null,
+      reference_tables: ['usda_fdc', 'ciqual'],
     }
     const drafts: MealItemDraft[] = [
       { key: 0, food: rice, quantityMode: 'grams', quantityText: '250' },
@@ -519,6 +520,11 @@ describe('referenceFoodSchema', () => {
 
   it('accepts a USDA row, with its values exact', () => {
     expect(referenceFoodSchema.parse(refRow)).toEqual(refRow)
+  })
+
+  it('accepts a Ciqual row', () => {
+    const row = { ...refRow, reference_db: 'ciqual' }
+    expect(referenceFoodSchema.parse(row)).toEqual(row)
   })
 
   it('accepts 0 g of HC', () => {

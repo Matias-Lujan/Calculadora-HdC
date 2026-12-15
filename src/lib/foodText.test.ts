@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { TABLE_VALUE_INFO, cookedPer100gText, isFromTable } from './foodText.ts'
+import { cookedPer100gText, isFromTable, tableOf } from './foodText.ts'
 
 describe('cookedPer100gText', () => {
   it.each([
@@ -29,12 +29,15 @@ describe('cookedPer100gText', () => {
   )
 })
 
-describe('isFromTable', () => {
-  it('a USDA food, picked or copied, is from the table', () => {
-    expect(isFromTable({ source: 'reference', reference_db: 'usda_fdc' })).toBe(
-      true,
-    )
-  })
+describe('isFromTable and tableOf', () => {
+  it.each(['usda_fdc', 'ciqual'] as const)(
+    'a %s food, picked or copied, is from its table',
+    (db) => {
+      const food = { source: 'reference', reference_db: db } as const
+      expect(isFromTable(food)).toBe(true)
+      expect(tableOf(food)).toBe(db)
+    },
+  )
 
   it.each([
     ['reference', 'argenfoods'],
@@ -43,16 +46,11 @@ describe('isFromTable', () => {
     ['label', null],
     ['manual', 'usda_fdc'],
     ['label', 'usda_fdc'],
+    ['manual', 'ciqual'],
+    ['label', 'ciqual'],
   ] as const)('%s with %s is not', (source, referenceDb) => {
     expect(isFromTable({ source, reference_db: referenceDb })).toBe(false)
-  })
-})
-
-describe('TABLE_VALUE_INFO', () => {
-  it('says the value is a table average, in plain words', () => {
-    expect(TABLE_VALUE_INFO).toBe(
-      'Es un valor promedio de una tabla de alimentos.',
-    )
+    expect(tableOf({ source, reference_db: referenceDb })).toBeNull()
   })
 })
 
