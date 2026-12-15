@@ -178,14 +178,19 @@ describe('foodSchema: bordes', () => {
     expect(foodSchema.safeParse({ ...asEaten, state }).success).toBe(true)
   })
 
-  it.each(['usda_fdc', 'argenfoods', 'ciqual'])(
-    'acepta reference_db = %j',
-    (db) => {
-      expect(
-        foodSchema.safeParse({ ...reference, reference_db: db }).success,
-      ).toBe(true)
-    },
-  )
+  it.each([
+    'usda_fdc',
+    'argenfoods',
+    'ciqual',
+    'usda_fndds',
+    'cofid',
+    'cnf',
+    'bls',
+  ])('acepta reference_db = %j', (db) => {
+    expect(
+      foodSchema.safeParse({ ...reference, reference_db: db }).success,
+    ).toBe(true)
+  })
 
   it.each([
     ['source', 'Label'],

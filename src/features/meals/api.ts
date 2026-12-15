@@ -1,7 +1,7 @@
 import { FunctionsHttpError } from '@supabase/supabase-js'
 import { z } from 'zod'
 import { GlucoseError, UnauthorizedError } from '../../lib/errors.ts'
-import { REFERENCE_TABLES } from '../../lib/referenceTables.ts'
+import type { ReferenceTable } from '../../lib/referenceTables.ts'
 import { supabase } from '../../lib/supabase.ts'
 import { mealWindow } from './glucoseChart.ts'
 import { glucoseSuccessSchema } from '../../../supabase/functions/glucose-latest/contract.ts'
@@ -38,15 +38,19 @@ import {
 const insertedIdSchema = z.object({ id: z.string() })
 
 /**
- * The foods of the tables the app brings (spec §5.2, M26) that are eaten as
- * they are (`as_eaten`, spec §14 #51), all of every table: one request per
- * table, at the same time, so each one stays under the 1000 rows a Supabase
- * response is cut at. If one fails, it throws. Any signed-in user can read
- * them (spec §7.3).
+ * The foods of the given tables the app brings (spec §5.2, §6.2, M26, M28)
+ * that are eaten as they are (`as_eaten`, spec §14 #51): only the tables the
+ * user has on, since the newer ones start off and asking for all of them
+ * would bring about 2000 rows nobody uses. One request per table, at the
+ * same time, so each one stays under the 1000 rows a Supabase response is
+ * cut at. No tables, no request. If one fails, it throws. Any signed-in user
+ * can read them (spec §7.3).
  */
-export async function fetchReferenceFoods(): Promise<ReferenceFood[]> {
-  const tables = await Promise.all(
-    REFERENCE_TABLES.map(async (db) => {
+export async function fetchReferenceFoods(
+  tables: readonly ReferenceTable[],
+): Promise<ReferenceFood[]> {
+  const rows = await Promise.all(
+    tables.map(async (db) => {
       const { data, error } = await supabase
         .from('reference_foods')
         .select(
@@ -58,7 +62,7 @@ export async function fetchReferenceFoods(): Promise<ReferenceFood[]> {
       return z.array(referenceFoodSchema).parse(data as unknown)
     }),
   )
-  return tables.flat()
+  return rows.flat()
 }
 
 /** The key of a table food: the same code can be in two tables. */
