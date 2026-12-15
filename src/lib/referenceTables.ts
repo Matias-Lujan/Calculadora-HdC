@@ -54,7 +54,7 @@ export const REFERENCE_TABLE_TEXTS: Record<ReferenceTable, TableTexts> = {
     name: 'Reino Unido (CoFID)',
     contents: 'Platos, pastas, panes, tortas y postres.',
     detail: 'De la tabla del Reino Unido (CoFID)',
-    info: "Es un valor promedio de la tabla de alimentos del Reino Unido. Fuente: Public Health England (2021). McCance and Widdowson's The Composition of Foods Integrated Dataset 2021, con la Open Government Licence v3.0.",
+    info: 'Es un valor promedio de la tabla de alimentos del Reino Unido. Fuente: CoFID 2021, Public Health England.',
     pick: 'Tabla del Reino Unido',
   },
 }
