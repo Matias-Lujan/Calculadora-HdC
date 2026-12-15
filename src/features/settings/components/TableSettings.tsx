@@ -25,7 +25,7 @@ import { GroupHeader } from './GroupHeader.tsx'
 export function TableSettings({ saved }: { saved: Settings }) {
   const updateSettings = useUpdateSettings()
   // What is being saved, shown on the switches until the server answers.
-  const [sending, setSending] = useState<ReferenceTable[] | null>(null)
+  const [sending, setSending] = useState<string[] | null>(null)
   const { savedAt, markSaved } = useSavedAt()
   const titleId = useId()
   const rowId = useId()

@@ -118,10 +118,12 @@ describe('toggledTables', () => {
     expect(toggledTables(['ciqual'], 'ciqual')).toEqual([])
   })
 
-  it('drops repeats and tables it does not know', () => {
+  it('drops repeats and keeps the tables it does not know', () => {
     expect(
       toggledTables(['ciqual', 'other_table', 'ciqual'], 'usda_fdc'),
-    ).toEqual(['usda_fdc', 'ciqual'])
-    expect(toggledTables(['usda_fdc', 'usda_fdc', 'x'], 'usda_fdc')).toEqual([])
+    ).toEqual(['usda_fdc', 'ciqual', 'other_table'])
+    expect(
+      toggledTables(['usda_fdc', 'usda_fdc', 'x', 'x'], 'usda_fdc'),
+    ).toEqual(['x'])
   })
 })

@@ -4,7 +4,7 @@ Este documento lleva las **mejoras** de la app, después del MVP descrito en [sp
 
 Lo ya hecho (los criterios y las etapas del MVP, y las subsecciones de las mejoras terminadas) está en [historia.md](historia.md), que se lee solo cuando hace falta ese detalle. Este archivo se lee en cada sesión: tiene que quedar corto.
 
-**Estado: MVP terminado y publicado sobre `prod`; se trabaja por mejoras (tabla de abajo). M11 y M17 a M23 terminadas y probadas en el iPhone (2026-12-08); sus subsecciones están en `historia.md`. M24 en curso (`mejora-editar-anotacion`): tandas 1 y 2 hechas, revisadas y verificadas con capturas (2026-12-09); falta probarla en el iPhone con la versión de prueba de la rama. M10 en `prod`; falta confirmar 24 h sin huecos. M26 en curso (`mejora-tablas`): alcance acordado (#215); próximo, el relevamiento de tablas de uso libre. El diseño y la UX quedan en pausa: el foco pasa a funcionalidades (2026-12-14). Pendientes: M9 (imprescindible antes de abrir el registro), M14 y M27.** Última actualización: 2026-12-14.
+**Estado: MVP terminado y publicado sobre `prod`; se trabaja por mejoras (tabla de abajo). M11 y M17 a M23 terminadas y probadas en el iPhone (2026-12-08); sus subsecciones están en `historia.md`. M24 en curso (`mejora-editar-anotacion`): tandas 1 y 2 hechas, revisadas y verificadas con capturas (2026-12-09); falta probarla en el iPhone con la versión de prueba de la rama. M10 en `prod`; falta confirmar 24 h sin huecos. M26 en curso (`mejora-tablas`): Ciqual 2025 (888 platos) sumada y cada usuario elige sus tablas en Configuración; migraciones en `dev` y en `prod`; falta probarla en el iPhone. El diseño y la UX quedan en pausa: el foco pasa a funcionalidades (2026-12-14). Pendientes: M9 (imprescindible antes de abrir el registro), M14 y M27.** Última actualización: 2026-12-14.
 
 ---
 
@@ -46,24 +46,25 @@ Desde el cierre de la etapa 7 la app está publicada sobre `prod`. Lo que sigue 
 | M23 | Historial sin ruido visual: cada día con su fecha y el nombre del día, sin conteos, negrita ni líneas | Pedido del usuario con captura del iPhone (2026-12-07); revisión 7 de UX | ✅ PR #76 |
 | M24 | Editar sin trabalenguas: "Editar" siempre a la vista, una hoja para editar la comida y su insulina juntas, y un solo detalle por anotación | Pedido del usuario (2026-12-09); revisión 12 de UX | En curso (`mejora-editar-anotacion`) |
 | M25 | Historial de la misma familia que las demás pantallas: los días en tarjetas por semana, cada día en su pantalla y filas con aire | Pedido del usuario con captura del iPhone (2026-12-12); revisión 13 de UX | En curso (`mejora-historial`) |
-| M26 | Tablas de alimentos para elegir: la app trae las tablas de uso libre (empezando por la francesa, Ciqual: tiene ñoquis, ravioles y pizza) y cada usuario elige cuáles usa su buscador. Subir una tabla propia se descartó tras el análisis | Pedido del usuario (2026-12-14), para que la app sea de uso real; la comparación de tablas se hizo el 2026-11-28 (Ciqual, la mejor; la española y la italiana no se pueden copiar; la británica no tiene ñoquis) | En curso (`mejora-tablas`): alcance acordado; próxima, el relevamiento de tablas |
+| M26 | Tablas de alimentos para elegir: la app trae las tablas de uso libre (empezando por la francesa, Ciqual: tiene ñoquis, ravioles y pizza) y cada usuario elige cuáles usa su buscador. Subir una tabla propia se descartó tras el análisis | Pedido del usuario (2026-12-14), para que la app sea de uso real; la comparación de tablas se hizo el 2026-11-28 (Ciqual, la mejor; la española y la italiana no se pueden copiar; la británica no tiene ñoquis) | En curso (`mejora-tablas`): tandas 1 y 2 hechas; falta probarla en el iPhone |
 | M27 | Otros sensores: cada usuario conecta el suyo, de otras marcas y versiones (por ejemplo, Dexcom, y los que se leen por Nightscout) | Pedido del usuario (2026-12-14), a continuación de M9 | Pendiente (después de M9) |
 
 ### M26 — Tablas de alimentos para elegir
 
-**Objetivo**: que cualquier usuario tenga en su buscador los platos sin paquete (ravioles, ñoquis, pizza, tartas, empanadas) eligiendo, entre las tablas de alimentos de uso libre que trae la app, cuáles quiere usar; con los HC sin fibra. El análisis está en [analisis-m26.md](producto/analisis-m26.md); el alcance, en decisiones #215.
+**Objetivo**: que cualquier usuario tenga en su buscador los platos sin paquete (ravioles, ñoquis, pizza, tartas, milanesas; Ciqual no trae empanadas criollas) eligiendo, entre las tablas de alimentos de uso libre que trae la app, cuáles quiere usar; con los HC sin fibra. El análisis está en [analisis-m26.md](producto/analisis-m26.md); el alcance, en decisiones #215.
 
 Incluye, en tandas, cada una en una sesión nueva:
-1. **Relevamiento de tablas**: qué tablas públicas se pueden usar (licencia), cómo informa cada una los HC (sin fibra, o con fibra y la fibra aparte), en qué idioma están y qué platos traen. Va a `analisis-m26.md`, y el usuario elige cuáles entran.
-2. **Las tablas elegidas en la app**: cada una, una selección traducida al español, cargada en `reference_foods` por migración, como el seed USDA (#50), con los HC ya sin fibra. En Configuración, cada usuario elige qué tablas usa su buscador; el ⓘ de cada alimento dice de qué tabla sale, y la cita de cada fuente va en el ⓘ y en el README.
+1. ✅ **Relevamiento de tablas** (hecho 2026-12-14; `analisis-m26.md` §11; entra Ciqual 2025, #216; BLS, CoFID, CNF y FNDDS quedan como candidatas): qué tablas públicas se pueden usar (licencia), cómo informa cada una los HC (sin fibra, o con fibra y la fibra aparte), en qué idioma están y qué platos traen. Va a `analisis-m26.md`, y el usuario elige cuáles entran.
+2. ✅ **Las tablas elegidas en la app** (hecha 2026-12-14; 888 platos de Ciqual, `scripts/ciqual-seed/`; casos resueltos en #217): cada una, una selección traducida al español, cargada en `reference_foods` por migración, como el seed USDA (#50), con los HC ya sin fibra. En Configuración, cada usuario elige qué tablas usa su buscador; el ⓘ de cada alimento dice de qué tabla sale, y la cita de cada fuente va en el ⓘ y en el README.
 
 No incluye: subir una tabla propia por foto, PDF, planilla o link (descartado, decisiones #215). Para un alimento que no está en ninguna tabla ya existe la carga a mano en "Alimentos" (§6.3).
 
 **Terminada cuando**:
 - [x] El usuario acordó el alcance (2026-12-14).
-- [ ] El usuario eligió las tablas sobre el relevamiento.
-- [ ] Cada usuario elige en Configuración sus tablas, y sus alimentos aparecen en el buscador de la comida.
+- [x] Tablas elegidas sobre el relevamiento (las eligió la sesión, por pedido del usuario de no consultarle; #216).
+- [x] Cada usuario elige en Configuración sus tablas, y sus alimentos aparecen en el buscador de la comida.
 - [ ] Probada en el iPhone con la versión de prueba de la rama.
+
 ### M25 — Historial de la misma familia
 
 **Objetivo**: que el Historial se vea como Configuración y Alimentos, y que sus textos no queden apretados.

@@ -1,6 +1,7 @@
 import { formatUserNumber, withUnitsWord } from '../../domain/dose/index.ts'
 import {
   REFERENCE_TABLES,
+  isReferenceTable,
   type ReferenceTable,
 } from '../../lib/referenceTables.ts'
 import type { Settings } from '../../lib/settings.ts'
@@ -103,15 +104,19 @@ export function rangeRowValue(
 
 /**
  * The tables on after touching the switch of `id` (M26): it turns on if it
- * was off and off if it was on. In the order of REFERENCE_TABLES, without
- * repeats or tables this version does not know; it can give none.
+ * was off and off if it was on. The known tables go in the order of
+ * REFERENCE_TABLES, without repeats; tables this version does not know are
+ * kept as they were (a newer version may have turned them on, decisiones
+ * #217). It can give none.
  */
 export function toggledTables(
   current: readonly string[],
   id: ReferenceTable,
-): ReferenceTable[] {
+): string[] {
   const wasOn = current.includes(id)
-  return REFERENCE_TABLES.filter((table) =>
+  const unknown = [...new Set(current.filter((t) => !isReferenceTable(t)))]
+  const known = REFERENCE_TABLES.filter((table) =>
     table === id ? !wasOn : current.includes(table),
   )
+  return [...known, ...unknown]
 }
