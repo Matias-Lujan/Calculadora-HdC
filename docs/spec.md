@@ -136,6 +136,8 @@ Otras tablas revisadas en la etapa 4, que no se pueden publicar en el repo: la t
 
 No entran: lo que USDA no informa con fibra (por ejemplo, la pasta fresca y la casera de SR Legacy no la traen); los platos armados (pizza, empanadas, milanesas); los productos que en Argentina se compran envasados con su propia tabla tal como se comen (leche, yogur, pan lactal, galletitas, conservas en lata o en almíbar, mermelada, dulce de leche, manteca, crema); y los crudos de lo que se come cocido. La "Polenta cocida" es la sémola de maíz amarilla cocida con agua de USDA ("Cereals, corn grits, yellow, … cooked with water"), una polenta blanda: es una aproximación.
 
+**El seed de Ciqual (M26, decisiones #216 y #217).** Desde M26, `reference_foods` tiene una segunda tabla: una selección de **888 platos y comidas preparadas** de **Ciqual 2025** (ANSES, Francia; Licence Ouverte / Etalab 2.0, que permite redistribuirla citando la fuente), traducida al español rioplatense, con `reference_db = 'ciqual'`. Suma lo que USDA no tiene: pastas rellenas y con salsa (ñoquis, ravioles, lasaña), pizzas, tartas, milanesas, sopas, panes y facturas, galletitas, tortas, postres y helados. No entra lo crudo que se cocina antes de comer, ni bebidas, grasas o alimentos infantiles. La lista curada está en `scripts/ciqual-seed/selection.json` (`alim_code`, nombre en francés y `name_es`), y `scripts/ciqual-seed/build.ts` arma la migración desde esa lista y los XML de la versión 2025-11-03 (`alim_2025_11_03.xml` y `compo_2025_11_03.xml`, que no se commitean). Por cada alimento se toman `Glucides` (constituyente 31000, los HC disponibles, **ya sin fibra**: se guardan tal cual) y `Fibres alimentaires` (34100); "traces" cuenta como 0, y un alimento sin número en alguno de los dos ("-", "< x") no puede entrar (el script falla). Ciqual no trae empanadas criollas. Cada usuario elige en Configuración qué tablas usa su buscador (§6.8); las dos arrancan prendidas.
+
 ### 5.3 Etiquetas argentinas
 
 En el rotulado nutricional Mercosur, "carbohidratos" son los que se digieren y absorben, así que **la fibra ya está excluida** y el valor de la etiqueta se usa tal cual. La norma vigente durante años (Res. GMC 46/03) fue reemplazada por la Res. GMC 05/25, así que durante la transición van a convivir formatos de etiqueta distintos. Por ejemplo, algunas traen columna por 100 g y otras solo por porción. La transcripción contempla los dos casos (§9). En la prueba con etiquetas reales de la etapa 1b, las cinco informaban solo por porción.
@@ -444,7 +446,7 @@ La fila se crea con un trigger sobre `auth.users` al dar de alta el usuario. El 
 | `unit_label` | text null | Por ejemplo "alfajor", "barrita" |
 | `photo_path` | text null | Ruta en el bucket `food-photos` |
 | `label_transcription` | jsonb null | Respuesta original de la Edge Function, para trazabilidad. Es `null` si la etiqueta se transcribió a mano |
-| `reference_db` | text null | `usda_fdc` / `argenfoods`. Requerido si `source = reference`. `argenfoods` solo aparece en alimentos cargados antes de la etapa 6b (#49) |
+| `reference_db` | text null | `usda_fdc` / `ciqual` / `argenfoods`. Requerido si `source = reference`. `argenfoods` solo aparece en alimentos cargados antes de la etapa 6b (#49) |
 | `reference_code` | text null | `fdc_id` o código ARGENFOODS |
 | `reference_description` | text null | Descripción original de la fuente |
 | `notes` | text null | Opcional. Hasta la etapa 6b era requerido si `source = manual` (lo sacó la migración `foods_note_optional`, #49) |
@@ -458,13 +460,13 @@ Además, unique `(id, user_id)` para las FK compuestas.
 | Columna | Tipo | Notas |
 |---|---|---|
 | `id` | uuid PK | |
-| `reference_db` | text not null | Solo se cargan filas de `usda_fdc`, y es la única fuente que va a tener esta tabla: los datos de ARGENFOODS no se redistribuyen (§5.2). La columna también acepta `argenfoods` (quedó así en la migración de la etapa 2), pero no se usa |
-| `reference_code` | text not null | `fdc_id` de SR Legacy (§5.2, #50) |
+| `reference_db` | text not null | `usda_fdc` (SR Legacy, #50) o `ciqual` (Ciqual 2025, M26, #216). Los datos de ARGENFOODS no se redistribuyen (§5.2). La columna también acepta `argenfoods` (quedó así en la migración de la etapa 2), pero no se usa |
+| `reference_code` | text not null | `fdc_id` de SR Legacy (§5.2, #50) o `alim_code` de Ciqual. Puede repetirse entre tablas: lo único es la pareja tabla y código |
 | `description_original` | text not null | Descripción en inglés, tal como la trae SR Legacy |
 | `name_es` | text not null | Nombre para mostrar y buscar |
 | `state` | text not null | `as_eaten` / `raw_cooked`. En el seed USDA es siempre `as_eaten` (#50) |
 | `carbs_per_100g` | numeric not null | Ya sin fibra: `carbsWithoutFiber(total, fibra)`, sin redondear (#50) |
-| `total_carbs_per_100g`, `fiber_per_100g` | numeric not null | Para que se vea de dónde sale el valor. Son los nutrientes 1005 y 1079 de USDA, tal cual |
+| `total_carbs_per_100g`, `fiber_per_100g` | numeric not null | Para que se vea de dónde sale el valor. En USDA, los nutrientes 1005 y 1079, tal cual. En Ciqual, la fibra es el 34100 y el total es HC + fibra, solo para que cierre el CHECK (#217) |
 | unique | `(reference_db, reference_code)` | |
 
 Es la única tabla sin `user_id`, porque es un dato público y compartido. Igual tiene **RLS activada** y solo una política de lectura para usuarios autenticados. Se escribe solo por migraciones.
