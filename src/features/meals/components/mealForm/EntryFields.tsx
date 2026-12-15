@@ -5,7 +5,7 @@ import { appliedDoseWarning, insulinUnits } from '../../mealDraft.ts'
 import type { EditSkippedItem } from '../../mealCopy.ts'
 import { recentFoods } from '../../recentMeals.ts'
 import type { InitialEntryForm } from '../../storedDraft.ts'
-import { tableFoodAsMealFood } from '../../tableFoods.ts'
+import { enabledTableFoods, tableFoodAsMealFood } from '../../tableFoods.ts'
 import type { RecentMeal, ReferenceFood } from '../../types.ts'
 import { FoodSearchSheet } from '../FoodSearchSheet.tsx'
 import { AddFoodSection } from './AddFoodSection.tsx'
@@ -67,9 +67,14 @@ export function EntryFields({
   onSave,
 }: Props) {
   const { items, inputs, result, settings, uncounted, removed } = fields
+  // Only the tables the user has on (M26); turning one off does not take
+  // out what is already in the meal.
   const tableFoods = useMemo(
-    () => referenceFoods.map(tableFoodAsMealFood),
-    [referenceFoods],
+    () =>
+      enabledTableFoods(referenceFoods, settings.reference_tables).map(
+        tableFoodAsMealFood,
+      ),
+    [referenceFoods, settings.reference_tables],
   )
   // The foods of always of the search (M17), from the last meals and today's
   // catalog.

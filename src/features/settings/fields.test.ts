@@ -5,6 +5,7 @@ import {
   GRAMS_WARNING_INFO,
   doseRowValues,
   rangeRowValue,
+  toggledTables,
 } from './fields.ts'
 import type { SettingsValues } from './types.ts'
 
@@ -96,5 +97,31 @@ describe('rangeRowValue', () => {
     expect(rangeRowValue({ range_low_mgdl: 80, range_high_mgdl: 170 })).toBe(
       '80–170 mg/dL',
     )
+  })
+})
+
+describe('toggledTables', () => {
+  it('turns a table on, in the order of the tables', () => {
+    expect(toggledTables(['ciqual'], 'usda_fdc')).toEqual([
+      'usda_fdc',
+      'ciqual',
+    ])
+  })
+
+  it('turns a table off', () => {
+    expect(toggledTables(['usda_fdc', 'ciqual'], 'usda_fdc')).toEqual([
+      'ciqual',
+    ])
+  })
+
+  it('turning off the last one gives none', () => {
+    expect(toggledTables(['ciqual'], 'ciqual')).toEqual([])
+  })
+
+  it('drops repeats and tables it does not know', () => {
+    expect(
+      toggledTables(['ciqual', 'other_table', 'ciqual'], 'usda_fdc'),
+    ).toEqual(['usda_fdc', 'ciqual'])
+    expect(toggledTables(['usda_fdc', 'usda_fdc', 'x'], 'usda_fdc')).toEqual([])
   })
 })

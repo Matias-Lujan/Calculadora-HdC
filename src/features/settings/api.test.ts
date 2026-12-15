@@ -21,6 +21,7 @@ const saved: Settings = {
   low_line_mgdl: 70,
   rapid_insulin_name: null,
   basal_insulin_name: null,
+  reference_tables: ['usda_fdc', 'ciqual'],
 }
 
 describe('updateSettings', () => {
@@ -58,8 +59,10 @@ describe('updateSettings', () => {
   it.each([
     [{ chart_default_period: 'day' as const }],
     [{ chart_show_extremes: false }],
+    [{ reference_tables: ['ciqual'] }],
+    [{ reference_tables: [] }],
   ])(
-    'a setting of the chart sends only its column (UX-165): %o',
+    'a setting of the chart or the tables sends only its column (UX-165, M26): %o',
     async (values) => {
       const update = vi.fn()
       const builder = {

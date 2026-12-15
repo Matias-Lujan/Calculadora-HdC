@@ -41,14 +41,22 @@ export type InsulinSettingsValues = Pick<
 >
 
 /**
+ * The food tables of the meal search (M26): saved as soon as a switch is
+ * touched, the whole list.
+ */
+export type TableSettingsValues = Pick<Settings, 'reference_tables'>
+
+/**
  * What a save sends: only the dose value of the sheet, the column of the
- * chart or of the insulins that changed, or the numbers of a range sheet.
+ * chart, of the insulins or of the tables that changed, or the numbers of
+ * a range sheet.
  */
 export type SettingsUpdate =
   | Partial<SettingsValues>
   | Partial<ChartSettingsValues>
   | Partial<RangeSettingsValues>
   | Partial<InsulinSettingsValues>
+  | Partial<TableSettingsValues>
 
 /**
  * The chart of example of "Rango objetivo" (UX-164, UX-176): the chart is
