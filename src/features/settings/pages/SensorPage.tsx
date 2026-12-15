@@ -46,6 +46,9 @@ export function SensorPage({ readingAgo }: { readingAgo: ReadingAgo }) {
   // screen shows it, whatever the read of the glucose says while it
   // reloads.
   const [result, setResult] = useState<VisitResult | null>(null)
+  // Why the last try failed (nothing was saved), kept here because the
+  // mutation is reset as soon as it ends.
+  const [connectError, setConnectError] = useState<unknown>(null)
 
   // Whether the account is connected, as last known: connecting resets the
   // read of the glucose, and the form must not give way to the gray shapes
@@ -56,26 +59,33 @@ export function SensorPage({ readingAgo }: { readingAgo: ReadingAgo }) {
 
   const view = sensorView(result, known, lastKnown)
 
+  // Each result resets the mutation at once, so the password does not stay
+  // in its cache (useConnectLibre).
   function handleConnect(
     email: string,
     password: string,
     onSaved?: () => void,
   ) {
+    setConnectError(null)
     connect.mutate(
       { email, password },
       {
         onSuccess: () => {
+          connect.reset()
           setResult('connected')
           onSaved?.()
         },
-        // The account is right and saved, with a step left in LibreLinkUp.
         onError: (error) => {
+          connect.reset()
+          // The account is right and saved, with a step left in LibreLinkUp.
           if (
             error instanceof GlucoseError &&
             error.code === 'GLUCOSE_ACTION_NEEDED'
           ) {
             setResult('actionNeeded')
             onSaved?.()
+          } else {
+            setConnectError(error)
           }
         },
       },
@@ -83,7 +93,7 @@ export function SensorPage({ readingAgo }: { readingAgo: ReadingAgo }) {
   }
 
   function resetConnectError() {
-    if (connect.isError) connect.reset()
+    setConnectError(null)
   }
 
   return (
@@ -110,12 +120,13 @@ export function SensorPage({ readingAgo }: { readingAgo: ReadingAgo }) {
           readAt={glucose.dataUpdatedAt}
           readingAgo={readingAgo}
           connectPending={connect.isPending}
-          connectError={connect.error}
+          connectError={connectError}
           onConnect={handleConnect}
           onConnectEdit={resetConnectError}
           onDisconnected={() => {
             // Without waiting for the read of the glucose again.
             connect.reset()
+            setConnectError(null)
             setResult('disconnected')
           }}
         />
@@ -129,7 +140,7 @@ export function SensorPage({ readingAgo }: { readingAgo: ReadingAgo }) {
           )}
           <SensorConnectForm
             pending={connect.isPending}
-            error={connect.error}
+            error={connectError}
             onConnect={handleConnect}
             onEdit={resetConnectError}
           />

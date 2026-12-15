@@ -11,6 +11,7 @@ import {
   groupTitle,
 } from '../../../components/styles.ts'
 import {
+  GlucoseError,
   libreConnectErrorMessage,
   libreFieldErrorMessage,
 } from '../../../lib/errors.ts'
@@ -100,7 +101,12 @@ export function SensorConnectForm({
     onConnect(email, password)
   }
 
-  const failed = error !== null && error !== undefined
+  // GLUCOSE_ACTION_NEEDED saved the account: the screen says it in its own
+  // notice, not here.
+  const failed =
+    error !== null &&
+    error !== undefined &&
+    !(error instanceof GlucoseError && error.code === 'GLUCOSE_ACTION_NEEDED')
 
   return (
     <>

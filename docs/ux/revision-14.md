@@ -249,3 +249,25 @@ Clases compartidas de `src/components/styles.ts`: `group`, `groupTitle`, `groupN
 - Nielsen Norman Group, "10 Usability Heuristics for User Interface Design": https://www.nngroup.com/articles/ten-usability-heuristics/
 - Nielsen Norman Group, "Designing Empty States in Complex Applications": https://www.nngroup.com/articles/empty-state-interface-design/
 - Laws of UX, "Law of Common Region": https://lawsofux.com/law-of-common-region/
+
+## Verificación (2026-12-15)
+
+Capturas nuevas en `scripts/ux-screens/out/rev14-verif/` (estados `configuracion`, `ejercicio` y `glucosa-sin-lecturas`). El script todavía no tiene estados de la pantalla "Sensor de glucosa", y no se conectó ninguna cuenta: la pantalla, el estado conectado, los errores y desconectar se revisaron en el código.
+
+| Propuesta | Resultado | Dónde se ve |
+|---|---|---|
+| UX-197, grupo "Conexiones" | Cumplida | `32-configuracion-full.png`: el grupo va entre "Insulinas" y "Gráfico", con la nota "Traen datos al gráfico de Hoy. No cambian la dosis.". El renglón del sensor queda tapado por la barra de pestañas en la captura completa (un defecto de cómo el script arma la captura, no de la app); en el código, sus tres segundas líneas, "Revisar" en ámbar y los nombres para VoiceOver coinciden con la propuesta. |
+| UX-198, pantalla "Sensor de glucosa" | Cumplida (código) | Volver a Hoy o a Configuración según de dónde se llegó, presentación, pasos, campos con "Mostrar", la nota de la contraseña y los mensajes de los campos, con los textos de la propuesta. |
+| UX-199, mientras comprueba y si no entra | Cumplida (código) | "Conectando…", campos de solo lectura, la línea de espera y los cinco resultados con sus textos; cualquier cambio saca el aviso de error. |
+| UX-200, conectado | Cumplida (código) | "Conectado" con la hora de la última lectura, los avisos de la cuenta (con los pasos cuando no comparte), "Cambiar de cuenta" o "Volver a conectar" y el formulario con "Cancelar". |
+| UX-201, desconectar | Parcial (código) | La pregunta, los textos y el aviso final están; pero mientras se ve la pregunta queda arriba el botón "Cambiar de cuenta", que compite con ella (la propuesta decía que el recuadro ocupa el lugar de las acciones). |
+| UX-202, "Conectar sensor" en Hoy | Cumplida | `52-glucosa-sin-lecturas.png`: frase, explicación y botón secundario centrados, a buena distancia; "Anotar" sigue siendo el botón principal. |
+| UX-203, errores de la cuenta en Hoy | Cumplida (código) | El texto nuevo de la contraseña, los links "Volver a conectar ›" y "Cómo se arregla ›" solo en esos dos casos, y el panel sin la frase "Se guardan solas…" con un problema de la cuenta. |
+
+Retoque:
+
+- **UX-201**: en `SensorConnected.tsx`, mientras `mode === 'confirm'`, no mostrar el botón "Cambiar de cuenta" (que la pregunta ocupe sola el lugar de las acciones). Al cancelar, el foco vuelve a "Desconectar", como ahora.
+
+Para el script de capturas (no es de la app): sumar el estado `sensor-sin-conectar` (`/settings/sensor`, completa) para las próximas revisiones.
+
+A probar en el iPhone: que el teclado de email salga sin mayúscula ni corrector; que el iPhone no ofrezca la contraseña de esta app en el campo de LibreLink ni proponga guardarla; que "Abrir el App Store" abra LibreLinkUp; y que el link "Volver a conectar ›" del encabezado se toque cómodo.

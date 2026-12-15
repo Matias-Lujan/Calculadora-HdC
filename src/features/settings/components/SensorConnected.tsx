@@ -141,17 +141,19 @@ export function SensorConnected({
         />
       ) : (
         <div className="flex flex-col gap-3">
-          <button
-            ref={changeButtonRef}
-            type="button"
-            className={`${button.secondary} w-full`}
-            disabled={disconnect.isPending}
-            onClick={openChange}
-          >
-            {review === 'GLUCOSE_LOGIN_FAILED'
-              ? 'Volver a conectar'
-              : 'Cambiar de cuenta'}
-          </button>
+          {/* Not next to the question of disconnecting (UX-201). */}
+          {mode !== 'confirm' && (
+            <button
+              ref={changeButtonRef}
+              type="button"
+              className={`${button.secondary} w-full`}
+              onClick={openChange}
+            >
+              {review === 'GLUCOSE_LOGIN_FAILED'
+                ? 'Volver a conectar'
+                : 'Cambiar de cuenta'}
+            </button>
+          )}
           {mode === 'confirm' ? (
             <>
               {disconnect.isError && (
