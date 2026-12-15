@@ -139,3 +139,20 @@ Por tandas, cada una en su sesión:
 El usuario **descartó la tabla propia** (§2 a §4 y §5.1): subir y revisar una tabla es demasiado a medida y complicado para un usuario común, y tiene el riesgo de los números mal leídos. Quien quiera un alimento que no está en ninguna tabla ya lo puede cargar a mano en "Alimentos" (spec §6.3): nombre y HC cada 100 g.
 
 Queda el camino A, ampliado: **la app trae todas las tablas de uso libre** que sirvan, cada una una selección traducida al español y con los HC sin fibra (§3.2), y **cada usuario elige en Configuración cuáles usa su buscador** (§5.2 y §5.3). Lo que sigue es relevar qué tablas cumplen (licencia, cómo informan los HC, idioma y qué platos traen) y que el usuario elija. Decisiones #215.
+
+## 11. Relevamiento de tablas (2026-12-14)
+
+Licencias confirmadas en la página oficial de cada tabla. "HC disp." son los HC disponibles, ya sin fibra; "HC dif." son por diferencia, con la fibra adentro (hay que restarla).
+
+| Tabla | Licencia | HC | Idioma | Alimentos | ¿Platos de la lista? |
+|---|---|---|---|---|---|
+| **Ciqual 2025** (Francia) | Etalab 2.0 (Licence Ouverte), libre citando la fuente | HC disp. + fibra | FR, EN | 3484 | Sí: ravioles, ñoquis, pizza, quiche, lasaña, milanesa, flan |
+| BLS 4.0 (Alemania) | CC BY 4.0 | HC disp. + fibra | DE | 7140 | Sí; la descarga no se pudo abrir de forma automática |
+| CoFID 2021 (Reino Unido) | OGL v3.0 | HC en monosacáridos (el almidón da ~10 % más) + fibra | EN | ~2900 | Sí: lasaña, canelones, ravioles |
+| CNF 2026 (Canadá) | Open Government Licence – Canada | HC dif. + fibra | EN, FR | ~6000 | Sí: pizza, lasaña, ravioles |
+| USDA FNDDS 2021-23 | Datos del gobierno de EE. UU. | HC dif. + fibra | EN | ~5400 | Ñoquis y ravioles |
+| Fineli, NEVO, suiza, TACO | Abiertas o casi | Varía | FI, NL, DE, PT | — | Poca cocina argentina |
+| AFCD (Australia), NZ FOODfiles, TBCA (Brasil), Open Food Facts | Compartir igual, no modificar o no reproducir | — | — | — | No entran |
+| México, Chile, LATINFOODS | Sin licencia ni descarga en datos | — | ES | — | No entran |
+
+**Elección** (la hace la sesión, por pedido del usuario de no consultarle; decisiones #216): entra **Ciqual 2025**, la única que cumple todo sin ajustes: licencia libre, HC ya sin fibra y la mayoría de los platos buscados. Las otras quedan como candidatas para una mejora siguiente, cada una con su arreglo: BLS (bajar los datos a mano), CoFID (pasar los HC de monosacáridos a gramos), CNF y FNDDS (restar la fibra, como el seed USDA). De Ciqual entra una selección: platos y comidas preparadas que no tiene USDA, traducidos al español; no entra lo crudo que se cocina antes de comer.
