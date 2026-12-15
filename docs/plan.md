@@ -61,7 +61,7 @@ Incluye, en tandas:
 No incluye: prender las tablas nuevas por defecto (arrancan apagadas para todos).
 
 **Terminada cuando**:
-- [ ] FNDDS y CoFID se pueden prender en Configuración y sus platos aparecen en el buscador.
+- [x] FNDDS y CoFID se pueden prender en Configuración y sus platos aparecen en el buscador (tanda 1).
 - [ ] El usuario bajó los archivos de CNF y BLS, y sus platos también aparecen.
 - [ ] Probada en el iPhone.
 
