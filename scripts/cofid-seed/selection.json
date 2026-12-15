@@ -1,0 +1,2407 @@
+[
+  {
+    "food_code": "11-1001",
+    "cofid_name": "Bread, white, toasted",
+    "name_es": "Pan blanco tostado"
+  },
+  {
+    "food_code": "11-1005",
+    "cofid_name": "Cake, fruit, rich, homemade",
+    "name_es": "Torta de frutas secas casera"
+  },
+  {
+    "food_code": "11-1006",
+    "cofid_name": "Bread rolls, white, soft",
+    "name_es": "Pancito blanco tierno"
+  },
+  {
+    "food_code": "11-1007",
+    "cofid_name": "Pie, fruit, one crust, homemade",
+    "name_es": "Pastel de frutas cocidas con tapa casero"
+  },
+  {
+    "food_code": "11-1008",
+    "cofid_name": "Pie, fruit, pastry top and bottom, homemade",
+    "name_es": "Tarta de frutas con doble masa casera"
+  },
+  {
+    "food_code": "11-1009",
+    "cofid_name": "Currant buns, retail",
+    "name_es": "Bollo de pasas"
+  },
+  {
+    "food_code": "11-1012",
+    "cofid_name": "Pizza, chicken topped, retail",
+    "name_es": "Pizza de pollo"
+  },
+  {
+    "food_code": "11-1013",
+    "cofid_name": "Pizza, ham and pineapple, retail",
+    "name_es": "Pizza de jamón y ananá"
+  },
+  {
+    "food_code": "11-1014",
+    "cofid_name": "Pizza, vegetarian, retail and takeaway",
+    "name_es": "Pizza de verduras"
+  },
+  {
+    "food_code": "11-1015",
+    "cofid_name": "Pizza, meat topped, retail and takeaway",
+    "name_es": "Pizza con carne"
+  },
+  {
+    "food_code": "11-1023",
+    "cofid_name": "Prawn crackers, takeaway",
+    "name_es": "Galletas de camarón (comida china)"
+  },
+  {
+    "food_code": "11-1024",
+    "cofid_name": "Pie, apple, one crust, homemade",
+    "name_es": "Tarta de manzana casera"
+  },
+  {
+    "food_code": "11-1025",
+    "cofid_name": "Pie, apple, pastry top and bottom, homemade",
+    "name_es": "Tarta de manzana con doble masa casera"
+  },
+  {
+    "food_code": "11-1028",
+    "cofid_name": "Tart, bakewell, homemade",
+    "name_es": "Tarta de almendras y mermelada casera"
+  },
+  {
+    "food_code": "11-1029",
+    "cofid_name": "Banana bread, homemade",
+    "name_es": "Budín de banana casero"
+  },
+  {
+    "food_code": "11-1032",
+    "cofid_name": "Biscuits, plain, homemade",
+    "name_es": "Galletitas caseras"
+  },
+  {
+    "food_code": "11-1034",
+    "cofid_name": "Biscuits, wholemeal, homemade",
+    "name_es": "Galletitas integrales caseras"
+  },
+  {
+    "food_code": "11-1036",
+    "cofid_name": "Brandy snaps, homemade",
+    "name_es": "Tejas crocantes de jengibre caseras"
+  },
+  {
+    "food_code": "11-1037",
+    "cofid_name": "Pudding, bread and butter, homemade",
+    "name_es": "Budín de pan con manteca casero"
+  },
+  {
+    "food_code": "11-1038",
+    "cofid_name": "Bread pudding, homemade",
+    "name_es": "Budín de pan casero"
+  },
+  {
+    "food_code": "11-1041",
+    "cofid_name": "Cake, carrot, with topping, homemade",
+    "name_es": "Torta de zanahoria con cobertura casera"
+  },
+  {
+    "food_code": "11-1043",
+    "cofid_name": "Chelsea buns, homemade",
+    "name_es": "Rollo de pasas y canela casero"
+  },
+  {
+    "food_code": "11-1046",
+    "cofid_name": "Cake, chocolate, not filled, homemade",
+    "name_es": "Torta de chocolate casera"
+  },
+  {
+    "food_code": "11-1047",
+    "cofid_name": "Cake, chocolate, with butter icing, homemade",
+    "name_es": "Torta de chocolate con crema de manteca casera"
+  },
+  {
+    "food_code": "11-1049",
+    "cofid_name": "Pastry, choux, cooked, homemade",
+    "name_es": "Masa de bombas (choux) cocida casera"
+  },
+  {
+    "food_code": "11-1050",
+    "cofid_name": "Choux buns, homemade",
+    "name_es": "Bombas de crema caseras"
+  },
+  {
+    "food_code": "11-1052",
+    "cofid_name": "Pastry, shortcrust, cooked, homemade",
+    "name_es": "Masa de tarta cocida casera"
+  },
+  {
+    "food_code": "11-1053",
+    "cofid_name": "Cake, coconut, homemade",
+    "name_es": "Torta de coco casera"
+  },
+  {
+    "food_code": "11-1056",
+    "cofid_name": "Crumble, fruit, homemade",
+    "name_es": "Crumble de frutas casero"
+  },
+  {
+    "food_code": "11-1058",
+    "cofid_name": "Tart, custard, large, homemade",
+    "name_es": "Tarta de flan casera"
+  },
+  {
+    "food_code": "11-1060",
+    "cofid_name": "Biscuits, oat based, chocolate, half coated",
+    "name_es": "Galletitas de avena medio bañadas en chocolate"
+  },
+  {
+    "food_code": "11-1064",
+    "cofid_name": "Pastries, chocolate eclairs, fresh, homemade",
+    "name_es": "Palo de Jacob casero"
+  },
+  {
+    "food_code": "11-1065",
+    "cofid_name": "Pudding, Eve's pudding, homemade",
+    "name_es": "Manzanas cocidas con bizcochuelo casero"
+  },
+  {
+    "food_code": "11-1069",
+    "cofid_name": "Flan, pastry, with fruit, homemade",
+    "name_es": "Tarta de frutas frescas con masa casera"
+  },
+  {
+    "food_code": "11-1070",
+    "cofid_name": "Flan, sponge, with fruit, homemade",
+    "name_es": "Tarta de bizcochuelo con frutas casera"
+  },
+  {
+    "food_code": "11-1071",
+    "cofid_name": "Flapjacks, homemade",
+    "name_es": "Barrita de avena y miel casera"
+  },
+  {
+    "food_code": "11-1072",
+    "cofid_name": "Cake, fruit, wholemeal, homemade",
+    "name_es": "Budín de frutas integral casero"
+  },
+  {
+    "food_code": "11-1079",
+    "cofid_name": "Gingerbread, homemade",
+    "name_es": "Pan de jengibre casero"
+  },
+  {
+    "food_code": "11-1081",
+    "cofid_name": "Gulab jamen/jambu, homemade",
+    "name_es": "Gulab jamun (bolitas dulces en almíbar)"
+  },
+  {
+    "food_code": "11-1091",
+    "cofid_name": "Milk bread, homemade",
+    "name_es": "Pan de leche casero"
+  },
+  {
+    "food_code": "11-1092",
+    "cofid_name": "Mince pies, homemade, individual",
+    "name_es": "Tartitas de frutas secas navideñas caseras"
+  },
+  {
+    "food_code": "11-1094",
+    "cofid_name": "Muffins, American style, chocolate chip, homemade",
+    "name_es": "Muffin con chips de chocolate casero"
+  },
+  {
+    "food_code": "11-1095",
+    "cofid_name": "Muffins, bran, homemade",
+    "name_es": "Muffin de salvado casero"
+  },
+  {
+    "food_code": "11-1096",
+    "cofid_name": "Noodles, egg, fried with spring onions, homemade",
+    "name_es": "Fideos al huevo salteados con cebolla de verdeo"
+  },
+  {
+    "food_code": "11-1104",
+    "cofid_name": "Paratha, homemade",
+    "name_es": "Paratha (pan indio hojaldrado) casero"
+  },
+  {
+    "food_code": "11-1107",
+    "cofid_name": "Porridge, made with water",
+    "name_es": "Avena cocida con agua"
+  },
+  {
+    "food_code": "11-1109",
+    "cofid_name": "Rock cakes, homemade",
+    "name_es": "Bollitos de frutas secas caseros (rock cakes)"
+  },
+  {
+    "food_code": "11-1111",
+    "cofid_name": "Rum baba, homemade",
+    "name_es": "Babá al ron casero"
+  },
+  {
+    "food_code": "11-1112",
+    "cofid_name": "Scones, cheese, homemade",
+    "name_es": "Scon de queso casero"
+  },
+  {
+    "food_code": "11-1113",
+    "cofid_name": "Scones, potato, homemade",
+    "name_es": "Scon de papa casero"
+  },
+  {
+    "food_code": "11-1114",
+    "cofid_name": "Scones, wholemeal, homemade",
+    "name_es": "Scon integral casero"
+  },
+  {
+    "food_code": "11-1116",
+    "cofid_name": "Scotch pancakes, homemade",
+    "name_es": "Panqueques gruesos caseros (tipo hotcakes)"
+  },
+  {
+    "food_code": "11-1117",
+    "cofid_name": "Bread, soda, made with white flour, homemade",
+    "name_es": "Pan de soda casero"
+  },
+  {
+    "food_code": "11-1118",
+    "cofid_name": "Cake, sponge, with butter icing, homemade",
+    "name_es": "Bizcochuelo con crema de manteca casero"
+  },
+  {
+    "food_code": "11-1119",
+    "cofid_name": "Pudding, sponge, homemade",
+    "name_es": "Budín de bizcochuelo al vapor casero"
+  },
+  {
+    "food_code": "11-1121",
+    "cofid_name": "Pudding, sponge, with jam or treacle, homemade",
+    "name_es": "Budín al vapor con mermelada o melaza casero"
+  },
+  {
+    "food_code": "11-1123",
+    "cofid_name": "Tartlets, strawberry, homemade",
+    "name_es": "Tartaletas de frutilla caseras"
+  },
+  {
+    "food_code": "11-1125",
+    "cofid_name": "Cake, Swiss roll, homemade",
+    "name_es": "Arrollado dulce casero"
+  },
+  {
+    "food_code": "11-1126",
+    "cofid_name": "Treacle tart, homemade",
+    "name_es": "Tarta de melaza casera"
+  },
+  {
+    "food_code": "11-1127",
+    "cofid_name": "Brownies, chocolate, homemade",
+    "name_es": "Brownies caseros"
+  },
+  {
+    "food_code": "11-1130",
+    "cofid_name": "Waffles, homemade",
+    "name_es": "Waffles caseros"
+  },
+  {
+    "food_code": "11-1131",
+    "cofid_name": "Welsh cakes, homemade",
+    "name_es": "Tortitas galesas con pasas caseras"
+  },
+  {
+    "food_code": "11-1134",
+    "cofid_name": "Crackers, wholemeal, homemade",
+    "name_es": "Galletas saladas integrales caseras"
+  },
+  {
+    "food_code": "11-1137",
+    "cofid_name": "Bread, white, sliced, fried in rapeseed oil",
+    "name_es": "Pan blanco frito"
+  },
+  {
+    "food_code": "11-1143",
+    "cofid_name": "Pancakes, sweet, made with semi skimmed milk, homemade",
+    "name_es": "Panqueques dulces caseros"
+  },
+  {
+    "food_code": "11-1145",
+    "cofid_name": "Bread, white, average",
+    "name_es": "Pan blanco"
+  },
+  {
+    "food_code": "11-462",
+    "cofid_name": "Bread, malt, fruited",
+    "name_es": "Pan de malta con pasas"
+  },
+  {
+    "food_code": "11-526",
+    "cofid_name": "Gateau, chocolate based, frozen",
+    "name_es": "Torta de chocolate congelada"
+  },
+  {
+    "food_code": "11-527",
+    "cofid_name": "Cake, chocolate fudge",
+    "name_es": "Torta húmeda de chocolate (fudge)"
+  },
+  {
+    "food_code": "11-530",
+    "cofid_name": "Gateau, fruit, frozen",
+    "name_es": "Torta de frutas con crema congelada"
+  },
+  {
+    "food_code": "11-532",
+    "cofid_name": "Cake, sponge, with dairy cream and jam, frozen",
+    "name_es": "Bizcochuelo con crema y mermelada congelado"
+  },
+  {
+    "food_code": "11-541",
+    "cofid_name": "Muffins, English style, white",
+    "name_es": "Muffin inglés blanco"
+  },
+  {
+    "food_code": "11-548",
+    "cofid_name": "Pie, lemon meringue, retail",
+    "name_es": "Lemon pie"
+  },
+  {
+    "food_code": "11-722",
+    "cofid_name": "Pasta, white, spaghetti, dried, boiled in unsalted water",
+    "name_es": "Spaghetti hervidos"
+  },
+  {
+    "food_code": "11-723",
+    "cofid_name": "Pasta, wholewheat, spaghetti, dried, boiled in unsalted water",
+    "name_es": "Spaghetti integrales hervidos"
+  },
+  {
+    "food_code": "11-724",
+    "cofid_name": "Noodles, egg, medium, dried, boiled in unsalted water",
+    "name_es": "Fideos al huevo hervidos"
+  },
+  {
+    "food_code": "11-725",
+    "cofid_name": "Noodles, rice, fine, dried, boiled in unsalted water",
+    "name_es": "Fideos de arroz hervidos"
+  },
+  {
+    "food_code": "11-727",
+    "cofid_name": "Pasta, egg, white, tagliatelle, fresh, boiled in unsalted water",
+    "name_es": "Tallarines al huevo frescos, hervidos"
+  },
+  {
+    "food_code": "11-728",
+    "cofid_name": "Pasta, egg, fresh, filled with cheese only, boiled in unsalted water",
+    "name_es": "Ravioles de queso frescos, hervidos"
+  },
+  {
+    "food_code": "11-729",
+    "cofid_name": "Pasta, egg, fresh, filled with cheese and tomato, boiled in unsalted water",
+    "name_es": "Ravioles de queso y tomate frescos, hervidos"
+  },
+  {
+    "food_code": "11-730",
+    "cofid_name": "Pasta, egg, fresh, filled with mushrooms, boiled in unsalted water",
+    "name_es": "Ravioles de hongos frescos, hervidos"
+  },
+  {
+    "food_code": "11-731",
+    "cofid_name": "Pasta, egg, fresh, filled with green vegetables/herbs and cheese, boiled in unsalted water",
+    "name_es": "Ravioles de verdura y queso frescos, hervidos"
+  },
+  {
+    "food_code": "11-732",
+    "cofid_name": "Pasta, egg, fresh, filled with meat, boiled in unsalted water",
+    "name_es": "Ravioles de carne frescos, hervidos"
+  },
+  {
+    "food_code": "11-735",
+    "cofid_name": "Pasta, spaghetti, canned, in tomato sauce",
+    "name_es": "Spaghetti con salsa de tomate, en lata"
+  },
+  {
+    "food_code": "11-736",
+    "cofid_name": "Pasta, ravioli, meat filling, canned in tomato sauce",
+    "name_es": "Ravioles de carne con salsa de tomate, en lata"
+  },
+  {
+    "food_code": "11-737",
+    "cofid_name": "Muffins, American, chocolate, retail",
+    "name_es": "Muffin de chocolate"
+  },
+  {
+    "food_code": "11-738",
+    "cofid_name": "Muffins, American, not chocolate, retail",
+    "name_es": "Muffin dulce, no de chocolate"
+  },
+  {
+    "food_code": "11-739",
+    "cofid_name": "Jaffa cakes",
+    "name_es": "Bizcochitos con naranja y chocolate"
+  },
+  {
+    "food_code": "11-740",
+    "cofid_name": "Cake bars, chocolate",
+    "name_es": "Barritas de bizcochuelo de chocolate"
+  },
+  {
+    "food_code": "11-742",
+    "cofid_name": "Breakfast cereal, cornflakes, fortified",
+    "name_es": "Copos de maíz"
+  },
+  {
+    "food_code": "11-746",
+    "cofid_name": "Breakfast cereal, cornflakes, crunchy / honey nut coated, fortified",
+    "name_es": "Copos de maíz con miel"
+  },
+  {
+    "food_code": "11-749",
+    "cofid_name": "Breakfast cereal, cornflakes, frosted, fortified",
+    "name_es": "Copos de maíz azucarados"
+  },
+  {
+    "food_code": "11-750",
+    "cofid_name": "Breakfast cereal, rice, toasted/crisp, fortified",
+    "name_es": "Arroz inflado crocante (cereal)"
+  },
+  {
+    "food_code": "11-753",
+    "cofid_name": "Breakfast cereal, rice, chocolate flavoured, fortified",
+    "name_es": "Arroz inflado de chocolate (cereal)"
+  },
+  {
+    "food_code": "11-755",
+    "cofid_name": "Breakfast cereal, honey loops and hoops, including Honey and Nut Cheerios, fortified",
+    "name_es": "Aritos de cereal con miel"
+  },
+  {
+    "food_code": "11-756",
+    "cofid_name": "Breakfast cereal, puffed wheat, unfortified",
+    "name_es": "Trigo inflado"
+  },
+  {
+    "food_code": "11-762",
+    "cofid_name": "Breakfast cereal, wheat and multigrain, chocolate flavoured, fortified",
+    "name_es": "Cereal de chocolate (trigo y otros cereales)"
+  },
+  {
+    "food_code": "11-763",
+    "cofid_name": "Breakfast cereal, bran flakes, fortified",
+    "name_es": "Copos de salvado"
+  },
+  {
+    "food_code": "11-767",
+    "cofid_name": "Breakfast cereal, bran type cereal, fortified",
+    "name_es": "Cereal de salvado en palitos"
+  },
+  {
+    "food_code": "11-773",
+    "cofid_name": "Breakfast cereal, wheat biscuits, Weetabix type, fortified",
+    "name_es": "Bloques de trigo integral para el desayuno"
+  },
+  {
+    "food_code": "11-775",
+    "cofid_name": "Breakfast cereal, shredded wheat type, unfortified",
+    "name_es": "Almohaditas de trigo integral (cereal)"
+  },
+  {
+    "food_code": "11-777",
+    "cofid_name": "Breakfast cereal, shredded wheat type with fruit, unfortified",
+    "name_es": "Almohaditas de trigo integral con fruta (cereal)"
+  },
+  {
+    "food_code": "11-779",
+    "cofid_name": "Breakfast cereal, fruit and fibre type, fortified",
+    "name_es": "Cereal de fibra con frutas"
+  },
+  {
+    "food_code": "11-780",
+    "cofid_name": "Muesli, Swiss style, unfortified",
+    "name_es": "Muesli"
+  },
+  {
+    "food_code": "11-781",
+    "cofid_name": "Muesli, Swiss style, no added sugar or salt, unfortified",
+    "name_es": "Muesli sin azúcar agregada"
+  },
+  {
+    "food_code": "11-789",
+    "cofid_name": "Porridge oats, unfortified, cooked, made up with semi-skimmed milk",
+    "name_es": "Avena cocida con leche"
+  },
+  {
+    "food_code": "11-795",
+    "cofid_name": "Breakfast cereal, Oat, instant, flavoured, unfortified, made up with semi-skimmed milk",
+    "name_es": "Avena instantánea saborizada, preparada con leche"
+  },
+  {
+    "food_code": "11-796",
+    "cofid_name": "Biscuits, short, sweet",
+    "name_es": "Galletitas dulces de manteca"
+  },
+  {
+    "food_code": "11-797",
+    "cofid_name": "Biscuits, semi-sweet",
+    "name_es": "Galletitas dulces secas"
+  },
+  {
+    "food_code": "11-798",
+    "cofid_name": "Biscuits, ginger nuts",
+    "name_es": "Galletitas de jengibre"
+  },
+  {
+    "food_code": "11-799",
+    "cofid_name": "Biscuits, digestive, plain",
+    "name_es": "Galletitas digestivas"
+  },
+  {
+    "food_code": "11-800",
+    "cofid_name": "Wafers, plain ice cream wafers, not filled",
+    "name_es": "Obleas para helado"
+  },
+  {
+    "food_code": "11-801",
+    "cofid_name": "Biscuits, plain, reduced fat",
+    "name_es": "Galletitas dulces bajas en grasa"
+  },
+  {
+    "food_code": "11-802",
+    "cofid_name": "Shortbread",
+    "name_es": "Masitas de manteca escocesas (shortbread)"
+  },
+  {
+    "food_code": "11-803",
+    "cofid_name": "Biscuits, digestive, with oats, plain",
+    "name_es": "Galletitas digestivas con avena"
+  },
+  {
+    "food_code": "11-804",
+    "cofid_name": "Biscuits, jam filled",
+    "name_es": "Galletitas rellenas con mermelada"
+  },
+  {
+    "food_code": "11-805",
+    "cofid_name": "Fig Rolls",
+    "name_es": "Galletitas rellenas de higo"
+  },
+  {
+    "food_code": "11-806",
+    "cofid_name": "Biscuits, short or sweet, half coated in chocolate",
+    "name_es": "Galletitas dulces medio bañadas en chocolate"
+  },
+  {
+    "food_code": "11-807",
+    "cofid_name": "Biscuits, digestive, half coated in chocolate",
+    "name_es": "Galletitas digestivas medio bañadas en chocolate"
+  },
+  {
+    "food_code": "11-808",
+    "cofid_name": "Biscuits, iced",
+    "name_es": "Galletitas glaseadas"
+  },
+  {
+    "food_code": "11-809",
+    "cofid_name": "Biscuits, fully coated with chocolate",
+    "name_es": "Galletitas bañadas en chocolate"
+  },
+  {
+    "food_code": "11-810",
+    "cofid_name": "Biscuits, fully coated with chocolate, with cream",
+    "name_es": "Galletitas bañadas en chocolate rellenas de crema"
+  },
+  {
+    "food_code": "11-811",
+    "cofid_name": "Biscuits, fully coated with chocolate, with marshmallow",
+    "name_es": "Galletitas con malvavisco bañadas en chocolate"
+  },
+  {
+    "food_code": "11-812",
+    "cofid_name": "Chocolate covered wafer biscuit",
+    "name_es": "Oblea bañada en chocolate"
+  },
+  {
+    "food_code": "11-813",
+    "cofid_name": "Biscuits, sandwich, cream",
+    "name_es": "Galletitas sándwich rellenas de crema"
+  },
+  {
+    "food_code": "11-814",
+    "cofid_name": "Flapjacks, retail",
+    "name_es": "Barrita de avena y miel envasada"
+  },
+  {
+    "food_code": "11-815",
+    "cofid_name": "Biscuits, cookies, chocolate chip, standard",
+    "name_es": "Cookies con chips de chocolate"
+  },
+  {
+    "food_code": "11-816",
+    "cofid_name": "Biscuits, cookies, chocolate chip, American style",
+    "name_es": "Cookies grandes con chips de chocolate"
+  },
+  {
+    "food_code": "11-818",
+    "cofid_name": "Cereal bars, with fruit and/or nuts, with chocolate, unfortified",
+    "name_es": "Barra de cereal con chocolate"
+  },
+  {
+    "food_code": "11-819",
+    "cofid_name": "Cereal bars, with fruit and/or nuts, no chocolate, unfortified",
+    "name_es": "Barra de cereal con frutas o frutos secos"
+  },
+  {
+    "food_code": "11-820",
+    "cofid_name": "Cream crackers",
+    "name_es": "Galletas de agua"
+  },
+  {
+    "food_code": "11-821",
+    "cofid_name": "Biscuits, cheese flavoured",
+    "name_es": "Galletitas de queso"
+  },
+  {
+    "food_code": "11-822",
+    "cofid_name": "Crispbread, rye",
+    "name_es": "Galletas crocantes de centeno"
+  },
+  {
+    "food_code": "11-823",
+    "cofid_name": "Oatcakes, plain, retail",
+    "name_es": "Galletas de avena"
+  },
+  {
+    "food_code": "11-824",
+    "cofid_name": "Cheese straws/twists, retail",
+    "name_es": "Palitos de queso"
+  },
+  {
+    "food_code": "11-825",
+    "cofid_name": "Minibreads, toasted, retail",
+    "name_es": "Tostaditas envasadas"
+  },
+  {
+    "food_code": "11-826",
+    "cofid_name": "Breadsticks, plain",
+    "name_es": "Grisines"
+  },
+  {
+    "food_code": "11-827",
+    "cofid_name": "Scones, plain, retail",
+    "name_es": "Scon simple (comprado)"
+  },
+  {
+    "food_code": "11-828",
+    "cofid_name": "Iced buns, retail",
+    "name_es": "Bollo dulce glaseado"
+  },
+  {
+    "food_code": "11-829",
+    "cofid_name": "Cake, fruit, retail",
+    "name_es": "Budín inglés con frutas (comprado)"
+  },
+  {
+    "food_code": "11-830",
+    "cofid_name": "Cake, chocolate, with filling and icing, retail",
+    "name_es": "Torta de chocolate rellena y glaseada (comprada)"
+  },
+  {
+    "food_code": "11-831",
+    "cofid_name": "Cake, sponge, with jam and butter cream, retail",
+    "name_es": "Bizcochuelo con mermelada y crema de manteca (comprado)"
+  },
+  {
+    "food_code": "11-832",
+    "cofid_name": "Cake, sponge, soft iced, retail",
+    "name_es": "Bizcochuelo con glaseado (comprado)"
+  },
+  {
+    "food_code": "11-833",
+    "cofid_name": "Cake, loaf, retail",
+    "name_es": "Budín (comprado)"
+  },
+  {
+    "food_code": "11-834",
+    "cofid_name": "Cake, Swiss rolls, chocolate covered and filled, retail",
+    "name_es": "Arrollado de chocolate relleno y bañado"
+  },
+  {
+    "food_code": "11-835",
+    "cofid_name": "Cake, battenberg, retail",
+    "name_es": "Torta a cuadros con mazapán (Battenberg)"
+  },
+  {
+    "food_code": "11-837",
+    "cofid_name": "Shortcake, caramel, chocolate covered, retail",
+    "name_es": "Barrita de masa, caramelo y chocolate"
+  },
+  {
+    "food_code": "11-838",
+    "cofid_name": "Eccles cakes, retail",
+    "name_es": "Masita de hojaldre rellena de pasas"
+  },
+  {
+    "food_code": "11-839",
+    "cofid_name": "Cakes, fancy iced, individual, retail",
+    "name_es": "Tortitas glaseadas individuales"
+  },
+  {
+    "food_code": "11-841",
+    "cofid_name": "Pastries, Danish, retail",
+    "name_es": "Factura danesa"
+  },
+  {
+    "food_code": "11-842",
+    "cofid_name": "Pastries, Greek, baklava, retail",
+    "name_es": "Baklava"
+  },
+  {
+    "food_code": "11-843",
+    "cofid_name": "Pastries, cream filled, retail",
+    "name_es": "Facturas rellenas de crema"
+  },
+  {
+    "food_code": "11-844",
+    "cofid_name": "Pastries, chocolate eclairs, cream filled, retail",
+    "name_es": "Palo de Jacob relleno de crema (comprado)"
+  },
+  {
+    "food_code": "11-847",
+    "cofid_name": "Pie, fruit, individual, retail",
+    "name_es": "Pastelito de frutas individual (comprado)"
+  },
+  {
+    "food_code": "11-849",
+    "cofid_name": "Doughnuts, with jam",
+    "name_es": "Bola de fraile con mermelada"
+  },
+  {
+    "food_code": "11-850",
+    "cofid_name": "Doughnuts, ring, iced",
+    "name_es": "Dona glaseada"
+  },
+  {
+    "food_code": "11-854",
+    "cofid_name": "Pastry, flaky/puff, retail, cooked",
+    "name_es": "Masa de hojaldre cocida"
+  },
+  {
+    "food_code": "11-856",
+    "cofid_name": "Pastry, filo, retail, cooked",
+    "name_es": "Masa filo cocida"
+  },
+  {
+    "food_code": "11-858",
+    "cofid_name": "Rice, white, basmati, boiled in unsalted water",
+    "name_es": "Arroz basmati hervido"
+  },
+  {
+    "food_code": "11-873",
+    "cofid_name": "Rice, wild, boiled in unsalted water",
+    "name_es": "Arroz salvaje hervido"
+  },
+  {
+    "food_code": "11-875",
+    "cofid_name": "Rice, Thai fragrant, boiled in unsalted water",
+    "name_es": "Arroz jazmín hervido"
+  },
+  {
+    "food_code": "11-881",
+    "cofid_name": "Rice, savoury, including chicken, beef, mushroom and vegetable varieties, dried, cooked",
+    "name_es": "Arroz saborizado de paquete, cocido"
+  },
+  {
+    "food_code": "11-902",
+    "cofid_name": "Couscous, plain, cooked",
+    "name_es": "Cuscús cocido"
+  },
+  {
+    "food_code": "11-910",
+    "cofid_name": "Bread, naan, peshwari naan, takeaway and retail",
+    "name_es": "Pan naan relleno dulce (peshwari)"
+  },
+  {
+    "food_code": "11-911",
+    "cofid_name": "Puri, homemade",
+    "name_es": "Puri (pan indio frito) casero"
+  },
+  {
+    "food_code": "11-919",
+    "cofid_name": "Strudel, fruit filled, retail, frozen",
+    "name_es": "Strudel de frutas"
+  },
+  {
+    "food_code": "11-925",
+    "cofid_name": "Tortilla, wheat, soft",
+    "name_es": "Tortilla de harina de trigo"
+  },
+  {
+    "food_code": "11-936",
+    "cofid_name": "Pizza, cheese and tomato, retail",
+    "name_es": "Pizza de muzzarella y tomate (comprada)"
+  },
+  {
+    "food_code": "11-937",
+    "cofid_name": "Bread, garlic and herb, retail",
+    "name_es": "Pan de ajo y hierbas"
+  },
+  {
+    "food_code": "11-938",
+    "cofid_name": "Breakfast cereal, crunchy clusters type, without nuts, unfortified",
+    "name_es": "Granola sin frutos secos"
+  },
+  {
+    "food_code": "11-939",
+    "cofid_name": "Breakfast cereal, crunchy/crispy muesli type cereal, with nuts, unfortified",
+    "name_es": "Granola con frutos secos"
+  },
+  {
+    "food_code": "11-954",
+    "cofid_name": "Macaroni cheese, homemade",
+    "name_es": "Macarrones con queso caseros"
+  },
+  {
+    "food_code": "11-955",
+    "cofid_name": "Sandwich, white bread, bacon, lettuce and tomato",
+    "name_es": "Sándwich de panceta, lechuga y tomate"
+  },
+  {
+    "food_code": "11-956",
+    "cofid_name": "Cake, sponge, homemade",
+    "name_es": "Bizcochuelo casero"
+  },
+  {
+    "food_code": "11-957",
+    "cofid_name": "Cake, sponge, fatless, homemade",
+    "name_es": "Bizcochuelo sin manteca casero"
+  },
+  {
+    "food_code": "11-958",
+    "cofid_name": "Scones, plain, homemade",
+    "name_es": "Scon simple casero"
+  },
+  {
+    "food_code": "11-959",
+    "cofid_name": "Pancakes, savoury, made with semi-skimmed milk, homemade",
+    "name_es": "Panqueques salados caseros"
+  },
+  {
+    "food_code": "11-960",
+    "cofid_name": "Yorkshire pudding, made with semi-skimmed milk, homemade",
+    "name_es": "Budín Yorkshire casero (masa horneada)"
+  },
+  {
+    "food_code": "11-962",
+    "cofid_name": "Dumplings, homemade",
+    "name_es": "Bolitas de masa para guiso caseras"
+  },
+  {
+    "food_code": "11-963",
+    "cofid_name": "Sandwich, white bread, cheddar cheese and pickle",
+    "name_es": "Sándwich de queso y pickles"
+  },
+  {
+    "food_code": "11-964",
+    "cofid_name": "Sandwich, white bread, chicken salad",
+    "name_es": "Sándwich de pollo y ensalada"
+  },
+  {
+    "food_code": "11-965",
+    "cofid_name": "Sandwich, white bread, ham salad",
+    "name_es": "Sándwich de jamón y ensalada"
+  },
+  {
+    "food_code": "11-966",
+    "cofid_name": "Sandwich, white bread, egg mayonnaise",
+    "name_es": "Sándwich de huevo y mayonesa"
+  },
+  {
+    "food_code": "11-967",
+    "cofid_name": "Sandwich, white bread, tuna mayonnaise",
+    "name_es": "Sándwich de atún y mayonesa"
+  },
+  {
+    "food_code": "11-968",
+    "cofid_name": "Rice, pilau, plain, homemade",
+    "name_es": "Arroz pilaf casero"
+  },
+  {
+    "food_code": "11-969",
+    "cofid_name": "Bread, ciabatta",
+    "name_es": "Pan ciabatta"
+  },
+  {
+    "food_code": "11-970",
+    "cofid_name": "Bagels, plain",
+    "name_es": "Bagel"
+  },
+  {
+    "food_code": "11-971",
+    "cofid_name": "Bread, brown, average",
+    "name_es": "Pan negro"
+  },
+  {
+    "food_code": "11-972",
+    "cofid_name": "Bread, malted wheat",
+    "name_es": "Pan de trigo malteado"
+  },
+  {
+    "food_code": "11-973",
+    "cofid_name": "Bread, naan, retail",
+    "name_es": "Pan naan"
+  },
+  {
+    "food_code": "11-974",
+    "cofid_name": "Bread, pitta, white",
+    "name_es": "Pan pita"
+  },
+  {
+    "food_code": "11-978",
+    "cofid_name": "Bread, white, French stick",
+    "name_es": "Pan francés tipo baguette"
+  },
+  {
+    "food_code": "11-980",
+    "cofid_name": "Bread, white, sliced",
+    "name_es": "Pan lactal blanco"
+  },
+  {
+    "food_code": "11-981",
+    "cofid_name": "Bread, wholemeal, average",
+    "name_es": "Pan integral"
+  },
+  {
+    "food_code": "11-982",
+    "cofid_name": "Bread, wholemeal, toasted",
+    "name_es": "Pan integral tostado"
+  },
+  {
+    "food_code": "11-985",
+    "cofid_name": "Bread rolls, white, crusty",
+    "name_es": "Pancito blanco crocante"
+  },
+  {
+    "food_code": "11-986",
+    "cofid_name": "Bread rolls, wholemeal",
+    "name_es": "Pancito integral"
+  },
+  {
+    "food_code": "11-988",
+    "cofid_name": "Croissants",
+    "name_es": "Croissant"
+  },
+  {
+    "food_code": "11-989",
+    "cofid_name": "Crumpets, toasted",
+    "name_es": "Crumpet tostado"
+  },
+  {
+    "food_code": "11-990",
+    "cofid_name": "Cakes, crispie, homemade",
+    "name_es": "Bocaditos de arroz inflado con chocolate caseros"
+  },
+  {
+    "food_code": "11-991",
+    "cofid_name": "Cake, fruit, rich, iced, homemade",
+    "name_es": "Torta de frutas secas con glaseado casera"
+  },
+  {
+    "food_code": "11-993",
+    "cofid_name": "Scones, fruit, retail",
+    "name_es": "Scon con pasas (comprado)"
+  },
+  {
+    "food_code": "11-997",
+    "cofid_name": "Cheese and onion rolls, pastry, retail",
+    "name_es": "Pastelitos de hojaldre de queso y cebolla"
+  },
+  {
+    "food_code": "11-998",
+    "cofid_name": "Papadums, takeaway",
+    "name_es": "Papadum (galleta india de legumbres)"
+  },
+  {
+    "food_code": "11-999",
+    "cofid_name": "Risotto, plain, homemade",
+    "name_es": "Risotto simple casero"
+  },
+  {
+    "food_code": "12-232",
+    "cofid_name": "Fruit fool, homemade",
+    "name_es": "Crema batida con puré de frutas casera"
+  },
+  {
+    "food_code": "12-237",
+    "cofid_name": "Jelly, made with water",
+    "name_es": "Gelatina preparada con agua"
+  },
+  {
+    "food_code": "12-373",
+    "cofid_name": "Lassi, sweetened",
+    "name_es": "Lassi dulce (bebida de yogur)"
+  },
+  {
+    "food_code": "12-377",
+    "cofid_name": "Yogurt, Greek style, fruit",
+    "name_es": "Yogur griego con frutas"
+  },
+  {
+    "food_code": "12-380",
+    "cofid_name": "Yogurt, low fat, fruit",
+    "name_es": "Yogur descremado con frutas"
+  },
+  {
+    "food_code": "12-385",
+    "cofid_name": "Ice cream desserts, frozen",
+    "name_es": "Postre helado"
+  },
+  {
+    "food_code": "12-389",
+    "cofid_name": "Lollies, with real fruit juice",
+    "name_es": "Palito helado de agua con jugo de fruta"
+  },
+  {
+    "food_code": "12-390",
+    "cofid_name": "Lollies, containing ice-cream",
+    "name_es": "Palito helado de crema"
+  },
+  {
+    "food_code": "12-393",
+    "cofid_name": "Sorbet, fruit",
+    "name_es": "Helado de agua de frutas (sorbete)"
+  },
+  {
+    "food_code": "12-394",
+    "cofid_name": "Pie, banoffee",
+    "name_es": "Tarta de banana y caramelo (banoffee)"
+  },
+  {
+    "food_code": "12-395",
+    "cofid_name": "Cheesecake, fruit, frozen",
+    "name_es": "Cheesecake con frutas congelado"
+  },
+  {
+    "food_code": "12-398",
+    "cofid_name": "Desserts, dairy, chocolate",
+    "name_es": "Postre lácteo de chocolate"
+  },
+  {
+    "food_code": "12-405",
+    "cofid_name": "Profiteroles with sauce, frozen",
+    "name_es": "Profiteroles con salsa de chocolate"
+  },
+  {
+    "food_code": "12-461",
+    "cofid_name": "Tarts, custard, individual",
+    "name_es": "Tartitas de crema individuales"
+  },
+  {
+    "food_code": "12-472",
+    "cofid_name": "Pilau, vegetable, homemade",
+    "name_es": "Arroz pilaf con verduras casero"
+  },
+  {
+    "food_code": "12-475",
+    "cofid_name": "Pavlova, toffee/chocolate, no fruit",
+    "name_es": "Pavlova de caramelo o chocolate"
+  },
+  {
+    "food_code": "12-476",
+    "cofid_name": "Tiramisu",
+    "name_es": "Tiramisú"
+  },
+  {
+    "food_code": "12-507",
+    "cofid_name": "Cornetto type ice cream cone",
+    "name_es": "Cucurucho helado envasado"
+  },
+  {
+    "food_code": "12-508",
+    "cofid_name": "Ice cream, dairy, vanilla, soft scoop",
+    "name_es": "Helado de crema de vainilla"
+  },
+  {
+    "food_code": "12-510",
+    "cofid_name": "Ice cream bars/choc ices, chocolate coated, luxury",
+    "name_es": "Bombón helado bañado en chocolate"
+  },
+  {
+    "food_code": "12-511",
+    "cofid_name": "Ice cream, dairy, luxury, with chocolate/caramel",
+    "name_es": "Helado de crema con chocolate o caramelo"
+  },
+  {
+    "food_code": "12-514",
+    "cofid_name": "Pudding, rice, homemade, with semi-skimmed milk",
+    "name_es": "Arroz con leche casero"
+  },
+  {
+    "food_code": "12-516",
+    "cofid_name": "Jelly, sugar free, made with water",
+    "name_es": "Gelatina sin azúcar preparada con agua"
+  },
+  {
+    "food_code": "12-517",
+    "cofid_name": "Meringue, homemade",
+    "name_es": "Merengue casero"
+  },
+  {
+    "food_code": "12-519",
+    "cofid_name": "Custard, made up with semi-skimmed milk",
+    "name_es": "Postre de vainilla de sobre, preparado con leche"
+  },
+  {
+    "food_code": "12-543",
+    "cofid_name": "Custard, ready to eat, canned and tetra-pak",
+    "name_es": "Crema de vainilla lista para comer"
+  },
+  {
+    "food_code": "12-552",
+    "cofid_name": "Pavlova, with fruit and cream",
+    "name_es": "Pavlova con frutas y crema"
+  },
+  {
+    "food_code": "12-557",
+    "cofid_name": "Blancmange, homemade",
+    "name_es": "Postre de maicena con leche casero"
+  },
+  {
+    "food_code": "12-560",
+    "cofid_name": "Pie, cheese and potato, homemade",
+    "name_es": "Pastel de papa y queso casero"
+  },
+  {
+    "food_code": "12-562",
+    "cofid_name": "Cheesecake, homemade",
+    "name_es": "Cheesecake casero"
+  },
+  {
+    "food_code": "12-571",
+    "cofid_name": "Crème caramel, homemade",
+    "name_es": "Flan casero"
+  },
+  {
+    "food_code": "12-572",
+    "cofid_name": "Custard, confectioners'",
+    "name_es": "Crema pastelera"
+  },
+  {
+    "food_code": "12-573",
+    "cofid_name": "Custard, egg",
+    "name_es": "Crema de huevo casera"
+  },
+  {
+    "food_code": "12-580",
+    "cofid_name": "Pudding, rice, canned",
+    "name_es": "Arroz con leche en lata"
+  },
+  {
+    "food_code": "12-585",
+    "cofid_name": "Meringue, with cream, homemade",
+    "name_es": "Merengue con crema casero"
+  },
+  {
+    "food_code": "12-600",
+    "cofid_name": "Trifle, homemade",
+    "name_es": "Trifle casero (bizcochuelo, fruta y crema)"
+  },
+  {
+    "food_code": "12-602",
+    "cofid_name": "Welsh rarebit, homemade",
+    "name_es": "Tostada con queso gratinado casera"
+  },
+  {
+    "food_code": "12-948",
+    "cofid_name": "Quiche, cheese and egg, homemade",
+    "name_es": "Tarta de queso y huevo (quiche) casera"
+  },
+  {
+    "food_code": "12-949",
+    "cofid_name": "Quiche, vegetable, retail",
+    "name_es": "Tarta de verduras (quiche) comprada"
+  },
+  {
+    "food_code": "12-952",
+    "cofid_name": "Quiche, Lorraine, homemade",
+    "name_es": "Quiche Lorraine casera"
+  },
+  {
+    "food_code": "12-954",
+    "cofid_name": "Quiche, mushroom, homemade",
+    "name_es": "Tarta de hongos (quiche) casera"
+  },
+  {
+    "food_code": "12-957",
+    "cofid_name": "Omelette, Spanish, homemade",
+    "name_es": "Tortilla española casera"
+  },
+  {
+    "food_code": "13-025",
+    "cofid_name": "Potato chips, straight cut, frozen, fried in corn oil",
+    "name_es": "Papas fritas congeladas, fritas"
+  },
+  {
+    "food_code": "13-038",
+    "cofid_name": "Potato croquettes, fried in blended oil",
+    "name_es": "Croquetas de papa fritas"
+  },
+  {
+    "food_code": "13-483",
+    "cofid_name": "Potato wedges, retail, cooked",
+    "name_es": "Papas en gajos compradas, cocidas"
+  },
+  {
+    "food_code": "13-484",
+    "cofid_name": "Dahl, mixed, homemade",
+    "name_es": "Dal de legumbres casero (guiso indio)"
+  },
+  {
+    "food_code": "13-485",
+    "cofid_name": "Potato chips, fried in commercial oil, from takeaway fish and chip shops",
+    "name_es": "Papas fritas de rotisería"
+  },
+  {
+    "food_code": "13-486",
+    "cofid_name": "Potato chips, fine cut, from fast food outlets",
+    "name_es": "Papas fritas de comida rápida"
+  },
+  {
+    "food_code": "13-487",
+    "cofid_name": "Potato chips, oven ready, no batter, baked",
+    "name_es": "Papas fritas congeladas, al horno"
+  },
+  {
+    "food_code": "13-491",
+    "cofid_name": "Potatoes, old, baked, flesh and skin",
+    "name_es": "Papa al horno con cáscara"
+  },
+  {
+    "food_code": "13-493",
+    "cofid_name": "Potatoes, old, wedges, with skin, homemade, cooked in rapeseed oil",
+    "name_es": "Papas en gajos caseras"
+  },
+  {
+    "food_code": "13-532",
+    "cofid_name": "Baked beans, canned in tomato sauce",
+    "name_es": "Porotos en salsa de tomate, en lata"
+  },
+  {
+    "food_code": "13-533",
+    "cofid_name": "Potato products, shaped, frozen, baked",
+    "name_es": "Formitas de papa congeladas, al horno"
+  },
+  {
+    "food_code": "13-534",
+    "cofid_name": "Potatoes, old, roasted in rapeseed oil",
+    "name_es": "Papas asadas con aceite"
+  },
+  {
+    "food_code": "13-553",
+    "cofid_name": "Potatoes, old, mashed with butter",
+    "name_es": "Puré de papas con manteca"
+  },
+  {
+    "food_code": "13-555",
+    "cofid_name": "Potato chips, homemade, fried in rapeseed oil",
+    "name_es": "Papas fritas caseras"
+  },
+  {
+    "food_code": "13-556",
+    "cofid_name": "Houmous",
+    "name_es": "Hummus"
+  },
+  {
+    "food_code": "13-558",
+    "cofid_name": "Potato powder, instant, made up with water",
+    "name_es": "Puré de papas instantáneo con agua"
+  },
+  {
+    "food_code": "13-563",
+    "cofid_name": "Peas, mushy, canned, re-heated",
+    "name_es": "Puré de arvejas en lata"
+  },
+  {
+    "food_code": "13-578",
+    "cofid_name": "Baked beans, canned in barbecue sauce",
+    "name_es": "Porotos en salsa barbacoa, en lata"
+  },
+  {
+    "food_code": "13-579",
+    "cofid_name": "Baked beans, canned in tomato sauce, with pork sausages",
+    "name_es": "Porotos en salsa de tomate con salchichas, en lata"
+  },
+  {
+    "food_code": "13-615",
+    "cofid_name": "Potato powder, instant, made up with semi-skimmed milk",
+    "name_es": "Puré de papas instantáneo con leche"
+  },
+  {
+    "food_code": "13-658",
+    "cofid_name": "Lentils, red, split, dried, boiled in unsalted water",
+    "name_es": "Lentejas rojas hervidas"
+  },
+  {
+    "food_code": "13-660",
+    "cofid_name": "Beans, red kidney, canned in water, re-heated, drained",
+    "name_es": "Porotos colorados en lata, escurridos"
+  },
+  {
+    "food_code": "13-666",
+    "cofid_name": "Beans, cannellini, canned, re-heated, drained",
+    "name_es": "Porotos cannellini en lata, escurridos"
+  },
+  {
+    "food_code": "13-670",
+    "cofid_name": "Beans, chick peas, canned, re-heated, drained",
+    "name_es": "Garbanzos en lata, escurridos"
+  },
+  {
+    "food_code": "15-186",
+    "cofid_name": "Lasagne, spinach, wholemeal, homemade",
+    "name_es": "Lasaña de espinaca integral casera"
+  },
+  {
+    "food_code": "15-255",
+    "cofid_name": "Pizza, tomato, homemade",
+    "name_es": "Pizza de tomate casera"
+  },
+  {
+    "food_code": "15-259",
+    "cofid_name": "Potato, leek and celery bake",
+    "name_es": "Papas gratinadas con puerro y apio"
+  },
+  {
+    "food_code": "15-261",
+    "cofid_name": "Potatoes with onions and eggs, fried",
+    "name_es": "Papas fritas con cebolla y huevo"
+  },
+  {
+    "food_code": "15-305",
+    "cofid_name": "Samosas, vegetable, retail",
+    "name_es": "Samosas de verdura (empanaditas indias)"
+  },
+  {
+    "food_code": "15-321",
+    "cofid_name": "Tomatoes, stuffed with rice",
+    "name_es": "Tomates rellenos de arroz"
+  },
+  {
+    "food_code": "15-528",
+    "cofid_name": "Khichadi, with butter ghee",
+    "name_es": "Arroz con lentejas (khichdi)"
+  },
+  {
+    "food_code": "15-617",
+    "cofid_name": "Sushi, vegetable",
+    "name_es": "Sushi de verdura"
+  },
+  {
+    "food_code": "15-619",
+    "cofid_name": "Curry, vegetable, ready meal, without rice, cooked",
+    "name_es": "Curry de verduras sin arroz (comida lista)"
+  },
+  {
+    "food_code": "15-620",
+    "cofid_name": "Pakora, vegetable, takeaway and restaurant",
+    "name_es": "Pakora de verduras"
+  },
+  {
+    "food_code": "15-635",
+    "cofid_name": "Coleslaw, not low calorie, retail",
+    "name_es": "Ensalada de repollo y zanahoria con mayonesa"
+  },
+  {
+    "food_code": "15-638",
+    "cofid_name": "Casserole, vegetable, homemade",
+    "name_es": "Guiso de verduras casero"
+  },
+  {
+    "food_code": "15-640",
+    "cofid_name": "Chilli, vegetable, homemade",
+    "name_es": "Chili de verduras casero"
+  },
+  {
+    "food_code": "15-643",
+    "cofid_name": "Nut roast, homemade",
+    "name_es": "Pastel de frutos secos al horno casero"
+  },
+  {
+    "food_code": "15-645",
+    "cofid_name": "Pancakes, stuffed with vegetables, homemade",
+    "name_es": "Panqueques rellenos de verdura caseros"
+  },
+  {
+    "food_code": "15-646",
+    "cofid_name": "Pasty, vegetable, homemade",
+    "name_es": "Empanada de verdura casera"
+  },
+  {
+    "food_code": "15-649",
+    "cofid_name": "Salad, rice, homemade",
+    "name_es": "Ensalada de arroz casera"
+  },
+  {
+    "food_code": "15-650",
+    "cofid_name": "Vegetable bake, homemade",
+    "name_es": "Verduras gratinadas al horno caseras"
+  },
+  {
+    "food_code": "15-656",
+    "cofid_name": "Vegeburger, retail, grilled",
+    "name_es": "Hamburguesa vegetal grillada"
+  },
+  {
+    "food_code": "15-657",
+    "cofid_name": "Vegetable and cheese grill/burger, in crumbs, baked/grilled",
+    "name_es": "Medallón de verdura y queso empanado"
+  },
+  {
+    "food_code": "15-658",
+    "cofid_name": "Sausages, vegetarian, baked/grilled",
+    "name_es": "Salchichas vegetarianas"
+  },
+  {
+    "food_code": "15-659",
+    "cofid_name": "Ratatouille, homemade",
+    "name_es": "Ratatouille casero"
+  },
+  {
+    "food_code": "15-662",
+    "cofid_name": "Aubergine, stuffed with rice",
+    "name_es": "Berenjenas rellenas de arroz"
+  },
+  {
+    "food_code": "15-663",
+    "cofid_name": "Aubergine, stuffed with vegetables, cheese topping",
+    "name_es": "Berenjenas rellenas de verduras gratinadas"
+  },
+  {
+    "food_code": "15-667",
+    "cofid_name": "Beanburger, red kidney bean, fried in rapeseed oil",
+    "name_es": "Hamburguesa de porotos colorados casera"
+  },
+  {
+    "food_code": "15-668",
+    "cofid_name": "Beanburger, soya, fried in rapeseed oil",
+    "name_es": "Hamburguesa de soja casera"
+  },
+  {
+    "food_code": "15-700",
+    "cofid_name": "Broccoli in cheese sauce, made with semi-skimmed milk, homemade",
+    "name_es": "Brócoli con salsa de queso casero"
+  },
+  {
+    "food_code": "15-703",
+    "cofid_name": "Bubble and squeak, fried in sunflower oil, homemade",
+    "name_es": "Tortitas de papa y repollo fritas"
+  },
+  {
+    "food_code": "15-705",
+    "cofid_name": "Cabbage, red, cooked with apple",
+    "name_es": "Repollo colorado con manzana"
+  },
+  {
+    "food_code": "15-708",
+    "cofid_name": "Cannelloni, spinach, homemade",
+    "name_es": "Canelones de espinaca caseros"
+  },
+  {
+    "food_code": "15-709",
+    "cofid_name": "Cannelloni, vegetable, homemade",
+    "name_es": "Canelones de verdura caseros"
+  },
+  {
+    "food_code": "15-725",
+    "cofid_name": "Corn pudding, homemade",
+    "name_es": "Budín de choclo casero"
+  },
+  {
+    "food_code": "15-727",
+    "cofid_name": "Crumble, vegetable, with white sauce, homemade",
+    "name_es": "Crumble salado de verduras con salsa blanca"
+  },
+  {
+    "food_code": "15-734",
+    "cofid_name": "Moussaka, vegetable, homemade",
+    "name_es": "Musaka de verduras casera"
+  },
+  {
+    "food_code": "15-739",
+    "cofid_name": "Curry, Bombay potato, homemade",
+    "name_es": "Papas al curry caseras"
+  },
+  {
+    "food_code": "15-790",
+    "cofid_name": "Curry, vegetable, in sweet sauce, UK type, homemade",
+    "name_es": "Curry de verduras en salsa dulce casero"
+  },
+  {
+    "food_code": "15-796",
+    "cofid_name": "Flan, cheese and mushroom, homemade",
+    "name_es": "Tarta de queso y hongos casera"
+  },
+  {
+    "food_code": "15-798",
+    "cofid_name": "Flan, cheese, onion and potato, homemade",
+    "name_es": "Tarta de queso, cebolla y papa casera"
+  },
+  {
+    "food_code": "15-804",
+    "cofid_name": "Flan, vegetable, homemade",
+    "name_es": "Tarta de verduras casera"
+  },
+  {
+    "food_code": "15-813",
+    "cofid_name": "Leeks in cheese sauce, made with semi-skimmed milk, homemade",
+    "name_es": "Puerros con salsa de queso caseros"
+  },
+  {
+    "food_code": "15-837",
+    "cofid_name": "Peppers, green, stuffed with rice, homemade",
+    "name_es": "Morrones rellenos de arroz caseros"
+  },
+  {
+    "food_code": "15-840",
+    "cofid_name": "Pie, spinach, homemade",
+    "name_es": "Pastel de espinaca casero"
+  },
+  {
+    "food_code": "15-842",
+    "cofid_name": "Pilaf, rice with spinach, homemade",
+    "name_es": "Arroz con espinaca casero"
+  },
+  {
+    "food_code": "15-843",
+    "cofid_name": "Pilaf, rice with tomato, homemade",
+    "name_es": "Arroz con tomate casero"
+  },
+  {
+    "food_code": "15-846",
+    "cofid_name": "Pilau, mushroom, homemade",
+    "name_es": "Arroz pilaf con hongos casero"
+  },
+  {
+    "food_code": "15-850",
+    "cofid_name": "Potatoes, duchesse",
+    "name_es": "Papas duquesa"
+  },
+  {
+    "food_code": "15-855",
+    "cofid_name": "Rice and black-eye beans",
+    "name_es": "Arroz con porotos de ojo negro"
+  },
+  {
+    "food_code": "15-859",
+    "cofid_name": "Rice and red kidney beans",
+    "name_es": "Arroz con porotos colorados"
+  },
+  {
+    "food_code": "15-863",
+    "cofid_name": "Risotto, white rice, vegetable, homemade",
+    "name_es": "Risotto de verduras casero"
+  },
+  {
+    "food_code": "15-867",
+    "cofid_name": "Rissoles, vegetable, fried in sunflower oil",
+    "name_es": "Croquetas de verdura fritas"
+  },
+  {
+    "food_code": "15-871",
+    "cofid_name": "Salad, Greek",
+    "name_es": "Ensalada griega"
+  },
+  {
+    "food_code": "15-872",
+    "cofid_name": "Salad, pasta, vegetables and mayonnaise",
+    "name_es": "Ensalada de fideos con verduras y mayonesa"
+  },
+  {
+    "food_code": "15-874",
+    "cofid_name": "Salad, potato, with mayonnaise",
+    "name_es": "Ensalada de papa con mayonesa"
+  },
+  {
+    "food_code": "15-875",
+    "cofid_name": "Salad, rice, brown",
+    "name_es": "Ensalada de arroz integral"
+  },
+  {
+    "food_code": "15-878",
+    "cofid_name": "Salad, Waldorf",
+    "name_es": "Ensalada Waldorf"
+  },
+  {
+    "food_code": "15-884",
+    "cofid_name": "Sweet potato and onion layer",
+    "name_es": "Batatas con cebolla al horno"
+  },
+  {
+    "food_code": "15-892",
+    "cofid_name": "Curry, vegetable, retail, with rice",
+    "name_es": "Curry de verduras con arroz (comida lista)"
+  },
+  {
+    "food_code": "16-333",
+    "cofid_name": "Curry, prawn, takeaway",
+    "name_es": "Curry de langostinos (comida india)"
+  },
+  {
+    "food_code": "16-361",
+    "cofid_name": "Sushi, salmon nigiri",
+    "name_es": "Sushi nigiri de salmón"
+  },
+  {
+    "food_code": "16-362",
+    "cofid_name": "Sushi, tuna nigiri",
+    "name_es": "Sushi nigiri de atún"
+  },
+  {
+    "food_code": "16-364",
+    "cofid_name": "Curry, fish, homemade",
+    "name_es": "Curry de pescado casero"
+  },
+  {
+    "food_code": "16-367",
+    "cofid_name": "Sesame prawn toast, takeaway",
+    "name_es": "Tostadas de langostinos con sésamo (comida china)"
+  },
+  {
+    "food_code": "16-405",
+    "cofid_name": "Fish fingers, cod, grilled/baked",
+    "name_es": "Bastoncitos de pescado al horno"
+  },
+  {
+    "food_code": "16-408",
+    "cofid_name": "Fishcakes, salmon, coated in breadcrumbs, baked",
+    "name_es": "Medallones de salmón empanados al horno"
+  },
+  {
+    "food_code": "16-409",
+    "cofid_name": "Scampi, coated in breadcrumbs, baked",
+    "name_es": "Langostinos empanados al horno"
+  },
+  {
+    "food_code": "16-410",
+    "cofid_name": "Pie, fish, white fish, retail, baked",
+    "name_es": "Pastel de pescado comprado"
+  },
+  {
+    "food_code": "16-415",
+    "cofid_name": "Seafood sticks",
+    "name_es": "Kanikama"
+  },
+  {
+    "food_code": "16-444",
+    "cofid_name": "Fish fingers, cod, fried in rapeseed oil",
+    "name_es": "Bastoncitos de pescado fritos"
+  },
+  {
+    "food_code": "16-447",
+    "cofid_name": "Kedgeree, homemade",
+    "name_es": "Arroz con pescado ahumado y huevo casero"
+  },
+  {
+    "food_code": "16-458",
+    "cofid_name": "Fishcakes, cod, homemade",
+    "name_es": "Croquetas de pescado caseras"
+  },
+  {
+    "food_code": "16-460",
+    "cofid_name": "Pie, fish, white fish, homemade",
+    "name_es": "Pastel de pescado con puré casero"
+  },
+  {
+    "food_code": "16-461",
+    "cofid_name": "Pilau, prawn, homemade",
+    "name_es": "Arroz pilaf con langostinos casero"
+  },
+  {
+    "food_code": "17-065",
+    "cofid_name": "Syrup, golden",
+    "name_es": "Almíbar dorado de azúcar"
+  },
+  {
+    "food_code": "17-075",
+    "cofid_name": "Jam, reduced sugar",
+    "name_es": "Mermelada reducida en azúcar"
+  },
+  {
+    "food_code": "17-078",
+    "cofid_name": "Marmalade",
+    "name_es": "Mermelada de naranja amarga"
+  },
+  {
+    "food_code": "17-101",
+    "cofid_name": "Sweets, boiled",
+    "name_es": "Caramelos duros"
+  },
+  {
+    "food_code": "17-114",
+    "cofid_name": "Marshmallows",
+    "name_es": "Malvaviscos"
+  },
+  {
+    "food_code": "17-116",
+    "cofid_name": "Peanut brittle, homemade",
+    "name_es": "Crocante de maní casero"
+  },
+  {
+    "food_code": "17-117",
+    "cofid_name": "Peppermints",
+    "name_es": "Pastillas de menta"
+  },
+  {
+    "food_code": "17-345",
+    "cofid_name": "Chutney, tomato",
+    "name_es": "Chutney de tomate"
+  },
+  {
+    "food_code": "17-491",
+    "cofid_name": "Chocolate, plain",
+    "name_es": "Chocolate semiamargo"
+  },
+  {
+    "food_code": "17-583",
+    "cofid_name": "Icing, glace, homemade",
+    "name_es": "Glaseado de azúcar casero"
+  },
+  {
+    "food_code": "17-618",
+    "cofid_name": "Sauce, pasta, tomato based, for bolognese",
+    "name_es": "Salsa de tomate para bolognesa (frasco)"
+  },
+  {
+    "food_code": "17-619",
+    "cofid_name": "Sauce, pasta, tomato based, napoletana",
+    "name_es": "Salsa de tomate napolitana (frasco)"
+  },
+  {
+    "food_code": "17-622",
+    "cofid_name": "Pesto, green",
+    "name_es": "Pesto"
+  },
+  {
+    "food_code": "17-625",
+    "cofid_name": "Sauce, pasta, carbonara type",
+    "name_es": "Salsa carbonara (frasco)"
+  },
+  {
+    "food_code": "17-626",
+    "cofid_name": "Sauce, Indian cook in, korma/tikka masala",
+    "name_es": "Salsa para curry suave (frasco)"
+  },
+  {
+    "food_code": "17-628",
+    "cofid_name": "Sauce, Chinese cook in, sweet & sour",
+    "name_es": "Salsa agridulce (frasco)"
+  },
+  {
+    "food_code": "17-629",
+    "cofid_name": "Sauce, Chinese stir fry",
+    "name_es": "Salsa para salteado oriental (frasco)"
+  },
+  {
+    "food_code": "17-634",
+    "cofid_name": "Soup, carrot and coriander, carton, chilled",
+    "name_es": "Sopa de zanahoria y cilantro envasada"
+  },
+  {
+    "food_code": "17-636",
+    "cofid_name": "Soup, tomato, carton, chilled",
+    "name_es": "Sopa de tomate envasada"
+  },
+  {
+    "food_code": "17-642",
+    "cofid_name": "Potato snacks, pringle-type, fried in vegetable oil",
+    "name_es": "Papas fritas apilables en tubo"
+  },
+  {
+    "food_code": "17-643",
+    "cofid_name": "Potato rings",
+    "name_es": "Aritos de papa (snack)"
+  },
+  {
+    "food_code": "17-644",
+    "cofid_name": "Tortilla chips fried in sunflower oil",
+    "name_es": "Nachos (tortilla chips)"
+  },
+  {
+    "food_code": "17-645",
+    "cofid_name": "Corn snacks",
+    "name_es": "Chizitos (snack de maíz)"
+  },
+  {
+    "food_code": "17-646",
+    "cofid_name": "Toffees, mixed",
+    "name_es": "Caramelos masticables de leche (toffee)"
+  },
+  {
+    "food_code": "17-647",
+    "cofid_name": "Sweets, chew sweets",
+    "name_es": "Caramelos masticables frutales"
+  },
+  {
+    "food_code": "17-648",
+    "cofid_name": "Chocolate, milk",
+    "name_es": "Chocolate con leche"
+  },
+  {
+    "food_code": "17-649",
+    "cofid_name": "Caramel bars and sweets, chocolate covered",
+    "name_es": "Golosinas de caramelo bañadas en chocolate"
+  },
+  {
+    "food_code": "17-651",
+    "cofid_name": "Maltesers and similar products",
+    "name_es": "Bolitas de malta bañadas en chocolate"
+  },
+  {
+    "food_code": "17-652",
+    "cofid_name": "Soup, cream of tomato, canned",
+    "name_es": "Sopa crema de tomate en lata"
+  },
+  {
+    "food_code": "17-654",
+    "cofid_name": "Mayonnaise, standard, retail",
+    "name_es": "Mayonesa"
+  },
+  {
+    "food_code": "17-657",
+    "cofid_name": "Chocolate covered caramel and biscuit fingers",
+    "name_es": "Barrita de galletita y caramelo con chocolate"
+  },
+  {
+    "food_code": "17-658",
+    "cofid_name": "Chocolate covered bar with caramel and cereal",
+    "name_es": "Barrita de cereal y caramelo con chocolate"
+  },
+  {
+    "food_code": "17-659",
+    "cofid_name": "Chocolate spread",
+    "name_es": "Pasta de chocolate para untar"
+  },
+  {
+    "food_code": "17-660",
+    "cofid_name": "Soup, instant, dried, as served",
+    "name_es": "Sopa instantánea preparada"
+  },
+  {
+    "food_code": "17-665",
+    "cofid_name": "Cheese sauce, made with semi-skimmed milk, homemade",
+    "name_es": "Salsa de queso casera"
+  },
+  {
+    "food_code": "17-667",
+    "cofid_name": "White sauce, savoury, made with semi-skimmed milk, homemade",
+    "name_es": "Salsa blanca casera"
+  },
+  {
+    "food_code": "17-668",
+    "cofid_name": "Mars bar and own brand equivalents",
+    "name_es": "Barra de chocolate con caramelo y turrón"
+  },
+  {
+    "food_code": "17-670",
+    "cofid_name": "Topic/Snickers and own brand equivalents",
+    "name_es": "Barra de chocolate con maní y caramelo"
+  },
+  {
+    "food_code": "17-671",
+    "cofid_name": "Potato crisps, fried in sunflower oil",
+    "name_es": "Papas fritas de paquete"
+  },
+  {
+    "food_code": "17-679",
+    "cofid_name": "Mayonnaise, reduced fat",
+    "name_es": "Mayonesa light"
+  },
+  {
+    "food_code": "17-683",
+    "cofid_name": "Fudge, homemade",
+    "name_es": "Fudge casero"
+  },
+  {
+    "food_code": "17-684",
+    "cofid_name": "Soup, vegetable, homemade",
+    "name_es": "Sopa de verduras casera"
+  },
+  {
+    "food_code": "17-687",
+    "cofid_name": "Chocolate nut spread",
+    "name_es": "Pasta de chocolate y avellanas"
+  },
+  {
+    "food_code": "17-691",
+    "cofid_name": "Popcorn, candied",
+    "name_es": "Pochoclo acaramelado"
+  },
+  {
+    "food_code": "17-692",
+    "cofid_name": "Popcorn, salted, retail",
+    "name_es": "Pochoclo salado"
+  },
+  {
+    "food_code": "17-693",
+    "cofid_name": "Potato crisps, low fat",
+    "name_es": "Papas fritas de paquete light"
+  },
+  {
+    "food_code": "17-695",
+    "cofid_name": "Soup, chicken, cream of, canned",
+    "name_es": "Sopa crema de pollo en lata"
+  },
+  {
+    "food_code": "17-698",
+    "cofid_name": "Soup, lentil, canned",
+    "name_es": "Sopa de lentejas en lata"
+  },
+  {
+    "food_code": "17-703",
+    "cofid_name": "Salad cream",
+    "name_es": "Aderezo cremoso para ensaladas"
+  },
+  {
+    "food_code": "17-709",
+    "cofid_name": "Tomato ketchup",
+    "name_es": "Ketchup"
+  },
+  {
+    "food_code": "17-712",
+    "cofid_name": "Soup, vegetable, canned",
+    "name_es": "Sopa de verduras en lata"
+  },
+  {
+    "food_code": "17-713",
+    "cofid_name": "Soup, mushroom, cream of, canned",
+    "name_es": "Sopa crema de hongos en lata"
+  },
+  {
+    "food_code": "17-714",
+    "cofid_name": "Soup, chicken noodle, dried, as served",
+    "name_es": "Sopa de pollo con fideos instantánea, preparada"
+  },
+  {
+    "food_code": "17-715",
+    "cofid_name": "Dressing, blue cheese",
+    "name_es": "Aderezo de queso azul"
+  },
+  {
+    "food_code": "17-718",
+    "cofid_name": "Pickle, sweet",
+    "name_es": "Pickles dulces en salsa"
+  },
+  {
+    "food_code": "17-719",
+    "cofid_name": "Chilli sauce",
+    "name_es": "Salsa picante"
+  },
+  {
+    "food_code": "17-721",
+    "cofid_name": "Soy sauce, light and dark varieties",
+    "name_es": "Salsa de soja"
+  },
+  {
+    "food_code": "17-722",
+    "cofid_name": "Tartare sauce",
+    "name_es": "Salsa tártara"
+  },
+  {
+    "food_code": "17-762",
+    "cofid_name": "Lemon curd",
+    "name_es": "Crema de limón para untar"
+  },
+  {
+    "food_code": "17-766",
+    "cofid_name": "Bounty bar and own brand equivalents",
+    "name_es": "Barra de coco bañada en chocolate"
+  },
+  {
+    "food_code": "17-783",
+    "cofid_name": "Icing, butter, homemade",
+    "name_es": "Glaseado de manteca casero"
+  },
+  {
+    "food_code": "17-795",
+    "cofid_name": "Soup, gazpacho, homemade",
+    "name_es": "Gazpacho casero"
+  },
+  {
+    "food_code": "17-805",
+    "cofid_name": "Icing, Royal, homemade",
+    "name_es": "Glasé real casero"
+  },
+  {
+    "food_code": "17-810",
+    "cofid_name": "Soup, minestrone, homemade",
+    "name_es": "Sopa minestrone casera"
+  },
+  {
+    "food_code": "17-813",
+    "cofid_name": "Soup, mulligatawny, homemade",
+    "name_es": "Sopa india de curry casera"
+  },
+  {
+    "food_code": "17-814",
+    "cofid_name": "Nougat, homemade",
+    "name_es": "Turrón blando casero"
+  },
+  {
+    "food_code": "17-829",
+    "cofid_name": "Soup, pea and ham, homemade",
+    "name_es": "Sopa de arvejas con jamón casera"
+  },
+  {
+    "food_code": "17-831",
+    "cofid_name": "Soup, potato and leek, homemade",
+    "name_es": "Sopa de papa y puerro casera"
+  },
+  {
+    "food_code": "17-835",
+    "cofid_name": "Scotch broth, homemade",
+    "name_es": "Sopa de cordero con cebada casera"
+  },
+  {
+    "food_code": "17-837",
+    "cofid_name": "Truffles, rum, homemade",
+    "name_es": "Trufas de chocolate caseras"
+  },
+  {
+    "food_code": "17-851",
+    "cofid_name": "Apple sauce, homemade",
+    "name_es": "Salsa de manzana casera"
+  },
+  {
+    "food_code": "18-500",
+    "cofid_name": "Chicken portions, battered, deep fried, takeaway",
+    "name_es": "Pollo rebozado frito (comida rápida)"
+  },
+  {
+    "food_code": "18-501",
+    "cofid_name": "Chicken pieces, coated, takeaway",
+    "name_es": "Pollo frito empanado (comida rápida)"
+  },
+  {
+    "food_code": "18-502",
+    "cofid_name": "Burger, chicken/turkey, coated, retail, grilled",
+    "name_es": "Hamburguesa de pollo empanada"
+  },
+  {
+    "food_code": "18-503",
+    "cofid_name": "Chicken/turkey pieces, coated, baked",
+    "name_es": "Nuggets de pollo al horno"
+  },
+  {
+    "food_code": "18-504",
+    "cofid_name": "Chicken breast/steak, coated, baked",
+    "name_es": "Suprema de pollo empanada al horno"
+  },
+  {
+    "food_code": "18-505",
+    "cofid_name": "Pie, beef, puff or shortcrust pastry, family size, retail",
+    "name_es": "Pastel de carne con masa (comprado)"
+  },
+  {
+    "food_code": "19-114",
+    "cofid_name": "Black pudding, dry-fried",
+    "name_es": "Morcilla británica frita"
+  },
+  {
+    "food_code": "19-296",
+    "cofid_name": "Curry, chicken tikka masala, retail, reheated",
+    "name_es": "Pollo tikka masala (comida lista)"
+  },
+  {
+    "food_code": "19-304",
+    "cofid_name": "Sweet and sour pork, battered, takeaway",
+    "name_es": "Cerdo agridulce rebozado (comida china)"
+  },
+  {
+    "food_code": "19-321",
+    "cofid_name": "Chow mein, chicken, takeaway",
+    "name_es": "Fideos salteados con pollo (chow mein)"
+  },
+  {
+    "food_code": "19-326",
+    "cofid_name": "Meat samosas, takeaway",
+    "name_es": "Samosas de carne (empanaditas indias)"
+  },
+  {
+    "food_code": "19-327",
+    "cofid_name": "Spring rolls, meat, takeaway",
+    "name_es": "Arrolladitos primavera de carne"
+  },
+  {
+    "food_code": "19-454",
+    "cofid_name": "Biryani, chicken, takeaway",
+    "name_es": "Biryani de pollo"
+  },
+  {
+    "food_code": "19-466",
+    "cofid_name": "Cornish pasty, retail",
+    "name_es": "Empanada de carne y papa (pasty), comprada"
+  },
+  {
+    "food_code": "19-467",
+    "cofid_name": "Pork pie, individual",
+    "name_es": "Pastelito de cerdo frío (pork pie)"
+  },
+  {
+    "food_code": "19-468",
+    "cofid_name": "Sausage roll, flaky pastry, ready-to-eat, retail",
+    "name_es": "Arrolladito de salchicha en hojaldre"
+  },
+  {
+    "food_code": "19-469",
+    "cofid_name": "Chicken/turkey pasties/slices, puff pastry",
+    "name_es": "Pastelito de pollo en hojaldre"
+  },
+  {
+    "food_code": "19-471",
+    "cofid_name": "Beef bourguignon, homemade",
+    "name_es": "Carne a la borgoñona casera"
+  },
+  {
+    "food_code": "19-473",
+    "cofid_name": "Stew, beef, homemade",
+    "name_es": "Guiso de carne casero"
+  },
+  {
+    "food_code": "19-476",
+    "cofid_name": "Bolognese sauce (with meat), homemade",
+    "name_es": "Salsa bolognesa con carne casera"
+  },
+  {
+    "food_code": "19-477",
+    "cofid_name": "Coronation chicken, homemade",
+    "name_es": "Ensalada de pollo al curry casera"
+  },
+  {
+    "food_code": "19-478",
+    "cofid_name": "Chilli con carne, homemade",
+    "name_es": "Chili con carne casero"
+  },
+  {
+    "food_code": "19-479",
+    "cofid_name": "Stew, Irish, homemade",
+    "name_es": "Guiso irlandés de cordero y papa casero"
+  },
+  {
+    "food_code": "19-481",
+    "cofid_name": "Lasagne, homemade",
+    "name_es": "Lasaña de carne casera"
+  },
+  {
+    "food_code": "19-483",
+    "cofid_name": "Pasta with meat and tomato sauce, homemade",
+    "name_es": "Fideos con salsa de carne y tomate caseros"
+  },
+  {
+    "food_code": "19-484",
+    "cofid_name": "Casserole, sausage, homemade",
+    "name_es": "Guiso de salchichas casero"
+  },
+  {
+    "food_code": "19-485",
+    "cofid_name": "Sweet and sour pork, homemade",
+    "name_es": "Cerdo agridulce casero"
+  },
+  {
+    "food_code": "19-486",
+    "cofid_name": "Coq au vin, homemade",
+    "name_es": "Pollo al vino (coq au vin) casero"
+  },
+  {
+    "food_code": "19-489",
+    "cofid_name": "Sausages, beef, grilled",
+    "name_es": "Salchichas de vaca británicas, grilladas"
+  },
+  {
+    "food_code": "19-494",
+    "cofid_name": "Pie, Cottage/Shepherd's, reheated",
+    "name_es": "Pastel de papa (comida lista)"
+  },
+  {
+    "food_code": "19-507",
+    "cofid_name": "Moussaka, retail, reheated",
+    "name_es": "Musaka (comida lista)"
+  },
+  {
+    "food_code": "19-509",
+    "cofid_name": "Sausages, pork, chilled, grilled",
+    "name_es": "Salchichas de cerdo británicas, grilladas"
+  },
+  {
+    "food_code": "19-515",
+    "cofid_name": "Pie, chicken, individual, baked",
+    "name_es": "Pastel de pollo individual, al horno"
+  },
+  {
+    "food_code": "19-518",
+    "cofid_name": "Scotch eggs, retail",
+    "name_es": "Huevo escocés (huevo envuelto en carne, empanado)"
+  },
+  {
+    "food_code": "19-520",
+    "cofid_name": "Curry, chicken, average, retail, reheated",
+    "name_es": "Curry de pollo sin arroz (comida lista)"
+  },
+  {
+    "food_code": "19-522",
+    "cofid_name": "Hot pot, lamb/beef with potatoes, retail, reheated",
+    "name_es": "Guiso de carne con papas (comida lista)"
+  },
+  {
+    "food_code": "19-523",
+    "cofid_name": "Lasagne, retail, reheated",
+    "name_es": "Lasaña de carne (comida lista)"
+  },
+  {
+    "food_code": "19-524",
+    "cofid_name": "Spaghetti bolognese, retail, reheated, with spaghetti",
+    "name_es": "Spaghetti a la bolognesa (comida lista)"
+  },
+  {
+    "food_code": "19-525",
+    "cofid_name": "Shish kebab in pitta bread with salad",
+    "name_es": "Brochette en pan pita con ensalada"
+  },
+  {
+    "food_code": "19-526",
+    "cofid_name": "Doner kebab in pitta bread with salad",
+    "name_es": "Shawarma en pan pita con ensalada"
+  },
+  {
+    "food_code": "19-528",
+    "cofid_name": "Curry, chicken, average, retail, reheated with rice",
+    "name_es": "Curry de pollo con arroz (comida lista)"
+  },
+  {
+    "food_code": "19-529",
+    "cofid_name": "Curry, beef, retail, reheated, with rice",
+    "name_es": "Curry de carne con arroz (comida lista)"
+  },
+  {
+    "food_code": "19-549",
+    "cofid_name": "Curry, beef, homemade",
+    "name_es": "Curry de carne casero"
+  },
+  {
+    "food_code": "19-551",
+    "cofid_name": "Beef Stroganoff, homemade",
+    "name_es": "Strogonoff de carne casero"
+  },
+  {
+    "food_code": "19-552",
+    "cofid_name": "Beef Wellington, homemade",
+    "name_es": "Lomo envuelto en hojaldre casero"
+  },
+  {
+    "food_code": "19-557",
+    "cofid_name": "Pie, steak and kidney, single crust, homemade",
+    "name_es": "Pastel de carne y riñón con tapa casero"
+  },
+  {
+    "food_code": "19-563",
+    "cofid_name": "Chicken in white sauce, made with semi-skimmed milk",
+    "name_es": "Pollo con salsa blanca casero"
+  },
+  {
+    "food_code": "19-565",
+    "cofid_name": "Curry, chicken korma, homemade",
+    "name_es": "Pollo korma (curry suave) casero"
+  },
+  {
+    "food_code": "19-569",
+    "cofid_name": "Chicken, stir-fried with mushrooms and cashew nuts, homemade",
+    "name_es": "Pollo salteado con hongos y castañas de cajú"
+  },
+  {
+    "food_code": "19-572",
+    "cofid_name": "Corned beef hash, homemade",
+    "name_es": "Salteado de carne en conserva y papa casero"
+  },
+  {
+    "food_code": "19-581",
+    "cofid_name": "Frankfurter with bun",
+    "name_es": "Pancho"
+  },
+  {
+    "food_code": "19-583",
+    "cofid_name": "Goulash, homemade",
+    "name_es": "Gulash casero"
+  },
+  {
+    "food_code": "19-586",
+    "cofid_name": "Enchiladas, beef, homemade",
+    "name_es": "Enchiladas de carne caseras"
+  },
+  {
+    "food_code": "19-590",
+    "cofid_name": "Stew, beef, with dumplings, homemade",
+    "name_es": "Guiso de carne con bolitas de masa casero"
+  },
+  {
+    "food_code": "19-601",
+    "cofid_name": "Lancashire hotpot, homemade",
+    "name_es": "Guiso de cordero con papas al horno casero"
+  },
+  {
+    "food_code": "19-602",
+    "cofid_name": "Lemon chicken, homemade",
+    "name_es": "Pollo al limón (comida china) casero"
+  },
+  {
+    "food_code": "19-606",
+    "cofid_name": "Beef, mince, with vegetables, stewed",
+    "name_es": "Carne picada guisada con verduras"
+  },
+  {
+    "food_code": "19-609",
+    "cofid_name": "Moussaka, homemade",
+    "name_es": "Musaka casera"
+  },
+  {
+    "food_code": "19-611",
+    "cofid_name": "Pasta with ham and mushroom sauce, homemade",
+    "name_es": "Fideos con salsa de jamón y hongos caseros"
+  },
+  {
+    "food_code": "19-613",
+    "cofid_name": "Meatballs, pork and beef, in tomato sauce, homemade",
+    "name_es": "Albóndigas con salsa de tomate caseras"
+  },
+  {
+    "food_code": "19-626",
+    "cofid_name": "Shepherd's pie, homemade",
+    "name_es": "Pastel de papa con cordero casero"
+  },
+  {
+    "food_code": "19-628",
+    "cofid_name": "Spaghetti bolognese, homemade",
+    "name_es": "Spaghetti a la bolognesa casero"
+  },
+  {
+    "food_code": "19-631",
+    "cofid_name": "Cabbage leaves, stuffed with lamb and rice, homemade",
+    "name_es": "Hojas de repollo rellenas de carne y arroz"
+  },
+  {
+    "food_code": "19-632",
+    "cofid_name": "Peppers, stuffed with beef, rice and vegetables, homemade",
+    "name_es": "Morrones rellenos de carne y arroz caseros"
+  },
+  {
+    "food_code": "19-635",
+    "cofid_name": "Toad in the hole, homemade",
+    "name_es": "Salchichas horneadas en masa de panqueque"
+  },
+  {
+    "food_code": "19-638",
+    "cofid_name": "Turkey and pasta bake, homemade",
+    "name_es": "Fideos al horno con pavo caseros"
+  },
+  {
+    "food_code": "19-641",
+    "cofid_name": "Wiener schnitzel, homemade",
+    "name_es": "Milanesa de ternera casera"
+  }
+]

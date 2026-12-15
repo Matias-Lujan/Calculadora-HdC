@@ -1,0 +1,2622 @@
+[
+  {
+    "fdc_id": 2705404,
+    "usda_description": "Soy milk, sweetened",
+    "name_es": "Bebida de soja azucarada"
+  },
+  {
+    "fdc_id": 2705412,
+    "usda_description": "Oat milk",
+    "name_es": "Bebida de avena"
+  },
+  {
+    "fdc_id": 2705451,
+    "usda_description": "Frozen yogurt, NFS",
+    "name_es": "Yogur helado (promedio)"
+  },
+  {
+    "fdc_id": 2705454,
+    "usda_description": "Frozen yogurt, soft serve, vanilla",
+    "name_es": "Yogur helado de máquina"
+  },
+  {
+    "fdc_id": 2705466,
+    "usda_description": "Chocolate milk, NFS",
+    "name_es": "Chocolatada (promedio)"
+  },
+  {
+    "fdc_id": 2705471,
+    "usda_description": "Chocolate milk, reduced sugar, NFS",
+    "name_es": "Chocolatada con menos azúcar"
+  },
+  {
+    "fdc_id": 2705473,
+    "usda_description": "Hot chocolate / cocoa, made with whole or reduced fat (2%) milk",
+    "name_es": "Submarino o chocolate caliente con leche"
+  },
+  {
+    "fdc_id": 2705484,
+    "usda_description": "Hot chocolate / cocoa, dry mix, made with whole or reduced fat (2%) milk",
+    "name_es": "Chocolate caliente de sobre, con leche"
+  },
+  {
+    "fdc_id": 2705503,
+    "usda_description": "Milk shake, home recipe, chocolate",
+    "name_es": "Batido de chocolate casero (milkshake)"
+  },
+  {
+    "fdc_id": 2705508,
+    "usda_description": "Milk shake, fast food, chocolate",
+    "name_es": "Batido de chocolate, de comida rápida"
+  },
+  {
+    "fdc_id": 2705512,
+    "usda_description": "Licuado or Batido",
+    "name_es": "Licuado de fruta con leche"
+  },
+  {
+    "fdc_id": 2705513,
+    "usda_description": "Fruit smoothie, NFS",
+    "name_es": "Licuado de fruta (promedio)"
+  },
+  {
+    "fdc_id": 2705585,
+    "usda_description": "Milk, dry, not reconstituted",
+    "name_es": "Leche en polvo"
+  },
+  {
+    "fdc_id": 2705587,
+    "usda_description": "Cocoa powder, not reconstituted",
+    "name_es": "Cacao amargo en polvo"
+  },
+  {
+    "fdc_id": 2705588,
+    "usda_description": "Chocolate beverage powder, dry mix, not reconstituted",
+    "name_es": "Cacao en polvo azucarado (para chocolatada)"
+  },
+  {
+    "fdc_id": 2705611,
+    "usda_description": "Whipped topping",
+    "name_es": "Crema batida en aerosol o tipo chantilly"
+  },
+  {
+    "fdc_id": 2705629,
+    "usda_description": "Ice cream, NFS",
+    "name_es": "Helado (promedio)"
+  },
+  {
+    "fdc_id": 2705631,
+    "usda_description": "Ice cream, vanilla, with additional ingredients",
+    "name_es": "Helado de crema con agregados (chips, dulce, frutos secos)"
+  },
+  {
+    "fdc_id": 2705634,
+    "usda_description": "Ice cream, soft serve, vanilla",
+    "name_es": "Helado de máquina (soft) de vainilla"
+  },
+  {
+    "fdc_id": 2705640,
+    "usda_description": "Ice cream candy bar",
+    "name_es": "Bombón helado tipo golosina"
+  },
+  {
+    "fdc_id": 2705642,
+    "usda_description": "Ice cream sandwich, vanilla",
+    "name_es": "Sándwich helado de vainilla"
+  },
+  {
+    "fdc_id": 2705644,
+    "usda_description": "Ice cream cookie sandwich",
+    "name_es": "Sándwich helado con galletitas"
+  },
+  {
+    "fdc_id": 2705645,
+    "usda_description": "Ice cream cone, scooped, vanilla",
+    "name_es": "Cucurucho de helado de vainilla"
+  },
+  {
+    "fdc_id": 2705650,
+    "usda_description": "Ice cream cone, soft serve, vanilla",
+    "name_es": "Cucurucho de helado de máquina de vainilla"
+  },
+  {
+    "fdc_id": 2705660,
+    "usda_description": "Banana split",
+    "name_es": "Banana split"
+  },
+  {
+    "fdc_id": 2705664,
+    "usda_description": "Light ice cream, NFS",
+    "name_es": "Helado light"
+  },
+  {
+    "fdc_id": 2705667,
+    "usda_description": "Soft serve, blended with candy or cookies, from fast food",
+    "name_es": "Helado de máquina con golosinas o galletitas"
+  },
+  {
+    "fdc_id": 2705674,
+    "usda_description": "Fudgesicle",
+    "name_es": "Palito helado de chocolate (de leche)"
+  },
+  {
+    "fdc_id": 2705679,
+    "usda_description": "Pudding, chocolate, NFS",
+    "name_es": "Postre de chocolate (promedio)"
+  },
+  {
+    "fdc_id": 2705680,
+    "usda_description": "Pudding, bread",
+    "name_es": "Budín de pan"
+  },
+  {
+    "fdc_id": 2705682,
+    "usda_description": "Custard",
+    "name_es": "Crema pastelera (custard)"
+  },
+  {
+    "fdc_id": 2705683,
+    "usda_description": "Flan",
+    "name_es": "Flan"
+  },
+  {
+    "fdc_id": 2705688,
+    "usda_description": "Pudding, flavors other than chocolate, made from dry mix",
+    "name_es": "Postre de vainilla de sobre, con leche"
+  },
+  {
+    "fdc_id": 2705689,
+    "usda_description": "Pudding, chocolate, made from dry mix",
+    "name_es": "Postre de chocolate de sobre, con leche"
+  },
+  {
+    "fdc_id": 2705703,
+    "usda_description": "White sauce or gravy",
+    "name_es": "Salsa blanca"
+  },
+  {
+    "fdc_id": 2705795,
+    "usda_description": "Cheese sandwich, American cheese, on white bread",
+    "name_es": "Sándwich de queso, pan blanco"
+  },
+  {
+    "fdc_id": 2705796,
+    "usda_description": "Cheese sandwich, American cheese, on wheat bread",
+    "name_es": "Sándwich de queso, pan integral"
+  },
+  {
+    "fdc_id": 2705802,
+    "usda_description": "Grilled cheese sandwich, American cheese, on white bread",
+    "name_es": "Tostado de queso, pan blanco"
+  },
+  {
+    "fdc_id": 2705803,
+    "usda_description": "Grilled cheese sandwich, American cheese, on wheat bread",
+    "name_es": "Tostado de queso, pan integral"
+  },
+  {
+    "fdc_id": 2705842,
+    "usda_description": "Beef, steak, country fried",
+    "name_es": "Milanesa de carne, frita"
+  },
+  {
+    "fdc_id": 2705869,
+    "usda_description": "Pork, chop, coated, NS as to fat eaten",
+    "name_es": "Milanesa de cerdo (chuleta rebozada)"
+  },
+  {
+    "fdc_id": 2705949,
+    "usda_description": "Chicken, NS as to part, fried, coated, skin / coating eaten",
+    "name_es": "Pollo frito rebozado (promedio)"
+  },
+  {
+    "fdc_id": 2705978,
+    "usda_description": "Chicken breast, fried, coated, skin / coating eaten, from fast food / restaurant",
+    "name_es": "Pechuga de pollo frita rebozada, de comida rápida"
+  },
+  {
+    "fdc_id": 2706023,
+    "usda_description": "Chicken drumstick, fried, coated, skin / coating eaten, from fast food / restaurant",
+    "name_es": "Pata de pollo frita rebozada, de comida rápida"
+  },
+  {
+    "fdc_id": 2706067,
+    "usda_description": "Chicken wing, fried, coated, from fast food",
+    "name_es": "Alitas de pollo fritas rebozadas, de comida rápida"
+  },
+  {
+    "fdc_id": 2706071,
+    "usda_description": "Chicken \"wings\" with other sauces or seasoning, from fast food / restaurant",
+    "name_es": "Alitas de pollo con salsa, de restaurante"
+  },
+  {
+    "fdc_id": 2706089,
+    "usda_description": "Chicken fillet, breaded",
+    "name_es": "Milanesa de pollo"
+  },
+  {
+    "fdc_id": 2706092,
+    "usda_description": "Chicken nuggets, NFS",
+    "name_es": "Nuggets de pollo (promedio)"
+  },
+  {
+    "fdc_id": 2706093,
+    "usda_description": "Chicken nuggets, from fast food",
+    "name_es": "Nuggets de pollo, de comida rápida"
+  },
+  {
+    "fdc_id": 2706098,
+    "usda_description": "Chicken tenders or strips, NFS",
+    "name_es": "Tiritas de pollo rebozadas (promedio)"
+  },
+  {
+    "fdc_id": 2706099,
+    "usda_description": "Chicken tenders or strips, breaded, from fast food",
+    "name_es": "Tiritas de pollo rebozadas, de comida rápida"
+  },
+  {
+    "fdc_id": 2706227,
+    "usda_description": "Fish, NS as to type, fried",
+    "name_es": "Pescado frito rebozado (promedio)"
+  },
+  {
+    "fdc_id": 2706231,
+    "usda_description": "Fish, stick",
+    "name_es": "Bastoncitos de pescado rebozados"
+  },
+  {
+    "fdc_id": 2706244,
+    "usda_description": "Fish, cod, fried",
+    "name_es": "Filet de merluza o bacalao frito rebozado"
+  },
+  {
+    "fdc_id": 2706364,
+    "usda_description": "Shrimp, fried",
+    "name_es": "Langostinos fritos rebozados"
+  },
+  {
+    "fdc_id": 2706373,
+    "usda_description": "Chili, NFS",
+    "name_es": "Chili con carne (promedio)"
+  },
+  {
+    "fdc_id": 2706375,
+    "usda_description": "Chili with meat and beans",
+    "name_es": "Chili con carne y porotos"
+  },
+  {
+    "fdc_id": 2706382,
+    "usda_description": "Beef stroganoff",
+    "name_es": "Carne strogonoff"
+  },
+  {
+    "fdc_id": 2706389,
+    "usda_description": "Beef curry with rice",
+    "name_es": "Curry de carne con arroz"
+  },
+  {
+    "fdc_id": 2706390,
+    "usda_description": "Barbecue beef, with sauce",
+    "name_es": "Carne a la barbacoa, con salsa"
+  },
+  {
+    "fdc_id": 2706395,
+    "usda_description": "Meatballs, Puerto Rican style",
+    "name_es": "Albóndigas en salsa, estilo caribeño"
+  },
+  {
+    "fdc_id": 2706417,
+    "usda_description": "Veal parmigiana",
+    "name_es": "Milanesa de ternera con salsa de tomate y queso"
+  },
+  {
+    "fdc_id": 2706421,
+    "usda_description": "Chicken or turkey cacciatore",
+    "name_es": "Pollo a la cazadora"
+  },
+  {
+    "fdc_id": 2706433,
+    "usda_description": "Chicken or turkey with teriyaki",
+    "name_es": "Pollo teriyaki"
+  },
+  {
+    "fdc_id": 2706434,
+    "usda_description": "Barbecue chicken",
+    "name_es": "Pollo a la barbacoa"
+  },
+  {
+    "fdc_id": 2706435,
+    "usda_description": "Sweet and sour chicken or turkey",
+    "name_es": "Pollo agridulce"
+  },
+  {
+    "fdc_id": 2706438,
+    "usda_description": "Chicken curry with rice",
+    "name_es": "Curry de pollo con arroz"
+  },
+  {
+    "fdc_id": 2706439,
+    "usda_description": "Chicken with mole sauce",
+    "name_es": "Pollo con mole"
+  },
+  {
+    "fdc_id": 2706441,
+    "usda_description": "Chicken or turkey cordon bleu",
+    "name_es": "Pollo relleno con jamón y queso (cordon bleu)"
+  },
+  {
+    "fdc_id": 2706442,
+    "usda_description": "Chicken or turkey parmigiana",
+    "name_es": "Milanesa de pollo con salsa de tomate y queso"
+  },
+  {
+    "fdc_id": 2706443,
+    "usda_description": "Orange chicken",
+    "name_es": "Pollo a la naranja (estilo chino)"
+  },
+  {
+    "fdc_id": 2706444,
+    "usda_description": "Sesame chicken",
+    "name_es": "Pollo al sésamo (estilo chino)"
+  },
+  {
+    "fdc_id": 2706461,
+    "usda_description": "Fish curry with rice",
+    "name_es": "Curry de pescado con arroz"
+  },
+  {
+    "fdc_id": 2706463,
+    "usda_description": "Ceviche",
+    "name_es": "Ceviche"
+  },
+  {
+    "fdc_id": 2706470,
+    "usda_description": "Spaghetti sauce with meat",
+    "name_es": "Salsa bolognesa"
+  },
+  {
+    "fdc_id": 2706474,
+    "usda_description": "Beef and potatoes, no sauce",
+    "name_es": "Carne con papas, sin salsa"
+  },
+  {
+    "fdc_id": 2706480,
+    "usda_description": "Beef and noodles, no sauce",
+    "name_es": "Carne con fideos"
+  },
+  {
+    "fdc_id": 2706482,
+    "usda_description": "Beef and noodles with tomato-based sauce",
+    "name_es": "Carne con fideos y salsa de tomate"
+  },
+  {
+    "fdc_id": 2706489,
+    "usda_description": "Beef and rice, no sauce",
+    "name_es": "Carne con arroz"
+  },
+  {
+    "fdc_id": 2706499,
+    "usda_description": "Meat loaf made with beef",
+    "name_es": "Pan de carne"
+  },
+  {
+    "fdc_id": 2706519,
+    "usda_description": "Stew, pork",
+    "name_es": "Guiso de cerdo"
+  },
+  {
+    "fdc_id": 2706529,
+    "usda_description": "Chicken or turkey and noodles, no sauce",
+    "name_es": "Pollo con fideos"
+  },
+  {
+    "fdc_id": 2706537,
+    "usda_description": "Chicken or turkey and rice, no sauce",
+    "name_es": "Arroz con pollo"
+  },
+  {
+    "fdc_id": 2706538,
+    "usda_description": "Biryani with chicken",
+    "name_es": "Biryani de pollo"
+  },
+  {
+    "fdc_id": 2706545,
+    "usda_description": "Chicken or turkey cake, patty, or croquette",
+    "name_es": "Croquetas o medallones de pollo caseros"
+  },
+  {
+    "fdc_id": 2706550,
+    "usda_description": "Fish, cake or patty",
+    "name_es": "Medallón de pescado"
+  },
+  {
+    "fdc_id": 2706570,
+    "usda_description": "Tuna noodle casserole with cream or white sauce",
+    "name_es": "Fideos con atún y salsa blanca, al horno"
+  },
+  {
+    "fdc_id": 2706587,
+    "usda_description": "Beef, potatoes, and vegetables including carrots, broccoli, and/or dark-green leafy; no sauce",
+    "name_es": "Carne con papas y verduras, sin salsa"
+  },
+  {
+    "fdc_id": 2706592,
+    "usda_description": "Stew, beef",
+    "name_es": "Guiso de carne"
+  },
+  {
+    "fdc_id": 2706594,
+    "usda_description": "Shepherd's pie",
+    "name_es": "Pastel de papa (con carne)"
+  },
+  {
+    "fdc_id": 2706620,
+    "usda_description": "Stuffed cabbage rolls with beef and rice",
+    "name_es": "Niños envueltos de repollo con carne y arroz"
+  },
+  {
+    "fdc_id": 2706630,
+    "usda_description": "Pot pie, beef",
+    "name_es": "Pastel de carne en masa (pot pie)"
+  },
+  {
+    "fdc_id": 2706655,
+    "usda_description": "Sweet and sour pork with rice",
+    "name_es": "Cerdo agridulce con arroz"
+  },
+  {
+    "fdc_id": 2706668,
+    "usda_description": "Chicken or turkey, potatoes, and vegetables excluding carrots, broccoli, and dark-green leafy; no sauce",
+    "name_es": "Pollo con papas y verduras, sin salsa"
+  },
+  {
+    "fdc_id": 2706678,
+    "usda_description": "Stew, chicken",
+    "name_es": "Guiso de pollo"
+  },
+  {
+    "fdc_id": 2706687,
+    "usda_description": "Chicken or turkey chow mein or chop suey with noodles",
+    "name_es": "Chop suey de pollo con fideos"
+  },
+  {
+    "fdc_id": 2706703,
+    "usda_description": "Pot pie, chicken",
+    "name_es": "Pastel de pollo en masa (pot pie)"
+  },
+  {
+    "fdc_id": 2706723,
+    "usda_description": "Paella, NFS",
+    "name_es": "Paella (promedio)"
+  },
+  {
+    "fdc_id": 2706733,
+    "usda_description": "Beef rolls, stuffed with vegetables or meat mixture, tomato-based sauce",
+    "name_es": "Niños envueltos de carne con salsa de tomate"
+  },
+  {
+    "fdc_id": 2706738,
+    "usda_description": "Beef and broccoli",
+    "name_es": "Carne con brócoli (estilo chino)"
+  },
+  {
+    "fdc_id": 2706790,
+    "usda_description": "Chicken or turkey and vegetables including carrots, broccoli, and/or dark-green leafy; no potatoes, soy-based sauce",
+    "name_es": "Pollo salteado con verduras y salsa de soja"
+  },
+  {
+    "fdc_id": 2706794,
+    "usda_description": "General Tso chicken",
+    "name_es": "Pollo General Tso"
+  },
+  {
+    "fdc_id": 2706796,
+    "usda_description": "Kung pao chicken",
+    "name_es": "Pollo Kung Pao"
+  },
+  {
+    "fdc_id": 2706799,
+    "usda_description": "Chicken or turkey salad, made with mayonnaise",
+    "name_es": "Ensalada de pollo con mayonesa"
+  },
+  {
+    "fdc_id": 2706818,
+    "usda_description": "Chicken or turkey caesar garden salad, chicken and/or turkey, lettuce, tomato, cheese, no dressing",
+    "name_es": "Ensalada César con pollo, sin aderezo"
+  },
+  {
+    "fdc_id": 2706819,
+    "usda_description": "Chicken or turkey, breaded, fried, caesar garden salad, chicken and/or turkey, lettuce, tomatoes, cheese, no dressing",
+    "name_es": "Ensalada César con pollo frito, sin aderezo"
+  },
+  {
+    "fdc_id": 2706828,
+    "usda_description": "Tuna salad, made with mayonnaise",
+    "name_es": "Ensalada de atún con mayonesa"
+  },
+  {
+    "fdc_id": 2706843,
+    "usda_description": "Crab salad made with imitation crab",
+    "name_es": "Ensalada de kanikama"
+  },
+  {
+    "fdc_id": 2706880,
+    "usda_description": "Sandwich, NFS",
+    "name_es": "Sándwich de local (promedio)"
+  },
+  {
+    "fdc_id": 2706881,
+    "usda_description": "Sandwich wrap, NFS",
+    "name_es": "Wrap (promedio)"
+  },
+  {
+    "fdc_id": 2706883,
+    "usda_description": "Sloppy joe sandwich, on white bun",
+    "name_es": "Sándwich de carne picada en salsa (sloppy joe)"
+  },
+  {
+    "fdc_id": 2706888,
+    "usda_description": "Cheeseburger, NFS",
+    "name_es": "Hamburguesa con queso (promedio)"
+  },
+  {
+    "fdc_id": 2706897,
+    "usda_description": "Cheeseburger, from fast food, 1 medium patty",
+    "name_es": "Hamburguesa con queso, de comida rápida"
+  },
+  {
+    "fdc_id": 2706912,
+    "usda_description": "Double cheeseburger, from fast food, 2 small patties",
+    "name_es": "Hamburguesa doble con queso, de comida rápida"
+  },
+  {
+    "fdc_id": 2706916,
+    "usda_description": "Big Mac (McDonalds)",
+    "name_es": "Hamburguesa doble con salsa especial, de comida rápida"
+  },
+  {
+    "fdc_id": 2706920,
+    "usda_description": "Hamburger, NFS",
+    "name_es": "Hamburguesa (promedio)"
+  },
+  {
+    "fdc_id": 2706921,
+    "usda_description": "Hamburger, from fast food, 1 small patty",
+    "name_es": "Hamburguesa simple, de comida rápida"
+  },
+  {
+    "fdc_id": 2706932,
+    "usda_description": "Hamburger, on white bun, 1 medium patty",
+    "name_es": "Hamburguesa casera, en pan blanco"
+  },
+  {
+    "fdc_id": 2706945,
+    "usda_description": "Meatball sandwich or sub",
+    "name_es": "Sándwich de albóndigas"
+  },
+  {
+    "fdc_id": 2706953,
+    "usda_description": "Roast beef sandwich on white",
+    "name_es": "Sándwich de rosbif, pan blanco"
+  },
+  {
+    "fdc_id": 2706958,
+    "usda_description": "Steak sandwich or sub on white",
+    "name_es": "Sándwich de bife (lomito), pan blanco"
+  },
+  {
+    "fdc_id": 2706960,
+    "usda_description": "Cheese steak sandwich or sub on white",
+    "name_es": "Sándwich de carne con queso (tipo Philly)"
+  },
+  {
+    "fdc_id": 2706962,
+    "usda_description": "Gyro sandwich",
+    "name_es": "Sándwich gyro (shawarma griego)"
+  },
+  {
+    "fdc_id": 2706964,
+    "usda_description": "Ham sandwich on white",
+    "name_es": "Sándwich de jamón, pan blanco"
+  },
+  {
+    "fdc_id": 2706965,
+    "usda_description": "Ham sandwich on white, with cheese",
+    "name_es": "Sándwich de jamón y queso, pan blanco"
+  },
+  {
+    "fdc_id": 2706967,
+    "usda_description": "Ham sandwich on wheat, with cheese",
+    "name_es": "Sándwich de jamón y queso, pan integral"
+  },
+  {
+    "fdc_id": 2706973,
+    "usda_description": "Cuban sandwich",
+    "name_es": "Sándwich cubano"
+  },
+  {
+    "fdc_id": 2706975,
+    "usda_description": "Barbecue pork sandwich, on white bun",
+    "name_es": "Sándwich de cerdo desmenuzado a la barbacoa"
+  },
+  {
+    "fdc_id": 2706979,
+    "usda_description": "Bacon, lettuce, tomato sandwich on white",
+    "name_es": "Sándwich de panceta, lechuga y tomate"
+  },
+  {
+    "fdc_id": 2706982,
+    "usda_description": "Turkey sandwich on white, with cheese",
+    "name_es": "Sándwich de pavita y queso, pan blanco"
+  },
+  {
+    "fdc_id": 2706990,
+    "usda_description": "Chicken salad sandwich on white",
+    "name_es": "Sándwich de ensalada de pollo, pan blanco"
+  },
+  {
+    "fdc_id": 2706994,
+    "usda_description": "Club sandwich on white, with cheese",
+    "name_es": "Sándwich club con queso, pan blanco"
+  },
+  {
+    "fdc_id": 2707000,
+    "usda_description": "Chicken fillet sandwich, NFS",
+    "name_es": "Sándwich de pollo (promedio)"
+  },
+  {
+    "fdc_id": 2707003,
+    "usda_description": "Chicken fillet sandwich, fried, from fast food",
+    "name_es": "Sándwich de pollo frito, de comida rápida"
+  },
+  {
+    "fdc_id": 2707005,
+    "usda_description": "Chicken fillet sandwich, grilled, from fast food",
+    "name_es": "Sándwich de pollo grillado, de comida rápida"
+  },
+  {
+    "fdc_id": 2707017,
+    "usda_description": "Chicken fillet wrap sandwich, grilled, from fast food",
+    "name_es": "Wrap de pollo grillado"
+  },
+  {
+    "fdc_id": 2707018,
+    "usda_description": "Turkey or chicken burger, on white bun",
+    "name_es": "Hamburguesa de pollo o pavo, en pan"
+  },
+  {
+    "fdc_id": 2707020,
+    "usda_description": "Fish sandwich, fried, from fast food",
+    "name_es": "Sándwich de pescado frito, de comida rápida"
+  },
+  {
+    "fdc_id": 2707034,
+    "usda_description": "Tuna salad sandwich on white",
+    "name_es": "Sándwich de atún, pan blanco"
+  },
+  {
+    "fdc_id": 2707041,
+    "usda_description": "Bologna sandwich on white, with cheese",
+    "name_es": "Sándwich de mortadela y queso, pan blanco"
+  },
+  {
+    "fdc_id": 2707044,
+    "usda_description": "Corn dog",
+    "name_es": "Pancho rebozado en palito (corn dog)"
+  },
+  {
+    "fdc_id": 2707045,
+    "usda_description": "Pig in a blanket",
+    "name_es": "Salchicha envuelta en masa"
+  },
+  {
+    "fdc_id": 2707047,
+    "usda_description": "Salami sandwich on white, with cheese",
+    "name_es": "Sándwich de salame y queso, pan blanco"
+  },
+  {
+    "fdc_id": 2707056,
+    "usda_description": "Hot dog sandwich, NFS, on white bun",
+    "name_es": "Pancho (promedio)"
+  },
+  {
+    "fdc_id": 2707064,
+    "usda_description": "Hot dog sandwich, meat and poultry, on white bun",
+    "name_es": "Pancho con salchicha común, en pan de pancho"
+  },
+  {
+    "fdc_id": 2707083,
+    "usda_description": "Multiple meat sandwich on white, with cheese",
+    "name_es": "Sándwich de varios fiambres y queso, pan blanco"
+  },
+  {
+    "fdc_id": 2707124,
+    "usda_description": "Soup, pho, with meat",
+    "name_es": "Sopa pho con carne"
+  },
+  {
+    "fdc_id": 2707128,
+    "usda_description": "Soup, sopa or caldo de res",
+    "name_es": "Caldo de carne con verduras (sopa de res)"
+  },
+  {
+    "fdc_id": 2707129,
+    "usda_description": "Soup, pozole",
+    "name_es": "Pozole"
+  },
+  {
+    "fdc_id": 2707135,
+    "usda_description": "Soup, sopa or caldo de pollo",
+    "name_es": "Caldo de pollo con verduras"
+  },
+  {
+    "fdc_id": 2707151,
+    "usda_description": "Mole sauce",
+    "name_es": "Salsa mole"
+  },
+  {
+    "fdc_id": 2707180,
+    "usda_description": "Egg, Benedict",
+    "name_es": "Huevos benedictinos"
+  },
+  {
+    "fdc_id": 2707191,
+    "usda_description": "Huevos rancheros",
+    "name_es": "Huevos rancheros"
+  },
+  {
+    "fdc_id": 2707279,
+    "usda_description": "Egg omelet or scrambled egg, with potatoes and/or onions, NS as to fat",
+    "name_es": "Omelette de papa y cebolla"
+  },
+  {
+    "fdc_id": 2707307,
+    "usda_description": "Egg sandwich on white bread",
+    "name_es": "Sándwich de huevo, pan blanco"
+  },
+  {
+    "fdc_id": 2707310,
+    "usda_description": "Egg sandwich on white bread, with meat and cheese",
+    "name_es": "Sándwich de huevo, jamón y queso, pan blanco"
+  },
+  {
+    "fdc_id": 2707316,
+    "usda_description": "Egg sandwich on English muffin, with sausage",
+    "name_es": "Sándwich de huevo y salchicha en pan inglés (muffin)"
+  },
+  {
+    "fdc_id": 2707319,
+    "usda_description": "Egg sandwich on croissant",
+    "name_es": "Sándwich de huevo en croissant"
+  },
+  {
+    "fdc_id": 2707343,
+    "usda_description": "Egg burrito",
+    "name_es": "Burrito de huevo (desayuno)"
+  },
+  {
+    "fdc_id": 2707363,
+    "usda_description": "Black beans, from canned, no added fat",
+    "name_es": "Porotos negros de lata"
+  },
+  {
+    "fdc_id": 2707383,
+    "usda_description": "Kidney beans, from canned, no added fat",
+    "name_es": "Porotos colorados de lata"
+  },
+  {
+    "fdc_id": 2707390,
+    "usda_description": "Baked beans",
+    "name_es": "Porotos al horno con salsa dulce"
+  },
+  {
+    "fdc_id": 2707396,
+    "usda_description": "Refried beans",
+    "name_es": "Puré de porotos refritos"
+  },
+  {
+    "fdc_id": 2707402,
+    "usda_description": "Hummus, plain",
+    "name_es": "Hummus"
+  },
+  {
+    "fdc_id": 2707408,
+    "usda_description": "Falafel",
+    "name_es": "Falafel"
+  },
+  {
+    "fdc_id": 2707418,
+    "usda_description": "Chickpeas, from canned, no added fat",
+    "name_es": "Garbanzos de lata"
+  },
+  {
+    "fdc_id": 2707426,
+    "usda_description": "Lentils, from canned",
+    "name_es": "Lentejas de lata"
+  },
+  {
+    "fdc_id": 2707432,
+    "usda_description": "Lentil curry with rice",
+    "name_es": "Curry de lentejas con arroz"
+  },
+  {
+    "fdc_id": 2707436,
+    "usda_description": "Edamame, cooked",
+    "name_es": "Edamame (vainas de soja) cocido"
+  },
+  {
+    "fdc_id": 2707462,
+    "usda_description": "Soup, lentil",
+    "name_es": "Sopa de lentejas"
+  },
+  {
+    "fdc_id": 2707469,
+    "usda_description": "Chicken, meatless, breaded, fried",
+    "name_es": "Milanesa de soja o nuggets vegetales"
+  },
+  {
+    "fdc_id": 2707473,
+    "usda_description": "Veggie burger patty, no bun",
+    "name_es": "Medallón vegetal (hamburguesa vegetariana sola)"
+  },
+  {
+    "fdc_id": 2707481,
+    "usda_description": "Veggie burger, on bun",
+    "name_es": "Hamburguesa vegetariana, en pan"
+  },
+  {
+    "fdc_id": 2707483,
+    "usda_description": "Falafel sandwich",
+    "name_es": "Sándwich de falafel"
+  },
+  {
+    "fdc_id": 2707520,
+    "usda_description": "Peanuts, honey roasted",
+    "name_es": "Maní con miel (garrapiñado)"
+  },
+  {
+    "fdc_id": 2707537,
+    "usda_description": "Peanut butter",
+    "name_es": "Mantequilla de maní"
+  },
+  {
+    "fdc_id": 2707554,
+    "usda_description": "Peanut butter and jelly sandwich, NFS",
+    "name_es": "Sándwich de mantequilla de maní y mermelada"
+  },
+  {
+    "fdc_id": 2707566,
+    "usda_description": "Nutella sandwich on white bread",
+    "name_es": "Sándwich de crema de avellanas y cacao"
+  },
+  {
+    "fdc_id": 2707572,
+    "usda_description": "Coconut water, unsweetened",
+    "name_es": "Agua de coco"
+  },
+  {
+    "fdc_id": 2707574,
+    "usda_description": "Trail mix, NFS",
+    "name_es": "Mix de frutos secos y pasas (promedio)"
+  },
+  {
+    "fdc_id": 2707587,
+    "usda_description": "Tahini",
+    "name_es": "Pasta de sésamo (tahini)"
+  },
+  {
+    "fdc_id": 2707598,
+    "usda_description": "Bread, white",
+    "name_es": "Pan lactal blanco"
+  },
+  {
+    "fdc_id": 2707612,
+    "usda_description": "Focaccia, Italian, plain",
+    "name_es": "Focaccia"
+  },
+  {
+    "fdc_id": 2707613,
+    "usda_description": "Bread, naan",
+    "name_es": "Pan naan"
+  },
+  {
+    "fdc_id": 2707616,
+    "usda_description": "Bread, pita",
+    "name_es": "Pan de pita"
+  },
+  {
+    "fdc_id": 2707626,
+    "usda_description": "Garlic bread, NFS",
+    "name_es": "Pan de ajo"
+  },
+  {
+    "fdc_id": 2707635,
+    "usda_description": "Bread, reduced calorie and/or high fiber, white or NFS",
+    "name_es": "Pan lactal light o con fibra"
+  },
+  {
+    "fdc_id": 2707652,
+    "usda_description": "Bruschetta",
+    "name_es": "Bruschetta"
+  },
+  {
+    "fdc_id": 2707654,
+    "usda_description": "Roll, white, soft",
+    "name_es": "Pancito blanco tierno"
+  },
+  {
+    "fdc_id": 2707656,
+    "usda_description": "Roll, white, hot dog bun",
+    "name_es": "Pan de pancho"
+  },
+  {
+    "fdc_id": 2707657,
+    "usda_description": "Roll, white, hamburger bun",
+    "name_es": "Pan de hamburguesa"
+  },
+  {
+    "fdc_id": 2707664,
+    "usda_description": "Roll, Mexican, bolillo",
+    "name_es": "Bolillo (pan mexicano)"
+  },
+  {
+    "fdc_id": 2707666,
+    "usda_description": "Roll, sweet, no frosting",
+    "name_es": "Bollo dulce de panadería, sin glaseado"
+  },
+  {
+    "fdc_id": 2707667,
+    "usda_description": "Roll, sweet, cinnamon bun, no frosting",
+    "name_es": "Rol de canela sin glaseado"
+  },
+  {
+    "fdc_id": 2707668,
+    "usda_description": "Roll, sweet, cinnamon bun, frosted",
+    "name_es": "Rol de canela glaseado"
+  },
+  {
+    "fdc_id": 2707669,
+    "usda_description": "Pan dulce, NFS",
+    "name_es": "Pan dulce mexicano (promedio)"
+  },
+  {
+    "fdc_id": 2707680,
+    "usda_description": "Croissant, chocolate",
+    "name_es": "Croissant con chocolate"
+  },
+  {
+    "fdc_id": 2707692,
+    "usda_description": "Breadsticks, soft, NFS",
+    "name_es": "Palitos de pan blandos"
+  },
+  {
+    "fdc_id": 2707698,
+    "usda_description": "Muffin, English",
+    "name_es": "Muffin inglés (pan inglés)"
+  },
+  {
+    "fdc_id": 2707709,
+    "usda_description": "Bread, whole wheat",
+    "name_es": "Pan lactal integral"
+  },
+  {
+    "fdc_id": 2707733,
+    "usda_description": "Bagel, whole wheat",
+    "name_es": "Bagel integral"
+  },
+  {
+    "fdc_id": 2707777,
+    "usda_description": "Bread, multigrain",
+    "name_es": "Pan lactal multicereal"
+  },
+  {
+    "fdc_id": 2707797,
+    "usda_description": "Bread, gluten free",
+    "name_es": "Pan sin gluten"
+  },
+  {
+    "fdc_id": 2707800,
+    "usda_description": "Roll, gluten free",
+    "name_es": "Pancito sin gluten"
+  },
+  {
+    "fdc_id": 2707801,
+    "usda_description": "Biscuit, NFS",
+    "name_es": "Biscuit (bollo de manteca estadounidense)"
+  },
+  {
+    "fdc_id": 2707808,
+    "usda_description": "Scone",
+    "name_es": "Scon"
+  },
+  {
+    "fdc_id": 2707810,
+    "usda_description": "Cornbread, prepared from mix",
+    "name_es": "Pan de maíz (de premezcla)"
+  },
+  {
+    "fdc_id": 2707815,
+    "usda_description": "Corn flour patty or tart, fried",
+    "name_es": "Arepa o tortita de maíz frita"
+  },
+  {
+    "fdc_id": 2707823,
+    "usda_description": "Tortilla, corn",
+    "name_es": "Tortilla de maíz"
+  },
+  {
+    "fdc_id": 2707824,
+    "usda_description": "Tortilla, flour",
+    "name_es": "Tortilla de harina de trigo (para wraps)"
+  },
+  {
+    "fdc_id": 2707826,
+    "usda_description": "Taco shell, corn",
+    "name_es": "Taco crocante (cáscara de maíz)"
+  },
+  {
+    "fdc_id": 2707829,
+    "usda_description": "Muffin, NFS",
+    "name_es": "Muffin (promedio)"
+  },
+  {
+    "fdc_id": 2707830,
+    "usda_description": "Muffin, fruit",
+    "name_es": "Muffin de frutas (arándanos, banana)"
+  },
+  {
+    "fdc_id": 2707832,
+    "usda_description": "Muffin, chocolate chip",
+    "name_es": "Muffin con chips de chocolate"
+  },
+  {
+    "fdc_id": 2707833,
+    "usda_description": "Muffin, chocolate",
+    "name_es": "Muffin de chocolate"
+  },
+  {
+    "fdc_id": 2707850,
+    "usda_description": "Bread, fruit",
+    "name_es": "Budín de frutas"
+  },
+  {
+    "fdc_id": 2707853,
+    "usda_description": "Cake or cupcake, NFS",
+    "name_es": "Torta o cupcake (promedio)"
+  },
+  {
+    "fdc_id": 2707856,
+    "usda_description": "Cake or cupcake, banana",
+    "name_es": "Torta o budín de banana"
+  },
+  {
+    "fdc_id": 2707859,
+    "usda_description": "Cake or cupcake, carrot",
+    "name_es": "Torta de zanahoria"
+  },
+  {
+    "fdc_id": 2707861,
+    "usda_description": "Cheesecake, plain",
+    "name_es": "Cheesecake (torta de queso)"
+  },
+  {
+    "fdc_id": 2707866,
+    "usda_description": "Cake or cupcake, chocolate with chocolate icing, bakery",
+    "name_es": "Torta de chocolate con cobertura de chocolate, de panadería"
+  },
+  {
+    "fdc_id": 2707873,
+    "usda_description": "Snack cake, chocolate",
+    "name_es": "Bizcochito relleno de chocolate envasado"
+  },
+  {
+    "fdc_id": 2707878,
+    "usda_description": "Cake, jelly roll",
+    "name_es": "Pionono dulce (arrollado con dulce)"
+  },
+  {
+    "fdc_id": 2707884,
+    "usda_description": "Cake or cupcake, red velvet",
+    "name_es": "Torta red velvet"
+  },
+  {
+    "fdc_id": 2707889,
+    "usda_description": "Cake, tres leche",
+    "name_es": "Torta tres leches"
+  },
+  {
+    "fdc_id": 2707890,
+    "usda_description": "Cake, pineapple, upside down",
+    "name_es": "Torta invertida de ananá"
+  },
+  {
+    "fdc_id": 2707891,
+    "usda_description": "Cake or cupcake, white with white icing, bakery",
+    "name_es": "Torta de vainilla con cobertura, de panadería"
+  },
+  {
+    "fdc_id": 2707904,
+    "usda_description": "Cookie, brownie, without icing",
+    "name_es": "Brownie"
+  },
+  {
+    "fdc_id": 2707909,
+    "usda_description": "Cookie, chocolate chip",
+    "name_es": "Galletitas con chips de chocolate (envasadas)"
+  },
+  {
+    "fdc_id": 2707910,
+    "usda_description": "Cookie, chocolate chip, made from home recipe or purchased at a bakery",
+    "name_es": "Galletitas con chips de chocolate caseras"
+  },
+  {
+    "fdc_id": 2707917,
+    "usda_description": "Cookie, marshmallow pie, chocolate covered",
+    "name_es": "Alfajor de malvavisco bañado en chocolate"
+  },
+  {
+    "fdc_id": 2707920,
+    "usda_description": "Cookie, chocolate sandwich",
+    "name_es": "Galletitas de chocolate rellenas de crema"
+  },
+  {
+    "fdc_id": 2707938,
+    "usda_description": "Cookie, marshmallow, with rice cereal, no bake",
+    "name_es": "Barrita de arroz inflado con malvavisco"
+  },
+  {
+    "fdc_id": 2707941,
+    "usda_description": "Cookie, meringue",
+    "name_es": "Merengues"
+  },
+  {
+    "fdc_id": 2707970,
+    "usda_description": "Cookie, butter or sugar",
+    "name_es": "Galletitas de manteca o azúcar"
+  },
+  {
+    "fdc_id": 2707978,
+    "usda_description": "Cookie, butter or sugar, with chocolate icing or filling",
+    "name_es": "Galletitas dulces con baño o relleno de chocolate"
+  },
+  {
+    "fdc_id": 2707979,
+    "usda_description": "Cookie, butter or sugar, with icing or filling other than chocolate",
+    "name_es": "Galletitas dulces con relleno de dulce"
+  },
+  {
+    "fdc_id": 2707991,
+    "usda_description": "Cookie, gluten free",
+    "name_es": "Galletitas dulces sin gluten"
+  },
+  {
+    "fdc_id": 2707995,
+    "usda_description": "Pie, apple",
+    "name_es": "Pastel de manzana (pie)"
+  },
+  {
+    "fdc_id": 2707996,
+    "usda_description": "Pie, apple, fast food",
+    "name_es": "Pastelito de manzana frito, de comida rápida"
+  },
+  {
+    "fdc_id": 2708014,
+    "usda_description": "Pie, lemon meringue",
+    "name_es": "Lemon pie (con merengue)"
+  },
+  {
+    "fdc_id": 2708015,
+    "usda_description": "Pie, pecan",
+    "name_es": "Tarta de nueces pecán"
+  },
+  {
+    "fdc_id": 2708034,
+    "usda_description": "Sopaipilla, without syrup or honey",
+    "name_es": "Sopaipilla"
+  },
+  {
+    "fdc_id": 2708036,
+    "usda_description": "Crepe, chocolate filled",
+    "name_es": "Panqueque con chocolate"
+  },
+  {
+    "fdc_id": 2708037,
+    "usda_description": "Crepe, fruit filled",
+    "name_es": "Panqueque con frutas"
+  },
+  {
+    "fdc_id": 2708038,
+    "usda_description": "Tamale, sweet",
+    "name_es": "Tamal dulce"
+  },
+  {
+    "fdc_id": 2708039,
+    "usda_description": "Strudel, apple",
+    "name_es": "Strudel de manzana"
+  },
+  {
+    "fdc_id": 2708052,
+    "usda_description": "Pastry, Italian, with cheese",
+    "name_es": "Cannoli o factura italiana con ricota"
+  },
+  {
+    "fdc_id": 2708056,
+    "usda_description": "Pastry, mainly flour and water, fried",
+    "name_es": "Tortas fritas (masa frita de harina y agua)"
+  },
+  {
+    "fdc_id": 2708057,
+    "usda_description": "Empanada, fruit",
+    "name_es": "Empanada dulce de fruta"
+  },
+  {
+    "fdc_id": 2708062,
+    "usda_description": "Doughnut, NFS",
+    "name_es": "Dona (promedio)"
+  },
+  {
+    "fdc_id": 2708065,
+    "usda_description": "Doughnut, cake type, powdered sugar",
+    "name_es": "Dona con azúcar impalpable"
+  },
+  {
+    "fdc_id": 2708066,
+    "usda_description": "Doughnut, cake type, with icing",
+    "name_es": "Dona glaseada de bizcocho"
+  },
+  {
+    "fdc_id": 2708068,
+    "usda_description": "Doughnut, chocolate, with chocolate icing",
+    "name_es": "Dona de chocolate con baño de chocolate"
+  },
+  {
+    "fdc_id": 2708069,
+    "usda_description": "Doughnut holes",
+    "name_es": "Bolitas de dona"
+  },
+  {
+    "fdc_id": 2708070,
+    "usda_description": "Churros",
+    "name_es": "Churros"
+  },
+  {
+    "fdc_id": 2708072,
+    "usda_description": "Doughnut, yeast type",
+    "name_es": "Dona de levadura glaseada"
+  },
+  {
+    "fdc_id": 2708077,
+    "usda_description": "Breakfast tart",
+    "name_es": "Tarta de desayuno tostable, rellena"
+  },
+  {
+    "fdc_id": 2708101,
+    "usda_description": "Cereal or Granola bar, NFS",
+    "name_es": "Barrita de cereal (promedio)"
+  },
+  {
+    "fdc_id": 2708107,
+    "usda_description": "Cereal or granola bar, chocolate coated, NFS",
+    "name_es": "Barrita de cereal bañada en chocolate"
+  },
+  {
+    "fdc_id": 2708127,
+    "usda_description": "Nutrition bar or meal replacement bar, NFS",
+    "name_es": "Barra nutricional o de reemplazo de comida"
+  },
+  {
+    "fdc_id": 2708133,
+    "usda_description": "Graham crackers",
+    "name_es": "Galletitas tipo graham"
+  },
+  {
+    "fdc_id": 2708146,
+    "usda_description": "Crackers, butter, plain",
+    "name_es": "Galletitas de manteca saladas"
+  },
+  {
+    "fdc_id": 2708150,
+    "usda_description": "Crackers, cheese",
+    "name_es": "Galletitas de queso"
+  },
+  {
+    "fdc_id": 2708167,
+    "usda_description": "Crackers, saltine",
+    "name_es": "Galletitas saladas finas (tipo saltine)"
+  },
+  {
+    "fdc_id": 2708188,
+    "usda_description": "Crackers, gluten free, plain",
+    "name_es": "Galletitas saladas sin gluten"
+  },
+  {
+    "fdc_id": 2708195,
+    "usda_description": "Corn nuts",
+    "name_es": "Maíz tostado (maíz frito salado)"
+  },
+  {
+    "fdc_id": 2708213,
+    "usda_description": "Snack mix",
+    "name_es": "Mezcla de snacks (cereal, pretzels, maní)"
+  },
+  {
+    "fdc_id": 2708218,
+    "usda_description": "Popcorn, movie theater, no butter added",
+    "name_es": "Pochoclo de cine"
+  },
+  {
+    "fdc_id": 2708224,
+    "usda_description": "Popcorn, microwave, plain",
+    "name_es": "Pochoclo de microondas"
+  },
+  {
+    "fdc_id": 2708249,
+    "usda_description": "Pretzels, hard, plain, salted",
+    "name_es": "Pretzels"
+  },
+  {
+    "fdc_id": 2708269,
+    "usda_description": "Pretzels, soft, ready-to-eat, salted, buttered",
+    "name_es": "Pretzel blando (de panadería)"
+  },
+  {
+    "fdc_id": 2708294,
+    "usda_description": "Pancakes, NFS",
+    "name_es": "Panqueques gruesos (hotcakes) (promedio)"
+  },
+  {
+    "fdc_id": 2708304,
+    "usda_description": "Pancakes, plain",
+    "name_es": "Panqueques gruesos (hotcakes) caseros"
+  },
+  {
+    "fdc_id": 2708311,
+    "usda_description": "Pancakes, gluten free",
+    "name_es": "Panqueques gruesos (hotcakes) sin gluten"
+  },
+  {
+    "fdc_id": 2708312,
+    "usda_description": "Waffle, NFS",
+    "name_es": "Waffle (promedio)"
+  },
+  {
+    "fdc_id": 2708325,
+    "usda_description": "Waffle, plain",
+    "name_es": "Waffle casero"
+  },
+  {
+    "fdc_id": 2708330,
+    "usda_description": "Waffle, gluten free",
+    "name_es": "Waffle sin gluten"
+  },
+  {
+    "fdc_id": 2708331,
+    "usda_description": "French toast, NFS",
+    "name_es": "Torrejas (pan francés) (promedio)"
+  },
+  {
+    "fdc_id": 2708337,
+    "usda_description": "French toast, gluten free",
+    "name_es": "Torrejas sin gluten"
+  },
+  {
+    "fdc_id": 2708341,
+    "usda_description": "Crepe, NFS",
+    "name_es": "Panqueque (crepe) sin relleno"
+  },
+  {
+    "fdc_id": 2708359,
+    "usda_description": "Pasta, gluten free",
+    "name_es": "Fideos sin gluten, hervidos"
+  },
+  {
+    "fdc_id": 2708365,
+    "usda_description": "Grits, regular or quick, made with water, no added fat",
+    "name_es": "Sémola de maíz cocida (grits)"
+  },
+  {
+    "fdc_id": 2708380,
+    "usda_description": "Oatmeal, NFS",
+    "name_es": "Avena cocida (promedio)"
+  },
+  {
+    "fdc_id": 2708383,
+    "usda_description": "Oatmeal, regular or quick, made with milk, no added fat",
+    "name_es": "Avena cocida con leche"
+  },
+  {
+    "fdc_id": 2708387,
+    "usda_description": "Oatmeal, instant, plain, made with water, no added fat",
+    "name_es": "Avena instantánea con agua"
+  },
+  {
+    "fdc_id": 2708389,
+    "usda_description": "Oatmeal, instant, plain, made with milk, no added fat",
+    "name_es": "Avena instantánea con leche"
+  },
+  {
+    "fdc_id": 2708419,
+    "usda_description": "Yellow rice, cooked, NS as to fat",
+    "name_es": "Arroz amarillo"
+  },
+  {
+    "fdc_id": 2708434,
+    "usda_description": "Cream of wheat, regular or quick, made with water, no added fat",
+    "name_es": "Sémola de trigo cocida con agua"
+  },
+  {
+    "fdc_id": 2708445,
+    "usda_description": "Cereal, ready-to-eat, NFS",
+    "name_es": "Cereal listo para comer (promedio)"
+  },
+  {
+    "fdc_id": 2708448,
+    "usda_description": "Cereal, O's, plain",
+    "name_es": "Aritos de cereal sin azúcar"
+  },
+  {
+    "fdc_id": 2708451,
+    "usda_description": "Cereal, chocolate crispy",
+    "name_es": "Cereal de arroz inflado con chocolate"
+  },
+  {
+    "fdc_id": 2708453,
+    "usda_description": "Cereal, corn flakes, plain",
+    "name_es": "Copos de maíz (corn flakes)"
+  },
+  {
+    "fdc_id": 2708456,
+    "usda_description": "Cereal, bran flakes, plain",
+    "name_es": "Copos de salvado"
+  },
+  {
+    "fdc_id": 2708461,
+    "usda_description": "Cereal, granola",
+    "name_es": "Granola"
+  },
+  {
+    "fdc_id": 2708464,
+    "usda_description": "Cereal, O's, honey nut",
+    "name_es": "Aritos de cereal con miel"
+  },
+  {
+    "fdc_id": 2708474,
+    "usda_description": "Cereal, corn flakes, flavored",
+    "name_es": "Copos de maíz azucarados"
+  },
+  {
+    "fdc_id": 2708505,
+    "usda_description": "Chilaquiles",
+    "name_es": "Chilaquiles"
+  },
+  {
+    "fdc_id": 2708514,
+    "usda_description": "Taco, NFS",
+    "name_es": "Taco (promedio)"
+  },
+  {
+    "fdc_id": 2708515,
+    "usda_description": "Taco, corn tortilla, beef, cheese",
+    "name_es": "Taco de carne con queso, tortilla de maíz"
+  },
+  {
+    "fdc_id": 2708519,
+    "usda_description": "Taco, corn tortilla, chicken, cheese",
+    "name_es": "Taco de pollo con queso, tortilla de maíz"
+  },
+  {
+    "fdc_id": 2708522,
+    "usda_description": "Taco, flour tortilla, beef, cheese",
+    "name_es": "Taco de carne con queso, tortilla de harina"
+  },
+  {
+    "fdc_id": 2708529,
+    "usda_description": "Taco, fish",
+    "name_es": "Taco de pescado"
+  },
+  {
+    "fdc_id": 2708534,
+    "usda_description": "Burrito, NFS",
+    "name_es": "Burrito (promedio)"
+  },
+  {
+    "fdc_id": 2708538,
+    "usda_description": "Burrito, beef, with beans and rice, cheese",
+    "name_es": "Burrito de carne, con porotos, arroz y queso"
+  },
+  {
+    "fdc_id": 2708546,
+    "usda_description": "Burrito, chicken, with beans and rice, cheese",
+    "name_es": "Burrito de pollo, con porotos, arroz y queso"
+  },
+  {
+    "fdc_id": 2708548,
+    "usda_description": "Burrito, with beans, cheese",
+    "name_es": "Burrito de porotos con queso"
+  },
+  {
+    "fdc_id": 2708563,
+    "usda_description": "Burrito bowl, chicken, with beans and rice",
+    "name_es": "Burrito bowl de pollo, con arroz y porotos"
+  },
+  {
+    "fdc_id": 2708565,
+    "usda_description": "Enchilada, NFS",
+    "name_es": "Enchilada (promedio)"
+  },
+  {
+    "fdc_id": 2708568,
+    "usda_description": "Enchilada, chicken",
+    "name_es": "Enchilada de pollo"
+  },
+  {
+    "fdc_id": 2708570,
+    "usda_description": "Tamale, NFS",
+    "name_es": "Tamal (promedio)"
+  },
+  {
+    "fdc_id": 2708574,
+    "usda_description": "Tamale, no meat",
+    "name_es": "Tamal sin carne"
+  },
+  {
+    "fdc_id": 2708576,
+    "usda_description": "Nachos, NFS",
+    "name_es": "Nachos (promedio)"
+  },
+  {
+    "fdc_id": 2708577,
+    "usda_description": "Nachos, cheese only",
+    "name_es": "Nachos con queso"
+  },
+  {
+    "fdc_id": 2708578,
+    "usda_description": "Nachos, beef or pork",
+    "name_es": "Nachos con carne y queso"
+  },
+  {
+    "fdc_id": 2708585,
+    "usda_description": "Gordita, meat",
+    "name_es": "Gordita de carne"
+  },
+  {
+    "fdc_id": 2708587,
+    "usda_description": "Chimichanga, meat",
+    "name_es": "Chimichanga de carne"
+  },
+  {
+    "fdc_id": 2708590,
+    "usda_description": "Quesadilla, NFS",
+    "name_es": "Quesadilla (promedio)"
+  },
+  {
+    "fdc_id": 2708591,
+    "usda_description": "Quesadilla, cheese only",
+    "name_es": "Quesadilla de queso"
+  },
+  {
+    "fdc_id": 2708593,
+    "usda_description": "Quesadilla, chicken",
+    "name_es": "Quesadilla de pollo"
+  },
+  {
+    "fdc_id": 2708601,
+    "usda_description": "Taquito, chicken",
+    "name_es": "Taquito de pollo, frito"
+  },
+  {
+    "fdc_id": 2708603,
+    "usda_description": "Fajita, NFS",
+    "name_es": "Fajita (promedio)"
+  },
+  {
+    "fdc_id": 2708604,
+    "usda_description": "Fajita, chicken",
+    "name_es": "Fajita de pollo"
+  },
+  {
+    "fdc_id": 2708608,
+    "usda_description": "Pupusa, cheese only",
+    "name_es": "Pupusa de queso"
+  },
+  {
+    "fdc_id": 2708612,
+    "usda_description": "Pizza, cheese, from frozen, thin crust",
+    "name_es": "Pizza de muzzarella congelada, masa fina"
+  },
+  {
+    "fdc_id": 2708614,
+    "usda_description": "Pizza, cheese, from restaurant or fast food, NS as to type of crust",
+    "name_es": "Pizza de muzzarella, de pizzería"
+  },
+  {
+    "fdc_id": 2708617,
+    "usda_description": "Pizza, cheese, from restaurant or fast food, thick crust",
+    "name_es": "Pizza de muzzarella de masa gruesa, de pizzería"
+  },
+  {
+    "fdc_id": 2708627,
+    "usda_description": "Pizza, cheese, with vegetables, from restaurant or fast food, medium crust",
+    "name_es": "Pizza con verduras, de pizzería"
+  },
+  {
+    "fdc_id": 2708638,
+    "usda_description": "Pizza with pepperoni, from restaurant or fast food, NS as to type of crust",
+    "name_es": "Pizza de pepperoni, de pizzería"
+  },
+  {
+    "fdc_id": 2708649,
+    "usda_description": "Pizza with meat other than pepperoni, from restaurant or fast food, NS as to type of crust",
+    "name_es": "Pizza con jamón o salchicha, de pizzería"
+  },
+  {
+    "fdc_id": 2708664,
+    "usda_description": "Pizza with meat and vegetables, from restaurant or fast food, medium crust",
+    "name_es": "Pizza con carne y verduras, de pizzería"
+  },
+  {
+    "fdc_id": 2708670,
+    "usda_description": "Pizza with meat and fruit, medium crust",
+    "name_es": "Pizza con jamón y ananá"
+  },
+  {
+    "fdc_id": 2708674,
+    "usda_description": "Pizza, no cheese, thin crust",
+    "name_es": "Pizza sin queso (pizza de tomate), masa fina"
+  },
+  {
+    "fdc_id": 2708685,
+    "usda_description": "Calzone, with meat and cheese",
+    "name_es": "Calzone de jamón y queso"
+  },
+  {
+    "fdc_id": 2708686,
+    "usda_description": "Pizza rolls",
+    "name_es": "Pizzitas rellenas (pizza rolls)"
+  },
+  {
+    "fdc_id": 2708693,
+    "usda_description": "Pizza, cheese, gluten-free thin crust",
+    "name_es": "Pizza de muzzarella sin gluten, masa fina"
+  },
+  {
+    "fdc_id": 2708694,
+    "usda_description": "Pizza, cheese, gluten-free thick crust",
+    "name_es": "Pizza de muzzarella sin gluten, masa gruesa"
+  },
+  {
+    "fdc_id": 2708700,
+    "usda_description": "Egg roll, meatless",
+    "name_es": "Arrollado primavera sin carne, frito"
+  },
+  {
+    "fdc_id": 2708702,
+    "usda_description": "Egg roll, with beef and/or pork",
+    "name_es": "Arrollado primavera de carne, frito"
+  },
+  {
+    "fdc_id": 2708704,
+    "usda_description": "Roll with meat and/or shrimp, vegetables and rice paper, not fried",
+    "name_es": "Rollo vietnamita de papel de arroz, sin freír"
+  },
+  {
+    "fdc_id": 2708705,
+    "usda_description": "Wonton, dumpling or pot sticker, fried",
+    "name_es": "Empanaditas chinas (wonton o gyoza), fritas"
+  },
+  {
+    "fdc_id": 2708708,
+    "usda_description": "Wonton, dumpling or pot sticker, steamed",
+    "name_es": "Empanaditas chinas (wonton o gyoza), al vapor"
+  },
+  {
+    "fdc_id": 2708709,
+    "usda_description": "Empanada, NFS",
+    "name_es": "Empanada (promedio)"
+  },
+  {
+    "fdc_id": 2708710,
+    "usda_description": "Empanada, no meat",
+    "name_es": "Empanada de verdura o queso"
+  },
+  {
+    "fdc_id": 2708711,
+    "usda_description": "Empanada, beef",
+    "name_es": "Empanada de carne"
+  },
+  {
+    "fdc_id": 2708712,
+    "usda_description": "Empanada, beef, with vegetables",
+    "name_es": "Empanada de carne con verduras"
+  },
+  {
+    "fdc_id": 2708713,
+    "usda_description": "Empanada, chicken",
+    "name_es": "Empanada de pollo"
+  },
+  {
+    "fdc_id": 2708717,
+    "usda_description": "Bacalaitos fritos",
+    "name_es": "Buñuelos de bacalao fritos"
+  },
+  {
+    "fdc_id": 2708718,
+    "usda_description": "Hayacas, Puerto Rican style",
+    "name_es": "Hallaca"
+  },
+  {
+    "fdc_id": 2708720,
+    "usda_description": "Pierogi",
+    "name_es": "Pierogi (empanadita polaca de papa)"
+  },
+  {
+    "fdc_id": 2708722,
+    "usda_description": "Gnocchi, potato",
+    "name_es": "Ñoquis de papa"
+  },
+  {
+    "fdc_id": 2708728,
+    "usda_description": "Pastry, meat / poultry-filled",
+    "name_es": "Masa rellena de carne o pollo, al horno"
+  },
+  {
+    "fdc_id": 2708729,
+    "usda_description": "Spanakopita",
+    "name_es": "Tarta de espinaca y queso en masa filo"
+  },
+  {
+    "fdc_id": 2708730,
+    "usda_description": "Samosa",
+    "name_es": "Samosa"
+  },
+  {
+    "fdc_id": 2708732,
+    "usda_description": "Spinach quiche, meatless",
+    "name_es": "Tarta de espinaca (quiche)"
+  },
+  {
+    "fdc_id": 2708733,
+    "usda_description": "Cheese quiche, meatless",
+    "name_es": "Tarta de queso salada (quiche)"
+  },
+  {
+    "fdc_id": 2708734,
+    "usda_description": "Turnover or hot pocket, NFS",
+    "name_es": "Masa rellena de jamón, queso o carne, congelada"
+  },
+  {
+    "fdc_id": 2708750,
+    "usda_description": "Lasagna with meat",
+    "name_es": "Lasaña de carne"
+  },
+  {
+    "fdc_id": 2708753,
+    "usda_description": "Lasagna with meat, home recipe",
+    "name_es": "Lasaña de carne, casera"
+  },
+  {
+    "fdc_id": 2708758,
+    "usda_description": "Lasagna, meatless",
+    "name_es": "Lasaña de verdura o queso, sin carne"
+  },
+  {
+    "fdc_id": 2708763,
+    "usda_description": "Ravioli, meat-filled, no sauce",
+    "name_es": "Ravioles de carne, sin salsa"
+  },
+  {
+    "fdc_id": 2708764,
+    "usda_description": "Ravioli, meat-filled, with tomato sauce or meat sauce",
+    "name_es": "Ravioles de carne con salsa de tomate"
+  },
+  {
+    "fdc_id": 2708767,
+    "usda_description": "Ravioli, cheese-filled, no sauce",
+    "name_es": "Ravioles de ricota, sin salsa"
+  },
+  {
+    "fdc_id": 2708768,
+    "usda_description": "Ravioli, cheese-filled, with tomato sauce",
+    "name_es": "Ravioles de ricota con salsa de tomate"
+  },
+  {
+    "fdc_id": 2708772,
+    "usda_description": "Ravioli, cheese and spinach-filled, no sauce",
+    "name_es": "Ravioles de ricota y espinaca, sin salsa"
+  },
+  {
+    "fdc_id": 2708776,
+    "usda_description": "Manicotti, cheese-filled, with tomato sauce, meatless",
+    "name_es": "Canelones de ricota con salsa de tomate"
+  },
+  {
+    "fdc_id": 2708777,
+    "usda_description": "Manicotti, cheese-filled, with meat sauce",
+    "name_es": "Canelones de ricota con salsa de carne"
+  },
+  {
+    "fdc_id": 2708790,
+    "usda_description": "Tortellini, meat-filled, no sauce",
+    "name_es": "Capeletis de carne, sin salsa"
+  },
+  {
+    "fdc_id": 2708792,
+    "usda_description": "Tortellini, cheese-filled, no sauce",
+    "name_es": "Capeletis de queso, sin salsa"
+  },
+  {
+    "fdc_id": 2708798,
+    "usda_description": "Lo mein, NFS",
+    "name_es": "Lo mein, fideos chinos salteados (promedio)"
+  },
+  {
+    "fdc_id": 2708803,
+    "usda_description": "Lo mein, with chicken",
+    "name_es": "Lo mein de pollo"
+  },
+  {
+    "fdc_id": 2708804,
+    "usda_description": "Pad Thai, NFS",
+    "name_es": "Pad thai (promedio)"
+  },
+  {
+    "fdc_id": 2708806,
+    "usda_description": "Pad Thai with chicken",
+    "name_es": "Pad thai de pollo"
+  },
+  {
+    "fdc_id": 2708811,
+    "usda_description": "Macaroni or noodles with cheese",
+    "name_es": "Fideos con queso (mac and cheese)"
+  },
+  {
+    "fdc_id": 2708813,
+    "usda_description": "Macaroni or noodles with cheese, made from packaged mix",
+    "name_es": "Fideos con queso, de caja"
+  },
+  {
+    "fdc_id": 2708818,
+    "usda_description": "Macaroni or noodles with cheese and meat",
+    "name_es": "Fideos con queso y carne"
+  },
+  {
+    "fdc_id": 2708826,
+    "usda_description": "Pasta with tomato-based sauce and cheese",
+    "name_es": "Fideos con salsa de tomate y queso"
+  },
+  {
+    "fdc_id": 2708827,
+    "usda_description": "Pasta with vegetables, no sauce or dressing",
+    "name_es": "Fideos con verduras, sin salsa"
+  },
+  {
+    "fdc_id": 2708828,
+    "usda_description": "Pasta with sauce, NFS",
+    "name_es": "Fideos con salsa (promedio)"
+  },
+  {
+    "fdc_id": 2708831,
+    "usda_description": "Pasta with tomato-based sauce, home recipe",
+    "name_es": "Fideos con salsa de tomate, caseros"
+  },
+  {
+    "fdc_id": 2708838,
+    "usda_description": "Pasta with tomato-based sauce and meat, home recipe",
+    "name_es": "Fideos con salsa bolognesa, caseros"
+  },
+  {
+    "fdc_id": 2708844,
+    "usda_description": "Pasta with tomato-based sauce and poultry, home recipe",
+    "name_es": "Fideos con pollo y salsa de tomate"
+  },
+  {
+    "fdc_id": 2708856,
+    "usda_description": "Pasta with cream sauce, home recipe",
+    "name_es": "Fideos con salsa blanca, caseros"
+  },
+  {
+    "fdc_id": 2708862,
+    "usda_description": "Pasta with cream sauce and meat, home recipe",
+    "name_es": "Fideos con jamón o carne y salsa blanca"
+  },
+  {
+    "fdc_id": 2708868,
+    "usda_description": "Pasta with cream sauce and poultry, home recipe",
+    "name_es": "Fideos con pollo y salsa blanca"
+  },
+  {
+    "fdc_id": 2708880,
+    "usda_description": "Pasta, whole grain, with tomato-based sauce, home recipe",
+    "name_es": "Fideos integrales con salsa de tomate"
+  },
+  {
+    "fdc_id": 2708932,
+    "usda_description": "Macaroni or pasta salad, made with mayonnaise",
+    "name_es": "Ensalada de fideos con mayonesa"
+  },
+  {
+    "fdc_id": 2708952,
+    "usda_description": "Rice, fried, NFS",
+    "name_es": "Arroz frito estilo chino (promedio)"
+  },
+  {
+    "fdc_id": 2708953,
+    "usda_description": "Rice, fried, with chicken",
+    "name_es": "Arroz frito estilo chino con pollo"
+  },
+  {
+    "fdc_id": 2708956,
+    "usda_description": "Rice, fried, with shrimp",
+    "name_es": "Arroz frito estilo chino con camarones"
+  },
+  {
+    "fdc_id": 2708959,
+    "usda_description": "Sushi, NFS",
+    "name_es": "Sushi (promedio)"
+  },
+  {
+    "fdc_id": 2708961,
+    "usda_description": "Sushi roll, California",
+    "name_es": "Sushi roll California"
+  },
+  {
+    "fdc_id": 2708963,
+    "usda_description": "Sushi roll, salmon",
+    "name_es": "Sushi roll de salmón"
+  },
+  {
+    "fdc_id": 2708965,
+    "usda_description": "Sushi roll tuna",
+    "name_es": "Sushi roll de atún"
+  },
+  {
+    "fdc_id": 2708969,
+    "usda_description": "Sushi, topped with salmon",
+    "name_es": "Niguiri de salmón"
+  },
+  {
+    "fdc_id": 2708974,
+    "usda_description": "Soupy rice with chicken, Puerto Rican style",
+    "name_es": "Asopao de pollo (arroz caldoso con pollo)"
+  },
+  {
+    "fdc_id": 2708976,
+    "usda_description": "Stewed rice, Puerto Rican style",
+    "name_es": "Arroz guisado, estilo caribeño"
+  },
+  {
+    "fdc_id": 2708980,
+    "usda_description": "Rice with stewed beans, Puerto Rican style",
+    "name_es": "Arroz con porotos guisados, estilo caribeño"
+  },
+  {
+    "fdc_id": 2708990,
+    "usda_description": "Beans and white rice",
+    "name_es": "Arroz con porotos"
+  },
+  {
+    "fdc_id": 2708992,
+    "usda_description": "Beans and rice, with meat",
+    "name_es": "Arroz con porotos y carne"
+  },
+  {
+    "fdc_id": 2708994,
+    "usda_description": "Black beans and white rice",
+    "name_es": "Arroz con porotos negros (moros y cristianos)"
+  },
+  {
+    "fdc_id": 2709005,
+    "usda_description": "Rice, white, with peas and carrots, NS as to fat",
+    "name_es": "Arroz con arvejas y zanahoria"
+  },
+  {
+    "fdc_id": 2709008,
+    "usda_description": "Rice, white, with tomatoes and/or tomato-based sauce, NS as to fat",
+    "name_es": "Arroz con tomate"
+  },
+  {
+    "fdc_id": 2709026,
+    "usda_description": "Rice, white, with other vegetables, NS as to fat",
+    "name_es": "Arroz con verduras"
+  },
+  {
+    "fdc_id": 2709032,
+    "usda_description": "Rice, cooked with coconut milk",
+    "name_es": "Arroz con leche de coco"
+  },
+  {
+    "fdc_id": 2709073,
+    "usda_description": "Stuffed pepper, with rice and meat",
+    "name_es": "Morrón relleno de arroz y carne"
+  },
+  {
+    "fdc_id": 2709077,
+    "usda_description": "Rice pilaf",
+    "name_es": "Arroz pilaf"
+  },
+  {
+    "fdc_id": 2709079,
+    "usda_description": "Flavored rice mixture",
+    "name_es": "Arroz saborizado (de paquete)"
+  },
+  {
+    "fdc_id": 2709087,
+    "usda_description": "Spanish rice, NS as to fat",
+    "name_es": "Arroz a la mexicana, casero"
+  },
+  {
+    "fdc_id": 2709098,
+    "usda_description": "Rice, white, with soy-based sauce, NS as to fat",
+    "name_es": "Arroz con salsa de soja"
+  },
+  {
+    "fdc_id": 2709131,
+    "usda_description": "Tabbouleh",
+    "name_es": "Tabule"
+  },
+  {
+    "fdc_id": 2709132,
+    "usda_description": "Vegetable sandwich on white",
+    "name_es": "Sándwich de verduras, pan blanco"
+  },
+  {
+    "fdc_id": 2709137,
+    "usda_description": "Jelly sandwich, NFS",
+    "name_es": "Sándwich de mermelada"
+  },
+  {
+    "fdc_id": 2709145,
+    "usda_description": "Soup, noodle, NFS",
+    "name_es": "Sopa de fideos (promedio)"
+  },
+  {
+    "fdc_id": 2709149,
+    "usda_description": "Soup, chicken noodle",
+    "name_es": "Sopa de pollo con fideos"
+  },
+  {
+    "fdc_id": 2709152,
+    "usda_description": "Soup, ramen noodles, water added",
+    "name_es": "Sopa de fideos instantáneos (ramen)"
+  },
+  {
+    "fdc_id": 2709155,
+    "usda_description": "Ramen bowl with chicken",
+    "name_es": "Ramen con pollo"
+  },
+  {
+    "fdc_id": 2709162,
+    "usda_description": "Soup, tortilla",
+    "name_es": "Sopa de tortilla"
+  },
+  {
+    "fdc_id": 2709186,
+    "usda_description": "Orange juice, 100%, NFS",
+    "name_es": "Jugo de naranja (promedio)"
+  },
+  {
+    "fdc_id": 2709200,
+    "usda_description": "Banana chips",
+    "name_es": "Chips de banana"
+  },
+  {
+    "fdc_id": 2709202,
+    "usda_description": "Cranberries, dried",
+    "name_es": "Arándanos rojos deshidratados"
+  },
+  {
+    "fdc_id": 2709205,
+    "usda_description": "Mango, dried",
+    "name_es": "Mango deshidratado"
+  },
+  {
+    "fdc_id": 2709220,
+    "usda_description": "Apple, baked",
+    "name_es": "Manzana asada"
+  },
+  {
+    "fdc_id": 2709240,
+    "usda_description": "Lychee",
+    "name_es": "Lichi"
+  },
+  {
+    "fdc_id": 2709287,
+    "usda_description": "Fruit salad, fresh or raw, excluding citrus fruits, no dressing",
+    "name_es": "Ensalada de frutas"
+  },
+  {
+    "fdc_id": 2709290,
+    "usda_description": "Fruit cocktail, canned, in syrup",
+    "name_es": "Cóctel de frutas en almíbar"
+  },
+  {
+    "fdc_id": 2709294,
+    "usda_description": "Apple, candied",
+    "name_es": "Manzana acaramelada"
+  },
+  {
+    "fdc_id": 2709307,
+    "usda_description": "Guacamole, NFS",
+    "name_es": "Guacamole"
+  },
+  {
+    "fdc_id": 2709312,
+    "usda_description": "Frozen fruit juice bar",
+    "name_es": "Palito helado de jugo de fruta"
+  },
+  {
+    "fdc_id": 2709316,
+    "usda_description": "Fruit juice blend, 100% juice",
+    "name_es": "Jugo de frutas mezcladas"
+  },
+  {
+    "fdc_id": 2709320,
+    "usda_description": "Apple juice, 100%",
+    "name_es": "Jugo de manzana"
+  },
+  {
+    "fdc_id": 2709325,
+    "usda_description": "Grape juice, 100%",
+    "name_es": "Jugo de uva"
+  },
+  {
+    "fdc_id": 2709329,
+    "usda_description": "Pineapple juice, 100%",
+    "name_es": "Jugo de ananá"
+  },
+  {
+    "fdc_id": 2709334,
+    "usda_description": "Fruit smoothie, with whole fruit, no dairy",
+    "name_es": "Licuado de fruta con agua, sin leche"
+  },
+  {
+    "fdc_id": 2709340,
+    "usda_description": "Fruit nectar, NFS",
+    "name_es": "Néctar de frutas (promedio)"
+  },
+  {
+    "fdc_id": 2709345,
+    "usda_description": "Mango nectar",
+    "name_es": "Néctar de mango"
+  },
+  {
+    "fdc_id": 2709444,
+    "usda_description": "Potato sticks, plain",
+    "name_es": "Papas pay (palitos de papa)"
+  },
+  {
+    "fdc_id": 2709448,
+    "usda_description": "Potato, scalloped, NFS",
+    "name_es": "Papas gratinadas (promedio)"
+  },
+  {
+    "fdc_id": 2709456,
+    "usda_description": "Potato, french fries, NFS",
+    "name_es": "Papas fritas (promedio)"
+  },
+  {
+    "fdc_id": 2709458,
+    "usda_description": "Potato, french fries, from fresh, fried",
+    "name_es": "Papas fritas caseras"
+  },
+  {
+    "fdc_id": 2709461,
+    "usda_description": "Potato, french fries, fast food",
+    "name_es": "Papas fritas, de comida rápida"
+  },
+  {
+    "fdc_id": 2709469,
+    "usda_description": "Potato, french fries, with cheese",
+    "name_es": "Papas fritas con queso (cheddar)"
+  },
+  {
+    "fdc_id": 2709477,
+    "usda_description": "Potato, hash brown, NFS",
+    "name_es": "Papas hash brown (rösti) (promedio)"
+  },
+  {
+    "fdc_id": 2709496,
+    "usda_description": "Potato, mashed, from fresh, made with milk",
+    "name_es": "Puré de papas casero con leche"
+  },
+  {
+    "fdc_id": 2709497,
+    "usda_description": "Potato, mashed, from fresh, made with milk, with cheese",
+    "name_es": "Puré de papas con queso"
+  },
+  {
+    "fdc_id": 2709510,
+    "usda_description": "Potato patty",
+    "name_es": "Croqueta de papa"
+  },
+  {
+    "fdc_id": 2709520,
+    "usda_description": "Potato, baked, peel not eaten, with cheese",
+    "name_es": "Papa al horno con queso"
+  },
+  {
+    "fdc_id": 2709532,
+    "usda_description": "Potato salad with egg, made with mayonnaise",
+    "name_es": "Ensalada de papa y huevo con mayonesa"
+  },
+  {
+    "fdc_id": 2709543,
+    "usda_description": "Potato salad, made with mayonnaise",
+    "name_es": "Ensalada de papa con mayonesa"
+  },
+  {
+    "fdc_id": 2709552,
+    "usda_description": "Potato pancake",
+    "name_es": "Panqueque de papa (latke)"
+  },
+  {
+    "fdc_id": 2709554,
+    "usda_description": "Stewed potatoes",
+    "name_es": "Papas guisadas"
+  },
+  {
+    "fdc_id": 2709556,
+    "usda_description": "Soup, potato",
+    "name_es": "Sopa crema de papa"
+  },
+  {
+    "fdc_id": 2709558,
+    "usda_description": "Plantain, cooked, no added fat",
+    "name_es": "Plátano macho hervido"
+  },
+  {
+    "fdc_id": 2709559,
+    "usda_description": "Plantain, cooked with oil",
+    "name_es": "Plátano macho frito (maduro)"
+  },
+  {
+    "fdc_id": 2709563,
+    "usda_description": "Plantain chips",
+    "name_es": "Chips de plátano (mariquitas)"
+  },
+  {
+    "fdc_id": 2709564,
+    "usda_description": "Cassava, cooked",
+    "name_es": "Mandioca hervida"
+  },
+  {
+    "fdc_id": 2709565,
+    "usda_description": "Yuca fries",
+    "name_es": "Mandioca frita"
+  },
+  {
+    "fdc_id": 2709661,
+    "usda_description": "Carrots, raw, salad",
+    "name_es": "Ensalada de zanahoria rallada"
+  },
+  {
+    "fdc_id": 2709704,
+    "usda_description": "Sweet potato, candied",
+    "name_es": "Batata confitada (al almíbar)"
+  },
+  {
+    "fdc_id": 2709708,
+    "usda_description": "Sweet potato, casserole or mashed",
+    "name_es": "Puré de batata"
+  },
+  {
+    "fdc_id": 2709709,
+    "usda_description": "Sweet potato fries, NFS",
+    "name_es": "Batatas fritas (promedio)"
+  },
+  {
+    "fdc_id": 2709718,
+    "usda_description": "Soup, pumpkin",
+    "name_es": "Sopa crema de zapallo"
+  },
+  {
+    "fdc_id": 2709733,
+    "usda_description": "Ketchup",
+    "name_es": "Kétchup"
+  },
+  {
+    "fdc_id": 2709745,
+    "usda_description": "Spaghetti sauce",
+    "name_es": "Salsa de tomate para fideos"
+  },
+  {
+    "fdc_id": 2709750,
+    "usda_description": "Barbecue sauce",
+    "name_es": "Salsa barbacoa"
+  },
+  {
+    "fdc_id": 2709753,
+    "usda_description": "Cocktail sauce",
+    "name_es": "Salsa cóctel para mariscos"
+  },
+  {
+    "fdc_id": 2709756,
+    "usda_description": "Tomato and cucumber salad made with tomato, cucumber, oil, and vinegar",
+    "name_es": "Ensalada de tomate y pepino"
+  },
+  {
+    "fdc_id": 2709815,
+    "usda_description": "Coleslaw",
+    "name_es": "Ensalada de repollo con mayonesa (coleslaw)"
+  },
+  {
+    "fdc_id": 2709912,
+    "usda_description": "Corn, canned, cooked, no added fat",
+    "name_es": "Choclo en granos de lata"
+  },
+  {
+    "fdc_id": 2709923,
+    "usda_description": "Corn, creamed",
+    "name_es": "Choclo cremoso (crema de choclo)"
+  },
+  {
+    "fdc_id": 2709933,
+    "usda_description": "Hominy, cooked",
+    "name_es": "Maíz pelado (mote) cocido"
+  },
+  {
+    "fdc_id": 2709961,
+    "usda_description": "Green peas, canned, cooked, no added fat",
+    "name_es": "Arvejas de lata"
+  },
+  {
+    "fdc_id": 2710028,
+    "usda_description": "Ratatouille",
+    "name_es": "Ratatouille"
+  },
+  {
+    "fdc_id": 2710043,
+    "usda_description": "Chiles rellenos, cheese-filled",
+    "name_es": "Ají relleno con queso"
+  },
+  {
+    "fdc_id": 2710046,
+    "usda_description": "Corn, scalloped or pudding",
+    "name_es": "Budín de choclo (pastel de choclo cremoso)"
+  },
+  {
+    "fdc_id": 2710048,
+    "usda_description": "Fried eggplant",
+    "name_es": "Berenjenas rebozadas fritas"
+  },
+  {
+    "fdc_id": 2710050,
+    "usda_description": "Eggplant parmesan casserole, regular",
+    "name_es": "Berenjenas a la parmesana"
+  },
+  {
+    "fdc_id": 2710055,
+    "usda_description": "Fried onion rings",
+    "name_es": "Aros de cebolla"
+  },
+  {
+    "fdc_id": 2710065,
+    "usda_description": "Vegetable tempura",
+    "name_es": "Tempura de verduras"
+  },
+  {
+    "fdc_id": 2710068,
+    "usda_description": "Vegetable curry with rice",
+    "name_es": "Curry de verduras con arroz"
+  },
+  {
+    "fdc_id": 2710108,
+    "usda_description": "Soup, French onion",
+    "name_es": "Sopa de cebolla gratinada"
+  },
+  {
+    "fdc_id": 2710113,
+    "usda_description": "Soup, vegetable",
+    "name_es": "Sopa de verduras"
+  },
+  {
+    "fdc_id": 2710114,
+    "usda_description": "Soup, minestrone",
+    "name_es": "Minestrone"
+  },
+  {
+    "fdc_id": 2710138,
+    "usda_description": "Fried stuffed potatoes, Puerto Rican style",
+    "name_es": "Papa rellena frita"
+  },
+  {
+    "fdc_id": 2710139,
+    "usda_description": "Green plantain with cracklings, Puerto Rican style",
+    "name_es": "Mofongo (plátano verde con chicharrón)"
+  },
+  {
+    "fdc_id": 2710140,
+    "usda_description": "Ripe plantain meat pie, Puerto Rican style",
+    "name_es": "Pastelón de plátano maduro con carne"
+  },
+  {
+    "fdc_id": 2710141,
+    "usda_description": "Puerto Rican pasteles",
+    "name_es": "Pasteles puertorriqueños"
+  },
+  {
+    "fdc_id": 2710273,
+    "usda_description": "Pancake syrup",
+    "name_es": "Jarabe para panqueques (tipo maple)"
+  },
+  {
+    "fdc_id": 2710276,
+    "usda_description": "Chocolate syrup",
+    "name_es": "Salsa de chocolate (jarabe)"
+  },
+  {
+    "fdc_id": 2710284,
+    "usda_description": "Topping, butterscotch or caramel",
+    "name_es": "Salsa de caramelo"
+  },
+  {
+    "fdc_id": 2710290,
+    "usda_description": "Icing, chocolate",
+    "name_es": "Glaseado de chocolate"
+  },
+  {
+    "fdc_id": 2710291,
+    "usda_description": "Icing, white",
+    "name_es": "Glaseado blanco"
+  },
+  {
+    "fdc_id": 2710304,
+    "usda_description": "Jam or jelly, sugar free",
+    "name_es": "Mermelada sin azúcar"
+  },
+  {
+    "fdc_id": 2710307,
+    "usda_description": "Guava paste",
+    "name_es": "Dulce de guayaba"
+  },
+  {
+    "fdc_id": 2710308,
+    "usda_description": "Sweet potato paste",
+    "name_es": "Dulce de batata"
+  },
+  {
+    "fdc_id": 2710310,
+    "usda_description": "Gelatin dessert",
+    "name_es": "Gelatina"
+  },
+  {
+    "fdc_id": 2710313,
+    "usda_description": "Gelatin dessert, sugar free",
+    "name_es": "Gelatina sin azúcar"
+  },
+  {
+    "fdc_id": 2710321,
+    "usda_description": "Popsicle, no sugar added",
+    "name_es": "Palito helado de agua sin azúcar"
+  },
+  {
+    "fdc_id": 2710326,
+    "usda_description": "Almonds, chocolate covered candy",
+    "name_es": "Almendras bañadas en chocolate"
+  },
+  {
+    "fdc_id": 2710333,
+    "usda_description": "Chocolate chips",
+    "name_es": "Chips de chocolate"
+  },
+  {
+    "fdc_id": 2710340,
+    "usda_description": "Chocolate candy, fudge",
+    "name_es": "Fudge de chocolate"
+  },
+  {
+    "fdc_id": 2710341,
+    "usda_description": "Chocolate candy, caramel filled",
+    "name_es": "Chocolate relleno de caramelo"
+  },
+  {
+    "fdc_id": 2710342,
+    "usda_description": "Chocolate candy, caramel filled with nuts",
+    "name_es": "Chocolate con caramelo y maní"
+  },
+  {
+    "fdc_id": 2710347,
+    "usda_description": "Chocolate candy, peanut butter filled",
+    "name_es": "Chocolate relleno de mantequilla de maní"
+  },
+  {
+    "fdc_id": 2710357,
+    "usda_description": "Candy, peanut brittle",
+    "name_es": "Crocante de maní"
+  },
+  {
+    "fdc_id": 2710358,
+    "usda_description": "Candy, mint",
+    "name_es": "Pastillas de menta"
+  },
+  {
+    "fdc_id": 2710363,
+    "usda_description": "Candy, cotton",
+    "name_es": "Algodón de azúcar"
+  },
+  {
+    "fdc_id": 2710364,
+    "usda_description": "Candy, fruit flavored pieces",
+    "name_es": "Caramelos frutales masticables"
+  },
+  {
+    "fdc_id": 2710367,
+    "usda_description": "Candy, fruit snacks",
+    "name_es": "Gomitas de fruta (snacks de fruta)"
+  },
+  {
+    "fdc_id": 2710371,
+    "usda_description": "Chewing gum",
+    "name_es": "Chicle"
+  },
+  {
+    "fdc_id": 2710384,
+    "usda_description": "Coffee, cafe con leche",
+    "name_es": "Café con leche"
+  },
+  {
+    "fdc_id": 2710410,
+    "usda_description": "Coffee, Cafe Mocha",
+    "name_es": "Café mocha"
+  },
+  {
+    "fdc_id": 2710416,
+    "usda_description": "Frozen mocha coffee drink",
+    "name_es": "Café frappé mocha"
+  },
+  {
+    "fdc_id": 2710515,
+    "usda_description": "Tea, iced, brewed, black, pre-sweetened with sugar",
+    "name_es": "Té helado azucarado"
+  },
+  {
+    "fdc_id": 2710536,
+    "usda_description": "Soft drink, NFS",
+    "name_es": "Gaseosa común (promedio)"
+  },
+  {
+    "fdc_id": 2710541,
+    "usda_description": "Soft drink, cola",
+    "name_es": "Gaseosa cola"
+  },
+  {
+    "fdc_id": 2710551,
+    "usda_description": "Soft drink, fruit flavored, caffeine free",
+    "name_es": "Gaseosa de lima-limón o naranja"
+  },
+  {
+    "fdc_id": 2710555,
+    "usda_description": "Soft drink, ginger ale",
+    "name_es": "Agua tónica o ginger ale"
+  },
+  {
+    "fdc_id": 2710570,
+    "usda_description": "Lemonade, fruit juice drink",
+    "name_es": "Limonada con jugo"
+  },
+  {
+    "fdc_id": 2710583,
+    "usda_description": "Fruit flavored drink, powdered, reconstituted",
+    "name_es": "Jugo en polvo con azúcar, preparado"
+  },
+  {
+    "fdc_id": 2710603,
+    "usda_description": "Horchata, made with milk",
+    "name_es": "Horchata con leche"
+  },
+  {
+    "fdc_id": 2710607,
+    "usda_description": "Atole",
+    "name_es": "Atole"
+  },
+  {
+    "fdc_id": 2710756,
+    "usda_description": "Energy Drink",
+    "name_es": "Bebida energizante"
+  },
+  {
+    "fdc_id": 2710771,
+    "usda_description": "Sports drink, NFS",
+    "name_es": "Bebida deportiva (isotónica)"
+  }
+]

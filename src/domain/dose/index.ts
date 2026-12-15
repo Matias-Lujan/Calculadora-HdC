@@ -13,6 +13,8 @@ export {
   parseCarbsPer100g,
 } from './carbsPer100g.ts'
 export type { CarbsPer100gError, CarbsPer100gResult } from './carbsPer100g.ts'
+export { COFID_TOLERANCE_G, cofidCarbsInGrams } from './cofidCarbs.ts'
+export type { CofidCarbs } from './cofidCarbs.ts'
 export { carbsPerUnit } from './carbsPerUnit.ts'
 export {
   cookedGramsPer100gRaw,

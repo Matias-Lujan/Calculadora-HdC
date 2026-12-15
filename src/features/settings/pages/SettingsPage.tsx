@@ -111,8 +111,8 @@ export function SettingsPage({ RangeSample }: { RangeSample: RangeSample }) {
       </section>
 
       {/* At the foot, in small (UX-25), 16 px in like the titles of the
-          groups (UX-166): the attribution of the two tables of foods
-          (spec §5.2, §14 #50, M26) and the reminder of what the app is
+          groups (UX-166): the attribution of the tables of foods
+          (spec §5.2, §14 #50, M26, M28) and the reminder of what the app is
           not. */}
       <footer className="flex flex-col gap-2 px-4 text-xs text-ink-soft">
         <p>
@@ -125,7 +125,7 @@ export function SettingsPage({ RangeSample }: { RangeSample: RangeSample }) {
           >
             USDA FoodData Central
           </a>
-          , del Departamento de Agricultura de EE. UU. (dominio público), y de{' '}
+          , del Departamento de Agricultura de EE. UU. (dominio público), de{' '}
           <a
             href="https://ciqual.anses.fr/"
             target="_blank"
@@ -134,7 +134,17 @@ export function SettingsPage({ RangeSample }: { RangeSample: RangeSample }) {
           >
             Ciqual 2025
           </a>
-          , de ANSES (Francia), con Licencia Abierta Etalab 2.0.
+          , de ANSES (Francia), con Licencia Abierta Etalab 2.0, y de{' '}
+          <a
+            href="https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid"
+            target="_blank"
+            rel="noreferrer"
+            className="text-accent underline"
+          >
+            CoFID 2021
+          </a>
+          , de Public Health England (Reino Unido), con la Open Government
+          Licence v3.0.
         </p>
         <p>No es un dispositivo médico.</p>
       </footer>

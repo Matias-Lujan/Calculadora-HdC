@@ -160,6 +160,10 @@ scripts/gemini-probe/output/
 # USDA FoodData Central download (scripts/usda-seed): public, but large
 scripts/usda-seed/data/
 scripts/ciqual-seed/data/
+scripts/fndds-seed/data/
+scripts/cofid-seed/data/
+scripts/cnf-seed/data/
+scripts/bls-seed/data/
 
 # UX screenshots (scripts/ux-screens): local only
 scripts/ux-screens/out/
