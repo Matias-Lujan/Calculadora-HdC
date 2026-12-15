@@ -1,18 +1,20 @@
-import { SportShoe, Utensils } from 'lucide-react'
+import { SportShoe, Syringe, Utensils } from 'lucide-react'
 import type { Ref } from 'react'
 import { chartGapText, clockText } from '../../glucose.ts'
 import type { ChartPick } from '../../glucoseChart.ts'
+import type { LaneMeal } from './chartLayout.ts'
 
 export type PickedBubbleProps = {
   ref: Ref<HTMLDivElement>
   pick: ChartPick
-  meal: number | null
+  /** The meal or insulin close to the picked time, if any. */
+  meal: LaneMeal | null
   /** The name of the workout the picked reading is in (UX-140), if any. */
   during: string | null
 }
 
 type PickedNearProps = {
-  meal: number | null
+  meal: LaneMeal | null
   during: string | null
   /** The color of the shoe, by the background it goes on. */
   shoeClassName: string
@@ -21,7 +23,8 @@ type PickedNearProps = {
 }
 
 /**
- * After the value: "· [fork] 13:05" for a meal close to it and "· [shoe]
+ * After the value: "· [fork] 13:05" for a meal close to it (the syringe
+ * for insulin alone, like its mark) and "· [shoe]
  * Correr" for a workout going on (UX-140), in that order. One line high:
  * if the two do not fit, the workout goes to a second line that is not
  * seen, and the meal stays (it is the one that is tapped and opened).
@@ -38,11 +41,18 @@ export function PickedNear({
       {meal !== null ? (
         <span>
           ·{' '}
-          <Utensils
-            aria-hidden="true"
-            className="inline size-3.5 align-[-2px]"
-          />{' '}
-          {clockText(meal)}
+          {meal.kind === 'insulin_only' ? (
+            <Syringe
+              aria-hidden="true"
+              className="inline size-3.5 align-[-2px]"
+            />
+          ) : (
+            <Utensils
+              aria-hidden="true"
+              className="inline size-3.5 align-[-2px]"
+            />
+          )}{' '}
+          {clockText(meal.time)}
         </span>
       ) : null}
       {during !== null ? (
