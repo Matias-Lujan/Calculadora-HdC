@@ -4,7 +4,7 @@ Este documento lleva las **mejoras** de la app, después del MVP descrito en [sp
 
 Lo ya hecho (los criterios y las etapas del MVP, y las subsecciones de las mejoras terminadas) está en [historia.md](historia.md), que se lee solo cuando hace falta ese detalle. Este archivo se lee en cada sesión: tiene que quedar corto.
 
-**Estado: MVP terminado y publicado sobre `prod`; se trabaja por mejoras (tabla de abajo). M11 y M17 a M23 terminadas y probadas en el iPhone (2026-12-08); sus subsecciones están en `historia.md`. M24 en curso (`mejora-editar-anotacion`): tandas 1 y 2 hechas, revisadas y verificadas con capturas (2026-12-09); falta probarla en el iPhone con la versión de prueba de la rama. M10 en `prod`; falta confirmar 24 h sin huecos. M26 en curso (`mejora-tablas`): análisis hecho, falta acordar el alcance con el usuario. El diseño y la UX quedan en pausa: el foco pasa a funcionalidades (2026-12-14). Pendientes: M9 (imprescindible antes de abrir el registro), M14 y M27.** Última actualización: 2026-12-14.
+**Estado: MVP terminado y publicado sobre `prod`; se trabaja por mejoras (tabla de abajo). M11 y M17 a M23 terminadas y probadas en el iPhone (2026-12-08); sus subsecciones están en `historia.md`. M24 en curso (`mejora-editar-anotacion`): tandas 1 y 2 hechas, revisadas y verificadas con capturas (2026-12-09); falta probarla en el iPhone con la versión de prueba de la rama. M10 en `prod`; falta confirmar 24 h sin huecos. M26 en curso (`mejora-tablas`): alcance acordado (#215); próxima, la tanda 1 (prueba de lectura de tablas). El diseño y la UX quedan en pausa: el foco pasa a funcionalidades (2026-12-14). Pendientes: M9 (imprescindible antes de abrir el registro), M14 y M27.** Última actualización: 2026-12-14.
 
 ---
 
@@ -46,8 +46,27 @@ Desde el cierre de la etapa 7 la app está publicada sobre `prod`. Lo que sigue 
 | M23 | Historial sin ruido visual: cada día con su fecha y el nombre del día, sin conteos, negrita ni líneas | Pedido del usuario con captura del iPhone (2026-12-07); revisión 7 de UX | ✅ PR #76 |
 | M24 | Editar sin trabalenguas: "Editar" siempre a la vista, una hoja para editar la comida y su insulina juntas, y un solo detalle por anotación | Pedido del usuario (2026-12-09); revisión 12 de UX | En curso (`mejora-editar-anotacion`) |
 | M25 | Historial de la misma familia que las demás pantallas: los días en tarjetas por semana, cada día en su pantalla y filas con aire | Pedido del usuario con captura del iPhone (2026-12-12); revisión 13 de UX | En curso (`mejora-historial`) |
-| M26 | Tablas de alimentos propias: **se hace bien, sin apuro**: empieza con un análisis a fondo antes de escribir código (qué formatos sirven de verdad para un usuario común, cómo se asegura que los HC sean sin fibra y estén bien leídos, cómo revisa el usuario lo que se cargó, dónde se guarda y cómo se busca), y el alcance se acuerda con el usuario a partir de ese análisis. Lo que se busca: cualquier usuario suma una tabla de la fuente que quiera (un PDF, una foto, una planilla o un link), la app la lee, se la muestra para revisar y la suma a su buscador; la ve solo él. Además, tablas listas para sumar con un toque, empezando por la francesa (Ciqual: tiene ñoquis, ravioles y pizza, y su licencia permite usarla) | Pedido del usuario (2026-12-14), para que la app sea de uso real; la comparación de tablas se hizo el 2026-11-28 (Ciqual, la mejor; la española y la italiana no se pueden copiar; la británica no tiene ñoquis) | En curso (`mejora-tablas`): análisis hecho ([analisis-m26.md](producto/analisis-m26.md)); falta acordar el alcance |
+| M26 | Tablas de alimentos propias: **se hace bien, sin apuro**: empieza con un análisis a fondo antes de escribir código (qué formatos sirven de verdad para un usuario común, cómo se asegura que los HC sean sin fibra y estén bien leídos, cómo revisa el usuario lo que se cargó, dónde se guarda y cómo se busca), y el alcance se acuerda con el usuario a partir de ese análisis. Lo que se busca: cualquier usuario suma una tabla de la fuente que quiera (un PDF, una foto, una planilla o un link), la app la lee, se la muestra para revisar y la suma a su buscador; la ve solo él. Además, tablas listas para sumar con un toque, empezando por la francesa (Ciqual: tiene ñoquis, ravioles y pizza, y su licencia permite usarla) | Pedido del usuario (2026-12-14), para que la app sea de uso real; la comparación de tablas se hizo el 2026-11-28 (Ciqual, la mejor; la española y la italiana no se pueden copiar; la británica no tiene ñoquis) | En curso (`mejora-tablas`): alcance acordado; próxima, la tanda 1 |
 | M27 | Otros sensores: cada usuario conecta el suyo, de otras marcas y versiones (por ejemplo, Dexcom, y los que se leen por Nightscout) | Pedido del usuario (2026-12-14), a continuación de M9 | Pendiente (después de M9) |
+
+### M26 — Tablas de alimentos propias
+
+**Objetivo**: que cualquier usuario tenga en su buscador los platos sin paquete (ravioles, ñoquis, pizza, tartas, empanadas), desde tablas listas o desde la suya, con los HC bien leídos y sin fibra. El análisis está en [analisis-m26.md](producto/analisis-m26.md); el alcance, en decisiones #215.
+
+Incluye, en tandas, cada una en una sesión nueva:
+1. **Prueba de lectura** (sin cambios en la app): un script como `scripts/gemini-probe/` lee con Flash-Lite 3 o 4 tablas reales (una hoja de raciones fotografiada, un PDF de ARGENFOODS y una página de Ciqual impresa, como control) y mide filas bien leídas, filas corridas, ilegibles y tiempo por página. El resultado va a `docs/notas/`. Si corre filas seguido, la tanda 3 se replantea con el usuario antes de seguir.
+2. **Ciqual como tabla lista**: una selección traducida al español (platos, pastas, pizzas, tartas, panes, postres; del orden de 300 a 600), cargada en `reference_foods` por migración, como el seed USDA (#50), con HC ya sin fibra. Cada usuario la activa en Configuración; la cita de la fuente va en el ⓘ y en el README.
+3. **Tabla propia, carga y revisión**: tablas nuevas con RLS (`food_tables`, `food_table_rows`), bucket privado que se vacía al terminar, función `transcribe-table` (reusa `provider.ts`, el reintento y el tope diario, con un tope aparte), foto y PDF (partido en páginas en el teléfono), la pregunta de la fibra para toda la tabla, los controles por fila en `src/domain/` y la revisión página por página con control por muestra.
+4. **Tabla propia, uso**: las filas en el buscador de la comida con el nombre de su tabla (se copian a "Tus alimentos" al guardar, como en §6.2), y la pantalla para ver, editar o borrar cada tabla.
+
+No incluye: planillas, links, compartir una tabla con otro usuario, actualizar una tabla ya cargada ni la búsqueda en el servidor.
+
+**Terminada cuando**:
+- [x] El usuario acordó el alcance sobre el análisis (2026-12-14).
+- [ ] La prueba de lectura está hecha y anotada, y el usuario decidió si sigue la tabla propia.
+- [ ] Ciqual se puede activar y sus platos aparecen en el buscador de la comida.
+- [ ] Un usuario sube una tabla por foto o PDF, la revisa y sus alimentos aparecen en su buscador, sin que otro usuario los vea (`scripts/rls-check/`).
+- [ ] Probada en el iPhone con la versión de prueba de la rama.
 
 ### M25 — Historial de la misma familia
 
