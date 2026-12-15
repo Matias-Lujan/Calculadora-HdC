@@ -1,6 +1,7 @@
-import { SportShoe } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
 import { Bubble } from '../../../../components/Bubble.tsx'
+import { workoutIcon } from '../../../../lib/workoutIcon.ts'
 import { workoutExtraText, workoutName } from '../../../../lib/workoutText.ts'
 import { workoutMarkLabel, workoutSpanText } from '../../glucose.ts'
 import { widenSpan } from '../../glucoseChart.ts'
@@ -48,19 +49,28 @@ export function WorkoutCurtain({ spans, plotW, plotH }: WorkoutCurtainProps) {
   })
 }
 
-type WorkoutRibbonProps = WorkoutCurtainProps
+type WorkoutRibbonProps = WorkoutCurtainProps & {
+  /** The icon at the start of the row: the one of its sport, or the shoe. */
+  Icon: LucideIcon
+}
 
 /**
  * Under the axis, a thin violet ribbon for the same spans (UX-138), with
- * the shoe at the start of its row, in the column of the numbers (like
- * "mg/dL" over the drawing). Only with a workout in the period.
+ * the icon of the sport (or the shoe) at the start of its row, in the
+ * column of the numbers (like "mg/dL" over the drawing). Only with a
+ * workout in the period.
  */
-export function WorkoutRibbon({ spans, plotW, plotH }: WorkoutRibbonProps) {
+export function WorkoutRibbon({
+  spans,
+  plotW,
+  plotH,
+  Icon,
+}: WorkoutRibbonProps) {
   if (spans.length === 0) return null
   const y = TOP + plotH + RIBBON_GAP
   return (
     <>
-      <SportShoe
+      <Icon
         x={AXIS_X}
         y={y + RIBBON_HEIGHT / 2 - SHOE / 2}
         width={SHOE}
@@ -130,13 +140,14 @@ export function WorkoutMark({ left, width, top, workouts }: WorkoutMarkProps) {
         <ul className="flex flex-col">
           {workouts.map((workout) => {
             const extra = workoutExtraText(workout.active_kcal, workout.details)
+            const Icon = workoutIcon(workout.activity_type)
             return (
               <li
                 key={workout.external_id}
                 className="flex flex-col gap-0.5 px-3 py-2 tabular-nums"
               >
                 <span className="flex items-center gap-1.5 font-semibold">
-                  <SportShoe
+                  <Icon
                     aria-hidden="true"
                     className="size-4 shrink-0 text-activity"
                     strokeWidth={1.75}
