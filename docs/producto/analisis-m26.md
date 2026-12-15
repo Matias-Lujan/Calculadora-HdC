@@ -133,3 +133,9 @@ Por tandas, cada una en su sesión:
 1. ¿Va el alcance por tandas de §8, con la prueba primero y Ciqual antes que la tabla propia?
 2. ¿Foto y PDF alcanzan para empezar, dejando afuera planillas y links?
 3. ¿Ciqual como una selección traducida (de 300 a 600 platos) en lugar de las 3000 entradas en francés?
+
+## 10. Lo que se decidió (2026-12-14)
+
+El usuario **descartó la tabla propia** (§2 a §4 y §5.1): subir y revisar una tabla es demasiado a medida y complicado para un usuario común, y tiene el riesgo de los números mal leídos. Quien quiera un alimento que no está en ninguna tabla ya lo puede cargar a mano en "Alimentos" (spec §6.3): nombre y HC cada 100 g.
+
+Queda el camino A, ampliado: **la app trae todas las tablas de uso libre** que sirvan, cada una una selección traducida al español y con los HC sin fibra (§3.2), y **cada usuario elige en Configuración cuáles usa su buscador** (§5.2 y §5.3). Lo que sigue es relevar qué tablas cumplen (licencia, cómo informan los HC, idioma y qué platos traen) y que el usuario elija. Decisiones #215.
