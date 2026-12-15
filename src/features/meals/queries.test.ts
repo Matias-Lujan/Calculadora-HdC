@@ -9,8 +9,8 @@ import {
 } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextMealsOffset } from './history.ts'
-import { GlucoseError } from '../../lib/errors.ts'
 import { foodsKeys } from '../../lib/foods.ts'
+import { glucoseKeys } from '../../lib/glucose.ts'
 import { clearMealDraftOf } from '../../lib/mealDraftStorage.ts'
 import { useSettings } from '../../lib/settings.ts'
 import {
@@ -18,7 +18,6 @@ import {
   fetchDayMealMarks,
   fetchDayWorkouts,
   fetchGlucoseDay,
-  fetchLatestGlucose,
   fetchRecentMeals,
   saveEntry,
 } from './api.ts'
@@ -26,9 +25,6 @@ import {
   CATCH_UP_DELAYS_MS,
   enabledReferenceTables,
   GLUCOSE_DAY_REFETCH_MS,
-  GLUCOSE_REFETCH_MS,
-  glucoseKeys,
-  glucoseRefetchInterval,
   mealGlucoseRefetchInterval,
   mealListOptions,
   mealsKeys,
@@ -42,7 +38,6 @@ import {
   useDayWorkouts,
   useMealWorkouts,
   useGlucoseDay,
-  useLatestGlucose,
   useMealMarks,
   useMealList,
   useRecentMeals,
@@ -422,58 +417,12 @@ describe('otherMealSave', () => {
   })
 })
 
-describe('glucoseRefetchInterval', () => {
-  it('every minute without an error, or after one that may be momentary', () => {
-    expect(GLUCOSE_REFETCH_MS).toBe(MINUTE)
-    expect(glucoseRefetchInterval(null)).toBe(MINUTE)
-    expect(
-      glucoseRefetchInterval(new GlucoseError('GLUCOSE_UNAVAILABLE', true)),
-    ).toBe(MINUTE)
-    // A network error or an INTERNAL_ERROR: unexpected, read again.
-    expect(glucoseRefetchInterval(new TypeError('Failed to fetch'))).toBe(
-      MINUTE,
-    )
-  })
-
-  it.each([
-    'GLUCOSE_LOGIN_FAILED',
-    'GLUCOSE_ACTION_NEEDED',
-    'GLUCOSE_NOT_SHARED',
-  ] as const)(
-    'keeps reading every minute after %s, to get well once fixed',
-    (code) => {
-      expect(glucoseRefetchInterval(new GlucoseError(code, false))).toBe(MINUTE)
-    },
-  )
-
-  it('stops only for a user without the glucose set up', () => {
-    expect(
-      glucoseRefetchInterval(new GlucoseError('GLUCOSE_NOT_CONFIGURED', false)),
-    ).toBe(false)
-  })
-})
-
-describe('useLatestGlucose', () => {
-  it('reads every minute only in sight, without retries, outside the meals prefix', () => {
-    expect(glucoseKeys.latest[0]).not.toBe(mealsKeys.all[0])
-    vi.mocked(useQuery).mockClear()
-    useLatestGlucose()
-    const options = vi.mocked(useQuery).mock.calls[0]?.[0]
-    expect(options).toMatchObject({
-      queryKey: glucoseKeys.latest,
-      queryFn: fetchLatestGlucose,
-      refetchIntervalInBackground: false,
-      retry: false,
-    })
-    expect(typeof options?.refetchInterval).toBe('function')
-  })
-})
-
 describe('useGlucoseDay', () => {
   it('reads the saved readings every 5 minutes only in sight, outside the meals prefix', () => {
     expect(GLUCOSE_DAY_REFETCH_MS).toBe(5 * MINUTE)
     expect(glucoseKeys.day).not.toEqual(glucoseKeys.latest)
     expect(glucoseKeys.day[0]).not.toBe(mealsKeys.all[0])
+    expect(glucoseKeys.latest[0]).not.toBe(mealsKeys.all[0])
     vi.mocked(useQuery).mockClear()
     useGlucoseDay()
     expect(vi.mocked(useQuery).mock.calls[0]?.[0]).toEqual({

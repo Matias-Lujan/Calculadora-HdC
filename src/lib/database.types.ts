@@ -125,6 +125,31 @@ export type Database = {
         }
         Relationships: []
       }
+      libre_accounts: {
+        Row: {
+          ciphertext: string
+          created_at: string
+          iv: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          ciphertext: string
+          created_at?: string
+          iv: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          ciphertext?: string
+          created_at?: string
+          iv?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       libre_sessions: {
         Row: {
           account_id_hash: string | null

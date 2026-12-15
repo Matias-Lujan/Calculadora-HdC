@@ -1,10 +1,11 @@
 import { Pencil } from 'lucide-react'
-import { useCallback, useEffect, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { LoadingShapes } from '../../../components/LoadingShapes.tsx'
 import { Notice } from '../../../components/Notice.tsx'
 import { button } from '../../../components/styles.ts'
 import { GlucoseError, LOAD_ERROR_MESSAGE } from '../../../lib/errors.ts'
+import { glucoseKeys, useLatestGlucose } from '../../../lib/glucose.ts'
 import { useFoods } from '../../../lib/foods.ts'
 import { hasMealDraft } from '../../../lib/mealDraftStorage.ts'
 import { rememberSheetOpener } from '../../../lib/mealSheetHistory.ts'
@@ -21,8 +22,13 @@ import {
   GLUCOSE_CHART_EMPTY_HINT,
   GLUCOSE_CHART_EMPTY_TEXT,
   GLUCOSE_CHART_PERIOD_EMPTY_HINT,
+  GLUCOSE_CONNECT_ACTION,
+  GLUCOSE_CONNECT_HINT,
   GLUCOSE_NOT_CONNECTED_TEXT,
+  SENSOR_FROM_TODAY,
+  SENSOR_SETTINGS_PATH,
   chartPeriodEmptyText,
+  isGlucoseAccountError,
 } from '../glucose.ts'
 import {
   CHART_WINDOW_MS,
@@ -32,10 +38,8 @@ import {
   withLatest,
 } from '../glucoseChart.ts'
 import {
-  glucoseKeys,
   useGlucoseDay,
   useDayWorkouts,
-  useLatestGlucose,
   useMealMarks,
   useRecentMeals,
   useReferenceFoods,
@@ -143,16 +147,34 @@ export function GlucoseChartPage() {
     const readings = withLatest(day.data, latest.data, now)
     if (chartPoints(readings, now, CHART_WINDOW_MS).length === 0) {
       periodsShown = false
-      // Without a sensor set up, only that, without a button: it is not
-      // connected from the app yet (UX-84).
+      // Without a sensor set up, what it gives and the button to connect
+      // it (UX-202). With a problem of the account, the readings are not
+      // saved until it is fixed: without the hint (UX-203).
+      const code =
+        latest.error instanceof GlucoseError ? latest.error.code : null
       body =
-        latest.error instanceof GlucoseError &&
-        latest.error.code === 'GLUCOSE_NOT_CONFIGURED' ? (
-          <EmptyChart text={GLUCOSE_NOT_CONNECTED_TEXT} />
+        code === 'GLUCOSE_NOT_CONFIGURED' ? (
+          <EmptyChart
+            text={GLUCOSE_NOT_CONNECTED_TEXT}
+            hint={GLUCOSE_CONNECT_HINT}
+            action={
+              <Link
+                to={SENSOR_SETTINGS_PATH}
+                state={SENSOR_FROM_TODAY}
+                className={`${button.secondary} mt-2 self-center`}
+              >
+                {GLUCOSE_CONNECT_ACTION}
+              </Link>
+            }
+          />
         ) : (
           <EmptyChart
             text={GLUCOSE_CHART_EMPTY_TEXT}
-            hint={GLUCOSE_CHART_EMPTY_HINT}
+            hint={
+              code !== null && isGlucoseAccountError(code)
+                ? undefined
+                : GLUCOSE_CHART_EMPTY_HINT
+            }
           />
         )
     } else if (chartPoints(readings, now, windowMs).length === 0) {
@@ -287,13 +309,13 @@ export function GlucoseChartPage() {
  */
 const panel = '-mx-4 flex flex-1 flex-col bg-surface pt-3 pb-2'
 
-type EmptyChartProps = { text: string; hint?: string }
+type EmptyChartProps = { text: string; hint?: string; action?: ReactNode }
 
 /**
  * Without readings (UX-36): what happens and what to do, inside the panel
  * of the chart and as high as it, so the screen keeps its shape.
  */
-function EmptyChart({ text, hint }: EmptyChartProps) {
+function EmptyChart({ text, hint, action }: EmptyChartProps) {
   return (
     <div
       className={`${panel} min-h-70 items-center justify-center gap-2 px-4 text-center`}
@@ -302,6 +324,7 @@ function EmptyChart({ text, hint }: EmptyChartProps) {
       {hint !== undefined ? (
         <p className="text-sm text-balance text-ink-soft">{hint}</p>
       ) : null}
+      {action}
     </div>
   )
 }

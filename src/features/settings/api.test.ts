@@ -1,10 +1,18 @@
+import { FunctionsFetchError, FunctionsHttpError } from '@supabase/supabase-js'
 import { describe, expect, it, vi } from 'vitest'
+import { GlucoseError, UnauthorizedError } from '../../lib/errors.ts'
 import type { Settings } from '../../lib/settings.ts'
 import { supabase } from '../../lib/supabase.ts'
-import { fetchWorkoutKey, regenerateWorkoutKey, updateSettings } from './api.ts'
+import {
+  connectLibre,
+  disconnectLibre,
+  fetchWorkoutKey,
+  regenerateWorkoutKey,
+  updateSettings,
+} from './api.ts'
 
 vi.mock('../../lib/supabase.ts', () => ({
-  supabase: { from: vi.fn(), rpc: vi.fn() },
+  supabase: { from: vi.fn(), rpc: vi.fn(), functions: { invoke: vi.fn() } },
 }))
 
 // Invented values.
@@ -189,5 +197,126 @@ describe('regenerateWorkoutKey', () => {
       error: null,
     } as never)
     await expect(regenerateWorkoutKey()).rejects.toThrow()
+  })
+})
+
+/** A failed call to the function, as functions-js returns it. */
+function httpError(status: number, body: string): FunctionsHttpError {
+  return new FunctionsHttpError(
+    new Response(body, {
+      status,
+      headers: { 'Content-Type': 'application/json' },
+    }),
+  )
+}
+
+function invokeAnswers(data: unknown, error: unknown) {
+  vi.mocked(supabase.functions.invoke).mockResolvedValue({
+    data,
+    error,
+  } as never)
+}
+
+// Invented account.
+const EMAIL = 'ana@example.com'
+const PASSWORD = ' una clave '
+
+describe.each([
+  ['connectLibre', () => connectLibre(EMAIL, PASSWORD)],
+  ['disconnectLibre', () => disconnectLibre()],
+])('%s', (_name, call) => {
+  it('a 200 with ok resolves', async () => {
+    invokeAnswers({ ok: true }, null)
+    await expect(call()).resolves.toBeUndefined()
+  })
+
+  it.each([
+    ['without ok', {}],
+    ['with ok false', { ok: false }],
+    ['with a reading', { ok: 'true', reading: null }],
+    ['null', null],
+  ])('a 200 %s throws', async (_label, data) => {
+    invokeAnswers(data, null)
+    await expect(call()).rejects.toThrow()
+  })
+
+  it('a 502 GLUCOSE_LOGIN_FAILED gives the glucose error with its code', async () => {
+    invokeAnswers(
+      null,
+      httpError(
+        502,
+        JSON.stringify({
+          ok: false,
+          error: { code: 'GLUCOSE_LOGIN_FAILED', retryable: false },
+        }),
+      ),
+    )
+    const error: unknown = await call().catch((e: unknown) => e)
+    expect(error).toBeInstanceOf(GlucoseError)
+    expect(error).toMatchObject({
+      code: 'GLUCOSE_LOGIN_FAILED',
+      retryable: false,
+      retryAt: null,
+    })
+  })
+
+  it('a 503 with retry_at keeps it', async () => {
+    const retryAt = '2026-11-27T18:20:05.000Z'
+    invokeAnswers(
+      null,
+      httpError(
+        503,
+        JSON.stringify({
+          ok: false,
+          error: {
+            code: 'GLUCOSE_UNAVAILABLE',
+            retryable: true,
+            retry_at: retryAt,
+          },
+        }),
+      ),
+    )
+    const error: unknown = await call().catch((e: unknown) => e)
+    expect(error).toBeInstanceOf(GlucoseError)
+    expect(error).toMatchObject({ code: 'GLUCOSE_UNAVAILABLE', retryAt })
+  })
+
+  it('a 401 gives UnauthorizedError', async () => {
+    invokeAnswers(null, httpError(401, JSON.stringify({ msg: 'Invalid JWT' })))
+    await expect(call()).rejects.toBeInstanceOf(UnauthorizedError)
+  })
+
+  it.each([
+    ['a 500 with a body that is not JSON', httpError(500, 'not json')],
+    [
+      'a network error',
+      new FunctionsFetchError(new TypeError('Failed to fetch')),
+    ],
+  ])('%s is thrown as it came', async (_label, error) => {
+    invokeAnswers(null, error)
+    await expect(call()).rejects.toBe(error)
+  })
+})
+
+describe('the body of the calls', () => {
+  it('connect sends the email without spaces around it and the password as typed', async () => {
+    invokeAnswers({ ok: true }, null)
+    await connectLibre(`  ${EMAIL} `, PASSWORD)
+    expect(supabase.functions.invoke).toHaveBeenLastCalledWith(
+      'glucose-latest',
+      {
+        body: { action: 'connect', email: EMAIL, password: PASSWORD },
+        timeout: 45_000,
+      },
+    )
+  })
+
+  it('disconnect sends only the action', async () => {
+    invokeAnswers({ ok: true }, null)
+    await disconnectLibre()
+    expect(supabase.functions.invoke).toHaveBeenLastCalledWith(
+      'glucose-latest',
+      { body: { action: 'disconnect' }, timeout: 45_000 },
+    )
   })
 })

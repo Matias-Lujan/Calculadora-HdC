@@ -1,6 +1,6 @@
 import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router'
-import { group, valueRow } from '../../../components/styles.ts'
+import { valueRow } from '../../../components/styles.ts'
 import { workoutEndText } from '../../../lib/workoutText.ts'
 import type { LastWorkout } from '../api.ts'
 import { useLastWorkout, useWorkoutKey } from '../queries.ts'
@@ -37,23 +37,21 @@ export function WorkoutKeyCard() {
     lastWorkout.dataUpdatedAt,
   )
 
-  // A group of one row, as the rest of the list (M19, UX-173): the name
-  // in ink, how it is going under it in gray and the "›".
+  // A row of the group "Conexiones" (UX-197), which the page gives: the
+  // name in ink, how it is going under it in gray and the "›".
   return (
-    <section className={group}>
-      <Link
-        to="/settings/exercise"
-        aria-label={detail === null ? 'Ejercicio' : `Ejercicio, ${detail}`}
-        className={`${valueRow.row} min-h-14`}
-      >
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="text-base text-ink">Ejercicio</span>
-          {detail !== null && (
-            <span className="text-xs text-ink-soft">{detail}</span>
-          )}
-        </span>
-        <ChevronRight aria-hidden="true" className={valueRow.chevron} />
-      </Link>
-    </section>
+    <Link
+      to="/settings/exercise"
+      aria-label={detail === null ? 'Ejercicio' : `Ejercicio, ${detail}`}
+      className={`${valueRow.row} min-h-14`}
+    >
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="text-base text-ink">Ejercicio</span>
+        {detail !== null && (
+          <span className="text-xs text-ink-soft">{detail}</span>
+        )}
+      </span>
+      <ChevronRight aria-hidden="true" className={valueRow.chevron} />
+    </Link>
   )
 }

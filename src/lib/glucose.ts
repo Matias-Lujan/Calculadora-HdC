@@ -1,0 +1,123 @@
+import { FunctionsHttpError } from '@supabase/supabase-js'
+import { useQuery } from '@tanstack/react-query'
+import { z } from 'zod'
+import {
+  glucoseSuccessSchema,
+  type GlucoseReading,
+} from '../../supabase/functions/glucose-latest/contract.ts'
+import {
+  GLUCOSE_ERROR_CODES,
+  GlucoseError,
+  UnauthorizedError,
+} from './errors.ts'
+import { supabase } from './supabase.ts'
+
+// The last reading of the sensor (spec §6.9, §9.8), shared by Hoy, Comida
+// and the settings (where LibreLink is connected).
+
+/**
+ * The last reading of the sensor, as glucose-latest answers it (spec §9.8).
+ * Only shown: it never goes into the calculation nor into a meal
+ * (CLAUDE.md, rule 7).
+ */
+export type { GlucoseReading }
+
+/**
+ * The body of an expected error of glucose-latest. A code the app does not
+ * know (INTERNAL_ERROR included) does not match: it is an unexpected error.
+ */
+export const glucoseErrorSchema = z.object({
+  ok: z.literal(false),
+  error: z.object({
+    code: z.enum(GLUCOSE_ERROR_CODES),
+    retryable: z.boolean(),
+    // While waiting after a failed login: when it logs in again.
+    retry_at: z.iso.datetime().optional(),
+  }),
+})
+
+/**
+ * glucose-latest makes four calls to LibreLinkUp at most, of up to 10 s
+ * each (spec §9.8): the client waits a bit longer.
+ */
+export const GLUCOSE_TIMEOUT_MS = 45_000
+
+/**
+ * The error to throw for a failed call to glucose-latest: a 401 (from the
+ * function or the platform, whatever its body) is UnauthorizedError; an
+ * expected error of §9.8 is a GlucoseError; anything else (INTERNAL_ERROR,
+ * a body that is not JSON, the network) is thrown as it came.
+ */
+export async function glucoseFailure(error: unknown): Promise<unknown> {
+  if (!(error instanceof FunctionsHttpError)) return error
+  const response: unknown = error.context
+  if (!(response instanceof Response)) return error
+  if (response.status === 401) return new UnauthorizedError()
+  const body: unknown = await response.json().catch(() => null)
+  const parsed = glucoseErrorSchema.safeParse(body)
+  if (!parsed.success) return error
+  const { code, retryable, retry_at } = parsed.data.error
+  return new GlucoseError(code, retryable, retry_at ?? null)
+}
+
+/**
+ * The last reading of the sensor (spec §6.9, §9.8), validated with zod;
+ * null if the sensor has none right now. A 200 with another shape throws.
+ */
+export async function fetchLatestGlucose(): Promise<GlucoseReading | null> {
+  const { data, error } = await supabase.functions.invoke('glucose-latest', {
+    timeout: GLUCOSE_TIMEOUT_MS,
+  })
+  if (error) throw await glucoseFailure(error)
+  return glucoseSuccessSchema.parse(data as unknown).reading
+}
+
+// Everything of the glucose. Outside mealsKeys.all: saving a meal does not
+// change the last reading.
+const glucoseAll = ['glucose'] as const
+
+export const glucoseKeys = {
+  all: glucoseAll,
+  // The last reading of the sensor (spec §6.9).
+  latest: [...glucoseAll, 'latest'] as const,
+  // The saved readings of the last 24 hours, for the chart and the small
+  // chart of the card of Hoy (spec §6.9 and §6.10).
+  day: [...glucoseAll, 'day'] as const,
+  // The saved readings of the window of a meal (UX-56), by its time.
+  meal: (eatenAt: string) => [...glucoseAll, 'meal', eatenAt] as const,
+}
+
+/** How often the glucose is read again while Hoy or Comida is in sight. */
+export const GLUCOSE_REFETCH_MS = 60_000
+
+/**
+ * Every minute, also after an error. The errors of the LibreLink account
+ * (wrong password, terms to accept, not shared) keep it going too, so the
+ * box gets well on its own once the user fixes them: the function logs in
+ * once every 15 min at most, whatever the app asks. Only a user without
+ * the glucose set up stops it.
+ */
+export function glucoseRefetchInterval(error: unknown): number | false {
+  if (error instanceof GlucoseError && error.code === 'GLUCOSE_NOT_CONFIGURED')
+    return false
+  return GLUCOSE_REFETCH_MS
+}
+
+/**
+ * The last reading of the sensor, read again every minute while the app is
+ * in sight and when going back to it (refetchOnWindowFocus, on by
+ * default). Without retries: the next minute is the retry, and each one
+ * could log in to LibreLinkUp. A 401 goes to the login (global QueryCache).
+ */
+export function useLatestGlucose({ live = true }: { live?: boolean } = {}) {
+  return useQuery({
+    queryKey: glucoseKeys.latest,
+    queryFn: fetchLatestGlucose,
+    // `live: false` (the detail of a complete meal, #127): read only to know
+    // whether the glucose is set up, without the call every minute.
+    refetchInterval: (query) =>
+      live ? glucoseRefetchInterval(query.state.error) : false,
+    refetchIntervalInBackground: false,
+    retry: false,
+  })
+}

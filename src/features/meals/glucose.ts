@@ -2,6 +2,7 @@
 // the constant is only read inside the functions.
 import { VERY_HIGH_MGDL, type GlucoseRange } from './glucoseChart.ts'
 import type { ChartPeriod } from '../../lib/chartPeriod.ts'
+import type { GlucoseErrorCode } from '../../lib/errors.ts'
 import {
   durationSpokenText,
   durationText,
@@ -177,7 +178,46 @@ export const GLUCOSE_CHART_EMPTY_TEXT = 'Todavía no hay lecturas guardadas.'
 /** In the panel of the chart, while no sensor is set up (UX-84). */
 export const GLUCOSE_NOT_CONNECTED_TEXT = 'Todavía no conectaste tu sensor.'
 
-/** Under the empty text, without readings in the 24 hours (UX-36). */
+/** Under GLUCOSE_NOT_CONNECTED_TEXT: what connecting it gives (UX-202). */
+export const GLUCOSE_CONNECT_HINT =
+  'Conectalo para ver tu glucosa y tus comidas en un mismo gráfico.'
+
+/** The button under GLUCOSE_CONNECT_HINT (UX-202). */
+export const GLUCOSE_CONNECT_ACTION = 'Conectar sensor'
+
+/**
+ * "Sensor de glucosa", in Configuración (M9): opened from Hoy with the state
+ * SENSOR_FROM_TODAY, so it goes back to Hoy.
+ */
+export const SENSOR_SETTINGS_PATH = '/settings/sensor'
+export const SENSOR_FROM_TODAY = { from: 'today' } as const
+
+/**
+ * The link under the error of the account in the header of Hoy (UX-203):
+ * only where "Sensor de glucosa" fixes it; null for the rest.
+ */
+export function glucoseFixText(code: GlucoseErrorCode): string | null {
+  if (code === 'GLUCOSE_LOGIN_FAILED') return 'Volver a conectar'
+  if (code === 'GLUCOSE_NOT_SHARED') return 'Cómo se arregla'
+  return null
+}
+
+/**
+ * A problem of the LibreLink account: the readings are not saved until the
+ * user fixes it (UX-203).
+ */
+export function isGlucoseAccountError(code: GlucoseErrorCode): boolean {
+  return (
+    code === 'GLUCOSE_LOGIN_FAILED' ||
+    code === 'GLUCOSE_ACTION_NEEDED' ||
+    code === 'GLUCOSE_NOT_SHARED'
+  )
+}
+
+/**
+ * Under the empty text, without readings in the 24 hours (UX-36); not with
+ * a problem of the account, when it is not true (UX-203).
+ */
 export const GLUCOSE_CHART_EMPTY_HINT =
   'Se guardan solas, aunque la app esté cerrada. Volvé en un rato.'
 

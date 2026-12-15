@@ -21,6 +21,8 @@ describe('markedTab (UX-53)', () => {
   it('Configuración opens over Hoy', () => {
     expect(markedTab('/settings', null)).toBe('/')
     expect(markedTab('/settings/exercise', null)).toBe('/')
+    expect(markedTab('/settings/sensor', null)).toBe('/')
+    expect(markedTab('/settings/sensor', { from: 'today' })).toBe('/')
   })
 
   it('the 24-hour chart marks Hoy', () => {

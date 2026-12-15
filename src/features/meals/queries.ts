@@ -12,8 +12,8 @@ import {
   type QueryKey,
 } from '@tanstack/react-query'
 import { useEffect, useRef } from 'react'
-import { GlucoseError } from '../../lib/errors.ts'
 import { foodsKeys } from '../../lib/foods.ts'
+import { glucoseKeys } from '../../lib/glucose.ts'
 import {
   REFERENCE_TABLES,
   type ReferenceTable,
@@ -34,7 +34,6 @@ import {
   fetchMealGlucose,
   fetchMealWorkouts,
   fetchMealMarksAround,
-  fetchLatestGlucose,
   fetchMealsPage,
   fetchRecentMeals,
   fetchReferenceFoods,
@@ -386,52 +385,6 @@ export function useOtherMealSave(
 export function useMealSavePending(clientKey: string | null): boolean {
   const save = useOtherMealSave(clientKey ?? '', Number.POSITIVE_INFINITY)
   return clientKey !== null && save?.status === 'pending'
-}
-
-export const glucoseKeys = {
-  // The last reading of the sensor (spec §6.9). Outside mealsKeys.all:
-  // saving a meal does not change it.
-  latest: ['glucose', 'latest'] as const,
-  // The saved readings of the last 24 hours, for the chart and the small
-  // chart of the card of Hoy (spec §6.9 and §6.10).
-  day: ['glucose', 'day'] as const,
-  // The saved readings of the window of a meal (UX-56), by its time.
-  meal: (eatenAt: string) => ['glucose', 'meal', eatenAt] as const,
-}
-
-/** How often the glucose is read again while Hoy or Comida is in sight. */
-export const GLUCOSE_REFETCH_MS = 60_000
-
-/**
- * Every minute, also after an error. The errors of the LibreLink account
- * (wrong password, terms to accept, not shared) keep it going too, so the
- * box gets well on its own once the user fixes them: the function logs in
- * once every 15 min at most, whatever the app asks. Only a user without
- * the glucose set up stops it.
- */
-export function glucoseRefetchInterval(error: unknown): number | false {
-  if (error instanceof GlucoseError && error.code === 'GLUCOSE_NOT_CONFIGURED')
-    return false
-  return GLUCOSE_REFETCH_MS
-}
-
-/**
- * The last reading of the sensor, read again every minute while the app is
- * in sight and when going back to it (refetchOnWindowFocus, on by
- * default). Without retries: the next minute is the retry, and each one
- * could log in to LibreLinkUp. A 401 goes to the login (global QueryCache).
- */
-export function useLatestGlucose({ live = true }: { live?: boolean } = {}) {
-  return useQuery({
-    queryKey: glucoseKeys.latest,
-    queryFn: fetchLatestGlucose,
-    // `live: false` (the detail of a complete meal, #127): read only to know
-    // whether the glucose is set up, without the call every minute.
-    refetchInterval: (query) =>
-      live ? glucoseRefetchInterval(query.state.error) : false,
-    refetchIntervalInBackground: false,
-    retry: false,
-  })
 }
 
 /** How often the saved readings are read again while Hoy or the chart is in sight. */

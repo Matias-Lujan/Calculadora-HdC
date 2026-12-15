@@ -51,11 +51,11 @@ async function signIn(prefix: 'A' | 'B') {
     email: env(`RLS_CHECK_${prefix}_EMAIL`),
     password: env(`RLS_CHECK_${prefix}_PASSWORD`),
   })
-  if (error || !data.user) {
+  if (error || !data.user || !data.session) {
     console.error(`No se pudo iniciar sesión como ${prefix}: ${error?.message}`)
     process.exit(1)
   }
-  return { supabase, id: data.user.id }
+  return { supabase, id: data.user.id, token: data.session.access_token }
 }
 
 let failures = 0
@@ -602,6 +602,38 @@ console.log('\nlibre_sessions: ningún usuario la lee ni la escribe')
   check('libre_sessions: A no puede borrar', remove.error !== null)
 }
 
+// --- libre_accounts: only the Edge Function, with the secret key ---------------
+// Same as libre_sessions: it holds the encrypted LibreLink credentials, and
+// authenticated has no privileges at all.
+
+console.log('\nlibre_accounts: ningún usuario la lee ni la escribe')
+{
+  const read = await a.supabase.from('libre_accounts').select('*')
+  check(
+    'libre_accounts: A no lee nada (ni su propia fila)',
+    read.error !== null,
+    `${read.data?.length} filas`,
+  )
+  const insert = await a.supabase.from('libre_accounts').insert({
+    user_id: a.id,
+    iv: 'x',
+    ciphertext: 'x',
+  })
+  check('libre_accounts: A no puede insertar su fila', insert.error !== null)
+  const update = await a.supabase
+    .from('libre_accounts')
+    .update({ iv: 'x' })
+    .eq('user_id', a.id)
+    .select()
+  check('libre_accounts: A no puede actualizar', update.error !== null)
+  const remove = await a.supabase
+    .from('libre_accounts')
+    .delete()
+    .eq('user_id', a.id)
+    .select()
+  check('libre_accounts: A no puede borrar', remove.error !== null)
+}
+
 // --- glucose_readings: the user reads their own; only the function writes ----
 // Only glucose-latest inserts rows, so the table may be empty for A: B
 // reading A's rows must give none without error, and every write of A must
@@ -696,6 +728,68 @@ console.log('\nglucose-latest: sin usuario')
     'glucose-latest: con la key publicable y sin sesión da 401',
     response.status === 401,
     `HTTP ${response.status}`,
+  )
+}
+
+// --- glucose-latest with B, who has no LibreLink account -------------------------
+// Connecting with made-up credentials is not tested: it would call
+// LibreLinkUp. Disconnecting without an account is harmless.
+
+console.log('\nglucose-latest: B sin cuenta de LibreLink')
+{
+  async function callAsB(body?: string) {
+    const response = await fetch(`${url}/functions/v1/glucose-latest`, {
+      method: 'POST',
+      headers: {
+        apikey: key,
+        authorization: `Bearer ${b.token}`,
+        'content-type': 'application/json',
+      },
+      body,
+    })
+    const json: unknown = await response.json().catch(() => null)
+    return { status: response.status, json }
+  }
+  function errorCode(json: unknown) {
+    if (typeof json !== 'object' || json === null || !('error' in json)) return
+    const { error } = json
+    if (typeof error !== 'object' || error === null || !('code' in error))
+      return
+    return error.code
+  }
+
+  const latest = await callAsB()
+  check(
+    'glucose-latest: B sin cuenta da 503 GLUCOSE_NOT_CONFIGURED',
+    latest.status === 503 &&
+      errorCode(latest.json) === 'GLUCOSE_NOT_CONFIGURED',
+    `HTTP ${latest.status} ${JSON.stringify(latest.json)}`,
+  )
+  const disconnect = await callAsB('{"action":"disconnect"}')
+  check(
+    'glucose-latest: B puede desconectar aunque no tenga cuenta',
+    disconnect.status === 200 &&
+      typeof disconnect.json === 'object' &&
+      disconnect.json !== null &&
+      'ok' in disconnect.json &&
+      disconnect.json.ok === true,
+    `HTTP ${disconnect.status} ${JSON.stringify(disconnect.json)}`,
+  )
+  const unknownAction = await callAsB('{"action":"nope"}')
+  check(
+    'glucose-latest: una acción desconocida da 400 INVALID_REQUEST',
+    unknownAction.status === 400 &&
+      errorCode(unknownAction.json) === 'INVALID_REQUEST',
+    `HTTP ${unknownAction.status} ${JSON.stringify(unknownAction.json)}`,
+  )
+  const emptyEmail = await callAsB(
+    '{"action":"connect","email":"","password":"x"}',
+  )
+  check(
+    'glucose-latest: conectar sin email da 400 INVALID_REQUEST',
+    emptyEmail.status === 400 &&
+      errorCode(emptyEmail.json) === 'INVALID_REQUEST',
+    `HTTP ${emptyEmail.status} ${JSON.stringify(emptyEmail.json)}`,
   )
 }
 
@@ -959,6 +1053,7 @@ for (const table of [
   'meal_items',
   'vision_requests',
   'libre_sessions',
+  'libre_accounts',
   'glucose_readings',
   'workouts',
   'workout_keys',

@@ -515,7 +515,7 @@ const GLUCOSE_ERRORS: Record<
   string
 > = {
   GLUCOSE_LOGIN_FAILED:
-    'No se pudo entrar a tu cuenta de LibreLink. Revisá el email y la contraseña guardados.',
+    'No se pudo entrar a tu cuenta de LibreLink. Si cambiaste la contraseña, volvé a conectarla.',
   GLUCOSE_ACTION_NEEDED:
     'LibreLink pide que aceptes sus condiciones. Abrí la app LibreLinkUp, entrá y aceptalas.',
   GLUCOSE_NOT_SHARED:
@@ -531,3 +531,74 @@ export function glucoseErrorMessage(
 
 // The glucose could not be read again, but the last one is still shown.
 export const GLUCOSE_UPDATE_ERROR_MESSAGE = 'No se pudo actualizar.'
+
+/**
+ * The errors of the fields of the LibreLink account in "Sensor de glucosa"
+ * (UX-198): empty, or an email without "@" or without anything after it.
+ */
+export type LibreFieldError = 'REQUIRED' | 'INCOMPLETE_EMAIL'
+
+const LIBRE_FIELD_ERRORS: Record<LibreFieldError, string> = {
+  REQUIRED: POSITIVE_NUMBER_ERRORS.REQUIRED,
+  INCOMPLETE_EMAIL: 'Escribí el email completo, como nombre@ejemplo.com.',
+}
+
+export function libreFieldErrorMessage(code: LibreFieldError): string {
+  return LIBRE_FIELD_ERRORS[code]
+}
+
+// Connecting LibreLink (UX-199): it logged in, or the account is right but
+// the user has to accept the terms in LibreLinkUp (it is saved anyway).
+export const LIBRE_CONNECTED_MESSAGE =
+  'Listo, LibreLink quedó conectado. Tu glucosa aparece en Hoy en unos minutos.'
+export const LIBRE_ACTION_NEEDED_MESSAGE =
+  'Se conectó, pero falta un paso: abrí la app LibreLinkUp, entrá con tu cuenta y aceptá sus condiciones. Después tu glucosa aparece sola en Hoy.'
+
+// Disconnecting LibreLink (UX-201).
+export const LIBRE_DISCONNECTED_MESSAGE =
+  'LibreLink quedó desconectado. Se borraron tu email y tu contraseña.'
+export const LIBRE_DISCONNECT_ERROR_MESSAGE =
+  'No se pudo desconectar. Revisá la conexión y reintentá.'
+
+/**
+ * The sensor screen, when the account does not share the glucose: before
+ * the steps again (UX-200). Hoy says it otherwise, without the steps (UX-203).
+ */
+export const LIBRE_NOT_SHARED_STEPS_MESSAGE =
+  'Tu cuenta no está compartiendo la glucosa. Hacé estos dos pasos y se arregla sola:'
+
+// The time to try connecting again, in Argentina, without seconds.
+const retryMinuteClock = new Intl.DateTimeFormat('es-AR', {
+  timeZone: 'America/Argentina/Buenos_Aires',
+  numberingSystem: 'latn',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+})
+
+const MINUTE_MS = 60_000
+
+/**
+ * Why connecting LibreLink failed (UX-199), with nothing saved: a wrong
+ * email or password, LibreLink that does not answer or asked to wait
+ * (with the time rounded up to the minute, so it is not tried a second
+ * early), or anything else (the network, an unexpected error).
+ * GLUCOSE_ACTION_NEEDED is not a failure: the account is saved
+ * (LIBRE_ACTION_NEEDED_MESSAGE).
+ */
+export function libreConnectErrorMessage(error: unknown): string {
+  if (error instanceof GlucoseError) {
+    if (error.code === 'GLUCOSE_LOGIN_FAILED') {
+      return 'No se pudo entrar con ese email y esa contraseña. Revisá que sean los de tu cuenta de LibreLink.'
+    }
+    if (error.code === 'GLUCOSE_UNAVAILABLE') {
+      const time = error.retryAt === null ? NaN : Date.parse(error.retryAt)
+      if (Number.isNaN(time)) {
+        return 'LibreLink no responde. Probá de nuevo en unos minutos.'
+      }
+      const minute = Math.ceil(time / MINUTE_MS) * MINUTE_MS
+      return `LibreLink pidió esperar. Probá de nuevo a las ${retryMinuteClock.format(minute)}.`
+    }
+  }
+  return 'No se pudo comprobar la cuenta. Revisá tu conexión a internet y reintentá.'
+}

@@ -32,3 +32,43 @@ export const glucoseSuccessSchema = z.object({
   ok: z.literal(true),
   reading: readingSchema.nullable(),
 })
+
+/** 200 of connect and disconnect: the account was saved or removed. */
+export const libreActionSuccessSchema = z.object({ ok: z.literal(true) })
+
+/** What a call to glucose-latest asks for. */
+export type GlucoseRequest =
+  | { kind: 'read' }
+  | { kind: 'connect'; credentials: { email: string; password: string } }
+  | { kind: 'disconnect' }
+
+const connectRequestSchema = z.object({
+  action: z.literal('connect'),
+  email: z.string().trim().min(1).max(254),
+  // The password goes as typed: spaces may be part of it.
+  password: z.string().min(1).max(256),
+})
+
+/**
+ * The body of a call: empty or without `action` reads the glucose (the
+ * `{}` of pg_cron too); `connect` brings the LibreLinkUp account and
+ * `disconnect` removes it. Null if it is not a valid request.
+ */
+export function parseGlucoseRequest(text: string): GlucoseRequest | null {
+  if (text.trim() === '') return { kind: 'read' }
+  let body: unknown
+  try {
+    body = JSON.parse(text)
+  } catch {
+    return null
+  }
+  if (typeof body !== 'object' || body === null || Array.isArray(body)) {
+    return null
+  }
+  if (!('action' in body)) return { kind: 'read' }
+  if (body.action === 'disconnect') return { kind: 'disconnect' }
+  const connect = connectRequestSchema.safeParse(body)
+  if (!connect.success) return null
+  const { email, password } = connect.data
+  return { kind: 'connect', credentials: { email, password } }
+}

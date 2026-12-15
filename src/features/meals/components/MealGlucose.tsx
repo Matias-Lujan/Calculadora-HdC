@@ -3,6 +3,7 @@ import { InfoTip } from '../../../components/InfoTip.tsx'
 import { LoadingShapes } from '../../../components/LoadingShapes.tsx'
 import { button, card, cardTitle } from '../../../components/styles.ts'
 import { GlucoseError } from '../../../lib/errors.ts'
+import { glucoseKeys, useLatestGlucose } from '../../../lib/glucose.ts'
 import { useSettings } from '../../../lib/settings.ts'
 import {
   INSULIN_GLUCOSE_EMPTY_TEXT,
@@ -30,8 +31,6 @@ import {
   type ChartPoint,
 } from '../glucoseChart.ts'
 import {
-  glucoseKeys,
-  useLatestGlucose,
   useMealGlucose,
   useMealMarksAround,
   useMealWorkouts,

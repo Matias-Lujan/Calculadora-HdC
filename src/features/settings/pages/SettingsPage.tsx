@@ -6,6 +6,7 @@ import {
   backLink,
   button,
   group,
+  groupNote,
   groupRow,
   groupTitle,
   pageTitle,
@@ -19,6 +20,7 @@ import { useSession } from '../../../lib/useSession.ts'
 import { ChartSettings } from '../components/ChartSettings.tsx'
 import { DoseSettings } from '../components/DoseSettings.tsx'
 import { InsulinSettings } from '../components/InsulinSettings.tsx'
+import { SensorRow } from '../components/SensorRow.tsx'
 import { TableSettings } from '../components/TableSettings.tsx'
 import { WorkoutKeyCard } from '../components/WorkoutKeyCard.tsx'
 import { useSignOut } from '../queries.ts'
@@ -27,8 +29,8 @@ import type { RangeSample } from '../types.ts'
 /**
  * Configuración (`/settings`, spec §6.8): opens from Hoy (UX-53, UX-71).
  * A list of groups of rows, as the settings of the iPhone (UX-173), each a
- * `section` with its `h2`, 24 px apart: "Dosis", "Insulinas", "Gráfico",
- * "Tablas de alimentos" and "Cuenta"; and the foot.
+ * `section` with its `h2`, 24 px apart: "Dosis", "Insulinas",
+ * "Conexiones", "Gráfico", "Tablas de alimentos" and "Cuenta"; and the foot.
  * `RangeSample` is the chart of example of the range (UX-164): the chart
  * is of features/meals, so the router gives it.
  */
@@ -54,8 +56,6 @@ export function SettingsPage({ RangeSample }: { RangeSample: RangeSample }) {
         <>
           <DoseSettings saved={settings.data} />
           <InsulinSettings saved={settings.data} />
-          <ChartSettings saved={settings.data} RangeSample={RangeSample} />
-          <TableSettings saved={settings.data} />
         </>
       ) : settings.isError ? (
         <div className="flex flex-col gap-3">
@@ -72,12 +72,37 @@ export function SettingsPage({ RangeSample }: { RangeSample: RangeSample }) {
           </button>
         </div>
       ) : (
-        // One shape for each group that needs the settings: "Dosis",
-        // "Insulinas", "Gráfico" and "Tablas de alimentos".
-        <LoadingShapes shapes={['h-48', 'h-32', 'h-60', 'h-40']} />
+        // One shape for each group that needs the settings, on each side of
+        // "Conexiones", which does not: "Dosis" and "Insulinas" here,
+        // "Gráfico" and "Tablas de alimentos" after it.
+        <LoadingShapes shapes={['h-48', 'h-32']} />
       )}
 
-      <WorkoutKeyCard />
+      {/* What brings data to the chart (UX-197). */}
+      <section
+        aria-labelledby="settings-connections"
+        className="flex flex-col gap-2"
+      >
+        <h2 id="settings-connections" className={groupTitle}>
+          Conexiones
+        </h2>
+        <div className={group}>
+          <SensorRow />
+          <WorkoutKeyCard />
+        </div>
+        <p className={groupNote}>
+          Traen datos al gráfico de Hoy. No cambian la dosis.
+        </p>
+      </section>
+
+      {settings.data !== undefined ? (
+        <>
+          <ChartSettings saved={settings.data} RangeSample={RangeSample} />
+          <TableSettings saved={settings.data} />
+        </>
+      ) : (
+        !settings.isError && <LoadingShapes shapes={['h-60', 'h-40']} />
+      )}
 
       {/* SIGNED_OUT reaches RequireAuth, which goes to the login. */}
       <section

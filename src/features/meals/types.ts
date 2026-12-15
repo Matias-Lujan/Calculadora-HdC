@@ -1,7 +1,6 @@
 import { z } from 'zod'
 import type { QuantityMode } from '../../domain/dose/index.ts'
 import type { Tables, TablesInsert } from '../../lib/database.types.ts'
-import { GLUCOSE_ERROR_CODES } from '../../lib/errors.ts'
 import type { Food } from '../../lib/foods.ts'
 import {
   REFERENCE_TABLES,
@@ -410,12 +409,8 @@ export const lastBasalSchema = z.object({
 
 export type LastBasal = z.infer<typeof lastBasalSchema>
 
-/**
- * The last reading of the sensor, as glucose-latest answers it (spec §9.8).
- * Only shown on Inicio: it never goes into the calculation nor into a meal
- * (CLAUDE.md, rule 7).
- */
-export type { GlucoseReading } from '../../../supabase/functions/glucose-latest/contract.ts'
+// The last reading of the sensor (spec §9.8), shared with the settings.
+export type { GlucoseReading } from '../../lib/glucose.ts'
 
 /**
  * A saved reading of the last 24 hours (spec §6.10, §7.1), for the chart.
@@ -480,17 +475,3 @@ export const mealMarkSchema = z.discriminatedUnion('kind', [
 ])
 
 export type MealMark = z.infer<typeof mealMarkSchema>
-
-/**
- * The body of an expected error of glucose-latest. A code the app does not
- * know (INTERNAL_ERROR included) does not match: it is an unexpected error.
- */
-export const glucoseErrorSchema = z.object({
-  ok: z.literal(false),
-  error: z.object({
-    code: z.enum(GLUCOSE_ERROR_CODES),
-    retryable: z.boolean(),
-    // While waiting after a failed login: when it logs in again.
-    retry_at: z.iso.datetime().optional(),
-  }),
-})

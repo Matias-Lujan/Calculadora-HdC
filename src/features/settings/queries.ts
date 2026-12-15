@@ -1,6 +1,14 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from '@tanstack/react-query'
+import { glucoseKeys } from '../../lib/glucose.ts'
 import { afterSettingsSaved, settingsKeys } from '../../lib/settings.ts'
 import {
+  connectLibre,
+  disconnectLibre,
   fetchLastWorkout,
   fetchWorkoutKey,
   regenerateWorkoutKey,
@@ -64,5 +72,41 @@ export function useRegenerateWorkoutKey() {
         queryKey: workoutKeyKeys.detail,
       })
     },
+  })
+}
+
+/**
+ * After connecting or disconnecting, the glucose is read again, so Hoy and
+ * Configuración know at once (with GLUCOSE_NOT_CONFIGURED the read stopped
+ * repeating). On settled and not on success: GLUCOSE_ACTION_NEEDED saves
+ * the account too. The last reading is reset, so the one of the account
+ * before is not shown, and left out of the invalidation, so it is read
+ * once (each read may log in to LibreLinkUp). The promises are not
+ * awaited, so the screen shows the result without waiting for that read.
+ * These callbacks run even if the user left the screen while it was
+ * checking.
+ */
+function afterLibreChange(queryClient: QueryClient) {
+  void queryClient.resetQueries({ queryKey: glucoseKeys.latest })
+  void queryClient.invalidateQueries({
+    queryKey: glucoseKeys.all,
+    predicate: (query) => query.queryKey[1] !== glucoseKeys.latest[1],
+  })
+}
+
+export function useConnectLibre() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ email, password }: { email: string; password: string }) =>
+      connectLibre(email, password),
+    onSettled: () => afterLibreChange(queryClient),
+  })
+}
+
+export function useDisconnectLibre() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: disconnectLibre,
+    onSettled: () => afterLibreChange(queryClient),
   })
 }
