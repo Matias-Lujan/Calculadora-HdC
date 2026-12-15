@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.18"
+    PostgrestVersion: "17.1"
   }
   graphql_public: {
     Tables: {
@@ -339,6 +339,7 @@ export type Database = {
           range_high_mgdl: number
           range_low_mgdl: number
           rapid_insulin_name: string | null
+          reference_tables: string[]
           updated_at: string
           usage_notice_accepted_at: string | null
           user_id: string
@@ -355,6 +356,7 @@ export type Database = {
           range_high_mgdl?: number
           range_low_mgdl?: number
           rapid_insulin_name?: string | null
+          reference_tables?: string[]
           updated_at?: string
           usage_notice_accepted_at?: string | null
           user_id: string
@@ -370,6 +372,7 @@ export type Database = {
           range_high_mgdl?: number
           range_low_mgdl?: number
           rapid_insulin_name?: string | null
+          reference_tables?: string[]
           updated_at?: string
           usage_notice_accepted_at?: string | null
           user_id?: string
