@@ -275,6 +275,11 @@ export function GlucoseChart({
   const pickTime =
     pick === null ? null : pick.kind === 'reading' ? pick.point.time : picked
   const meal = pickTime === null ? null : mealNear(marks, pickTime)
+  // The meal or insulin at that time, so its icon is the one of its mark.
+  const nearMeal =
+    meal === null
+      ? null
+      : (laneMeals.find((laneMeal) => laneMeal.time === meal) ?? null)
   // The workout the picked reading is in (UX-140): only on a reading.
   const duringWorkout =
     pick?.kind === 'reading'
@@ -654,11 +659,16 @@ export function GlucoseChart({
         <PickedReadout
           ref={bubbleRef}
           pick={pick}
-          meal={meal}
+          meal={nearMeal}
           during={during}
         />
       ) : (
-        <PickedBubble ref={bubbleRef} pick={pick} meal={meal} during={during} />
+        <PickedBubble
+          ref={bubbleRef}
+          pick={pick}
+          meal={nearMeal}
+          during={during}
+        />
       )}
       <p id={descriptionId} className="sr-only">
         {spoken}
