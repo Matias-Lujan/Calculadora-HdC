@@ -100,7 +100,7 @@ La búsqueda sigue en el teléfono, sobre la lista ya cargada: 3000 filas de Ciq
 
 - **Tablas propias**: lo que sube cada usuario queda **solo en su base**, no se comparte ni se publica (el mismo criterio que ARGENFOODS, decisiones #48 y spec §5.2). La app no redistribuye nada. La pantalla de carga dice, en una línea, que sube una tabla para su uso personal.
 - **Ojo con Gemini**: en la capa gratuita, Google puede usar lo que se le manda (spec §9.1). Una etiqueta no tiene datos personales; **una tabla del médico sí puede tenerlos** (el nombre del paciente en un plan de alimentación). La pantalla avisa que no suba hojas con sus datos, la lectura ignora lo que no sea la tabla y el archivo se borra al terminar.
-- **Tablas listas**: solo las de licencia abierta. Ciqual (CC BY 4.0: se puede usar y modificar citando la fuente; la cita va en el ⓘ y en el README) y USDA (dominio público). CoFID tiene licencia abierta, pero mide los HC distinto y no trae ñoquis. BEDCA (España), la BDA italiana, ARGENFOODS y la tabla de Novo Nordisk no se pueden copiar: el usuario las puede subir como tabla propia, si tiene la hoja.
+- **Tablas listas**: solo las de licencia abierta. Ciqual (Licence Ouverte / Etalab 2.0: se puede usar y modificar citando la fuente; la cita va en el ⓘ y en el README) y USDA (dominio público). CoFID tiene licencia abierta, pero mide los HC distinto y no trae ñoquis. BEDCA (España), la BDA italiana, ARGENFOODS y la tabla de Novo Nordisk no se pueden copiar: el usuario las puede subir como tabla propia, si tiene la hoja.
 
 ## 7. Qué se reusa de la lectura con Gemini
 
