@@ -295,7 +295,7 @@ console.log('\nB no puede escribir datos de A')
     low_line_mgdl: 60,
     rapid_insulin_name: 'rls-check rápida',
     basal_insulin_name: 'rls-check lenta',
-    reference_tables: ['ciqual'],
+    reference_tables: ['ciqual', 'usda_fndds', 'cofid'],
   }
   const before = await readOwn()
   const { data } = await b.supabase
@@ -472,6 +472,20 @@ console.log('\nreference_foods')
     ciqual.error === null && (ciqual.count ?? 0) > 0,
     ciqual.error?.message ?? `${ciqual.count} filas`,
   )
+  for (const [db, name] of [
+    ['usda_fndds', 'USDA FNDDS'],
+    ['cofid', 'CoFID'],
+  ]) {
+    const seed = await b.supabase
+      .from('reference_foods')
+      .select('id', { count: 'exact', head: true })
+      .eq('reference_db', db)
+    check(
+      `reference_foods: tiene el seed de ${name}`,
+      seed.error === null && (seed.count ?? 0) > 0,
+      seed.error?.message ?? `${seed.count} filas`,
+    )
+  }
   const update = await b.supabase
     .from('reference_foods')
     .update({ name_es: 'rls-check' })
