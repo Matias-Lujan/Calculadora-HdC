@@ -4,7 +4,7 @@ Este documento lleva las **mejoras** de la app, después del MVP descrito en [sp
 
 Lo ya hecho (los criterios y las etapas del MVP, y las subsecciones de las mejoras terminadas) está en [historia.md](historia.md), que se lee solo cuando hace falta ese detalle. Este archivo se lee en cada sesión: tiene que quedar corto.
 
-**Estado: MVP terminado y publicado sobre `prod`; se trabaja por mejoras (tabla de abajo). M11 y M17 a M23 terminadas y probadas en el iPhone (2026-12-08); sus subsecciones están en `historia.md`. M24 en curso (`mejora-editar-anotacion`): tandas 1 y 2 hechas, revisadas y verificadas con capturas (2026-12-09); falta probarla en el iPhone con la versión de prueba de la rama. M10 en `prod`; falta confirmar 24 h sin huecos. M9 en curso (`mejora-librelink-por-usuario`): hecha, en `dev` y en `prod`; falta probarla en el iPhone. M26 en curso (`mejora-tablas`): Ciqual 2025 (888 platos) sumada y cada usuario elige sus tablas en Configuración; migraciones en `dev` y en `prod`; falta probarla en el iPhone. El diseño y la UX quedan en pausa: el foco pasa a funcionalidades (2026-12-14). Pendientes: M14 y M27.** Última actualización: 2026-12-15.
+**Estado: MVP terminado y publicado sobre `prod`; se trabaja por mejoras (tabla de abajo). M11 y M17 a M23 terminadas y probadas en el iPhone (2026-12-08); sus subsecciones están en `historia.md`. M24 en curso (`mejora-editar-anotacion`): tandas 1 y 2 hechas, revisadas y verificadas con capturas (2026-12-09); falta probarla en el iPhone con la versión de prueba de la rama. M10 en `prod`; falta confirmar 24 h sin huecos. M9 en curso (`mejora-librelink-por-usuario`): hecha, en `dev` y en `prod`; falta probarla en el iPhone. M26 en curso (`mejora-tablas`): Ciqual 2025 (888 platos) sumada y cada usuario elige sus tablas en Configuración; migraciones en `dev` y en `prod`; falta probarla en el iPhone. El diseño y la UX quedan en pausa: el foco pasa a funcionalidades (2026-12-14). M28 cerrada (PR #92): FNDDS y CoFID sumadas; CNF y BLS descartadas. Pendientes: M14 y M27.** Última actualización: 2026-12-15.
 
 ---
 
@@ -48,7 +48,7 @@ Desde el cierre de la etapa 7 la app está publicada sobre `prod`. Lo que sigue 
 | M25 | Historial de la misma familia que las demás pantallas: los días en tarjetas por semana, cada día en su pantalla y filas con aire | Pedido del usuario con captura del iPhone (2026-12-12); revisión 13 de UX | En curso (`mejora-historial`) |
 | M26 | Tablas de alimentos para elegir: la app trae las tablas de uso libre (empezando por la francesa, Ciqual: tiene ñoquis, ravioles y pizza) y cada usuario elige cuáles usa su buscador. Subir una tabla propia se descartó tras el análisis | Pedido del usuario (2026-12-14), para que la app sea de uso real; la comparación de tablas se hizo el 2026-11-28 (Ciqual, la mejor; la española y la italiana no se pueden copiar; la británica no tiene ñoquis) | En curso (`mejora-tablas`): tandas 1 y 2 hechas; falta probarla en el iPhone |
 | M27 | Otros sensores: cada usuario conecta el suyo, de otras marcas y versiones (por ejemplo, Dexcom, y los que se leen por Nightscout) | Pedido del usuario (2026-12-14), a continuación de M9 | Pendiente (después de M9) |
-| M28 | Más tablas para elegir: las de Alemania (BLS), Reino Unido (CoFID), Canadá (CNF) y los platos de Estados Unidos (FNDDS), cada una con su ajuste para que los HC queden sin fibra y en gramos | Pedido del usuario al cerrar M26 (2026-12-15); relevamiento en `analisis-m26.md` §11 | En curso (`mejora-mas-tablas`) |
+| M28 | Más tablas para elegir: las de Alemania (BLS), Reino Unido (CoFID), Canadá (CNF) y los platos de Estados Unidos (FNDDS), cada una con su ajuste para que los HC queden sin fibra y en gramos | Pedido del usuario al cerrar M26 (2026-12-15); relevamiento en `analisis-m26.md` §11 | ✅ PR #92: FNDDS y CoFID; CNF y BLS descartadas (#226) |
 
 ### M9 — Cada usuario conecta su LibreLink
 
@@ -69,21 +69,6 @@ No incluye: otros sensores (M27; la tabla y la acción quedan solo para LibreLin
 - [x] La tarea programada guarda las lecturas de cada usuario con cuenta.
 - [x] Migración, función y key en `dev` y en `prod`; los secrets de M8 borrados (2026-12-16; `rls-check` en verde contra `prod`).
 - [ ] Probada en el iPhone con la versión de prueba de la rama.
-
-### M28 — Más tablas para elegir
-
-**Objetivo**: sumar al buscador, para quien las prenda en Configuración, las otras cuatro tablas de uso libre del relevamiento de M26 (`analisis-m26.md` §11): platos de Estados Unidos (FNDDS), Reino Unido (CoFID), Canadá (CNF) y Alemania (BLS), cada una con los HC en gramos y sin fibra. Decisiones #218.
-
-Incluye, en tandas:
-1. **FNDDS y CoFID** (datos ya bajados): selección traducida de cada una, sus scripts `scripts/fndds-seed/` y `scripts/cofid-seed/`, la migración que amplía los CHECK con las cuatro tablas, y la app (nombres, cita y un interruptor por tabla). FNDDS resta la fibra como el seed USDA; CoFID pasa sus HC de monosacáridos equivalentes a gramos con una función de `src/domain/dose/`.
-2. **CNF y BLS**: sus sitios rechazan las descargas automáticas, así que el usuario baja los archivos desde un navegador: CNF de https://open.canada.ca/data/dataset/1b6139bd-ed7e-4043-bc28-ff00e10f3109 (el zip "all files" en CSV) a `scripts/cnf-seed/data/`, y BLS 4.0 de https://www.openagrar.de/receive/openagrar_mods_00112643 a `scripts/bls-seed/data/`. Después, su selección, su script y su seed (la migración de esquema ya las acepta).
-
-No incluye: prender las tablas nuevas por defecto (arrancan apagadas para todos).
-
-**Terminada cuando**:
-- [x] FNDDS y CoFID se pueden prender en Configuración y sus platos aparecen en el buscador (tanda 1).
-- [ ] El usuario bajó los archivos de CNF y BLS, y sus platos también aparecen.
-- [ ] Probada en el iPhone.
 
 ### M26 — Tablas de alimentos para elegir
 

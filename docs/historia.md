@@ -747,3 +747,22 @@ No incluye: la cuenta de LibreLink (M9).
 - [x] Probada en el iPhone con la versión de prueba de la rama.
 
 Resultado: terminada y probada en el iPhone (confirmado por el usuario el 2026-12-08). Último PR: #81 y #82.
+
+### M28 — Más tablas para elegir
+
+Rama: `mejora-mas-tablas`.
+
+**Objetivo**: sumar al buscador, para quien las prenda en Configuración, las otras cuatro tablas de uso libre del relevamiento de M26 (`analisis-m26.md` §11): platos de Estados Unidos (FNDDS), Reino Unido (CoFID), Canadá (CNF) y Alemania (BLS), cada una con los HC en gramos y sin fibra. Decisiones #218.
+
+Incluye, en tandas:
+1. **FNDDS y CoFID** (datos ya bajados): selección traducida de cada una, sus scripts `scripts/fndds-seed/` y `scripts/cofid-seed/`, la migración que amplía los CHECK con las cuatro tablas, y la app (nombres, cita y un interruptor por tabla). FNDDS resta la fibra como el seed USDA; CoFID pasa sus HC de monosacáridos equivalentes a gramos con una función de `src/domain/dose/`.
+2. **CNF y BLS**: sus sitios rechazan las descargas automáticas, así que el usuario baja los archivos desde un navegador: CNF de https://open.canada.ca/data/dataset/1b6139bd-ed7e-4043-bc28-ff00e10f3109 (el zip "all files" en CSV) a `scripts/cnf-seed/data/`, y BLS 4.0 de https://www.openagrar.de/receive/openagrar_mods_00112643 a `scripts/bls-seed/data/`. Después, su selección, su script y su seed (la migración de esquema ya las acepta).
+
+No incluye: prender las tablas nuevas por defecto (arrancan apagadas para todos).
+
+**Terminada cuando**:
+- [x] FNDDS y CoFID se pueden prender en Configuración y sus platos aparecen en el buscador (tanda 1).
+- Descartado (2026-12-15, #226): el usuario decidió no bajar los archivos de CNF y BLS.
+- [ ] Probada en el iPhone.
+
+Resultado: cerrada el 2026-12-15 a pedido del usuario, con la tanda 1 (PR #92). CNF y BLS quedan descartadas (#226). La prueba en el iPhone queda pendiente.
