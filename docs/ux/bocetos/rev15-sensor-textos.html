@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisión 15: textos de Sensor de glucosa</title>
+<style>
+  /* Tokens de src/index.css (modo oscuro, como la captura del usuario). */
+  :root {
+    --paper: #101317; --surface: #1a1e24; --sunken: #0b0d10;
+    --ink: #eef1f5; --ink-soft: #aab1bb; --line: #2f343b; --line-strong: #858c96;
+    --accent: #9dbbeb; --on-accent: #0f1a2b;
+    --danger: #ffb3a8; --danger-soft: #3d1512;
+    --warning: #ffd27a; --warning-soft: #3a2a00; --warning-line: #c99a3a;
+    --success: #9eddb0; --success-soft: #12301c;
+    --r-control: 10px; --r-card: 12px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; background: #2a2d33; font: 17px/1.35 system-ui, -apple-system, sans-serif; color: var(--ink); }
+  .row-of-phones { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
+  .caption { width: 390px; font-size: 15px; font-weight: 600; margin: 0 0 8px; color: #e8e8e8; }
+  .caption small { display: block; font-weight: 400; color: #b8bcc4; }
+  .phone { width: 390px; min-height: 800px; background: var(--paper); border-radius: 40px; overflow: hidden; border: 1px solid #444; display: flex; flex-direction: column; }
+  .screen { flex: 1; padding: 56px 16px 24px; display: flex; flex-direction: column; gap: 24px; }
+  .back { color: var(--accent); min-height: 44px; display: flex; align-items: center; gap: 4px; }
+  h1 { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; margin: -8px 0 0; }
+  .sec { display: flex; flex-direction: column; gap: 8px; }
+  .gtitle { padding: 0 16px; font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-soft); }
+  .foot { padding: 0 16px; font-size: 13px; color: var(--ink-soft); margin: 0; }
+  .group { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; }
+  .row { min-height: 48px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .group .row + .row { border-top: 1px solid var(--line); }
+  .val { color: var(--ink-soft); font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 6px; }
+  .ok { color: var(--success); }
+  .warn { color: var(--warning); font-weight: 600; }
+  .action { color: var(--accent); }
+  .destr { color: var(--danger); }
+  .steps { list-style: none; margin: 0; padding: 0; }
+  .step { display: flex; gap: 12px; padding: 14px 16px; }
+  .step + .step { border-top: 1px solid var(--line); }
+  .num { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: 15px; display: grid; place-items: center; }
+  .step b { display: block; }
+  .step span { color: var(--ink-soft); font-size: 15px; }
+  .step a { color: var(--accent); display: inline-block; margin-top: 6px; font-size: 15px; }
+  .field { display: flex; flex-direction: column; gap: 6px; padding: 12px 16px; }
+  .field + .field { border-top: 1px solid var(--line); }
+  .field label { font-size: 15px; font-weight: 600; }
+  .input { min-height: 44px; border: 1px solid var(--line-strong); border-radius: var(--r-control); background: var(--sunken); padding: 10px 12px; color: var(--ink-soft); display: flex; justify-content: space-between; }
+  .input .show { color: var(--accent); }
+  .btn { min-height: 50px; border-radius: var(--r-control); background: var(--accent); color: var(--on-accent); font-weight: 600; display: grid; place-items: center; }
+  .btn.busy { opacity: .6; }
+  .under { text-align: center; font-size: 13px; color: var(--ink-soft); margin: 8px 0 0; }
+  .notice { border-radius: var(--r-card); padding: 12px 16px; font-size: 15px; }
+  .notice.error { background: var(--danger-soft); color: var(--ink); border: 1px solid var(--danger); }
+  .notice.warn { background: var(--warning-soft); color: var(--ink); border: 1px solid var(--warning-line); }
+  .notice.ok { background: var(--success-soft); color: var(--ink); border: 1px solid var(--success); }
+  .tab { height: 84px; border-top: 1px solid var(--line); background: var(--surface); display: flex; justify-content: space-around; padding-top: 14px; font-size: 12px; color: var(--ink-soft); }
+  .tab .on { color: var(--accent); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="row-of-phones">
+
+  <!-- 1. Conectado -->
+  <div>
+    <p class="caption">1. Conectado<small>Datos en renglones, sin frases. La hora real, no "ahora".</small></p>
+    <div class="phone"><div class="screen">
+      <div class="back">‹ Configuración</div>
+      <h1>Sensor de glucosa</h1>
+      <div class="sec">
+        <div class="gtitle">LibreLink</div>
+        <div class="group">
+          <div class="row"><span>Conexión</span><span class="val ok">✓ Conectado</span></div>
+          <div class="row"><span>Última lectura</span><span class="val">23:36</span></div>
+          <div class="row"><span>Cuenta</span><span class="val">nombre@ejemplo.com</span></div>
+        </div>
+        <p class="foot">La glucosa se muestra en Hoy. No se usa para calcular la dosis.</p>
+      </div>
+      <div class="group"><div class="row action">Cambiar de cuenta</div></div>
+      <div class="group"><div class="row destr">Desconectar</div></div>
+    </div>
+    <div class="tab"><span class="on">Hoy</span><span>Historial</span><span>Alimentos</span></div></div>
+  </div>
+
+  <!-- 2. Sin conectar -->
+  <div>
+    <p class="caption">2. Sin conectar<small>"Cómo conectar" con dos pasos cortos; "Cuenta de LibreLink".</small></p>
+    <div class="phone"><div class="screen">
+      <div class="back">‹ Configuración</div>
+      <h1>Sensor de glucosa</h1>
+      <div class="sec">
+        <div class="gtitle">Cómo conectar</div>
+        <div class="group"><ol class="steps">
+          <li class="step"><span class="num">1</span><div><b>En LibreLink</b><span>Menú › Aplicaciones conectadas › LibreLinkUp › Agregar contacto. Poné tu propio email.</span></div></li>
+          <li class="step"><span class="num">2</span><div><b>En LibreLinkUp</b><span>Instalá la app, entrá con la misma cuenta y aceptá la invitación.</span><br><a>Abrir el App Store</a></div></li>
+        </ol></div>
+        <p class="foot">Funciona con el sensor FreeStyle Libre. La glucosa se muestra en Hoy y no se usa para calcular la dosis.</p>
+      </div>
+      <div class="sec">
+        <div class="gtitle">Cuenta de LibreLink</div>
+        <div class="group">
+          <div class="field"><label>Email</label><div class="input">&nbsp;</div></div>
+          <div class="field"><label>Contraseña</label><div class="input"><span>&nbsp;</span><span class="show">Mostrar</span></div></div>
+        </div>
+        <p class="foot">Se guarda cifrada y solo se usa para traer la glucosa.</p>
+      </div>
+      <div class="btn">Conectar</div>
+    </div></div>
+  </div>
+
+  <!-- 3. Conectando y error -->
+  <div>
+    <p class="caption">3. Conectando, y si no entra<small>Lo de siempre: "Email o contraseña incorrectos."</small></p>
+    <div class="phone"><div class="screen">
+      <div class="back">‹ Configuración</div>
+      <h1>Sensor de glucosa</h1>
+      <div class="sec">
+        <div class="gtitle">Cuenta de LibreLink</div>
+        <div class="group">
+          <div class="field"><label>Email</label><div class="input">nombre@ejemplo.com</div></div>
+          <div class="field"><label>Contraseña</label><div class="input"><span>••••••••</span><span class="show">Mostrar</span></div></div>
+        </div>
+      </div>
+      <div>
+        <div class="btn busy">Conectando…</div>
+        <p class="under">Puede tardar hasta 20 segundos.</p>
+      </div>
+      <div style="border-top:1px dashed #555;margin:8px 0"></div>
+      <div>
+        <div class="notice error" style="margin-bottom:16px">Email o contraseña incorrectos.</div>
+        <div class="btn">Conectar</div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- 4. Algo para revisar -->
+  <div>
+    <p class="caption">4. Conectado, con algo para revisar<small>El renglón dice qué pasa; el aviso, qué hacer.</small></p>
+    <div class="phone"><div class="screen">
+      <div class="back">‹ Configuración</div>
+      <h1>Sensor de glucosa</h1>
+      <div class="sec">
+        <div class="gtitle">LibreLink</div>
+        <div class="group">
+          <div class="row"><span>Conexión</span><span class="val warn">⚠ No entra</span></div>
+          <div class="row"><span>Última lectura</span><span class="val">Ayer, 18:02</span></div>
+          <div class="row"><span>Cuenta</span><span class="val">nombre@ejemplo.com</span></div>
+        </div>
+      </div>
+      <div class="notice warn">La contraseña guardada ya no funciona. Si la cambiaste en LibreLink, volvé a conectar.</div>
+      <div class="group"><div class="row action">Volver a conectar</div></div>
+      <div class="group"><div class="row destr">Desconectar</div></div>
+    </div></div>
+  </div>
+
+</div>
+</body>
+</html>

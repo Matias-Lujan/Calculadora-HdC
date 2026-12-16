@@ -44,7 +44,11 @@ export const group =
   'flex flex-col divide-y divide-line overflow-hidden rounded-card border border-line bg-surface'
 
 /** A row of a group that is a button: 52 px, text in accent. */
-export const groupRow = `flex min-h-13 w-full items-center px-4 text-left text-base text-accent disabled:opacity-60 ${press}`
+const groupRowBase = `flex min-h-13 w-full items-center px-4 text-left text-base disabled:opacity-60 ${press}`
+export const groupRow = `${groupRowBase} text-accent`
+
+/** A row of a group that deletes or disconnects: like `groupRow`, in red. */
+export const groupRowDanger = `${groupRowBase} text-danger`
 
 /**
  * A row with a value, as in the settings of the iPhone (UX-173): the label
@@ -56,6 +60,8 @@ export const groupRow = `flex min-h-13 w-full items-center px-4 text-left text-b
  */
 export const valueRow = {
   row: `flex min-h-13 w-full items-center gap-3 px-4 py-2.5 text-left disabled:opacity-60 ${press}`,
+  /** A row that only shows a value and does not open anything (UX-205). */
+  info: 'flex min-h-12 items-center gap-3 px-4 py-2.5',
   label: 'min-w-0 text-base text-ink',
   value: 'flex-1 text-right text-base break-words text-ink-soft',
   /** A value that is missing ("Completar"). */

@@ -63,10 +63,3 @@ export type SettingsUpdate =
  * of features/meals, so the router gives it to Configuración.
  */
 export type RangeSample = ComponentType<{ range: GlucoseRange }>
-
-/**
- * "ahora", "hace 3 min" or "hace más de una hora" for the time of a
- * reading, at `now` (spec §6.9): the text is of features/meals, so the
- * router gives it to "Sensor de glucosa" (UX-200).
- */
-export type ReadingAgo = (measuredAt: string, now: number) => string

@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { libreActionSuccessSchema, parseGlucoseRequest } from './contract.ts'
+import {
+  glucoseSuccessSchema,
+  libreActionSuccessSchema,
+  parseGlucoseRequest,
+} from './contract.ts'
 
 // Invented data only.
 
@@ -98,5 +102,23 @@ describe('libreActionSuccessSchema', () => {
       false,
     )
     expect(libreActionSuccessSchema.safeParse({}).success).toBe(false)
+  })
+})
+
+describe('glucoseSuccessSchema', () => {
+  it('acepta la respuesta con el email de la cuenta y sin él (la versión anterior)', () => {
+    expect(
+      glucoseSuccessSchema.parse({ ok: true, reading: null, email: EMAIL }),
+    ).toEqual({ ok: true, reading: null, email: EMAIL })
+    expect(glucoseSuccessSchema.parse({ ok: true, reading: null })).toEqual({
+      ok: true,
+      reading: null,
+    })
+  })
+
+  it('un email inválido se descarta sin romper la lectura', () => {
+    expect(
+      glucoseSuccessSchema.parse({ ok: true, reading: null, email: '' }),
+    ).toEqual({ ok: true, reading: null, email: undefined })
   })
 })

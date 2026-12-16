@@ -16,11 +16,11 @@ export function SensorRow() {
 
   const label =
     status === 'disconnected'
-      ? 'Sensor de glucosa, tu glucosa, en el gráfico de Hoy'
+      ? 'Sensor de glucosa, no conectado'
       : status === 'connected'
         ? 'Sensor de glucosa, LibreLink, conectado'
         : status === 'review'
-          ? 'Sensor de glucosa, LibreLink, hay que revisarlo'
+          ? 'Sensor de glucosa, LibreLink, revisar'
           : 'Sensor de glucosa'
 
   return (
@@ -32,9 +32,7 @@ export function SensorRow() {
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="text-base text-ink">Sensor de glucosa</span>
         {status === 'disconnected' && (
-          <span className="text-xs text-ink-soft">
-            Tu glucosa, en el gráfico de Hoy
-          </span>
+          <span className="text-xs text-ink-soft">No conectado</span>
         )}
         {status === 'connected' && (
           <span className="text-xs text-ink-soft">LibreLink · Conectado</span>

@@ -2,6 +2,7 @@ import { FunctionsHttpError } from '@supabase/supabase-js'
 import { useQuery } from '@tanstack/react-query'
 import { z } from 'zod'
 import {
+  accountEmailSchema,
   glucoseSuccessSchema,
   type GlucoseReading,
 } from '../../supabase/functions/glucose-latest/contract.ts'
@@ -34,6 +35,8 @@ export const glucoseErrorSchema = z.object({
     // While waiting after a failed login: when it logs in again.
     retry_at: z.iso.datetime().optional(),
   }),
+  // The account of the read, in its errors (UX-205).
+  email: accountEmailSchema,
 })
 
 /**
@@ -57,19 +60,48 @@ export async function glucoseFailure(error: unknown): Promise<unknown> {
   const parsed = glucoseErrorSchema.safeParse(body)
   if (!parsed.success) return error
   const { code, retryable, retry_at } = parsed.data.error
-  return new GlucoseError(code, retryable, retry_at ?? null)
+  return new GlucoseError(
+    code,
+    retryable,
+    retry_at ?? null,
+    parsed.data.email ?? null,
+  )
 }
 
 /**
- * The last reading of the sensor (spec §6.9, §9.8), validated with zod;
- * null if the sensor has none right now. A 200 with another shape throws.
+ * What a read of glucose-latest gives: the last reading (null if the sensor
+ * has none right now) and the email of the LibreLink account (null if the
+ * function did not send it), only to show it in "Sensor de glucosa".
  */
-export async function fetchLatestGlucose(): Promise<GlucoseReading | null> {
+export type LatestGlucose = {
+  reading: GlucoseReading | null
+  email: string | null
+}
+
+/**
+ * The last reading of the sensor (spec §6.9, §9.8) and its account,
+ * validated with zod. A 200 with another shape throws.
+ */
+export async function fetchLatestGlucose(): Promise<LatestGlucose> {
   const { data, error } = await supabase.functions.invoke('glucose-latest', {
     timeout: GLUCOSE_TIMEOUT_MS,
   })
   if (error) throw await glucoseFailure(error)
-  return glucoseSuccessSchema.parse(data as unknown).reading
+  const parsed = glucoseSuccessSchema.parse(data as unknown)
+  return { reading: parsed.reading, email: parsed.email ?? null }
+}
+
+/**
+ * The email of the connected LibreLink account (UX-205): the one of an
+ * error of the account, which is newer than the last reading kept; else the
+ * one of the last read; null if none came.
+ */
+export function libreEmail(
+  data: LatestGlucose | undefined,
+  error: unknown,
+): string | null {
+  if (error instanceof GlucoseError && error.email !== null) return error.email
+  return data?.email ?? null
 }
 
 // Everything of the glucose. Outside mealsKeys.all: saving a meal does not
@@ -119,5 +151,26 @@ export function useLatestGlucose({ live = true }: { live?: boolean } = {}) {
       live ? glucoseRefetchInterval(query.state.error) : false,
     refetchIntervalInBackground: false,
     retry: false,
+    select: readingOf,
   })
+}
+
+function readingOf(data: LatestGlucose): GlucoseReading | null {
+  return data.reading
+}
+
+/**
+ * The email of the connected LibreLink account (UX-205), from the same read
+ * of the glucose (without the call every minute); null while it is not
+ * known or if the function did not send it.
+ */
+export function useLibreEmail(): string | null {
+  const query = useQuery({
+    queryKey: glucoseKeys.latest,
+    queryFn: fetchLatestGlucose,
+    refetchInterval: false,
+    refetchIntervalInBackground: false,
+    retry: false,
+  })
+  return libreEmail(query.data, query.error)
 }

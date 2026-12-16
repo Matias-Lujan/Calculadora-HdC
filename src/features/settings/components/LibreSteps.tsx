@@ -13,13 +13,13 @@ export function LibreSteps() {
     <ol>
       <Step
         number={1}
-        title="Invitate desde LibreLink"
-        text="En la app LibreLink, abrí el menú y andá a Aplicaciones conectadas › LibreLinkUp › Agregar contacto. Poné tu propio email."
+        title="En LibreLink"
+        text="Menú › Aplicaciones conectadas › LibreLinkUp › Agregar contacto. Poné tu propio email."
       />
       <Step
         number={2}
-        title="Aceptá en LibreLinkUp"
-        text="Bajá la app LibreLinkUp, entrá con tu misma cuenta y aceptá la invitación."
+        title="En LibreLinkUp"
+        text="Instalá la app, entrá con la misma cuenta y aceptá la invitación."
       >
         <OutsideLink href={LIBRELINKUP_APP_STORE_URL}>
           Abrir el App Store

@@ -112,14 +112,14 @@ export function SensorConnectForm({
     <>
       {onCancel === undefined && (
         <section className="flex flex-col gap-2">
-          <h2 className={groupTitle}>Antes de conectar</h2>
+          <h2 className={groupTitle}>Cómo conectar</h2>
           <div className="rounded-card border border-line bg-surface">
-            <p className="px-4 pt-4 text-base text-ink">
-              LibreLink comparte tu glucosa solo con quien invitás. Para que
-              esta app la vea, invitate a vos mismo, una sola vez:
-            </p>
             <LibreSteps />
           </div>
+          <p className={groupNote}>
+            Funciona con el sensor FreeStyle Libre. La glucosa se muestra en Hoy
+            y no se usa para calcular la dosis.
+          </p>
         </section>
       )}
 
@@ -131,7 +131,7 @@ export function SensorConnectForm({
         autoComplete="off"
       >
         <section className="flex flex-col gap-2">
-          <h2 className={groupTitle}>Tu cuenta de LibreLink</h2>
+          <h2 className={groupTitle}>Cuenta de LibreLink</h2>
           <div className={`${card} flex flex-col gap-4`}>
             <div className="flex flex-col gap-1.5">
               <label htmlFor={emailId} className={fieldLabel}>
@@ -205,8 +205,7 @@ export function SensorConnectForm({
             </div>
           </div>
           <p className={groupNote}>
-            Se guarda cifrada y solo se usa para leer tu glucosa. La app no te
-            la vuelve a mostrar.
+            Se guarda cifrada y solo se usa para traer la glucosa.
           </p>
           {replacing && (
             <p className={groupNote}>
@@ -231,8 +230,7 @@ export function SensorConnectForm({
             {pending ? 'Conectando…' : 'Conectar'}
           </button>
           <p role="status" className="mt-2 text-center text-sm text-ink-soft">
-            {pending &&
-              'Comprobando tu cuenta con LibreLink. Puede tardar hasta 20 segundos.'}
+            {pending && 'Puede tardar hasta 20 segundos.'}
           </p>
           {replacing && (
             <button
