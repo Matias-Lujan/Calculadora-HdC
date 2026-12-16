@@ -27,10 +27,23 @@ export const readingSchema = z.object({
 
 export type GlucoseReading = z.infer<typeof readingSchema>
 
+/**
+ * The email of the LibreLink account the read used (UX-205), only to show
+ * it. Optional: the function before it did not send it. One that is not
+ * valid is dropped, so it never breaks the read.
+ */
+export const accountEmailSchema = z
+  .string()
+  .min(1)
+  .max(254)
+  .optional()
+  .catch(undefined)
+
 /** 200: the last reading, or null if the sensor has none right now. */
 export const glucoseSuccessSchema = z.object({
   ok: z.literal(true),
   reading: readingSchema.nullable(),
+  email: accountEmailSchema,
 })
 
 /** 200 of connect and disconnect: the account was saved or removed. */

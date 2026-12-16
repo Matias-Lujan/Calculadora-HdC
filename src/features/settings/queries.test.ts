@@ -84,7 +84,7 @@ describe('useConnectLibre and useDisconnectLibre', () => {
 
   function setup(hook: () => unknown) {
     const queryClient = client()
-    queryClient.setQueryData(glucoseKeys.latest, reading)
+    queryClient.setQueryData(glucoseKeys.latest, { reading, email: null })
     queryClient.setQueryData(glucoseKeys.day, [])
     queryClient.setQueryData(settingsKeys.detail, before)
     vi.mocked(useQueryClient).mockReturnValue(queryClient)
@@ -139,7 +139,10 @@ describe('useConnectLibre and useDisconnectLibre', () => {
     (error) => {
       const { queryClient, options, state } = setup(useConnectLibre)
       void options?.onError?.(error as never, ...args)
-      expect(queryClient.getQueryData(glucoseKeys.latest)).toEqual(reading)
+      expect(queryClient.getQueryData(glucoseKeys.latest)).toEqual({
+        reading,
+        email: null,
+      })
       expect(state(glucoseKeys.day)?.isInvalidated).toBe(false)
     },
   )
@@ -147,7 +150,10 @@ describe('useConnectLibre and useDisconnectLibre', () => {
   it('useDisconnectLibre with an error keeps the reading', () => {
     const { queryClient, options } = setup(useDisconnectLibre)
     expect(options?.onError).toBeUndefined()
-    expect(queryClient.getQueryData(glucoseKeys.latest)).toEqual(reading)
+    expect(queryClient.getQueryData(glucoseKeys.latest)).toEqual({
+      reading,
+      email: null,
+    })
   })
 
   it('useConnectLibre does not keep the password in the cache once it ended', () => {

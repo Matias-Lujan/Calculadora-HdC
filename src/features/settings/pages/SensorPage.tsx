@@ -8,7 +8,7 @@ import {
   GlucoseError,
   LIBRE_DISCONNECTED_MESSAGE,
 } from '../../../lib/errors.ts'
-import { useLatestGlucose } from '../../../lib/glucose.ts'
+import { useLatestGlucose, useLibreEmail } from '../../../lib/glucose.ts'
 import { SensorConnectForm } from '../components/SensorConnectForm.tsx'
 import { SensorConnected } from '../components/SensorConnected.tsx'
 import { useConnectLibre } from '../queries.ts'
@@ -18,7 +18,6 @@ import {
   sensorView,
   type VisitResult,
 } from '../sensor.ts'
-import type { ReadingAgo } from '../types.ts'
 
 /** Hoy opens this screen with this navigation state (UX-202, UX-203). */
 function cameFromToday(state: unknown): boolean {
@@ -36,11 +35,11 @@ function cameFromToday(state: unknown): boolean {
  * is connected comes from the read of the last glucose, shared with Hoy;
  * what connecting or disconnecting gave in this visit wins over it. A 401
  * goes to the login through the query client, like the rest.
- * `readingAgo` is the "hace 3 min" of features/meals, given by the router.
  */
-export function SensorPage({ readingAgo }: { readingAgo: ReadingAgo }) {
+export function SensorPage() {
   const fromToday = cameFromToday(useLocation().state)
   const glucose = useLatestGlucose({ live: false })
+  const email = useLibreEmail()
   const connect = useConnectLibre()
   // What connecting or disconnecting gave in this visit: from it on, the
   // screen shows it, whatever the read of the glucose says while it
@@ -104,11 +103,6 @@ export function SensorPage({ readingAgo }: { readingAgo: ReadingAgo }) {
           {fromToday ? 'Hoy' : 'Configuración'}
         </Link>
         <h1 className={pageTitle}>Sensor de glucosa</h1>
-        <p className="text-base text-ink">
-          Tu glucosa aparece en Hoy, para tenerla a mano. No cambia la dosis.
-          {view === 'disconnected' &&
-            ' Por ahora, con el sensor FreeStyle Libre y su app, LibreLink.'}
-        </p>
       </div>
 
       {view === 'loading' && <LoadingShapes shapes={['h-48', 'h-32']} />}
@@ -117,8 +111,8 @@ export function SensorPage({ readingAgo }: { readingAgo: ReadingAgo }) {
           justConnected={result === 'disconnected' ? null : result}
           reading={glucose.data}
           error={glucose.error}
-          readAt={glucose.dataUpdatedAt}
-          readingAgo={readingAgo}
+          readAt={Math.max(glucose.dataUpdatedAt, glucose.errorUpdatedAt)}
+          email={email}
           connectPending={connect.isPending}
           connectError={connectError}
           onConnect={handleConnect}

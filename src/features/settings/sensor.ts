@@ -1,5 +1,4 @@
 import {
-  GLUCOSE_READ_ERROR_MESSAGE,
   GlucoseError,
   type GlucoseErrorCode,
   type LibreFieldError,
@@ -81,20 +80,99 @@ export function sensorView(
 }
 
 /**
- * The gray line under "Conectado" (UX-200): when the last reading was
- * measured (`ago` gives "hace 3 min"), that the sensor has none, or that
- * the glucose could not be read. Nothing while loading, nor with an error
- * of the account (its notice says it).
+ * The value of the row "Conexión" (UX-205): "Conectado", or what the user
+ * has to fix in LibreLink (shown in the color of the warnings).
  */
-export function connectedLine(
+export function connectionText(review: ReviewCode | null): string {
+  switch (review) {
+    case 'GLUCOSE_LOGIN_FAILED':
+      return 'No entra'
+    case 'GLUCOSE_ACTION_NEEDED':
+      return 'Falta un paso'
+    case 'GLUCOSE_NOT_SHARED':
+      return 'No comparte'
+    default:
+      return 'Conectado'
+  }
+}
+
+const TIME_ZONE = 'America/Argentina/Buenos_Aires'
+
+// The day in Argentina as "2026-12-15", to count the days between two times.
+const dayFormat = new Intl.DateTimeFormat('en-CA', {
+  timeZone: TIME_ZONE,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+})
+
+const clockFormat = new Intl.DateTimeFormat('es-AR', {
+  timeZone: TIME_ZONE,
+  numberingSystem: 'latn',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+})
+
+const dateFormat = new Intl.DateTimeFormat('es-AR', {
+  timeZone: TIME_ZONE,
+  numberingSystem: 'latn',
+  day: '2-digit',
+  month: '2-digit',
+})
+
+const DAY_MS = 86_400_000
+
+/** Days from the day of `time` to the day of `now`, in Argentina. */
+function daysBefore(time: number, now: number): number {
+  return Math.round(
+    (Date.parse(dayFormat.format(now)) - Date.parse(dayFormat.format(time))) /
+      DAY_MS,
+  )
+}
+
+/**
+ * The value of the row "Última lectura" (UX-205), at `now`: the time it
+ * was measured, in Argentina ("23:36"; "Ayer, 18:02" or "12/12, 18:02" if
+ * it is not of today); "Ninguna todavía" for a sensor without readings;
+ * "No se pudo leer" with an error and no reading. Null while loading.
+ */
+export function lastReadingText(
   data: GlucoseReading | null | undefined,
   error: unknown,
-  ago: (measuredAt: string) => string,
+  now: number,
 ): string | null {
-  if (data) return `Última lectura: ${ago(data.measured_at)}`
-  if (sensorStatus(data, error) !== 'connected') return null
-  if (error !== null && error !== undefined) return GLUCOSE_READ_ERROR_MESSAGE
-  return 'El sensor no tiene lecturas por ahora.'
+  if (data) {
+    const time = Date.parse(data.measured_at)
+    const clock = clockFormat.format(time)
+    const days = daysBefore(time, now)
+    if (days <= 0) return clock
+    if (days === 1) return `Ayer, ${clock}`
+    return `${dateFormat.format(time)}, ${clock}`
+  }
+  if (error !== null && error !== undefined) return 'No se pudo leer'
+  if (data === null) return 'Ninguna todavía'
+  return null
+}
+
+/** The end of the email that always shows, at most this long. */
+const EMAIL_TAIL_MAX = 16
+const EMAIL_TAIL_FALLBACK = 10
+
+/**
+ * The email of the row "Cuenta" (UX-205), split to cut it with "…" in the
+ * middle: the head is cut when it does not fit, the tail always shows. The
+ * tail is "@" and the domain, or its last 10 characters if that is long.
+ */
+export function emailParts(email: string): { head: string; tail: string } {
+  const at = email.lastIndexOf('@')
+  const domainLength = at < 0 ? Infinity : email.length - at
+  const tailLength =
+    at > 0 && domainLength <= EMAIL_TAIL_MAX
+      ? domainLength
+      : Math.min(EMAIL_TAIL_FALLBACK, email.length)
+  const split = email.length - tailLength
+  return { head: email.slice(0, split), tail: email.slice(split) }
 }
 
 export type LibreField = 'email' | 'password'

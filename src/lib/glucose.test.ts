@@ -7,7 +7,9 @@ import {
   GLUCOSE_REFETCH_MS,
   glucoseKeys,
   glucoseRefetchInterval,
+  libreEmail,
   useLatestGlucose,
+  useLibreEmail,
 } from './glucose.ts'
 
 // A fake Supabase client with only the Edge Functions: what each call got
@@ -67,7 +69,10 @@ describe('fetchLatestGlucose', () => {
 
   it('calls glucose-latest and returns the validated reading', async () => {
     fake.state.invokeResult = { data: { ok: true, reading }, error: null }
-    await expect(fetchLatestGlucose()).resolves.toEqual(reading)
+    await expect(fetchLatestGlucose()).resolves.toEqual({
+      reading,
+      email: null,
+    })
     expect(fake.state.invokeCalls).toEqual([
       ['glucose-latest', { timeout: 45_000 }],
     ])
@@ -75,7 +80,10 @@ describe('fetchLatestGlucose', () => {
 
   it('a sensor without a reading gives null', async () => {
     fake.state.invokeResult = { data: { ok: true, reading: null }, error: null }
-    await expect(fetchLatestGlucose()).resolves.toBeNull()
+    await expect(fetchLatestGlucose()).resolves.toEqual({
+      reading: null,
+      email: null,
+    })
   })
 
   it.each([
@@ -230,5 +238,109 @@ describe('glucoseKeys', () => {
       'meal',
       '2026-11-27T15:05:00.000Z',
     ])
+  })
+})
+
+describe('the email of the LibreLink account (UX-205)', () => {
+  // Invented data.
+  const EMAIL = 'prueba@example.test'
+  const reading = {
+    mgdl: 118,
+    trend: 'steady' as const,
+    measured_at: '2026-11-27T15:05:00.000Z',
+  }
+
+  it('a 200 with the email gives it with the reading', async () => {
+    fake.state.invokeResult = {
+      data: { ok: true, reading, email: EMAIL },
+      error: null,
+    }
+    await expect(fetchLatestGlucose()).resolves.toEqual({
+      reading,
+      email: EMAIL,
+    })
+  })
+
+  it.each([
+    ['empty', ''],
+    ['not a text', 42],
+    ['too long', `${'a'.repeat(250)}@x.test`],
+  ])(
+    'an email that is %s is dropped, without breaking the read',
+    async (_label, email) => {
+      fake.state.invokeResult = {
+        data: { ok: true, reading, email },
+        error: null,
+      }
+      await expect(fetchLatestGlucose()).resolves.toEqual({
+        reading,
+        email: null,
+      })
+    },
+  )
+
+  it('an error of the account carries its email', async () => {
+    fake.state.invokeResult = {
+      data: null,
+      error: httpError(
+        502,
+        JSON.stringify({
+          ok: false,
+          error: { code: 'GLUCOSE_LOGIN_FAILED', retryable: false },
+          email: EMAIL,
+        }),
+      ),
+    }
+    const error: unknown = await fetchLatestGlucose().catch((e: unknown) => e)
+    expect(error).toBeInstanceOf(GlucoseError)
+    expect(error).toMatchObject({ code: 'GLUCOSE_LOGIN_FAILED', email: EMAIL })
+  })
+
+  it('an error without the email has none', async () => {
+    fake.state.invokeResult = {
+      data: null,
+      error: httpError(503, errorBody('GLUCOSE_UNAVAILABLE', true)),
+    }
+    const error: unknown = await fetchLatestGlucose().catch((e: unknown) => e)
+    expect(error).toMatchObject({ email: null })
+  })
+
+  it('libreEmail prefers the one of an error, else the one of the read', () => {
+    const data = { reading, email: 'vieja@example.test' }
+    const withEmail = new GlucoseError(
+      'GLUCOSE_LOGIN_FAILED',
+      false,
+      null,
+      EMAIL,
+    )
+    const without = new GlucoseError('GLUCOSE_UNAVAILABLE', true)
+    expect(libreEmail(data, withEmail)).toBe(EMAIL)
+    expect(libreEmail(data, without)).toBe('vieja@example.test')
+    expect(libreEmail(data, new TypeError('Failed to fetch'))).toBe(
+      'vieja@example.test',
+    )
+    expect(libreEmail(data, null)).toBe('vieja@example.test')
+    expect(libreEmail(undefined, null)).toBe(null)
+    expect(libreEmail({ reading: null, email: null }, without)).toBe(null)
+  })
+
+  it('useLatestGlucose gives only the reading; useLibreEmail reads the same query without the call every minute', () => {
+    vi.mocked(useQuery).mockClear()
+    vi.mocked(useQuery).mockReturnValue({
+      data: { reading, email: EMAIL },
+      error: null,
+    } as never)
+    useLatestGlucose()
+    const select = vi.mocked(useQuery).mock.calls[0]?.[0].select
+    expect(select?.({ reading, email: EMAIL })).toEqual(reading)
+
+    expect(useLibreEmail()).toBe(EMAIL)
+    const options = vi.mocked(useQuery).mock.calls[1]?.[0]
+    expect(options).toMatchObject({
+      queryKey: glucoseKeys.latest,
+      queryFn: fetchLatestGlucose,
+      refetchInterval: false,
+      retry: false,
+    })
   })
 })
