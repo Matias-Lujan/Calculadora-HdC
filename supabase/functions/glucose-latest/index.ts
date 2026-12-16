@@ -1,5 +1,12 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { z } from 'zod'
+import { connectLibre } from './connect.ts'
+import { parseGlucoseRequest } from './contract.ts'
+import {
+  decryptCredentials,
+  encryptCredentials,
+  importCredentialsKey,
+} from './credentials.ts'
 import {
   EMPTY_STATE,
   LATEST_ERROR_CODES,
@@ -25,10 +32,17 @@ import {
 
 // HTTP entry point of glucose-latest (docs/spec.md §9.8). The only file that
 // uses Deno; the logic it calls is tested with Vitest. Logs carry technical
-// codes only: never the email, the password, the token nor a glucose value.
-// Two modes: the app (the user's JWT), answered before the readings are
-// saved, and the scheduled sync (the secret key in the apikey header), which
-// only saves the readings and waits for them.
+// codes only: never the email, the password, the token, the user id nor a
+// glucose value. Each user connects their own LibreLink account, saved
+// encrypted in libre_accounts. Modes:
+// - read (the user's JWT, empty body or `{}`): the last reading, answered
+//   before the readings are saved;
+// - connect (`{"action":"connect",...}`, JWT): checks the account with one
+//   login and saves it;
+// - disconnect (`{"action":"disconnect"}`, JWT): removes the account and its
+//   session;
+// - the scheduled sync (the secret key in the apikey header, only reads):
+//   saves the readings of every connected user, one after the other.
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -314,6 +328,41 @@ const afterAnswer: RunSaves = (saves) => {
 }
 
 /**
+ * The account a read uses: its credentials and the iv of the libre_accounts
+ * row they came from (null if they came from the secrets of M8).
+ */
+type Account = { credentials: LibreCredentials; iv: string | null }
+
+const accountIvSchema = z.object({ iv: z.string() }).nullable()
+
+/**
+ * Whether the libre_accounts row of the user still has the iv the read
+ * started with. False if it changed, it is gone or the read fails (each
+ * logs its code).
+ */
+async function sameAccount(
+  admin: SupabaseClient,
+  userId: string,
+  iv: string,
+): Promise<boolean> {
+  const { data, error } = await admin
+    .from('libre_accounts')
+    .select('iv')
+    .eq('user_id', userId)
+    .maybeSingle()
+  const row = accountIvSchema.safeParse(data)
+  if (error !== null || !row.success) {
+    console.error('glucose-latest: SAVE_FAILED')
+    return false
+  }
+  if (row.data?.iv !== iv) {
+    console.log('glucose-latest: SESSION_STALE')
+    return false
+  }
+  return true
+}
+
+/**
  * What both modes do: reads libre_sessions, gets the last reading (logging
  * in if needed), saves the session, and then, with `runSaves`, every 15 min
  * the graph and the live reading when the newest saved one is 5 min older.
@@ -323,7 +372,7 @@ async function loadAndRun(
   admin: SupabaseClient,
   userId: string,
   now: number,
-  credentials: LibreCredentials,
+  account: Account,
   runSaves: RunSaves,
 ): Promise<LatestResult | Response> {
   const { data: rowData, error: readError } = await admin
@@ -335,15 +384,25 @@ async function loadAndRun(
   const row = sessionRowSchema.nullable().safeParse(rowData)
   if (!row.success) return internalError('SESSION_ROW_INVALID')
 
-  const outcome = await latestGlucose(toState(row.data), now, credentials, {
-    fetch,
-    timeoutMs: PROVIDER_TIMEOUT_MS,
-  })
+  const outcome = await latestGlucose(
+    toState(row.data),
+    now,
+    account.credentials,
+    {
+      fetch,
+      timeoutMs: PROVIDER_TIMEOUT_MS,
+    },
+  )
   for (const event of outcome.events) console.log(`glucose-latest: ${event}`)
 
   // If saving fails, the user still gets the answer. Before answering, so
   // the next call finds the session.
-  if (outcome.changed) {
+  // If a connect changed the account meanwhile, the session of the old one
+  // is not saved over the new one (#221).
+  if (
+    outcome.changed &&
+    (account.iv === null || (await sameAccount(admin, userId, account.iv)))
+  ) {
     const { error: saveError } = await admin
       .from('libre_sessions')
       .upsert(toRow(userId, outcome.state), { onConflict: 'user_id' })
@@ -377,7 +436,11 @@ function adminClient(supabaseUrl: string, secretKey: string): SupabaseClient {
   })
 }
 
-/** The Libre secrets, or null if one is missing. */
+/**
+ * The Libre secrets of M8, or null if one is missing. While they exist, the
+ * user in LIBRE_APP_USER_ID without a connected account uses them, and they
+ * are copied (encrypted) to libre_accounts.
+ */
 function libreSecrets(): {
   credentials: LibreCredentials
   appUserId: string
@@ -389,25 +452,236 @@ function libreSecrets(): {
   return { credentials: { email, password }, appUserId }
 }
 
+/** The key of libre_accounts; null if it is missing or not valid. */
+async function credentialsKey(): Promise<CryptoKey | null> {
+  const raw = Deno.env.get('LIBRE_CREDENTIALS_KEY')
+  if (!raw) return null
+  return importCredentialsKey(raw)
+}
+
+const accountRowSchema = z.object({ iv: z.string(), ciphertext: z.string() })
+
+const accountRowsSchema = z.array(
+  accountRowSchema.extend({ user_id: z.string() }),
+)
+
 /**
- * The scheduled sync (pg_cron, with the secret key and no JWT): the same
- * as a call of the enabled user, without the glucose in the answer.
+ * Copies the account of the secrets to libre_accounts, encrypted. If the
+ * user already has a row, it is kept. A failure only logs: the call goes on
+ * with the secrets.
+ */
+async function copySecretsAccount(
+  admin: SupabaseClient,
+  userId: string,
+  credentials: LibreCredentials,
+  key: CryptoKey | null,
+): Promise<void> {
+  if (key === null) {
+    console.error('glucose-latest: ACCOUNT_COPY_FAILED')
+    return
+  }
+  try {
+    const encrypted = await encryptCredentials(credentials, userId, key)
+    const { error } = await admin
+      .from('libre_accounts')
+      .upsert(
+        { user_id: userId, ...encrypted },
+        { onConflict: 'user_id', ignoreDuplicates: true },
+      )
+    if (error !== null) console.error('glucose-latest: ACCOUNT_COPY_FAILED')
+  } catch {
+    console.error('glucose-latest: ACCOUNT_COPY_FAILED')
+  }
+}
+
+/**
+ * The LibreLink account of a user: the connected one, or (from M8) the
+ * secrets for the user in LIBRE_APP_USER_ID. A Response is an internal
+ * error to answer as is.
+ */
+async function resolveCredentials(
+  admin: SupabaseClient,
+  userId: string,
+  key: CryptoKey | null,
+): Promise<Account | 'NOT_CONFIGURED' | Response> {
+  const { data, error } = await admin
+    .from('libre_accounts')
+    .select('iv, ciphertext')
+    .eq('user_id', userId)
+    .maybeSingle()
+  const row = accountRowSchema.nullable().safeParse(data)
+  if (error !== null || !row.success) {
+    return internalError('ACCOUNT_READ_FAILED')
+  }
+  if (row.data !== null) {
+    if (key === null) return internalError('MISSING_CREDENTIALS_KEY')
+    const credentials = await decryptCredentials(row.data, userId, key)
+    if (credentials === null) return internalError('ACCOUNT_DECRYPT_FAILED')
+    return { credentials, iv: row.data.iv }
+  }
+  const secrets = libreSecrets()
+  if (secrets === null || userId !== secrets.appUserId) return 'NOT_CONFIGURED'
+  await copySecretsAccount(admin, userId, secrets.credentials, key)
+  return { credentials: secrets.credentials, iv: null }
+}
+
+/** One user of the scheduled sync: failures only log their code. */
+async function runTaskUser(
+  admin: SupabaseClient,
+  userId: string,
+  account: Account,
+): Promise<void> {
+  try {
+    const result = await loadAndRun(
+      admin,
+      userId,
+      Date.now(),
+      account,
+      waitForSaves,
+    )
+    if (result instanceof Response) {
+      console.error('glucose-latest: TASK_USER_FAILED INTERNAL_ERROR')
+    } else if (!result.ok) {
+      console.error(`glucose-latest: TASK_USER_FAILED ${result.code}`)
+    }
+  } catch (error) {
+    const name = error instanceof Error ? error.name : 'unknown'
+    console.error(`glucose-latest: TASK_USER_FAILED ${name}`)
+  }
+}
+
+/**
+ * The scheduled sync (pg_cron, with the secret key and no JWT): for each
+ * connected user, one after the other, the same as a read, without the
+ * glucose in the answer. A user that fails does not stop the others.
  */
 async function handleTask(secretKey: string): Promise<Response> {
   const supabaseUrl = Deno.env.get('SUPABASE_URL')
   if (supabaseUrl === undefined) return internalError('MISSING_SUPABASE_ENV')
-  const secrets = libreSecrets()
-  if (secrets === null) return fail('GLUCOSE_NOT_CONFIGURED')
+  const admin = adminClient(supabaseUrl, secretKey)
 
-  const result = await loadAndRun(
-    adminClient(supabaseUrl, secretKey),
-    secrets.appUserId,
+  const { data, error } = await admin
+    .from('libre_accounts')
+    .select('user_id, iv, ciphertext')
+  const rows = accountRowsSchema.safeParse(data)
+  if (error !== null || !rows.success) {
+    return internalError('ACCOUNT_READ_FAILED')
+  }
+  const key = await credentialsKey()
+  if (rows.data.length > 0 && key === null) {
+    return internalError('MISSING_CREDENTIALS_KEY')
+  }
+
+  for (const row of rows.data) {
+    const credentials =
+      key === null ? null : await decryptCredentials(row, row.user_id, key)
+    if (credentials === null) {
+      console.error('glucose-latest: TASK_USER_FAILED ACCOUNT_DECRYPT_FAILED')
+      continue
+    }
+    await runTaskUser(admin, row.user_id, { credentials, iv: row.iv })
+  }
+
+  // From M8: the user of the secrets, until their account is copied.
+  const secrets = libreSecrets()
+  if (
+    secrets !== null &&
+    !rows.data.some((row) => row.user_id === secrets.appUserId)
+  ) {
+    await copySecretsAccount(admin, secrets.appUserId, secrets.credentials, key)
+    await runTaskUser(admin, secrets.appUserId, {
+      credentials: secrets.credentials,
+      iv: null,
+    })
+  }
+  return json(200, { ok: true })
+}
+
+/**
+ * Connect: one login checks the account; if it is right, it is saved
+ * encrypted and replaces the session of the old one.
+ */
+async function handleConnect(
+  admin: SupabaseClient,
+  userId: string,
+  credentials: LibreCredentials,
+): Promise<Response> {
+  const key = await credentialsKey()
+  if (key === null) return internalError('MISSING_CREDENTIALS_KEY')
+
+  const { data: rowData, error: readError } = await admin
+    .from('libre_sessions')
+    .select(SESSION_COLUMNS)
+    .eq('user_id', userId)
+    .maybeSingle()
+  if (readError !== null) return internalError('SESSION_READ_FAILED')
+  const row = sessionRowSchema.nullable().safeParse(rowData)
+  if (!row.success) return internalError('SESSION_ROW_INVALID')
+
+  const outcome = await connectLibre(
+    toState(row.data),
     Date.now(),
-    secrets.credentials,
-    waitForSaves,
+    credentials,
+    {
+      fetch,
+      timeoutMs: PROVIDER_TIMEOUT_MS,
+    },
   )
-  if (result instanceof Response) return result
+  for (const event of outcome.events) console.log(`glucose-latest: ${event}`)
+
+  const { session } = outcome
+  if (session.kind === 'replace') {
+    // First the old session goes, then the account, then the new session:
+    // never the session of one account with the credentials of another.
+    const { error: deleteError } = await admin
+      .from('libre_sessions')
+      .delete()
+      .eq('user_id', userId)
+    if (deleteError !== null) return internalError('SESSION_DELETE_FAILED')
+    if (outcome.saveAccount) {
+      const encrypted = await encryptCredentials(credentials, userId, key)
+      const { error: accountError } = await admin
+        .from('libre_accounts')
+        .upsert({ user_id: userId, ...encrypted }, { onConflict: 'user_id' })
+      if (accountError !== null) return internalError('ACCOUNT_SAVE_FAILED')
+    }
+    const { error: saveError } = await admin
+      .from('libre_sessions')
+      .upsert(toRow(userId, session.state), { onConflict: 'user_id' })
+    if (saveError !== null) console.error('glucose-latest: SAVE_FAILED')
+  } else if (session.kind === 'wait') {
+    // Only the wait: the session of the old account stays.
+    const { error: waitError } = await admin.from('libre_sessions').upsert(
+      {
+        user_id: userId,
+        login_after: new Date(session.loginAfter).toISOString(),
+        login_error: session.loginError,
+      },
+      { onConflict: 'user_id' },
+    )
+    if (waitError !== null) console.error('glucose-latest: SAVE_FAILED')
+  }
+
+  const { result } = outcome
   if (!result.ok) return fail(result.code, result.retryAt)
+  return json(200, { ok: true })
+}
+
+/** Disconnect: the account and its session go. Also if there was none. */
+async function handleDisconnect(
+  admin: SupabaseClient,
+  userId: string,
+): Promise<Response> {
+  const { error: accountError } = await admin
+    .from('libre_accounts')
+    .delete()
+    .eq('user_id', userId)
+  if (accountError !== null) return internalError('DISCONNECT_FAILED')
+  const { error: sessionError } = await admin
+    .from('libre_sessions')
+    .delete()
+    .eq('user_id', userId)
+  if (sessionError !== null) return internalError('DISCONNECT_FAILED')
   return json(200, { ok: true })
 }
 
@@ -417,6 +691,10 @@ async function handle(request: Request): Promise<Response> {
   }
   if (request.method !== 'POST') return fail('INVALID_REQUEST')
 
+  // Empty or `{}` reads the glucose (the published app and pg_cron).
+  const glucoseRequest = parseGlucoseRequest(await request.text())
+  if (glucoseRequest === null) return fail('INVALID_REQUEST')
+
   // The function is deployed without the platform's JWT check: the
   // scheduled sync sends the secret key; anything else needs a user.
   const secretKey = platformKey('SUPABASE_SECRET_KEYS')
@@ -424,6 +702,8 @@ async function handle(request: Request): Promise<Response> {
     secretKey !== null &&
     isTaskRequest(request.headers.get('apikey'), secretKey)
   ) {
+    // Connecting and disconnecting are only for a user.
+    if (glucoseRequest.kind !== 'read') return fail('INVALID_REQUEST')
     return handleTask(secretKey)
   }
 
@@ -449,20 +729,30 @@ async function handle(request: Request): Promise<Response> {
     return fail('UNAUTHORIZED')
   }
 
-  // Until M9, only one user of the app sees the glucose: the one whose id is
-  // in LIBRE_APP_USER_ID, with the LibreLink account of the secrets.
-  const secrets = libreSecrets()
-  if (secrets === null || userId !== secrets.appUserId) {
-    return fail('GLUCOSE_NOT_CONFIGURED')
+  // libre_accounts and libre_sessions have no policies: only the secret key
+  // reads and writes them.
+  if (secretKey === null) return internalError('MISSING_SECRET_KEY')
+  const admin = adminClient(supabaseUrl, secretKey)
+
+  if (glucoseRequest.kind === 'connect') {
+    return handleConnect(admin, userId, glucoseRequest.credentials)
+  }
+  if (glucoseRequest.kind === 'disconnect') {
+    return handleDisconnect(admin, userId)
   }
 
-  // libre_sessions has no policies: only the secret key reads and writes it.
-  if (secretKey === null) return internalError('MISSING_SECRET_KEY')
+  const account = await resolveCredentials(
+    admin,
+    userId,
+    await credentialsKey(),
+  )
+  if (account instanceof Response) return account
+  if (account === 'NOT_CONFIGURED') return fail('GLUCOSE_NOT_CONFIGURED')
   const result = await loadAndRun(
-    adminClient(supabaseUrl, secretKey),
+    admin,
     userId,
     Date.now(),
-    secrets.credentials,
+    account,
     afterAnswer,
   )
   if (result instanceof Response) return result

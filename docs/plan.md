@@ -4,7 +4,7 @@ Este documento lleva las **mejoras** de la app, después del MVP descrito en [sp
 
 Lo ya hecho (los criterios y las etapas del MVP, y las subsecciones de las mejoras terminadas) está en [historia.md](historia.md), que se lee solo cuando hace falta ese detalle. Este archivo se lee en cada sesión: tiene que quedar corto.
 
-**Estado: MVP terminado y publicado sobre `prod`; se trabaja por mejoras (tabla de abajo). M11 y M17 a M23 terminadas y probadas en el iPhone (2026-12-08); sus subsecciones están en `historia.md`. M24 en curso (`mejora-editar-anotacion`): tandas 1 y 2 hechas, revisadas y verificadas con capturas (2026-12-09); falta probarla en el iPhone con la versión de prueba de la rama. M10 en `prod`; falta confirmar 24 h sin huecos. M26 en curso (`mejora-tablas`): Ciqual 2025 (888 platos) sumada y cada usuario elige sus tablas en Configuración; migraciones en `dev` y en `prod`; falta probarla en el iPhone. El diseño y la UX quedan en pausa: el foco pasa a funcionalidades (2026-12-14). Pendientes: M9 (imprescindible antes de abrir el registro), M14 y M27.** Última actualización: 2026-12-14.
+**Estado: MVP terminado y publicado sobre `prod`; se trabaja por mejoras (tabla de abajo). M11 y M17 a M23 terminadas y probadas en el iPhone (2026-12-08); sus subsecciones están en `historia.md`. M24 en curso (`mejora-editar-anotacion`): tandas 1 y 2 hechas, revisadas y verificadas con capturas (2026-12-09); falta probarla en el iPhone con la versión de prueba de la rama. M10 en `prod`; falta confirmar 24 h sin huecos. M9 en curso (`mejora-librelink-por-usuario`): hecha, en `dev` y en `prod`; falta probarla en el iPhone. M26 en curso (`mejora-tablas`): Ciqual 2025 (888 platos) sumada y cada usuario elige sus tablas en Configuración; migraciones en `dev` y en `prod`; falta probarla en el iPhone. El diseño y la UX quedan en pausa: el foco pasa a funcionalidades (2026-12-14). Pendientes: M14 y M27.** Última actualización: 2026-12-15.
 
 ---
 
@@ -29,7 +29,7 @@ Desde el cierre de la etapa 7 la app está publicada sobre `prod`. Lo que sigue 
 | M6 | Pendientes del spec (§15): revisar la Res. GMC 05/25 y los límites de Gemini, y renombrar "Jugo de limón" en el seed USDA (migración nueva) | Spec §15 | Descartada (2026-11-26): no vale la pena (#84) |
 | M7 | Aviso de uso aceptado por usuario: una ventana la primera vez que entra cada usuario, y la aceptación guardada en su configuración | Pedido del usuario, por si otra persona usa la app (2026-11-18) | Terminada (PR #20) |
 | M8 | Glucosa del sensor en vivo en Inicio (FreeStyle Libre, vía LibreLinkUp), solo como referencia: no entra al cálculo ni se guarda | Pedido del usuario (2026-11-27); spec §2.2 y §13 | ✅ PR #27 |
-| M9 | **Imprescindible antes de abrir el registro**: cada usuario carga su propia cuenta de LibreLink en Ajustes (guardada cifrada en la base) y ve solo su glucosa. Reemplaza los secrets de un solo usuario de M8 | Pedido del usuario al acordar M8 (2026-11-27) | Pendiente |
+| M9 | **Imprescindible antes de abrir el registro**: cada usuario carga su propia cuenta de LibreLink en Ajustes (guardada cifrada en la base) y ve solo su glucosa. Reemplaza los secrets de un solo usuario de M8 | Pedido del usuario al acordar M8 (2026-11-27) | En curso (`mejora-librelink-por-usuario`) |
 | M10 | Gráfico de glucosa de las últimas 24 horas, para ver de un vistazo cómo viene el día. Las lecturas se guardan (solo 24 h) cuando la app consulta y con una tarea programada de respaldo | Pedido del usuario al probar M8 (2026-11-28) | En `prod` (PR #30 a #37); falta confirmar 24 h sin huecos (subsección en `historia.md`) |
 | M11 | Repensar la app: un análisis de producto a fondo de cómo era la app antes de la glucosa y cómo es ahora, y qué hay que cambiar. Cómo se navega y dónde va cada cosa (Inicio, glucosa, gráfico, historial), pensando en la "todo en uno". Puede mover el gráfico de M10 | Pedido del usuario al acordar M10 (2026-11-28); ampliado el 2026-11-28 | ✅ PR #57 |
 | M12 | Rango de glucosa configurable: cada usuario elige en Configuración la franja verde (hoy fija en 80-170); el límite debajo del cual la línea va en rojo queda fijo en 70 (#119, #206) | Pedido del usuario al pedir la línea roja (2026-11-28) | ✅ Dentro de M19 (PR #81) |
@@ -49,6 +49,26 @@ Desde el cierre de la etapa 7 la app está publicada sobre `prod`. Lo que sigue 
 | M26 | Tablas de alimentos para elegir: la app trae las tablas de uso libre (empezando por la francesa, Ciqual: tiene ñoquis, ravioles y pizza) y cada usuario elige cuáles usa su buscador. Subir una tabla propia se descartó tras el análisis | Pedido del usuario (2026-12-14), para que la app sea de uso real; la comparación de tablas se hizo el 2026-11-28 (Ciqual, la mejor; la española y la italiana no se pueden copiar; la británica no tiene ñoquis) | En curso (`mejora-tablas`): tandas 1 y 2 hechas; falta probarla en el iPhone |
 | M27 | Otros sensores: cada usuario conecta el suyo, de otras marcas y versiones (por ejemplo, Dexcom, y los que se leen por Nightscout) | Pedido del usuario (2026-12-14), a continuación de M9 | Pendiente (después de M9) |
 | M28 | Más tablas para elegir: las de Alemania (BLS), Reino Unido (CoFID), Canadá (CNF) y los platos de Estados Unidos (FNDDS), cada una con su ajuste para que los HC queden sin fibra y en gramos | Pedido del usuario al cerrar M26 (2026-12-15); relevamiento en `analisis-m26.md` §11 | En curso (`mejora-mas-tablas`) |
+
+### M9 — Cada usuario conecta su LibreLink
+
+**Objetivo**: que cualquier usuario de la app vea su propia glucosa, cargando su cuenta de LibreLink en Configuración, sin que nadie toque los secrets de Supabase. Es lo que falta para abrir el registro. El alcance lo acordó el usuario al pedir M8 (2026-11-27) y M9 (2026-12-15, sin consultas: lo abierto se resuelve con la opción más simple y va al PR).
+
+Incluye:
+1. ✅ **La cuenta guardada cifrada**: tabla `libre_accounts` (una fila por usuario: el email y la contraseña cifrados con AES-GCM en la función, con una key que está solo en los secrets de Supabase, `LIBRE_CREDENTIALS_KEY`). RLS sin políticas, como `libre_sessions`: solo la función la lee y la escribe.
+2. ✅ **`glucose-latest` por usuario**: cada usuario entra con su cuenta; sin cuenta, `GLUCOSE_NOT_CONFIGURED`. Dos acciones nuevas en el mismo `POST`, con cuerpo: **conectar** (prueba el email y la contraseña con un login y, si entra, los guarda; si no, no guarda nada) y **desconectar** (borra la cuenta y su sesión). Sin cuerpo, lo de siempre (la versión publicada sigue andando). La tarea programada pasa por todos los usuarios con cuenta. Mientras tanto, el usuario de los secrets de M8 sigue andando: la primera vez, la función copia esa cuenta a la tabla; después se borran los secrets.
+3. ✅ **Configuración**: un grupo para conectar, ver y desconectar el sensor; y en Hoy, "Todavía no conectaste tu sensor." lleva a conectarlo. La pantalla la diseña el `ux-designer` (revisión 14 de UX, UX-197 a UX-203, elegidas por la sesión por pedido del usuario; verificada con capturas, con un retoque).
+
+Avance (2026-12-15): todo implementado, revisado (la base y la función con Opus) y en `dev`: la tarea copió la cuenta de los secrets de M8 a `libre_accounts`, los secrets de `dev` se borraron y la función sigue leyendo con la cuenta de la tabla. En `prod` (2026-12-16): key, migración y función; la cuenta se copió a la tabla, se borraron los secrets y la tarea sigue guardando lecturas.
+
+No incluye: otros sensores (M27; la tabla y la acción quedan solo para LibreLink, sin impedir sumar otras), ni guardar la glucosa con la comida (regla 7).
+
+**Terminada cuando**:
+- [ ] Un usuario sin cuenta conecta la suya en Configuración y ve su glucosa en Hoy; otro usuario no la ve (otro usuario: probado con `rls-check`; conectar, en el iPhone).
+- [x] La contraseña no está en claro en la base ni llega nunca a la app; `rls-check` prueba que nadie lee `libre_accounts`.
+- [x] La tarea programada guarda las lecturas de cada usuario con cuenta.
+- [x] Migración, función y key en `dev` y en `prod`; los secrets de M8 borrados (2026-12-16; `rls-check` en verde contra `prod`).
+- [ ] Probada en el iPhone con la versión de prueba de la rama.
 
 ### M28 — Más tablas para elegir
 

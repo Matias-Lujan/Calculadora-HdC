@@ -1,8 +1,14 @@
 import { QueryClient, useMutation, useQueryClient } from '@tanstack/react-query'
 import { describe, expect, it, vi } from 'vitest'
+import { GlucoseError } from '../../lib/errors.ts'
+import { glucoseKeys } from '../../lib/glucose.ts'
 import { settingsKeys, type Settings } from '../../lib/settings.ts'
 import { updateSettings } from './api.ts'
-import { useUpdateSettings } from './queries.ts'
+import {
+  useConnectLibre,
+  useDisconnectLibre,
+  useUpdateSettings,
+} from './queries.ts'
 
 vi.mock('../../lib/supabase.ts', () => ({ supabase: {} }))
 
@@ -65,5 +71,87 @@ describe('useUpdateSettings', () => {
     useUpdateSettings()
     const options = vi.mocked(useMutation).mock.calls[0]?.[0]
     expect(options?.onMutate).toBeUndefined()
+  })
+})
+
+describe('useConnectLibre and useDisconnectLibre', () => {
+  // Invented reading.
+  const reading = {
+    mgdl: 118,
+    trend: 'steady',
+    measured_at: '2026-11-27T15:05:00.000Z',
+  }
+
+  function setup(hook: () => unknown) {
+    const queryClient = client()
+    queryClient.setQueryData(glucoseKeys.latest, reading)
+    queryClient.setQueryData(glucoseKeys.day, [])
+    queryClient.setQueryData(settingsKeys.detail, before)
+    vi.mocked(useQueryClient).mockReturnValue(queryClient)
+    vi.mocked(useMutation).mockClear()
+    hook()
+    const options = vi.mocked(useMutation).mock.calls[0]?.[0]
+    const state = (key: readonly unknown[]) => queryClient.getQueryState(key)
+    return { queryClient, options, state }
+  }
+
+  const args = [
+    undefined as never,
+    undefined as never,
+    undefined as never,
+  ] as const
+
+  it.each([
+    ['useConnectLibre', useConnectLibre],
+    ['useDisconnectLibre', useDisconnectLibre],
+  ])(
+    '%s, on success, resets the last reading and invalidates the rest of the glucose',
+    (_name, useHook) => {
+      const { queryClient, options, state } = setup(useHook)
+      expect(options?.onSettled).toBeUndefined()
+      void options?.onSuccess?.(undefined as never, ...args)
+
+      // Reset: the reading of the account before is gone, and it is not
+      // marked to be read a second time.
+      expect(queryClient.getQueryData(glucoseKeys.latest)).toBeUndefined()
+      expect(state(glucoseKeys.latest)?.isInvalidated).toBe(false)
+      expect(state(glucoseKeys.day)?.isInvalidated).toBe(true)
+      expect(state(settingsKeys.detail)?.isInvalidated).toBe(false)
+    },
+  )
+
+  it('useConnectLibre with GLUCOSE_ACTION_NEEDED (the account was saved) resets the reading too', () => {
+    const { queryClient, options, state } = setup(useConnectLibre)
+    void options?.onError?.(
+      new GlucoseError('GLUCOSE_ACTION_NEEDED', false) as never,
+      ...args,
+    )
+    expect(queryClient.getQueryData(glucoseKeys.latest)).toBeUndefined()
+    expect(state(glucoseKeys.day)?.isInvalidated).toBe(true)
+  })
+
+  it.each([
+    new GlucoseError('GLUCOSE_LOGIN_FAILED', false),
+    new GlucoseError('GLUCOSE_UNAVAILABLE', true),
+    new Error('network'),
+  ])(
+    'useConnectLibre with another error ($message) keeps the reading of the account before',
+    (error) => {
+      const { queryClient, options, state } = setup(useConnectLibre)
+      void options?.onError?.(error as never, ...args)
+      expect(queryClient.getQueryData(glucoseKeys.latest)).toEqual(reading)
+      expect(state(glucoseKeys.day)?.isInvalidated).toBe(false)
+    },
+  )
+
+  it('useDisconnectLibre with an error keeps the reading', () => {
+    const { queryClient, options } = setup(useDisconnectLibre)
+    expect(options?.onError).toBeUndefined()
+    expect(queryClient.getQueryData(glucoseKeys.latest)).toEqual(reading)
+  })
+
+  it('useConnectLibre does not keep the password in the cache once it ended', () => {
+    const { options } = setup(useConnectLibre)
+    expect(options?.gcTime).toBe(0)
   })
 })

@@ -4,6 +4,8 @@ import {
   type Settings,
 } from '../../lib/settings.ts'
 import { z } from 'zod'
+import { libreActionSuccessSchema } from '../../../supabase/functions/glucose-latest/contract.ts'
+import { GLUCOSE_TIMEOUT_MS, glucoseFailure } from '../../lib/glucose.ts'
 import { supabase } from '../../lib/supabase.ts'
 import type { SettingsUpdate } from './types.ts'
 
@@ -101,4 +103,33 @@ export async function fetchLastWorkout(): Promise<LastWorkout | null> {
     .maybeSingle()
   if (error) throw error
   return lastWorkoutSchema.parse(data as unknown)
+}
+
+// Connecting and disconnecting the LibreLink account (spec §9.8, UX-198 to
+// UX-201): glucose-latest checks it with one login and saves it encrypted;
+// the app never reads it back. A 401 is UnauthorizedError (to the login),
+// an expected error of §9.8 is a GlucoseError, anything else is thrown as
+// it came.
+
+/** The email goes without spaces around it; the password, as typed. */
+export async function connectLibre(
+  email: string,
+  password: string,
+): Promise<void> {
+  const { data, error } = await supabase.functions.invoke('glucose-latest', {
+    body: { action: 'connect', email: email.trim(), password },
+    timeout: GLUCOSE_TIMEOUT_MS,
+  })
+  if (error) throw await glucoseFailure(error)
+  libreActionSuccessSchema.parse(data as unknown)
+}
+
+/** Removes the account and its session; also if there was none. */
+export async function disconnectLibre(): Promise<void> {
+  const { data, error } = await supabase.functions.invoke('glucose-latest', {
+    body: { action: 'disconnect' },
+    timeout: GLUCOSE_TIMEOUT_MS,
+  })
+  if (error) throw await glucoseFailure(error)
+  libreActionSuccessSchema.parse(data as unknown)
 }

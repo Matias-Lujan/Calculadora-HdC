@@ -1,6 +1,6 @@
-import { Settings } from 'lucide-react'
+import { ChevronRight, Settings } from 'lucide-react'
 import { Link } from 'react-router'
-import { segmented } from '../../../components/styles.ts'
+import { button, segmented } from '../../../components/styles.ts'
 import {
   GLUCOSE_READ_ERROR_MESSAGE,
   GLUCOSE_UPDATE_ERROR_MESSAGE,
@@ -10,6 +10,9 @@ import {
 import {
   GLUCOSE_CHART_PERIODS_LABEL,
   GLUCOSE_CHART_TITLE,
+  SENSOR_FROM_TODAY,
+  SENSOR_SETTINGS_PATH,
+  glucoseFixText,
   glucoseRetryText,
   headerLevel,
   isStaleReading,
@@ -55,7 +58,8 @@ const LEVEL_BACKGROUNDS: Record<GlucoseLevel, string> = {
  * last reading, with the value, Configuración and the period of the
  * chart. Neutral (sunken) while loading, with an old reading, without
  * readings or when the sensor is not set up (UX-81, UX-84); then, the
- * title "Hoy" (UX-178) and, if the sensor fails, its message. With a reading,
+ * title "Hoy" (UX-178) and, if the sensor fails, its message, with a link
+ * to "Sensor de glucosa" when that is where it gets fixed (UX-203). With a reading,
  * "No se pudo actualizar." under it when the sensor fails, and when it
  * tries again; not while an old one is being updated (M20), which says
  * "Actualizando…". Only a reference: it never goes into the calculation.
@@ -133,6 +137,9 @@ export function LatestGlucose({
             error.code !== 'GLUCOSE_NOT_CONFIGURED'
           ? glucoseErrorMessage(error.code)
           : GLUCOSE_READ_ERROR_MESSAGE
+    // The band is neutral here, so the link goes in the accent color.
+    const fixText =
+      error instanceof GlucoseError ? glucoseFixText(error.code) : null
     content = (
       <>
         <div className="flex min-h-11 items-center justify-between gap-2">
@@ -146,6 +153,16 @@ export function LatestGlucose({
         ) : null}
         {message !== null && retryText !== null ? (
           <p className="text-sm text-ink-soft">{retryText}</p>
+        ) : null}
+        {message !== null && fixText !== null ? (
+          <Link
+            to={SENSOR_SETTINGS_PATH}
+            state={SENSOR_FROM_TODAY}
+            className={`${button.text} text-sm`}
+          >
+            {fixText}
+            <ChevronRight aria-hidden="true" className="-ml-1 size-4" />
+          </Link>
         ) : null}
       </>
     )

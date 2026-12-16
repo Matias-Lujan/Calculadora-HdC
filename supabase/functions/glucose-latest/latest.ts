@@ -66,7 +66,8 @@ export const EMPTY_STATE: LibreState = {
   loginError: null,
 }
 
-function errorCode(error: ProviderError): LatestErrorCode {
+/** The HTTP contract code (§9.8) of an error of provider.ts. */
+export function providerErrorCode(error: ProviderError): LatestErrorCode {
   switch (error) {
     case 'BAD_CREDENTIALS':
       return 'GLUCOSE_LOGIN_FAILED'
@@ -87,11 +88,14 @@ function errorCode(error: ProviderError): LatestErrorCode {
  * The answer and the state after a failed login: no session, and a wait;
  * the answer says when it logs in again.
  */
-function waiting(
+export function waiting(
   now: number,
   code: LatestErrorCode,
   retryAfterSeconds?: number,
-): { result: LatestResult; state: LibreState } {
+): {
+  result: LatestResult
+  state: LibreState & { loginAfter: number; loginError: LatestErrorCode }
+} {
   const wait = Math.max(LOGIN_WAIT_MS, (retryAfterSeconds ?? 0) * 1000)
   const loginAfter = now + wait
   return {
@@ -121,7 +125,7 @@ export async function latestGlucose(
     // Any other error keeps the session: it may be momentary.
     if (read.error !== 'SESSION_EXPIRED') {
       return {
-        result: { ok: false, code: errorCode(read.error) },
+        result: { ok: false, code: providerErrorCode(read.error) },
         state,
         changed: false,
         loggedIn: false,
@@ -146,7 +150,7 @@ export async function latestGlucose(
   events.push('LOGIN')
   const logged = await login(credentials, config)
   if (!logged.ok) {
-    const code = errorCode(logged.error)
+    const code = providerErrorCode(logged.error)
     events.push(`LOGIN_FAILED ${logged.error}`)
     return {
       ...waiting(now, code, logged.retryAfterSeconds),
@@ -177,7 +181,7 @@ export async function latestGlucose(
     }
   }
   return {
-    result: { ok: false, code: errorCode(read.error) },
+    result: { ok: false, code: providerErrorCode(read.error) },
     state: fresh,
     changed: true,
     loggedIn: true,

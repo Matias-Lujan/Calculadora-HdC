@@ -23,7 +23,9 @@ import {
   authErrorMessage,
   cookingFactorUnusualMessage,
   foodFieldErrorMessage,
+  GlucoseError,
   isPermissionDenied,
+  libreConnectErrorMessage,
   isUnauthorized,
   UnauthorizedError,
   VisionError,
@@ -675,5 +677,36 @@ describe('visionErrorMessage', () => {
     expect(error).toBeInstanceOf(Error)
     expect(error.code).toBe('VISION_QUOTA_EXCEEDED')
     expect(error.retryable).toBe(true)
+  })
+})
+
+describe('libreConnectErrorMessage', () => {
+  it('a wait gives the time in Argentina, rounded up to the minute', () => {
+    // 18:20:05 UTC is 15:20:05 in Argentina: it can be tried at 15:21.
+    const error = new GlucoseError(
+      'GLUCOSE_UNAVAILABLE',
+      true,
+      '2026-11-27T18:20:05.000Z',
+    )
+    expect(libreConnectErrorMessage(error)).toContain('a las 15:21.')
+  })
+
+  it('a wait on the exact minute keeps that minute', () => {
+    const error = new GlucoseError(
+      'GLUCOSE_UNAVAILABLE',
+      true,
+      '2026-11-27T18:20:00.000Z',
+    )
+    expect(libreConnectErrorMessage(error)).toContain('a las 15:20.')
+  })
+
+  it('without a time, or for anything unexpected, it names no time', () => {
+    const messages = [
+      libreConnectErrorMessage(new GlucoseError('GLUCOSE_UNAVAILABLE', true)),
+      libreConnectErrorMessage(new TypeError('Failed to fetch')),
+      libreConnectErrorMessage(new GlucoseError('GLUCOSE_LOGIN_FAILED', false)),
+    ]
+    expect(new Set(messages).size).toBe(3)
+    for (const message of messages) expect(message).not.toMatch(/\d/)
   })
 })

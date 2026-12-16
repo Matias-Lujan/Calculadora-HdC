@@ -1,6 +1,15 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from '@tanstack/react-query'
+import { GlucoseError } from '../../lib/errors.ts'
+import { glucoseKeys } from '../../lib/glucose.ts'
 import { afterSettingsSaved, settingsKeys } from '../../lib/settings.ts'
 import {
+  connectLibre,
+  disconnectLibre,
   fetchLastWorkout,
   fetchWorkoutKey,
   regenerateWorkoutKey,
@@ -64,5 +73,57 @@ export function useRegenerateWorkoutKey() {
         queryKey: workoutKeyKeys.detail,
       })
     },
+  })
+}
+
+/**
+ * After the account saved changed (connected, changed or disconnected), the
+ * glucose is read again, so Hoy and Configuración know at once (with
+ * GLUCOSE_NOT_CONFIGURED the read stopped repeating). Connecting changes it
+ * on success and with GLUCOSE_ACTION_NEEDED (the account is saved too); any
+ * other failure leaves the account before, and its reading, as they were.
+ * The last reading is reset, so the one of the account before is not shown,
+ * and left out of the invalidation, so it is read once (each read may log
+ * in to LibreLinkUp). The promises are not awaited, so the screen shows the
+ * result without waiting for that read. These callbacks run even if the
+ * user left the screen while it was checking.
+ */
+function afterLibreChange(queryClient: QueryClient) {
+  void queryClient.resetQueries({ queryKey: glucoseKeys.latest })
+  void queryClient.invalidateQueries({
+    queryKey: glucoseKeys.all,
+    predicate: (query) => query.queryKey[1] !== glucoseKeys.latest[1],
+  })
+}
+
+/**
+ * The password is in the variables of the mutation: with `gcTime: 0` the
+ * cache drops it as soon as nothing observes it, and the screen calls
+ * `reset()` once it handled the result, so it does not stay there while the
+ * screen is open.
+ */
+export function useConnectLibre() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ email, password }: { email: string; password: string }) =>
+      connectLibre(email, password),
+    gcTime: 0,
+    onSuccess: () => afterLibreChange(queryClient),
+    onError: (error) => {
+      if (
+        error instanceof GlucoseError &&
+        error.code === 'GLUCOSE_ACTION_NEEDED'
+      ) {
+        afterLibreChange(queryClient)
+      }
+    },
+  })
+}
+
+export function useDisconnectLibre() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: disconnectLibre,
+    onSuccess: () => afterLibreChange(queryClient),
   })
 }
