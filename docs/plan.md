@@ -4,7 +4,7 @@ Este documento lleva las **mejoras** de la app, después del MVP descrito en [sp
 
 Lo ya hecho (los criterios y las etapas del MVP, y las subsecciones de las mejoras terminadas) está en [historia.md](historia.md), que se lee solo cuando hace falta ese detalle. Este archivo se lee en cada sesión: tiene que quedar corto.
 
-**Estado: MVP terminado y publicado sobre `prod`; se trabaja por mejoras (tabla de abajo). M11 y M17 a M23 terminadas y probadas en el iPhone (2026-12-08); sus subsecciones están en `historia.md`. M24 en curso (`mejora-editar-anotacion`): tandas 1 y 2 hechas, revisadas y verificadas con capturas (2026-12-09); falta probarla en el iPhone con la versión de prueba de la rama. M10 en `prod`; falta confirmar 24 h sin huecos. M9 en curso (`mejora-librelink-por-usuario`): hecha y en `dev`; falta llevarla a `prod` y probarla en el iPhone. M26 en curso (`mejora-tablas`): Ciqual 2025 (888 platos) sumada y cada usuario elige sus tablas en Configuración; migraciones en `dev` y en `prod`; falta probarla en el iPhone. El diseño y la UX quedan en pausa: el foco pasa a funcionalidades (2026-12-14). Pendientes: M14 y M27.** Última actualización: 2026-12-15.
+**Estado: MVP terminado y publicado sobre `prod`; se trabaja por mejoras (tabla de abajo). M11 y M17 a M23 terminadas y probadas en el iPhone (2026-12-08); sus subsecciones están en `historia.md`. M24 en curso (`mejora-editar-anotacion`): tandas 1 y 2 hechas, revisadas y verificadas con capturas (2026-12-09); falta probarla en el iPhone con la versión de prueba de la rama. M10 en `prod`; falta confirmar 24 h sin huecos. M9 en curso (`mejora-librelink-por-usuario`): hecha, en `dev` y en `prod`; falta probarla en el iPhone. M26 en curso (`mejora-tablas`): Ciqual 2025 (888 platos) sumada y cada usuario elige sus tablas en Configuración; migraciones en `dev` y en `prod`; falta probarla en el iPhone. El diseño y la UX quedan en pausa: el foco pasa a funcionalidades (2026-12-14). Pendientes: M14 y M27.** Última actualización: 2026-12-15.
 
 ---
 
@@ -59,7 +59,7 @@ Incluye:
 2. ✅ **`glucose-latest` por usuario**: cada usuario entra con su cuenta; sin cuenta, `GLUCOSE_NOT_CONFIGURED`. Dos acciones nuevas en el mismo `POST`, con cuerpo: **conectar** (prueba el email y la contraseña con un login y, si entra, los guarda; si no, no guarda nada) y **desconectar** (borra la cuenta y su sesión). Sin cuerpo, lo de siempre (la versión publicada sigue andando). La tarea programada pasa por todos los usuarios con cuenta. Mientras tanto, el usuario de los secrets de M8 sigue andando: la primera vez, la función copia esa cuenta a la tabla; después se borran los secrets.
 3. ✅ **Configuración**: un grupo para conectar, ver y desconectar el sensor; y en Hoy, "Todavía no conectaste tu sensor." lleva a conectarlo. La pantalla la diseña el `ux-designer` (revisión 14 de UX, UX-197 a UX-203, elegidas por la sesión por pedido del usuario; verificada con capturas, con un retoque).
 
-Avance (2026-12-15): todo implementado, revisado (la base y la función con Opus) y en `dev`: la tarea copió la cuenta de los secrets de M8 a `libre_accounts`, los secrets de `dev` se borraron y la función sigue leyendo con la cuenta de la tabla. En `prod` ya está la key; faltan la migración, la función y, después de que se copie la cuenta, borrar los secrets (pasos de `docs/prod.md`, "Paso a M9").
+Avance (2026-12-15): todo implementado, revisado (la base y la función con Opus) y en `dev`: la tarea copió la cuenta de los secrets de M8 a `libre_accounts`, los secrets de `dev` se borraron y la función sigue leyendo con la cuenta de la tabla. En `prod` (2026-12-16): key, migración y función; la cuenta se copió a la tabla, se borraron los secrets y la tarea sigue guardando lecturas.
 
 No incluye: otros sensores (M27; la tabla y la acción quedan solo para LibreLink, sin impedir sumar otras), ni guardar la glucosa con la comida (regla 7).
 
@@ -67,7 +67,7 @@ No incluye: otros sensores (M27; la tabla y la acción quedan solo para LibreLin
 - [ ] Un usuario sin cuenta conecta la suya en Configuración y ve su glucosa en Hoy; otro usuario no la ve (otro usuario: probado con `rls-check`; conectar, en el iPhone).
 - [x] La contraseña no está en claro en la base ni llega nunca a la app; `rls-check` prueba que nadie lee `libre_accounts`.
 - [x] La tarea programada guarda las lecturas de cada usuario con cuenta.
-- [ ] Migración, función y key en `dev` y en `prod`; los secrets de M8 borrados (hecho en `dev`).
+- [x] Migración, función y key en `dev` y en `prod`; los secrets de M8 borrados (2026-12-16; `rls-check` en verde contra `prod`).
 - [ ] Probada en el iPhone con la versión de prueba de la rama.
 
 ### M28 — Más tablas para elegir
