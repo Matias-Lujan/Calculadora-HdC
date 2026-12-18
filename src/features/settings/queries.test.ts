@@ -87,6 +87,7 @@ describe('useConnectLibre, useConnectNightscout and useDisconnectLibre', () => {
     email: null,
     source: 'librelink',
     site: null,
+    address: null,
   }
 
   function setup(hook: () => unknown) {

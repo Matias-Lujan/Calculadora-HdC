@@ -30,6 +30,8 @@ import {
   libreConnectErrorMessage,
   nightscoutAddressErrorMessage,
   nightscoutConnectErrorMessage,
+  nightscoutKeyErrorMessage,
+  staleSensorMessage,
   isUnauthorized,
   UnauthorizedError,
   VisionError,
@@ -766,21 +768,58 @@ describe('GlucoseError keeps where the read came from', () => {
   })
 })
 
+describe('nightscoutKeyErrorMessage', () => {
+  it('a key typed and not accepted, or a site that asks for one', () => {
+    expect(nightscoutKeyErrorMessage(true)).toBe(
+      'El sitio no aceptó esa clave.',
+    )
+    expect(nightscoutKeyErrorMessage(false)).toBe('Tu sitio pide una clave.')
+  })
+})
+
 describe('nightscoutConnectErrorMessage', () => {
   it('a refused key, a site that could not be read and anything else say different things, without LibreLink nor a time', () => {
     const messages = [
       nightscoutConnectErrorMessage(
         new GlucoseError('GLUCOSE_LOGIN_FAILED', false),
+        true,
       ),
       nightscoutConnectErrorMessage(
         new GlucoseError('GLUCOSE_UNAVAILABLE', true),
+        true,
       ),
-      nightscoutConnectErrorMessage(new TypeError('Failed to fetch')),
+      nightscoutConnectErrorMessage(new TypeError('Failed to fetch'), true),
     ]
     expect(new Set(messages).size).toBe(3)
     for (const message of messages) {
       expect(message).not.toMatch(/LibreLink|\d/)
     }
+  })
+
+  it('a refused key depends on whether one was typed; the rest does not', () => {
+    const refused = new GlucoseError('GLUCOSE_LOGIN_FAILED', false)
+    expect(nightscoutConnectErrorMessage(refused, true)).toBe(
+      nightscoutKeyErrorMessage(true),
+    )
+    expect(nightscoutConnectErrorMessage(refused, false)).toBe(
+      nightscoutKeyErrorMessage(false),
+    )
+    for (const error of [
+      new GlucoseError('GLUCOSE_UNAVAILABLE', true),
+      new TypeError('Failed to fetch'),
+    ]) {
+      expect(nightscoutConnectErrorMessage(error, true)).toBe(
+        nightscoutConnectErrorMessage(error, false),
+      )
+    }
+  })
+})
+
+describe('staleSensorMessage', () => {
+  it('names the site with Nightscout, LibreLink otherwise', () => {
+    expect(staleSensorMessage('nightscout')).not.toContain('LibreLink')
+    expect(staleSensorMessage('librelink')).toContain('LibreLink')
+    expect(staleSensorMessage(null)).toBe(staleSensorMessage('librelink'))
   })
 })
 

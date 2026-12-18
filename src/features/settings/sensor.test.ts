@@ -2,14 +2,19 @@ import { describe, expect, it } from 'vitest'
 import { GlucoseError } from '../../lib/errors.ts'
 import {
   connectionText,
-  emailParts,
+  connectSteps,
+  embeddedKey,
+  isStale,
   knownConnection,
   lastReadingText,
   libreFieldErrors,
+  middleCut,
   nightscoutAddressError,
+  nightscoutErrorStep,
   reviewCode,
   sensorStatus,
   sensorView,
+  siteToReconnect,
 } from './sensor.ts'
 
 // Invented reading.
@@ -95,20 +100,16 @@ describe('reviewCode', () => {
 })
 
 describe('sensorView', () => {
-  it('what this visit gave wins over the read of the glucose', () => {
-    expect(sensorView('disconnected', 'connected', 'connected')).toBe(
-      'disconnected',
-    )
-    expect(sensorView('connected', 'disconnected', 'disconnected')).toBe(
-      'connected',
-    )
-    expect(sensorView('actionNeeded', null, null)).toBe('connected')
+  it('having disconnected in this visit wins over the read of the glucose', () => {
+    expect(sensorView(true, 'connected', 'connected')).toBe('disconnected')
+    expect(sensorView(true, null, null)).toBe('disconnected')
   })
 
   it('else the read now, the last one while it reloads, or loading', () => {
-    expect(sensorView(null, 'disconnected', 'connected')).toBe('disconnected')
-    expect(sensorView(null, null, 'connected')).toBe('connected')
-    expect(sensorView(null, null, null)).toBe('loading')
+    expect(sensorView(false, 'disconnected', 'connected')).toBe('disconnected')
+    expect(sensorView(false, 'connected', 'disconnected')).toBe('connected')
+    expect(sensorView(false, null, 'connected')).toBe('connected')
+    expect(sensorView(false, null, null)).toBe('loading')
   })
 
   it('knownConnection: review is connected; unknown is not known', () => {
@@ -121,10 +122,140 @@ describe('sensorView', () => {
 
 describe('connectionText', () => {
   it('connected, or what the user has to fix', () => {
-    expect(connectionText(null)).toBe('Conectado')
-    expect(connectionText('GLUCOSE_LOGIN_FAILED')).toBe('No entra')
-    expect(connectionText('GLUCOSE_ACTION_NEEDED')).toBe('Falta un paso')
-    expect(connectionText('GLUCOSE_NOT_SHARED')).toBe('No comparte')
+    for (const source of [null, 'librelink', 'nightscout'] as const) {
+      expect(connectionText(null, source)).toBe('Conectado')
+    }
+    expect(connectionText('GLUCOSE_ACTION_NEEDED', 'librelink')).toBe(
+      'Falta un paso',
+    )
+    expect(connectionText('GLUCOSE_NOT_SHARED', 'librelink')).toBe(
+      'No comparte',
+    )
+  })
+
+  it('a refused login is the key with Nightscout, the password otherwise', () => {
+    expect(connectionText('GLUCOSE_LOGIN_FAILED', 'nightscout')).toBe(
+      'Revisar la clave',
+    )
+    expect(connectionText('GLUCOSE_LOGIN_FAILED', 'librelink')).toBe(
+      'Revisar la contraseña',
+    )
+    // Without a source (the function before M27), LibreLink.
+    expect(connectionText('GLUCOSE_LOGIN_FAILED', null)).toBe(
+      'Revisar la contraseña',
+    )
+  })
+})
+
+describe('connectSteps', () => {
+  it('Nightscout with a key: four steps', () => {
+    expect(connectSteps('nightscout', true)).toEqual([
+      'source',
+      'address',
+      'needsKey',
+      'key',
+    ])
+  })
+
+  it('Nightscout without a key: three steps, without the key', () => {
+    expect(connectSteps('nightscout', false)).toEqual([
+      'source',
+      'address',
+      'needsKey',
+    ])
+  })
+
+  it('LibreLink: share and the account, whatever needsKey says', () => {
+    for (const needsKey of [true, false]) {
+      expect(connectSteps('librelink', needsKey)).toEqual([
+        'source',
+        'share',
+        'account',
+      ])
+    }
+  })
+})
+
+describe('embeddedKey', () => {
+  // Invented sites and keys.
+  it('takes the token of the query, and drops the query and the "#"', () => {
+    expect(
+      embeddedKey(' https://prueba.example.test/?token=lectura-abc123#arriba '),
+    ).toEqual({ address: 'https://prueba.example.test', key: 'lectura-abc123' })
+    expect(
+      embeddedKey('https://prueba.example.test/ns/?otro=1&token=lectura-abc'),
+    ).toEqual({ address: 'https://prueba.example.test/ns', key: 'lectura-abc' })
+  })
+
+  it('takes the user before the site ("clave@sitio"), decoded', () => {
+    expect(embeddedKey('https://clave-secreta@prueba.example.test/')).toEqual({
+      address: 'https://prueba.example.test',
+      key: 'clave-secreta',
+    })
+    expect(embeddedKey('https://cla%20ve@prueba.example.test')).toEqual({
+      address: 'https://prueba.example.test',
+      key: 'cla ve',
+    })
+  })
+
+  it('the token wins over the user', () => {
+    expect(
+      embeddedKey('https://usuario@prueba.example.test/?token=t1'),
+    ).toEqual({ address: 'https://prueba.example.test', key: 't1' })
+  })
+
+  it('adds "https://" without a scheme, as the function', () => {
+    expect(embeddedKey('prueba.example.test?token=t1')).toEqual({
+      address: 'https://prueba.example.test',
+      key: 't1',
+    })
+    expect(embeddedKey('clave@prueba.example.test')).toEqual({
+      address: 'https://prueba.example.test',
+      key: 'clave',
+    })
+  })
+
+  it('keeps http, so the address still says it has to be https', () => {
+    expect(embeddedKey('http://prueba.example.test/?token=t1')).toEqual({
+      address: 'http://prueba.example.test',
+      key: 't1',
+    })
+  })
+
+  it.each([
+    '',
+    '   ',
+    'https://prueba.example.test',
+    'https://prueba.example.test/?token=',
+    'https://prueba.example.test/?otro=t1',
+    // A user with a password is not a Nightscout key.
+    'https://usuario:contrasena@prueba.example.test',
+    'https://',
+    'ftp://clave@prueba.example.test',
+  ])('offers nothing for "%s"', (text) => {
+    expect(embeddedKey(text)).toBe(null)
+  })
+})
+
+describe('isStale', () => {
+  const measured = Date.parse(reading.measured_at)
+
+  it('more than an hour old', () => {
+    expect(isStale(reading, measured + 60 * 60_000 + 1)).toBe(true)
+    expect(isStale(reading, measured + 3 * 86_400_000)).toBe(true)
+  })
+
+  it('an hour old or less is not', () => {
+    expect(isStale(reading, measured + 60 * 60_000)).toBe(false)
+    expect(isStale(reading, measured + 15 * 60_000)).toBe(false)
+  })
+
+  it('no reading, or one without a valid time, is not old', () => {
+    expect(isStale(null, measured)).toBe(false)
+    expect(isStale(undefined, measured)).toBe(false)
+    expect(isStale({ ...reading, measured_at: 'no es fecha' }, measured)).toBe(
+      false,
+    )
   })
 })
 
@@ -189,7 +320,7 @@ describe('lastReadingText', () => {
   })
 })
 
-describe('emailParts', () => {
+describe('middleCut', () => {
   // Invented emails.
   it.each([
     ['nombre@ejemplo.com', 'nombre', '@ejemplo.com'],
@@ -202,8 +333,14 @@ describe('emailParts', () => {
     ['sin-arroba-valida', 'sin-arr', 'oba-valida'],
     ['@ejemplo.com', '@e', 'jemplo.com'],
     ['corto', '', 'corto'],
+    // Invented sites: the end from the second to last dot.
+    ['mi-nightscout.ejemplo.com', 'mi-nightscout', '.ejemplo.com'],
+    ['a.b.c.ejemplo.com.ar', 'a.b.c.ejemplo', '.com.ar'],
+    ['ejemplo.com', '', 'ejemplo.com'],
+    ['un-nombre-de-sitio-largo.com', 'un-nombre-de-sitio', '-largo.com'],
+    ['nombre.un-dominio-muy-largo.com', 'nombre.un-dominio-muy', '-largo.com'],
   ])('%s keeps its end whole', (email, head, tail) => {
-    const parts = emailParts(email)
+    const parts = middleCut(email)
     expect(parts.head + parts.tail).toBe(email)
     expect(parts).toEqual({ head, tail })
   })
@@ -231,5 +368,51 @@ describe('nightscoutAddressError', () => {
     ['https://', 'INVALID'],
   ])('rejects "%s" as %s, as the function does', (url, error) => {
     expect(nightscoutAddressError(url)).toBe(error)
+  })
+})
+
+describe('nightscoutErrorStep', () => {
+  it('goes back to the key when the site refuses it', () => {
+    expect(
+      nightscoutErrorStep(new GlucoseError('GLUCOSE_LOGIN_FAILED', false)),
+    ).toBe('key')
+  })
+
+  it('goes back to the address when the site cannot be read', () => {
+    expect(
+      nightscoutErrorStep(new GlucoseError('GLUCOSE_UNAVAILABLE', true)),
+    ).toBe('address')
+  })
+
+  it('stays on the last step for anything else', () => {
+    expect(
+      nightscoutErrorStep(new GlucoseError('GLUCOSE_NOT_CONFIGURED', false)),
+    ).toBeNull()
+    expect(nightscoutErrorStep(new Error('network'))).toBeNull()
+    expect(nightscoutErrorStep(null)).toBeNull()
+  })
+})
+
+describe('siteToReconnect', () => {
+  // Invented site.
+  const SITE = 'nombre.example.test'
+
+  it('the saved address, with its path', () => {
+    expect(siteToReconnect(SITE, `https://${SITE}/ns`)).toEqual({
+      address: `https://${SITE}/ns`,
+      site: SITE,
+    })
+  })
+
+  it('without the address, https and the name', () => {
+    expect(siteToReconnect(SITE, null)).toEqual({
+      address: `https://${SITE}`,
+      site: SITE,
+    })
+  })
+
+  it('without the name, nothing', () => {
+    expect(siteToReconnect(null, `https://${SITE}`)).toBeNull()
+    expect(siteToReconnect(null, null)).toBeNull()
   })
 })

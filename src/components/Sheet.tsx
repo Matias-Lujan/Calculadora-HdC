@@ -30,13 +30,23 @@ type Props = {
    * of a list (UX-177). Without it, the title scrolls with the content.
    */
   header?: ReactNode
-  /** The ✕ (or the button of `closeText`), Escape or a tap on the veil. */
-  onClose: () => void
+  /**
+   * The ✕ (or the button of `closeText`), Escape or a tap on the veil.
+   * Without it the sheet does not close: no ✕, and Escape and a tap outside
+   * do nothing (while a sensor connects, UX-216).
+   */
+  onClose?: () => void
   /**
    * A text button up and to the left ("Cancelar", in "Editar") instead of
    * the ✕.
    */
   closeText?: string
+  /**
+   * What goes in the band of the ✕ (the steps of connecting a sensor,
+   * UX-211): the first node on the left ("‹ Atrás"), the second in the
+   * middle ("Paso 2 de 4").
+   */
+  bar?: readonly [ReactNode, ReactNode]
   children: ReactNode
 }
 
@@ -55,6 +65,7 @@ export function Sheet({
   header,
   onClose,
   closeText,
+  bar,
   children,
 }: Props) {
   const dialogRef = useRef<HTMLDivElement>(null)
@@ -92,7 +103,7 @@ export function Sheet({
         className={`${sheetPanel} z-40`}
         onKeyDown={(event) => {
           // Escape inside another dialog (the search) closes only that one.
-          if (event.key !== 'Escape') return
+          if (event.key !== 'Escape' || onClose === undefined) return
           const target = event.target
           if (
             target instanceof Element &&
@@ -108,7 +119,13 @@ export function Sheet({
             ✕ (UX-125 check). */}
         <div className="relative h-12 shrink-0">
           <SheetHandle />
-          {closeText !== undefined ? (
+          {bar !== undefined && (
+            <div className="absolute inset-0 grid grid-cols-[1fr_auto_1fr] items-center px-4">
+              <div className="justify-self-start">{bar[0]}</div>
+              <div>{bar[1]}</div>
+            </div>
+          )}
+          {onClose === undefined ? null : closeText !== undefined ? (
             <button
               type="button"
               className={`absolute top-1 left-4 flex min-h-11 items-center text-base text-accent ${press}`}

@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { z } from 'zod'
 import {
   accountEmailSchema,
+  glucoseAddressSchema,
   glucoseSiteSchema,
   glucoseSourceSchema,
   glucoseSuccessSchema,
@@ -42,6 +43,7 @@ export const glucoseErrorSchema = z.object({
   email: accountEmailSchema,
   source: glucoseSourceSchema,
   site: glucoseSiteSchema,
+  address: glucoseAddressSchema,
 })
 
 /**
@@ -65,11 +67,12 @@ export async function glucoseFailure(error: unknown): Promise<unknown> {
   const parsed = glucoseErrorSchema.safeParse(body)
   if (!parsed.success) return error
   const { code, retryable, retry_at } = parsed.data.error
-  const { email, source, site } = parsed.data
+  const { email, source, site, address } = parsed.data
   return new GlucoseError(code, retryable, retry_at ?? null, {
     email: email ?? null,
     source: source ?? null,
     site: site ?? null,
+    address: address ?? null,
   })
 }
 
@@ -95,10 +98,16 @@ export async function fetchLatestGlucose(): Promise<LatestGlucose> {
     email: parsed.email ?? null,
     source: parsed.source ?? null,
     site: parsed.site ?? null,
+    address: parsed.address ?? null,
   }
 }
 
-const NO_ORIGIN: GlucoseOrigin = { source: null, email: null, site: null }
+const NO_ORIGIN: GlucoseOrigin = {
+  source: null,
+  email: null,
+  site: null,
+  address: null,
+}
 
 /**
  * Where the glucose of the connected sensor comes from (UX-205, M27): the
@@ -115,10 +124,12 @@ export function glucoseOrigin(
     error instanceof GlucoseError &&
     (error.source !== null || error.email !== null || error.site !== null)
   ) {
-    return { source: error.source, email: error.email, site: error.site }
+    const { source, email, site, address } = error
+    return { source, email, site, address }
   }
   if (data === undefined) return NO_ORIGIN
-  return { source: data.source, email: data.email, site: data.site }
+  const { source, email, site, address } = data
+  return { source, email, site, address }
 }
 
 // Everything of the glucose. Outside mealsKeys.all: saving a meal does not

@@ -124,12 +124,13 @@ function json(status: number, body: unknown): Response {
 
 /**
  * Where a read came from, in its answers, good or failed: the LibreLink
- * account (its email, UX-205) or the Nightscout site (its host name), only
- * to show which one is connected (M27).
+ * account (its email, UX-205) or the Nightscout site (its host name, and
+ * its saved address, without the key, to connect it again), only to show
+ * which one is connected (M27).
  */
 type ReadOrigin =
   | { source: 'librelink'; email: string }
-  | { source: 'nightscout'; site: string }
+  | { source: 'nightscout'; site: string; address: string }
 
 /**
  * retryAt (ms): while waiting after a failed login, sent as retry_at.
@@ -721,13 +722,17 @@ async function syncHistory(
   if (markError !== null) console.error('glucose-latest: GRAPH_SAVE_FAILED')
 }
 
-/** A read from a Nightscout site, with the host name of the site. */
+/**
+ * A read from a Nightscout site, with the host name of the site and its
+ * saved address (https, origin and path: never the key).
+ */
 type NightscoutResult =
-  | { ok: true; reading: GlucoseReading | null; host: string }
+  | { ok: true; reading: GlucoseReading | null; host: string; base: string }
   | {
       ok: false
       code: 'GLUCOSE_LOGIN_FAILED' | 'GLUCOSE_UNAVAILABLE'
       host: string
+      base: string
     }
 
 /**
@@ -762,6 +767,7 @@ async function runNightscout(
       ok: false,
       code: nightscoutErrorCode(read.error),
       host: address.host,
+      base: address.base,
     }
   }
 
@@ -776,7 +782,12 @@ async function runNightscout(
     if (historyDue) await syncHistory(admin, userId, site, row, now)
     if (latest !== null) await saveLatest(admin, userId, latest, now)
   })
-  return { ok: true, reading: read.reading, host: address.host }
+  return {
+    ok: true,
+    reading: read.reading,
+    host: address.host,
+    base: address.base,
+  }
 }
 
 /** One user of the scheduled sync: failures only log their code. */
@@ -1087,9 +1098,13 @@ async function handle(request: Request): Promise<Response> {
       afterAnswer,
     )
     if (result instanceof Response) return result
-    // The host of the site, only to show which one is connected: never
-    // logged.
-    const origin: ReadOrigin = { source: 'nightscout', site: result.host }
+    // The host of the site, only to show which one is connected, and its
+    // address, to connect it again with a new key: never logged.
+    const origin: ReadOrigin = {
+      source: 'nightscout',
+      site: result.host,
+      address: result.base,
+    }
     if (!result.ok) return fail(result.code, undefined, origin)
     return json(200, { ok: true, reading: result.reading, ...origin })
   }

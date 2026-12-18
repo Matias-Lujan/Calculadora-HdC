@@ -65,6 +65,18 @@ export const glucoseSiteSchema = z
   .optional()
   .catch(undefined)
 
+/**
+ * The address of the Nightscout site the read used, as it was saved: https,
+ * the origin and the path, without the key, the query nor a user (M27).
+ * Only to connect it again with a new key. Same rules as the email.
+ */
+export const glucoseAddressSchema = z
+  .string()
+  .min(1)
+  .max(2048)
+  .optional()
+  .catch(undefined)
+
 /** 200: the last reading, or null if the sensor has none right now. */
 export const glucoseSuccessSchema = z.object({
   ok: z.literal(true),
@@ -72,6 +84,7 @@ export const glucoseSuccessSchema = z.object({
   email: accountEmailSchema,
   source: glucoseSourceSchema,
   site: glucoseSiteSchema,
+  address: glucoseAddressSchema,
 })
 
 /** 200 of connect and disconnect: the account was saved or removed. */

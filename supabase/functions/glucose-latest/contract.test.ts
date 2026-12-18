@@ -236,6 +236,20 @@ describe('glucoseSuccessSchema con el origen y el sitio', () => {
     ).toEqual({ ok: true, reading: READING, source: 'nightscout', site })
   })
 
+  it('acepta la dirección guardada del sitio, de hasta 2048 caracteres', () => {
+    const address = `https://nombre.example.test/${'a'.repeat(2020)}`
+    expect(address).toHaveLength(2048)
+    expect(
+      glucoseSuccessSchema.parse({
+        ok: true,
+        reading: READING,
+        source: 'nightscout',
+        site: 'nombre.example.test',
+        address,
+      }),
+    ).toMatchObject({ source: 'nightscout', address })
+  })
+
   it.each([
     ['un origen desconocido', { source: 'dexcom' }],
     ['un origen vacío', { source: '' }],
@@ -243,6 +257,9 @@ describe('glucoseSuccessSchema con el origen y el sitio', () => {
     ['un sitio vacío', { site: '' }],
     ['un sitio de 254', { site: 'a'.repeat(254) }],
     ['un sitio que no es texto', { site: { host: 'x' } }],
+    ['una dirección vacía', { address: '' }],
+    ['una dirección de 2049', { address: 'a'.repeat(2049) }],
+    ['una dirección que no es texto', { address: 7 }],
   ])('%s se descarta sin romper la lectura', (_label, change) => {
     const parsed = glucoseSuccessSchema.parse({
       ok: true,
@@ -252,5 +269,6 @@ describe('glucoseSuccessSchema con el origen y el sitio', () => {
     expect(parsed.reading).toEqual(READING)
     expect(parsed.source).toBeUndefined()
     expect(parsed.site).toBeUndefined()
+    expect(parsed.address).toBeUndefined()
   })
 })
