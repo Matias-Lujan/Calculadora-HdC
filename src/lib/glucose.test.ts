@@ -7,9 +7,9 @@ import {
   GLUCOSE_REFETCH_MS,
   glucoseKeys,
   glucoseRefetchInterval,
-  libreEmail,
+  glucoseOrigin,
   useLatestGlucose,
-  useLibreEmail,
+  useGlucoseOrigin,
 } from './glucose.ts'
 
 // A fake Supabase client with only the Edge Functions: what each call got
@@ -72,6 +72,8 @@ describe('fetchLatestGlucose', () => {
     await expect(fetchLatestGlucose()).resolves.toEqual({
       reading,
       email: null,
+      source: null,
+      site: null,
     })
     expect(fake.state.invokeCalls).toEqual([
       ['glucose-latest', { timeout: 45_000 }],
@@ -83,6 +85,8 @@ describe('fetchLatestGlucose', () => {
     await expect(fetchLatestGlucose()).resolves.toEqual({
       reading: null,
       email: null,
+      source: null,
+      site: null,
     })
   })
 
@@ -241,9 +245,10 @@ describe('glucoseKeys', () => {
   })
 })
 
-describe('the email of the LibreLink account (UX-205)', () => {
+describe('where the read came from (UX-205, M27)', () => {
   // Invented data.
   const EMAIL = 'prueba@example.test'
+  const SITE = 'prueba.example.test'
   const reading = {
     mgdl: 118,
     trend: 'steady' as const,
@@ -252,12 +257,27 @@ describe('the email of the LibreLink account (UX-205)', () => {
 
   it('a 200 with the email gives it with the reading', async () => {
     fake.state.invokeResult = {
-      data: { ok: true, reading, email: EMAIL },
+      data: { ok: true, reading, email: EMAIL, source: 'librelink' },
       error: null,
     }
     await expect(fetchLatestGlucose()).resolves.toEqual({
       reading,
       email: EMAIL,
+      source: 'librelink',
+      site: null,
+    })
+  })
+
+  it('a 200 of Nightscout gives the source and the site', async () => {
+    fake.state.invokeResult = {
+      data: { ok: true, reading, source: 'nightscout', site: SITE },
+      error: null,
+    }
+    await expect(fetchLatestGlucose()).resolves.toEqual({
+      reading,
+      email: null,
+      source: 'nightscout',
+      site: SITE,
     })
   })
 
@@ -275,6 +295,40 @@ describe('the email of the LibreLink account (UX-205)', () => {
       await expect(fetchLatestGlucose()).resolves.toEqual({
         reading,
         email: null,
+        source: null,
+        site: null,
+      })
+    },
+  )
+
+  it.each([
+    ['an unknown source', { source: 'dexcom', site: SITE }, null, SITE],
+    ['a source that is not a text', { source: 1, site: SITE }, null, SITE],
+    ['an empty site', { source: 'nightscout', site: '' }, 'nightscout', null],
+    [
+      'a site too long',
+      { source: 'nightscout', site: 'a'.repeat(254) },
+      'nightscout',
+      null,
+    ],
+    [
+      'a site that is not a text',
+      { source: 'nightscout', site: ['x'] },
+      'nightscout',
+      null,
+    ],
+  ])(
+    '%s is dropped, without breaking the read',
+    async (_label, origin, source, site) => {
+      fake.state.invokeResult = {
+        data: { ok: true, reading, ...origin },
+        error: null,
+      }
+      await expect(fetchLatestGlucose()).resolves.toEqual({
+        reading,
+        email: null,
+        source,
+        site,
       })
     },
   )
@@ -288,53 +342,143 @@ describe('the email of the LibreLink account (UX-205)', () => {
           ok: false,
           error: { code: 'GLUCOSE_LOGIN_FAILED', retryable: false },
           email: EMAIL,
+          source: 'librelink',
         }),
       ),
     }
     const error: unknown = await fetchLatestGlucose().catch((e: unknown) => e)
     expect(error).toBeInstanceOf(GlucoseError)
-    expect(error).toMatchObject({ code: 'GLUCOSE_LOGIN_FAILED', email: EMAIL })
+    expect(error).toMatchObject({
+      code: 'GLUCOSE_LOGIN_FAILED',
+      email: EMAIL,
+      source: 'librelink',
+      site: null,
+    })
   })
 
-  it('an error without the email has none', async () => {
+  it('an error of Nightscout carries the source and the site', async () => {
+    fake.state.invokeResult = {
+      data: null,
+      error: httpError(
+        502,
+        JSON.stringify({
+          ok: false,
+          error: { code: 'GLUCOSE_LOGIN_FAILED', retryable: false },
+          source: 'nightscout',
+          site: SITE,
+        }),
+      ),
+    }
+    const error: unknown = await fetchLatestGlucose().catch((e: unknown) => e)
+    expect(error).toBeInstanceOf(GlucoseError)
+    expect(error).toMatchObject({
+      code: 'GLUCOSE_LOGIN_FAILED',
+      email: null,
+      source: 'nightscout',
+      site: SITE,
+    })
+  })
+
+  it('an error with an unknown source is still the glucose error, without it', async () => {
+    fake.state.invokeResult = {
+      data: null,
+      error: httpError(
+        503,
+        JSON.stringify({
+          ok: false,
+          error: { code: 'GLUCOSE_UNAVAILABLE', retryable: true },
+          source: 'dexcom',
+        }),
+      ),
+    }
+    const error: unknown = await fetchLatestGlucose().catch((e: unknown) => e)
+    expect(error).toBeInstanceOf(GlucoseError)
+    expect(error).toMatchObject({ code: 'GLUCOSE_UNAVAILABLE', source: null })
+  })
+
+  it('an error without the origin has none', async () => {
     fake.state.invokeResult = {
       data: null,
       error: httpError(503, errorBody('GLUCOSE_UNAVAILABLE', true)),
     }
     const error: unknown = await fetchLatestGlucose().catch((e: unknown) => e)
-    expect(error).toMatchObject({ email: null })
+    expect(error).toMatchObject({ email: null, source: null, site: null })
   })
 
-  it('libreEmail prefers the one of an error, else the one of the read', () => {
-    const data = { reading, email: 'vieja@example.test' }
-    const withEmail = new GlucoseError(
-      'GLUCOSE_LOGIN_FAILED',
-      false,
-      null,
-      EMAIL,
-    )
+  it('glucoseOrigin prefers the one of an error, else the one of the read', () => {
+    const data = {
+      reading,
+      email: 'vieja@example.test',
+      source: 'librelink' as const,
+      site: null,
+    }
+    const fromData = {
+      source: 'librelink',
+      email: 'vieja@example.test',
+      site: null,
+    }
+    const withEmail = new GlucoseError('GLUCOSE_LOGIN_FAILED', false, null, {
+      email: EMAIL,
+      source: 'librelink',
+    })
     const without = new GlucoseError('GLUCOSE_UNAVAILABLE', true)
-    expect(libreEmail(data, withEmail)).toBe(EMAIL)
-    expect(libreEmail(data, without)).toBe('vieja@example.test')
-    expect(libreEmail(data, new TypeError('Failed to fetch'))).toBe(
-      'vieja@example.test',
+    expect(glucoseOrigin(data, withEmail)).toEqual({
+      source: 'librelink',
+      email: EMAIL,
+      site: null,
+    })
+    expect(glucoseOrigin(data, without)).toEqual(fromData)
+    expect(glucoseOrigin(data, new TypeError('Failed to fetch'))).toEqual(
+      fromData,
     )
-    expect(libreEmail(data, null)).toBe('vieja@example.test')
-    expect(libreEmail(undefined, null)).toBe(null)
-    expect(libreEmail({ reading: null, email: null }, without)).toBe(null)
+    expect(glucoseOrigin(data, null)).toEqual(fromData)
+    expect(glucoseOrigin(undefined, null)).toEqual({
+      source: null,
+      email: null,
+      site: null,
+    })
+    expect(
+      glucoseOrigin(
+        { reading: null, email: null, source: null, site: null },
+        without,
+      ),
+    ).toEqual({ source: null, email: null, site: null })
   })
 
-  it('useLatestGlucose gives only the reading; useLibreEmail reads the same query without the call every minute', () => {
+  it('glucoseOrigin takes the origin of an error whole: no email of LibreLink next to a Nightscout site', () => {
+    const data = {
+      reading,
+      email: 'vieja@example.test',
+      source: 'librelink' as const,
+      site: null,
+    }
+    const nightscout = new GlucoseError('GLUCOSE_LOGIN_FAILED', false, null, {
+      source: 'nightscout',
+      site: SITE,
+    })
+    expect(glucoseOrigin(data, nightscout)).toEqual({
+      source: 'nightscout',
+      email: null,
+      site: SITE,
+    })
+  })
+
+  it('useLatestGlucose gives only the reading; useGlucoseOrigin reads the same query without the call every minute', () => {
+    const latest = { reading, email: EMAIL, source: 'librelink', site: null }
     vi.mocked(useQuery).mockClear()
     vi.mocked(useQuery).mockReturnValue({
-      data: { reading, email: EMAIL },
+      data: latest,
       error: null,
     } as never)
     useLatestGlucose()
     const select = vi.mocked(useQuery).mock.calls[0]?.[0].select
-    expect(select?.({ reading, email: EMAIL })).toEqual(reading)
+    expect(select?.(latest as never)).toEqual(reading)
 
-    expect(useLibreEmail()).toBe(EMAIL)
+    expect(useGlucoseOrigin()).toEqual({
+      source: 'librelink',
+      email: EMAIL,
+      site: null,
+    })
     const options = vi.mocked(useQuery).mock.calls[1]?.[0]
     expect(options).toMatchObject({
       queryKey: glucoseKeys.latest,

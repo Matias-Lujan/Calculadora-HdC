@@ -4,9 +4,14 @@ import {
   type LibreFieldError,
 } from '../../lib/errors.ts'
 import type { GlucoseReading } from '../../lib/glucose.ts'
+import {
+  parseSiteAddress,
+  type SiteAddressError,
+} from '../../../supabase/functions/glucose-latest/siteAddress.ts'
 
-// "Sensor de glucosa" (UX-197 to UX-201): whether the LibreLink account is
-// connected, and the fields to connect it. Without React nor Supabase.
+// "Sensor de glucosa" (UX-197 to UX-201, M27): whether the sensor
+// (LibreLink or Nightscout) is connected, and the fields to connect it.
+// Without React nor Supabase.
 
 /**
  * How the account is, from the read of the last glucose (shared with Hoy):
@@ -199,4 +204,14 @@ export function libreFieldErrors(
           : null,
     password: password === '' ? 'REQUIRED' : null,
   }
+}
+
+/**
+ * The error of the address of the Nightscout site (M27), with the same rules
+ * as glucose-latest, so the app does not send one the function rejects;
+ * null if it is accepted. The key is optional: it has no error.
+ */
+export function nightscoutAddressError(url: string): SiteAddressError | null {
+  const address = parseSiteAddress(url)
+  return address.ok ? null : address.error
 }

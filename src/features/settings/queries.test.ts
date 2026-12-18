@@ -3,9 +3,11 @@ import { describe, expect, it, vi } from 'vitest'
 import { GlucoseError } from '../../lib/errors.ts'
 import { glucoseKeys } from '../../lib/glucose.ts'
 import { settingsKeys, type Settings } from '../../lib/settings.ts'
+import { supabase } from '../../lib/supabase.ts'
 import { updateSettings } from './api.ts'
 import {
   useConnectLibre,
+  useConnectNightscout,
   useDisconnectLibre,
   useUpdateSettings,
 } from './queries.ts'
@@ -74,17 +76,22 @@ describe('useUpdateSettings', () => {
   })
 })
 
-describe('useConnectLibre and useDisconnectLibre', () => {
+describe('useConnectLibre, useConnectNightscout and useDisconnectLibre', () => {
   // Invented reading.
-  const reading = {
-    mgdl: 118,
-    trend: 'steady',
-    measured_at: '2026-11-27T15:05:00.000Z',
+  const latest = {
+    reading: {
+      mgdl: 118,
+      trend: 'steady',
+      measured_at: '2026-11-27T15:05:00.000Z',
+    },
+    email: null,
+    source: 'librelink',
+    site: null,
   }
 
   function setup(hook: () => unknown) {
     const queryClient = client()
-    queryClient.setQueryData(glucoseKeys.latest, { reading, email: null })
+    queryClient.setQueryData(glucoseKeys.latest, latest)
     queryClient.setQueryData(glucoseKeys.day, [])
     queryClient.setQueryData(settingsKeys.detail, before)
     vi.mocked(useQueryClient).mockReturnValue(queryClient)
@@ -103,6 +110,7 @@ describe('useConnectLibre and useDisconnectLibre', () => {
 
   it.each([
     ['useConnectLibre', useConnectLibre],
+    ['useConnectNightscout', useConnectNightscout],
     ['useDisconnectLibre', useDisconnectLibre],
   ])(
     '%s, on success, resets the last reading and invalidates the rest of the glucose',
@@ -139,25 +147,52 @@ describe('useConnectLibre and useDisconnectLibre', () => {
     (error) => {
       const { queryClient, options, state } = setup(useConnectLibre)
       void options?.onError?.(error as never, ...args)
-      expect(queryClient.getQueryData(glucoseKeys.latest)).toEqual({
-        reading,
-        email: null,
-      })
+      expect(queryClient.getQueryData(glucoseKeys.latest)).toEqual(latest)
       expect(state(glucoseKeys.day)?.isInvalidated).toBe(false)
     },
   )
 
-  it('useDisconnectLibre with an error keeps the reading', () => {
-    const { queryClient, options } = setup(useDisconnectLibre)
-    expect(options?.onError).toBeUndefined()
-    expect(queryClient.getQueryData(glucoseKeys.latest)).toEqual({
-      reading,
-      email: null,
-    })
-  })
+  it.each([
+    ['useConnectNightscout', useConnectNightscout],
+    ['useDisconnectLibre', useDisconnectLibre],
+  ])(
+    '%s with an error keeps the reading of the sensor before',
+    (_name, useHook) => {
+      const { queryClient, options, state } = setup(useHook)
+      expect(options?.onError).toBeUndefined()
+      expect(queryClient.getQueryData(glucoseKeys.latest)).toEqual(latest)
+      expect(state(glucoseKeys.day)?.isInvalidated).toBe(false)
+    },
+  )
 
-  it('useConnectLibre does not keep the password in the cache once it ended', () => {
-    const { options } = setup(useConnectLibre)
-    expect(options?.gcTime).toBe(0)
+  it.each([
+    ['useConnectLibre', useConnectLibre],
+    ['useConnectNightscout', useConnectNightscout],
+  ])(
+    '%s does not keep the password or the key in the cache once it ended',
+    (_name, useHook) => {
+      const { options } = setup(useHook)
+      expect(options?.gcTime).toBe(0)
+    },
+  )
+
+  it('useConnectNightscout calls connect_nightscout with the address and the key', async () => {
+    const { options } = setup(useConnectNightscout)
+    const invoke = vi
+      .fn()
+      .mockResolvedValue({ data: { ok: true }, error: null })
+    Object.assign(supabase, { functions: { invoke } })
+    await options?.mutationFn?.(
+      { url: 'https://prueba.example.test', secret: '' },
+      undefined as never,
+    )
+    expect(invoke).toHaveBeenCalledWith('glucose-latest', {
+      body: {
+        action: 'connect_nightscout',
+        url: 'https://prueba.example.test',
+        secret: '',
+      },
+      timeout: 45_000,
+    })
   })
 })

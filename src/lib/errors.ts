@@ -10,6 +10,8 @@ import {
   type QuantityMode,
   type TypedNumberNotice,
 } from '../domain/dose/index.ts'
+import type { GlucoseSource } from '../../supabase/functions/glucose-latest/contract.ts'
+import type { SiteAddressError } from '../../supabase/functions/glucose-latest/siteAddress.ts'
 import {
   RANGE_MAX_MGDL,
   LOW_LINE_MGDL,
@@ -483,28 +485,45 @@ export const GLUCOSE_ERROR_CODES = [
 export type GlucoseErrorCode = (typeof GLUCOSE_ERROR_CODES)[number]
 
 /**
- * An expected error of glucose-latest, with its code and retryable, and
- * retryAt (ISO) while the function waits after a failed login.
+ * Where a read of glucose-latest came from (M27): LibreLink or Nightscout,
+ * the email of the LibreLink account (UX-205) and the name of the Nightscout
+ * site; each null if the function did not send it. Only to show it.
  */
-export class GlucoseError extends Error {
+export type GlucoseOrigin = {
+  source: GlucoseSource | null
+  email: string | null
+  site: string | null
+}
+
+/**
+ * An expected error of glucose-latest, with its code and retryable,
+ * retryAt (ISO) while the function waits after a failed login, and where
+ * the read came from, if the function sent it.
+ */
+export class GlucoseError extends Error implements GlucoseOrigin {
   readonly code: GlucoseErrorCode
   readonly retryable: boolean
   readonly retryAt: string | null
+  readonly source: GlucoseSource | null
   /** The LibreLink account of the read, if the function sent it (UX-205). */
   readonly email: string | null
+  /** The Nightscout site of the read, if the function sent it (M27). */
+  readonly site: string | null
 
   constructor(
     code: GlucoseErrorCode,
     retryable: boolean,
     retryAt: string | null = null,
-    email: string | null = null,
+    origin: Partial<GlucoseOrigin> = {},
   ) {
     super(code)
     this.name = 'GlucoseError'
     this.code = code
     this.retryable = retryable
     this.retryAt = retryAt
-    this.email = email
+    this.source = origin.source ?? null
+    this.email = origin.email ?? null
+    this.site = origin.site ?? null
   }
 }
 
@@ -527,10 +546,24 @@ const GLUCOSE_ERRORS: Record<
   GLUCOSE_UNAVAILABLE: GLUCOSE_READ_ERROR_MESSAGE,
 }
 
+// Nightscout refused the key saved, or asks for one and none was saved.
+const NIGHTSCOUT_LOGIN_FAILED_MESSAGE =
+  'Nightscout no deja leer la glucosa. Si cambiaste la clave, volvé a conectar.'
+
+/**
+ * The message of an error of the glucose, by where it is read from (M27).
+ * Nightscout only gives a refused key (GLUCOSE_LOGIN_FAILED) or that it
+ * could not be read: the other errors of the account are of LibreLink.
+ * Without a source (the function before M27), the ones of LibreLink.
+ */
 export function glucoseErrorMessage(
   code: Exclude<GlucoseErrorCode, 'GLUCOSE_NOT_CONFIGURED'>,
+  source: GlucoseSource | null = null,
 ): string {
-  return GLUCOSE_ERRORS[code]
+  if (source !== 'nightscout') return GLUCOSE_ERRORS[code]
+  return code === 'GLUCOSE_LOGIN_FAILED'
+    ? NIGHTSCOUT_LOGIN_FAILED_MESSAGE
+    : GLUCOSE_READ_ERROR_MESSAGE
 }
 
 // The glucose could not be read again, but the last one is still shown.
@@ -605,4 +638,35 @@ export function libreConnectErrorMessage(error: unknown): string {
     }
   }
   return 'No se pudo comprobar la cuenta. Revisá tu conexión a internet y reintentá.'
+}
+
+const NIGHTSCOUT_ADDRESS_ERRORS: Record<SiteAddressError, string> = {
+  REQUIRED: POSITIVE_NUMBER_ERRORS.REQUIRED,
+  NOT_HTTPS: 'La dirección tiene que empezar con https://.',
+  INVALID:
+    'Revisá la dirección. Es la que abrís en el navegador para ver tu Nightscout.',
+}
+
+/** The error of the address of the Nightscout site, before connecting (M27). */
+export function nightscoutAddressErrorMessage(code: SiteAddressError): string {
+  return NIGHTSCOUT_ADDRESS_ERRORS[code]
+}
+
+/**
+ * Why connecting Nightscout failed (M27), with nothing saved: the site
+ * refused the key (or asks for one and none was typed), the site could not
+ * be read (down, not a Nightscout, an address that does not exist or is
+ * blocked), or anything else (the network, an unexpected error). Nightscout
+ * has no wait, so no time is named.
+ */
+export function nightscoutConnectErrorMessage(error: unknown): string {
+  if (error instanceof GlucoseError) {
+    if (error.code === 'GLUCOSE_LOGIN_FAILED') {
+      return 'La clave no es correcta, o tu sitio pide una.'
+    }
+    if (error.code === 'GLUCOSE_UNAVAILABLE') {
+      return 'No se pudo leer la glucosa de ese sitio. Revisá la dirección y probá de nuevo.'
+    }
+  }
+  return 'No se pudo comprobar el sitio. Revisá tu conexión a internet y reintentá.'
 }

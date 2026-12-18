@@ -135,7 +135,7 @@ export function LatestGlucose({
         ? null
         : error instanceof GlucoseError &&
             error.code !== 'GLUCOSE_NOT_CONFIGURED'
-          ? glucoseErrorMessage(error.code)
+          ? glucoseErrorMessage(error.code, error.source)
           : GLUCOSE_READ_ERROR_MESSAGE
     // The band is neutral here, so the link goes in the accent color.
     const fixText =

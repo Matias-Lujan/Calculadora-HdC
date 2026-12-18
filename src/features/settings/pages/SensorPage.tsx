@@ -8,7 +8,7 @@ import {
   GlucoseError,
   LIBRE_DISCONNECTED_MESSAGE,
 } from '../../../lib/errors.ts'
-import { useLatestGlucose, useLibreEmail } from '../../../lib/glucose.ts'
+import { useGlucoseOrigin, useLatestGlucose } from '../../../lib/glucose.ts'
 import { SensorConnectForm } from '../components/SensorConnectForm.tsx'
 import { SensorConnected } from '../components/SensorConnected.tsx'
 import { useConnectLibre } from '../queries.ts'
@@ -39,7 +39,7 @@ function cameFromToday(state: unknown): boolean {
 export function SensorPage() {
   const fromToday = cameFromToday(useLocation().state)
   const glucose = useLatestGlucose({ live: false })
-  const email = useLibreEmail()
+  const { email } = useGlucoseOrigin()
   const connect = useConnectLibre()
   // What connecting or disconnecting gave in this visit: from it on, the
   // screen shows it, whatever the read of the glucose says while it

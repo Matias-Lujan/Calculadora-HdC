@@ -5,6 +5,7 @@ import type { Settings } from '../../lib/settings.ts'
 import { supabase } from '../../lib/supabase.ts'
 import {
   connectLibre,
+  connectNightscout,
   disconnectLibre,
   fetchWorkoutKey,
   regenerateWorkoutKey,
@@ -220,9 +221,13 @@ function invokeAnswers(data: unknown, error: unknown) {
 // Invented account.
 const EMAIL = 'ana@example.com'
 const PASSWORD = ' una clave '
+// Invented site.
+const SITE_URL = 'https://prueba.example.test'
+const SECRET = ' una clave larga '
 
 describe.each([
   ['connectLibre', () => connectLibre(EMAIL, PASSWORD)],
+  ['connectNightscout', () => connectNightscout(SITE_URL, SECRET)],
   ['disconnectLibre', () => disconnectLibre()],
 ])('%s', (_name, call) => {
   it('a 200 with ok resolves', async () => {
@@ -306,6 +311,34 @@ describe('the body of the calls', () => {
       'glucose-latest',
       {
         body: { action: 'connect', email: EMAIL, password: PASSWORD },
+        timeout: 45_000,
+      },
+    )
+  })
+
+  it('connect_nightscout sends the address without spaces around it and the key as typed', async () => {
+    invokeAnswers({ ok: true }, null)
+    await connectNightscout(`  ${SITE_URL}/ `, SECRET)
+    expect(supabase.functions.invoke).toHaveBeenLastCalledWith(
+      'glucose-latest',
+      {
+        body: {
+          action: 'connect_nightscout',
+          url: `${SITE_URL}/`,
+          secret: SECRET,
+        },
+        timeout: 45_000,
+      },
+    )
+  })
+
+  it('connect_nightscout without a key sends it empty', async () => {
+    invokeAnswers({ ok: true }, null)
+    await connectNightscout(SITE_URL, '')
+    expect(supabase.functions.invoke).toHaveBeenLastCalledWith(
+      'glucose-latest',
+      {
+        body: { action: 'connect_nightscout', url: SITE_URL, secret: '' },
         timeout: 45_000,
       },
     )

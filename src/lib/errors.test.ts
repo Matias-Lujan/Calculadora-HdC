@@ -24,8 +24,12 @@ import {
   cookingFactorUnusualMessage,
   foodFieldErrorMessage,
   GlucoseError,
+  GLUCOSE_READ_ERROR_MESSAGE,
+  glucoseErrorMessage,
   isPermissionDenied,
   libreConnectErrorMessage,
+  nightscoutAddressErrorMessage,
+  nightscoutConnectErrorMessage,
   isUnauthorized,
   UnauthorizedError,
   VisionError,
@@ -708,5 +712,84 @@ describe('libreConnectErrorMessage', () => {
     ]
     expect(new Set(messages).size).toBe(3)
     for (const message of messages) expect(message).not.toMatch(/\d/)
+  })
+})
+
+describe('glucoseErrorMessage by where the glucose is read from (M27)', () => {
+  it('without a source, or with LibreLink, the messages of LibreLink', () => {
+    for (const source of [null, 'librelink'] as const) {
+      expect(glucoseErrorMessage('GLUCOSE_LOGIN_FAILED', source)).toContain(
+        'LibreLink',
+      )
+    }
+    expect(glucoseErrorMessage('GLUCOSE_NOT_SHARED')).toContain('LibreLink')
+  })
+
+  it('with Nightscout, a refused key says to connect again, without naming LibreLink', () => {
+    const message = glucoseErrorMessage('GLUCOSE_LOGIN_FAILED', 'nightscout')
+    expect(message).toBe(
+      'Nightscout no deja leer la glucosa. Si cambiaste la clave, volvé a conectar.',
+    )
+  })
+
+  it.each([
+    'GLUCOSE_ACTION_NEEDED',
+    'GLUCOSE_NOT_SHARED',
+    'GLUCOSE_UNAVAILABLE',
+  ] as const)('with Nightscout, %s is that it could not be read', (code) => {
+    expect(glucoseErrorMessage(code, 'nightscout')).toBe(
+      GLUCOSE_READ_ERROR_MESSAGE,
+    )
+  })
+})
+
+describe('GlucoseError keeps where the read came from', () => {
+  it('each null when the function did not send it', () => {
+    expect(new GlucoseError('GLUCOSE_UNAVAILABLE', true)).toMatchObject({
+      retryAt: null,
+      source: null,
+      email: null,
+      site: null,
+    })
+  })
+
+  it('the source and the site of Nightscout', () => {
+    const error = new GlucoseError('GLUCOSE_LOGIN_FAILED', false, null, {
+      source: 'nightscout',
+      site: 'prueba.example.test',
+    })
+    expect(error).toMatchObject({
+      source: 'nightscout',
+      email: null,
+      site: 'prueba.example.test',
+    })
+  })
+})
+
+describe('nightscoutConnectErrorMessage', () => {
+  it('a refused key, a site that could not be read and anything else say different things, without LibreLink nor a time', () => {
+    const messages = [
+      nightscoutConnectErrorMessage(
+        new GlucoseError('GLUCOSE_LOGIN_FAILED', false),
+      ),
+      nightscoutConnectErrorMessage(
+        new GlucoseError('GLUCOSE_UNAVAILABLE', true),
+      ),
+      nightscoutConnectErrorMessage(new TypeError('Failed to fetch')),
+    ]
+    expect(new Set(messages).size).toBe(3)
+    for (const message of messages) {
+      expect(message).not.toMatch(/LibreLink|\d/)
+    }
+  })
+})
+
+describe('nightscoutAddressErrorMessage', () => {
+  it('has a message for each error of the address', () => {
+    const messages = (['REQUIRED', 'NOT_HTTPS', 'INVALID'] as const).map(
+      nightscoutAddressErrorMessage,
+    )
+    expect(messages[0]).toBe('Completá este campo.')
+    expect(new Set(messages).size).toBe(3)
   })
 })

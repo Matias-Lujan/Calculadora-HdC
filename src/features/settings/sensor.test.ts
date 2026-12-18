@@ -6,6 +6,7 @@ import {
   knownConnection,
   lastReadingText,
   libreFieldErrors,
+  nightscoutAddressError,
   reviewCode,
   sensorStatus,
   sensorView,
@@ -205,5 +206,30 @@ describe('emailParts', () => {
     const parts = emailParts(email)
     expect(parts.head + parts.tail).toBe(email)
     expect(parts).toEqual({ head, tail })
+  })
+})
+
+describe('nightscoutAddressError', () => {
+  it.each([
+    'https://prueba.example.test',
+    'prueba.example.test',
+    '  https://prueba.example.test/ns/  ',
+    'https://prueba.example.test/?token=abc#arriba',
+  ])('accepts %s', (url) => {
+    expect(nightscoutAddressError(url)).toBe(null)
+  })
+
+  it.each([
+    ['', 'REQUIRED'],
+    ['   ', 'REQUIRED'],
+    ['http://prueba.example.test', 'NOT_HTTPS'],
+    ['https://192.168.0.10', 'INVALID'],
+    ['https://localhost', 'INVALID'],
+    ['https://prueba.local', 'INVALID'],
+    ['https://prueba.example.test:8443', 'INVALID'],
+    ['https://ana:clave@prueba.example.test', 'INVALID'],
+    ['https://', 'INVALID'],
+  ])('rejects "%s" as %s, as the function does', (url, error) => {
+    expect(nightscoutAddressError(url)).toBe(error)
   })
 })
