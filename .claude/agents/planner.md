@@ -23,7 +23,7 @@ Devolvé el plan con estas partes, en este orden:
 2. **Archivos**: cuáles se crean o se modifican y qué va en cada uno (con la ruta exacta, para que el implementer no los tenga que buscar), respetando la estructura de un feature de `CLAUDE.md`.
 3. **Cuentas**: toda cuenta de HC, dosis, factor o conversión va en `src/domain/` (regla 2), con sus casos borde.
 4. **Tests**: qué tests escribir, con los casos borde concretos.
-5. **Base de datos**: migraciones necesarias, si las hay, con RLS, permisos explícitos y casos nuevos para `scripts/rls-check/` (regla 1). Aclará que hay que aplicarlas en `dev` antes del tester y si son compatibles con la versión publicada en producción (`CLAUDE.md`, "Cambios que llegan a prod"); si no lo son, partilas en dos pasos.
+5. **Base de datos**: migraciones necesarias, si las hay, con RLS, permisos explícitos y casos nuevos para `scripts/rls-check/` (regla 1). Aclará que hay que aplicarlas en `prod` antes del tester (no se usa `dev`, decisiones #229) y si son compatibles con la versión publicada en producción (`CLAUDE.md`, "Cambios que llegan a prod"); si no lo son, partilas en dos pasos.
 6. **Dependencias**: paquetes a instalar, si hacen falta.
 7. **Casos que el spec no cubre**: para cada uno, la opción más simple que lo resuelve. Van a `docs/decisiones.md` y a la descripción del PR.
 8. **Preguntas para el usuario**: lo que no se puede decidir sin él. Si hay alguna, el ciclo se frena hasta que conteste.

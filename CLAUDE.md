@@ -106,7 +106,7 @@ Supabase (no hay Docker ni se usa `dev`; los comandos contra `prod` están en [d
 npx supabase migration new <descriptive_name>
 npx supabase db push --remote                               # sin --remote, la CLI 3 busca una base local
 npx supabase migration list --remote                        # qué migraciones están aplicadas
-npx supabase gen types typescript --project-id xyolhiklqqoejkapqbxt > src/lib/database.types.ts
+npx supabase gen types typescript --project-id zoxlvutjqolwfjcsbtog > src/lib/database.types.ts
 npx supabase functions deploy transcribe-label --use-api
 npx supabase functions deploy glucose-latest --use-api --no-verify-jwt
 npx supabase functions deploy record-workout --use-api --no-verify-jwt
