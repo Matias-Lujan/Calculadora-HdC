@@ -4,6 +4,7 @@ import { z } from 'zod'
 import {
   accountEmailSchema,
   glucoseAddressSchema,
+  glucoseRegionSchema,
   glucoseSiteSchema,
   glucoseSourceSchema,
   glucoseSuccessSchema,
@@ -18,7 +19,8 @@ import {
 import { supabase } from './supabase.ts'
 
 // The last reading of the sensor (spec §6.9, §9.8), shared by Hoy, Comida
-// and the settings (where the sensor is connected: LibreLink or Nightscout).
+// and the settings (where the sensor is connected: LibreLink, Nightscout or
+// Dexcom).
 
 /**
  * The last reading of the sensor, as glucose-latest answers it (spec §9.8).
@@ -44,6 +46,7 @@ export const glucoseErrorSchema = z.object({
   source: glucoseSourceSchema,
   site: glucoseSiteSchema,
   address: glucoseAddressSchema,
+  region: glucoseRegionSchema,
 })
 
 /**
@@ -67,12 +70,13 @@ export async function glucoseFailure(error: unknown): Promise<unknown> {
   const parsed = glucoseErrorSchema.safeParse(body)
   if (!parsed.success) return error
   const { code, retryable, retry_at } = parsed.data.error
-  const { email, source, site, address } = parsed.data
+  const { email, source, site, address, region } = parsed.data
   return new GlucoseError(code, retryable, retry_at ?? null, {
     email: email ?? null,
     source: source ?? null,
     site: site ?? null,
     address: address ?? null,
+    region: region ?? null,
   })
 }
 
@@ -99,6 +103,7 @@ export async function fetchLatestGlucose(): Promise<LatestGlucose> {
     source: parsed.source ?? null,
     site: parsed.site ?? null,
     address: parsed.address ?? null,
+    region: parsed.region ?? null,
   }
 }
 
@@ -107,6 +112,7 @@ const NO_ORIGIN: GlucoseOrigin = {
   email: null,
   site: null,
   address: null,
+  region: null,
 }
 
 /**
@@ -114,7 +120,8 @@ const NO_ORIGIN: GlucoseOrigin = {
  * origin of an error of the account or the site, which is newer than the
  * last reading kept; else the one of the last read; each null if none came.
  * It goes whole, so the email of LibreLink does not stay next to a
- * Nightscout site connected later.
+ * Nightscout site connected later, nor the region of a Dexcom account next
+ * to another sensor.
  */
 export function glucoseOrigin(
   data: LatestGlucose | undefined,
@@ -124,12 +131,12 @@ export function glucoseOrigin(
     error instanceof GlucoseError &&
     (error.source !== null || error.email !== null || error.site !== null)
   ) {
-    const { source, email, site, address } = error
-    return { source, email, site, address }
+    const { source, email, site, address, region } = error
+    return { source, email, site, address, region }
   }
   if (data === undefined) return NO_ORIGIN
-  const { source, email, site, address } = data
-  return { source, email, site, address }
+  const { source, email, site, address, region } = data
+  return { source, email, site, address, region }
 }
 
 // Everything of the glucose. Outside mealsKeys.all: saving a meal does not

@@ -8,6 +8,7 @@ import { GlucoseError } from '../../lib/errors.ts'
 import { glucoseKeys } from '../../lib/glucose.ts'
 import { afterSettingsSaved, settingsKeys } from '../../lib/settings.ts'
 import {
+  connectDexcom,
   connectLibre,
   connectNightscout,
   disconnectLibre,
@@ -78,8 +79,8 @@ export function useRegenerateWorkoutKey() {
 }
 
 /**
- * After the sensor saved changed (the LibreLink account or the Nightscout
- * site connected, changed or disconnected), the glucose is read again, so
+ * After the sensor saved changed (the LibreLink account, the Nightscout
+ * site or the Dexcom account connected, changed or disconnected), the glucose is read again, so
  * Hoy and Configuración know at once (with GLUCOSE_NOT_CONFIGURED the read
  * stopped repeating). Connecting changes it on success and, with LibreLink,
  * with GLUCOSE_ACTION_NEEDED (the account is saved too); any other failure
@@ -138,7 +139,22 @@ export function useConnectNightscout() {
   })
 }
 
-/** Removes both sensors: the function deletes the account and the site. */
+/**
+ * Connecting the Dexcom account (M27). Only a good login saves it: a wrong
+ * account or a locked one (GLUCOSE_UNAVAILABLE with retryAt) leave the
+ * sensor before as it was. The password is in the variables, as the one of
+ * LibreLink: `gcTime: 0` and `reset()` from the screen.
+ */
+export function useConnectDexcom() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: connectDexcom,
+    gcTime: 0,
+    onSuccess: () => afterSensorChange(queryClient),
+  })
+}
+
+/** Removes every sensor: the function deletes the accounts and the site. */
 export function useDisconnectLibre() {
   const queryClient = useQueryClient()
   return useMutation({

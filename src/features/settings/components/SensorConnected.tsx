@@ -12,6 +12,9 @@ import {
   valueRow,
 } from '../../../components/styles.ts'
 import {
+  DEXCOM_DISCONNECT_QUESTION,
+  DEXCOM_DISCONNECT_WARNING,
+  DEXCOM_NO_READINGS_MESSAGE,
   glucoseErrorMessage,
   LIBRE_DISCONNECT_ERROR_MESSAGE,
   LIBRE_NOT_SHARED_STEPS_MESSAGE,
@@ -20,16 +23,22 @@ import {
   staleSensorMessage,
 } from '../../../lib/errors.ts'
 import type { GlucoseReading } from '../../../lib/glucose.ts'
-import type { GlucoseSource } from '../../../../supabase/functions/glucose-latest/contract.ts'
+import type {
+  DexcomRegion,
+  GlucoseSource,
+} from '../../../../supabase/functions/glucose-latest/contract.ts'
 import { useDisconnectLibre } from '../queries.ts'
 import {
   connectionText,
+  dexcomToReconnect,
   isStale,
   lastReadingText,
   middleCut,
   reviewCode,
   siteToReconnect,
+  sourceName,
 } from '../sensor.ts'
+import { DexcomShareSteps } from './DexcomShareSteps.tsx'
 import { LibreSteps } from './LibreSteps.tsx'
 import type { SensorSheetStart } from './SensorConnectSheet.tsx'
 
@@ -41,23 +50,54 @@ type Props = {
   error: unknown
   /** When it was last read, as "now" for "Ayer, 18:02" and an old reading. */
   readAt: number
-  /** The email of the LibreLink account, if the read gave it (UX-205). */
+  /**
+   * The email of the LibreLink account or the user of the Dexcom one, if the
+   * read gave it (UX-205, UX-229).
+   */
   email: string | null
   /** The name of the Nightscout site and its saved address, if the read gave them. */
   site: string | null
   address: string | null
+  /** The server of the Dexcom account, if the read gave it. */
+  region: DexcomRegion | null
   /** Opens the sheet that connects a sensor, where it starts (UX-219). */
   onOpen: (start: SensorSheetStart) => void
   onDisconnected: (source: GlucoseSource) => void
 }
 
+/** The question and the warning of disconnecting, by sensor (UX-219, UX-229). */
+function disconnectTexts(sensor: GlucoseSource): {
+  question: string
+  warning: string
+} {
+  switch (sensor) {
+    case 'nightscout':
+      return {
+        question: NIGHTSCOUT_DISCONNECT_QUESTION,
+        warning: NIGHTSCOUT_DISCONNECT_WARNING,
+      }
+    case 'dexcom':
+      return {
+        question: DEXCOM_DISCONNECT_QUESTION,
+        warning: DEXCOM_DISCONNECT_WARNING,
+      }
+    case 'librelink':
+      return {
+        question: '¿Desconectar LibreLink?',
+        warning:
+          'Hoy deja de mostrar la glucosa y se borran el email y la contraseña guardados.',
+      }
+  }
+}
+
 /**
- * "Sensor de glucosa" with a sensor (UX-218 to UX-220): the group named
- * after the sensor, with "Conexión", "Última lectura" and "Sitio" or
- * "Cuenta"; the notice of something to fix, or of a sensor that stopped
- * sending readings; and the rows "Volver a conectar" (only after a refused
- * key or password), "Cambiar de sensor…" and "Desconectar" (with a
- * confirmation in its place).
+ * "Sensor de glucosa" with a sensor (UX-218 to UX-220, UX-229): the group
+ * named after the sensor, with "Conexión", "Última lectura" and "Sitio" or
+ * "Cuenta"; the notice of something to fix, of a sensor that stopped
+ * sending readings or of Dexcom without any reading (with the steps to
+ * share); and the rows "Volver a conectar" (only after a refused key or
+ * password), "Cambiar de sensor…" and "Desconectar" (with a confirmation in
+ * its place).
  */
 export function SensorConnected({
   source,
@@ -67,6 +107,7 @@ export function SensorConnected({
   email,
   site,
   address,
+  region,
   onOpen,
   onDisconnected,
 }: Props) {
@@ -83,18 +124,33 @@ export function SensorConnected({
   const stale = review === null && isStale(reading, readAt)
   const detail = nightscout ? site : email
   const detailShown = detail === null ? null : middleCut(detail)
+  // Dexcom does not tell when sharing is off: the login works and no reading
+  // arrives (UX-229). Not while loading (undefined) nor with an error.
+  const dexcomWithoutReadings =
+    sensor === 'dexcom' &&
+    reading === null &&
+    (error === null || error === undefined)
+  const disconnectText = disconnectTexts(sensor)
 
   // With Nightscout, only the key (if the name of the site is known); with
-  // LibreLink, only the account.
-  const reconnectSite = siteToReconnect(site, address)
-  const reconnectStart: SensorSheetStart | null =
-    review !== 'GLUCOSE_LOGIN_FAILED'
-      ? null
-      : !nightscout
-        ? { step: 'account' }
-        : reconnectSite === null
+  // LibreLink, only the account; with Dexcom, only the account (if the
+  // region is known). Else, the first step.
+  function reconnectFrom(): SensorSheetStart {
+    switch (sensor) {
+      case 'librelink':
+        return { step: 'account' }
+      case 'nightscout': {
+        const reconnectSite = siteToReconnect(site, address)
+        return reconnectSite === null
           ? { step: 'source', current: sensor }
           : { step: 'key', ...reconnectSite }
+      }
+      case 'dexcom':
+        return dexcomToReconnect(region) ?? { step: 'source', current: sensor }
+    }
+  }
+  const reconnectStart: SensorSheetStart | null =
+    review === 'GLUCOSE_LOGIN_FAILED' ? reconnectFrom() : null
 
   function cancelConfirm() {
     setConfirming(false)
@@ -106,9 +162,7 @@ export function SensorConnected({
   return (
     <>
       <section className="flex flex-col gap-2">
-        <h2 className={groupTitle}>
-          {nightscout ? 'Nightscout' : 'LibreLink'}
-        </h2>
+        <h2 className={groupTitle}>{sourceName(source)}</h2>
         <dl className={group}>
           <div className={valueRow.info}>
             <dt className={valueRow.label}>Conexión</dt>
@@ -167,7 +221,7 @@ export function SensorConnected({
       </section>
 
       {review !== null &&
-        (review === 'GLUCOSE_NOT_SHARED' && !nightscout ? (
+        (review === 'GLUCOSE_NOT_SHARED' && sensor === 'librelink' ? (
           <div className="flex flex-col gap-3">
             <Notice tone="warning" role="status">
               <p>{LIBRE_NOT_SHARED_STEPS_MESSAGE}</p>
@@ -185,6 +239,16 @@ export function SensorConnected({
         <Notice tone="warning" role="status">
           <p>{staleSensorMessage(source)}</p>
         </Notice>
+      )}
+      {dexcomWithoutReadings && (
+        <div className="flex flex-col gap-3">
+          <Notice tone="warning" role="status">
+            <p>{DEXCOM_NO_READINGS_MESSAGE}</p>
+          </Notice>
+          <div className="rounded-card border border-line bg-surface">
+            <DexcomShareSteps />
+          </div>
+        </div>
       )}
 
       <div className="flex flex-col gap-4">
@@ -223,16 +287,8 @@ export function SensorConnected({
               </Notice>
             )}
             <Confirmation focusRef={cancelButtonRef}>
-              <p className="font-semibold">
-                {nightscout
-                  ? NIGHTSCOUT_DISCONNECT_QUESTION
-                  : '¿Desconectar LibreLink?'}
-              </p>
-              <p>
-                {nightscout
-                  ? NIGHTSCOUT_DISCONNECT_WARNING
-                  : 'Hoy deja de mostrar la glucosa y se borran el email y la contraseña guardados.'}
-              </p>
+              <p className="font-semibold">{disconnectText.question}</p>
+              <p>{disconnectText.warning}</p>
               <div className="flex flex-col gap-3">
                 <button
                   type="button"

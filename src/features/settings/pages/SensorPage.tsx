@@ -12,8 +12,10 @@ import {
   valueRow,
 } from '../../../components/styles.ts'
 import {
+  DEXCOM_DISCONNECTED_MESSAGE,
   LIBRE_DISCONNECTED_MESSAGE,
   NIGHTSCOUT_DISCONNECTED_MESSAGE,
+  NO_SENSOR_NOTE,
 } from '../../../lib/errors.ts'
 import { useGlucoseOrigin, useLatestGlucose } from '../../../lib/glucose.ts'
 import type { GlucoseSource } from '../../../../supabase/functions/glucose-latest/contract.ts'
@@ -23,6 +25,18 @@ import {
 } from '../components/SensorConnectSheet.tsx'
 import { SensorConnected } from '../components/SensorConnected.tsx'
 import { knownConnection, sensorStatus, sensorView } from '../sensor.ts'
+
+/** The notice once a sensor is disconnected (UX-219, UX-229). */
+function disconnectedMessage(source: GlucoseSource): string {
+  switch (source) {
+    case 'nightscout':
+      return NIGHTSCOUT_DISCONNECTED_MESSAGE
+    case 'dexcom':
+      return DEXCOM_DISCONNECTED_MESSAGE
+    case 'librelink':
+      return LIBRE_DISCONNECTED_MESSAGE
+  }
+}
 
 /** Hoy opens this screen with this navigation state (UX-202, UX-203). */
 function cameFromToday(state: unknown): boolean {
@@ -35,7 +49,7 @@ function cameFromToday(state: unknown): boolean {
 }
 
 /**
- * Sensor de glucosa (`/settings/sensor`, spec §6.8, UX-210 to UX-220):
+ * Sensor de glucosa (`/settings/sensor`, spec §6.8, UX-210 to UX-220, UX-229, UX-231):
  * without a sensor, "Conectar sensor"; with one, its rows and actions. The
  * sheet of steps connects, changes or connects again a sensor. Whether it
  * is connected comes from the read of the last glucose, shared with Hoy;
@@ -45,7 +59,7 @@ function cameFromToday(state: unknown): boolean {
 export function SensorPage() {
   const fromToday = cameFromToday(useLocation().state)
   const glucose = useLatestGlucose({ live: false })
-  const { source, email, site, address } = useGlucoseOrigin()
+  const { source, email, site, address, region } = useGlucoseOrigin()
   // The sensor disconnected in this visit, for its notice (UX-219).
   const [disconnected, setDisconnected] = useState<GlucoseSource | null>(null)
   const [sheet, setSheet] = useState<SensorSheetStart | null>(null)
@@ -104,6 +118,7 @@ export function SensorPage() {
           email={email}
           site={site}
           address={address}
+          region={region}
           onOpen={openSheet}
           onDisconnected={setDisconnected}
         />
@@ -112,11 +127,7 @@ export function SensorPage() {
         <>
           {disconnected !== null && (
             <Notice tone="success" role="status">
-              <p>
-                {disconnected === 'nightscout'
-                  ? NIGHTSCOUT_DISCONNECTED_MESSAGE
-                  : LIBRE_DISCONNECTED_MESSAGE}
-              </p>
+              <p>{disconnectedMessage(disconnected)}</p>
             </Notice>
           )}
           <section className="flex flex-col gap-2">
@@ -126,11 +137,7 @@ export function SensorPage() {
                 <dd className={valueRow.value}>No conectado</dd>
               </div>
             </dl>
-            <p className={groupNote}>
-              Funciona con LibreLink (FreeStyle Libre) o con un sitio
-              Nightscout. La glucosa se muestra en Hoy y no se usa para calcular
-              la dosis.
-            </p>
+            <p className={groupNote}>{NO_SENSOR_NOTE}</p>
           </section>
           <button
             type="button"

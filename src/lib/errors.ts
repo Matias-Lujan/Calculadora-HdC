@@ -10,7 +10,10 @@ import {
   type QuantityMode,
   type TypedNumberNotice,
 } from '../domain/dose/index.ts'
-import type { GlucoseSource } from '../../supabase/functions/glucose-latest/contract.ts'
+import type {
+  DexcomRegion,
+  GlucoseSource,
+} from '../../supabase/functions/glucose-latest/contract.ts'
 import type { SiteAddressError } from '../../supabase/functions/glucose-latest/siteAddress.ts'
 import {
   RANGE_MAX_MGDL,
@@ -498,6 +501,11 @@ export type GlucoseOrigin = {
    * it again with a new key (UX-219).
    */
   address: string | null
+  /**
+   * The server of the Dexcom account (M27), to connect it again with the
+   * same one.
+   */
+  region: DexcomRegion | null
 }
 
 /**
@@ -516,6 +524,8 @@ export class GlucoseError extends Error implements GlucoseOrigin {
   readonly site: string | null
   /** The saved address of the Nightscout site, if the function sent it. */
   readonly address: string | null
+  /** The server of the Dexcom account, if the function sent it (M27). */
+  readonly region: DexcomRegion | null
 
   constructor(
     code: GlucoseErrorCode,
@@ -532,6 +542,7 @@ export class GlucoseError extends Error implements GlucoseOrigin {
     this.email = origin.email ?? null
     this.site = origin.site ?? null
     this.address = origin.address ?? null
+    this.region = origin.region ?? null
   }
 }
 
@@ -558,20 +569,33 @@ const GLUCOSE_ERRORS: Record<
 const NIGHTSCOUT_LOGIN_FAILED_MESSAGE =
   'Nightscout no deja leer la glucosa. Si cambiaste la clave, volvé a conectar.'
 
+// Dexcom refused the account saved (UX-229).
+const DEXCOM_LOGIN_FAILED_MESSAGE =
+  'La contraseña guardada ya no funciona. Si la cambiaste en Dexcom, volvé a conectar.'
+
 /**
  * The message of an error of the glucose, by where it is read from (M27).
- * Nightscout only gives a refused key (GLUCOSE_LOGIN_FAILED) or that it
- * could not be read: the other errors of the account are of LibreLink.
- * Without a source (the function before M27), the ones of LibreLink.
+ * Nightscout and Dexcom only give a refused login (GLUCOSE_LOGIN_FAILED) or
+ * that it could not be read: the other errors of the account are of
+ * LibreLink. Without a source (the function before M27), the ones of
+ * LibreLink.
  */
 export function glucoseErrorMessage(
   code: Exclude<GlucoseErrorCode, 'GLUCOSE_NOT_CONFIGURED'>,
   source: GlucoseSource | null = null,
 ): string {
-  if (source !== 'nightscout') return GLUCOSE_ERRORS[code]
-  return code === 'GLUCOSE_LOGIN_FAILED'
-    ? NIGHTSCOUT_LOGIN_FAILED_MESSAGE
-    : GLUCOSE_READ_ERROR_MESSAGE
+  switch (source) {
+    case 'nightscout':
+      return code === 'GLUCOSE_LOGIN_FAILED'
+        ? NIGHTSCOUT_LOGIN_FAILED_MESSAGE
+        : GLUCOSE_READ_ERROR_MESSAGE
+    case 'dexcom':
+      return code === 'GLUCOSE_LOGIN_FAILED'
+        ? DEXCOM_LOGIN_FAILED_MESSAGE
+        : GLUCOSE_READ_ERROR_MESSAGE
+    default:
+      return GLUCOSE_ERRORS[code]
+  }
 }
 
 // The glucose could not be read again, but the last one is still shown.
@@ -602,11 +626,43 @@ export const LIBRE_ACTION_NEEDED_MESSAGE =
 export const NIGHTSCOUT_CONNECTED_TITLE = 'Nightscout conectado'
 export const LIBRE_CONNECTED_TITLE = 'LibreLink conectado'
 export const SENSOR_CONNECTED_MESSAGE = 'La glucosa se muestra en Hoy.'
+export const DEXCOM_CONNECTED_TITLE = 'Dexcom conectado'
 /** Connecting one sensor deletes the other one saved (M27). */
 export const LIBRE_REMOVED_MESSAGE = 'Se borró la cuenta de LibreLink.'
 export const NIGHTSCOUT_REMOVED_MESSAGE = 'Se borró el sitio de Nightscout.'
+export const DEXCOM_REMOVED_MESSAGE = 'Se borró la cuenta de Dexcom.'
+
+/**
+ * What connecting deletes, by the sensor saved before (UX-232), not the one
+ * being connected: in the last step, before "Conectar".
+ */
+export function removesMessage(saved: GlucoseSource): string {
+  switch (saved) {
+    case 'librelink':
+      return 'Al conectar, se borra la cuenta de LibreLink guardada.'
+    case 'nightscout':
+      return 'Al conectar, se borra el sitio de Nightscout guardado.'
+    case 'dexcom':
+      return 'Al conectar, se borra la cuenta de Dexcom guardada.'
+  }
+}
+
+/** What connecting deleted, by the sensor saved before (UX-232), in "Listo". */
+export function removedMessage(saved: GlucoseSource): string {
+  switch (saved) {
+    case 'librelink':
+      return LIBRE_REMOVED_MESSAGE
+    case 'nightscout':
+      return NIGHTSCOUT_REMOVED_MESSAGE
+    case 'dexcom':
+      return DEXCOM_REMOVED_MESSAGE
+  }
+}
 export const LAST_READING_LOADING_MESSAGE = 'Buscando la última lectura…'
 export const NO_READINGS_YET_MESSAGE = 'Todavía no hay lecturas.'
+/** Under NO_READINGS_YET_MESSAGE, when Dexcom is connected (UX-228). */
+export const DEXCOM_NO_READINGS_HINT =
+  'Si en unos minutos no aparece ninguna, revisá que Compartir esté prendido en la app de Dexcom y que tengas al menos un seguidor.'
 export const ACTION_NEEDED_TITLE = 'Falta un paso'
 
 // Disconnecting (UX-201, UX-219).
@@ -617,6 +673,11 @@ export const NIGHTSCOUT_DISCONNECT_WARNING =
   'Hoy deja de mostrar la glucosa y se borran la dirección y la clave guardadas.'
 export const NIGHTSCOUT_DISCONNECTED_MESSAGE =
   'Nightscout desconectado. Se borraron la dirección y la clave.'
+export const DEXCOM_DISCONNECT_QUESTION = '¿Desconectar Dexcom?'
+export const DEXCOM_DISCONNECT_WARNING =
+  'Hoy deja de mostrar la glucosa y se borran el usuario y la contraseña guardados.'
+export const DEXCOM_DISCONNECTED_MESSAGE =
+  'Dexcom desconectado. Se borraron el usuario y la contraseña.'
 export const LIBRE_DISCONNECT_ERROR_MESSAGE =
   'No se pudo desconectar. Revisá la conexión y reintentá.'
 
@@ -634,10 +695,27 @@ export function nightscoutNewKeyHelp(site: string): string {
  * (UX-220). Without a source (the function before M27), LibreLink.
  */
 export function staleSensorMessage(source: GlucoseSource | null): string {
-  return source === 'nightscout'
-    ? 'Tu sitio no recibe lecturas nuevas. Revisá la app que le manda la glucosa.'
-    : 'No llegan lecturas nuevas de LibreLink. Revisá el sensor y la app LibreLink.'
+  switch (source) {
+    case 'nightscout':
+      return 'Tu sitio no recibe lecturas nuevas. Revisá la app que le manda la glucosa.'
+    case 'dexcom':
+      return 'No llegan lecturas nuevas de Dexcom. Revisá el teléfono del sensor: que la app de Dexcom no esté cerrada y que Compartir siga prendido.'
+    default:
+      return 'No llegan lecturas nuevas de LibreLink. Revisá el sensor y la app LibreLink.'
+  }
 }
+
+/**
+ * The sensor screen, when Dexcom is connected without an error and has no
+ * reading at all (UX-229): sharing may be off, which Dexcom does not tell,
+ * so before the steps again.
+ */
+export const DEXCOM_NO_READINGS_MESSAGE =
+  'Dexcom no manda lecturas. Si no estás compartiendo la glucosa, revisá estos dos pasos:'
+
+/** The note of the sensor screen without a sensor (UX-231). */
+export const NO_SENSOR_NOTE =
+  'Funciona con Dexcom, LibreLink (FreeStyle Libre) o un sitio Nightscout. La glucosa se muestra en Hoy y no se usa para calcular la dosis.'
 
 /**
  * The sensor screen, when the account does not share the glucose: before
@@ -658,12 +736,24 @@ const retryMinuteClock = new Intl.DateTimeFormat('es-AR', {
 const MINUTE_MS = 60_000
 
 /**
+ * The time of retryAt in Argentina, rounded up to the minute, so it is not
+ * tried a second early ("15:21"); null without a valid retryAt.
+ */
+function retryClock(retryAt: string | null): string | null {
+  const time = retryAt === null ? NaN : Date.parse(retryAt)
+  if (Number.isNaN(time)) return null
+  return retryMinuteClock.format(Math.ceil(time / MINUTE_MS) * MINUTE_MS)
+}
+
+const CHECK_ACCOUNT_ERROR_MESSAGE =
+  'No se pudo comprobar la cuenta. Revisá tu conexión a internet y reintentá.'
+
+/**
  * Why connecting LibreLink failed (UX-199), with nothing saved: a wrong
  * email or password, LibreLink that does not answer or asked to wait
- * (with the time rounded up to the minute, so it is not tried a second
- * early), or anything else (the network, an unexpected error).
- * GLUCOSE_ACTION_NEEDED is not a failure: the account is saved
- * (LIBRE_ACTION_NEEDED_MESSAGE).
+ * (with the time rounded up to the minute), or anything else (the network,
+ * an unexpected error). GLUCOSE_ACTION_NEEDED is not a failure: the account
+ * is saved (LIBRE_ACTION_NEEDED_MESSAGE).
  */
 export function libreConnectErrorMessage(error: unknown): string {
   if (error instanceof GlucoseError) {
@@ -671,15 +761,62 @@ export function libreConnectErrorMessage(error: unknown): string {
       return 'Email o contraseña incorrectos.'
     }
     if (error.code === 'GLUCOSE_UNAVAILABLE') {
-      const time = error.retryAt === null ? NaN : Date.parse(error.retryAt)
-      if (Number.isNaN(time)) {
-        return 'LibreLink no responde. Probá de nuevo en unos minutos.'
-      }
-      const minute = Math.ceil(time / MINUTE_MS) * MINUTE_MS
-      return `LibreLink pidió esperar. Probá de nuevo a las ${retryMinuteClock.format(minute)}.`
+      const clock = retryClock(error.retryAt)
+      return clock === null
+        ? 'LibreLink no responde. Probá de nuevo en unos minutos.'
+        : `LibreLink pidió esperar. Probá de nuevo a las ${clock}.`
     }
   }
-  return 'No se pudo comprobar la cuenta. Revisá tu conexión a internet y reintentá.'
+  return CHECK_ACCOUNT_ERROR_MESSAGE
+}
+
+/** The Dexcom region, as the sheet names it (UX-227). */
+export const REGION_LABEL: Record<DexcomRegion, string> = {
+  ous: 'fuera de Estados Unidos',
+  us: 'en Estados Unidos',
+}
+
+/**
+ * Why connecting Dexcom failed (M27, UX-227), with nothing saved, in the
+ * step of the account, one paragraph per line. A refused account may be the
+ * other region (Dexcom does not tell them apart), so it names the region
+ * chosen and offers "Cambiar la región" (`regionAction`), except in "Volver
+ * a conectar" (`reconnect`), where the region is the saved one. A locked
+ * account gives the time to wait (rounded up to the minute); without a valid
+ * one, as Dexcom not answering. Anything else (the network, an unexpected
+ * error), as LibreLink.
+ */
+export function dexcomConnectErrorMessage(
+  error: unknown,
+  region: DexcomRegion,
+  reconnect: boolean,
+): { lines: string[]; regionAction: boolean } {
+  if (error instanceof GlucoseError) {
+    if (error.code === 'GLUCOSE_LOGIN_FAILED') {
+      const refused = 'Dexcom no aceptó el usuario o la contraseña.'
+      return reconnect
+        ? { lines: [refused], regionAction: false }
+        : {
+            lines: [
+              refused,
+              `Revisalos. Si están bien, puede ser la región: elegiste ${REGION_LABEL[region]}.`,
+            ],
+            regionAction: true,
+          }
+    }
+    if (error.code === 'GLUCOSE_UNAVAILABLE') {
+      const clock = retryClock(error.retryAt)
+      return {
+        lines: [
+          clock === null
+            ? 'Dexcom no responde. Probá de nuevo en unos minutos.'
+            : `Dexcom frenó la cuenta por muchos intentos. Conviene esperar hasta las ${clock} antes de volver a probar; si probás antes, la espera puede alargarse.`,
+        ],
+        regionAction: false,
+      }
+    }
+  }
+  return { lines: [CHECK_ACCOUNT_ERROR_MESSAGE], regionAction: false }
 }
 
 /**

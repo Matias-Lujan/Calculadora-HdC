@@ -3,6 +3,8 @@ import { GlucoseError } from '../../lib/errors.ts'
 import {
   connectionText,
   connectSteps,
+  dexcomFieldErrors,
+  dexcomToReconnect,
   embeddedKey,
   isStale,
   knownConnection,
@@ -15,6 +17,7 @@ import {
   sensorStatus,
   sensorView,
   siteToReconnect,
+  sourceName,
 } from './sensor.ts'
 
 // Invented reading.
@@ -163,6 +166,17 @@ describe('connectSteps', () => {
       'address',
       'needsKey',
     ])
+  })
+
+  it('Dexcom: share, the region and the account, whatever needsKey says', () => {
+    for (const needsKey of [true, false]) {
+      expect(connectSteps('dexcom', needsKey)).toEqual([
+        'source',
+        'dexcomShare',
+        'dexcomRegion',
+        'dexcomAccount',
+      ])
+    }
   })
 
   it('LibreLink: share and the account, whatever needsKey says', () => {
@@ -414,5 +428,56 @@ describe('siteToReconnect', () => {
   it('without the name, nothing', () => {
     expect(siteToReconnect(null, `https://${SITE}`)).toBeNull()
     expect(siteToReconnect(null, null)).toBeNull()
+  })
+})
+
+describe('dexcomToReconnect', () => {
+  it('only the step of the account, with the saved region', () => {
+    expect(dexcomToReconnect('ous')).toEqual({
+      step: 'dexcomAccount',
+      region: 'ous',
+    })
+    expect(dexcomToReconnect('us')).toEqual({
+      step: 'dexcomAccount',
+      region: 'us',
+    })
+  })
+
+  it('without the region, nothing', () => {
+    expect(dexcomToReconnect(null)).toBeNull()
+  })
+})
+
+describe('sourceName', () => {
+  it('names each sensor; without a source, LibreLink', () => {
+    expect(sourceName('dexcom')).toBe('Dexcom')
+    expect(sourceName('nightscout')).toBe('Nightscout')
+    expect(sourceName('librelink')).toBe('LibreLink')
+    expect(sourceName(null)).toBe('LibreLink')
+  })
+})
+
+describe('dexcomFieldErrors', () => {
+  it('both empty: both required', () => {
+    expect(dexcomFieldErrors('', '')).toEqual({
+      username: 'REQUIRED',
+      password: 'REQUIRED',
+    })
+  })
+
+  it('a user with only spaces is empty', () => {
+    expect(dexcomFieldErrors('   ', 'x').username).toBe('REQUIRED')
+  })
+
+  it('a user without "@" is fine: it can be a name', () => {
+    expect(dexcomFieldErrors('nombre', 'x')).toEqual({
+      username: null,
+      password: null,
+    })
+    expect(dexcomFieldErrors('nombre@', 'x').username).toBeNull()
+  })
+
+  it('a password of spaces is not empty: it goes as typed', () => {
+    expect(dexcomFieldErrors('nombre', ' ').password).toBeNull()
   })
 })

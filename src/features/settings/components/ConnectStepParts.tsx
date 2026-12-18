@@ -1,4 +1,4 @@
-import type { Ref } from 'react'
+import type { ReactNode, Ref } from 'react'
 import { FieldMessage } from '../../../components/FieldMessage.tsx'
 import { press } from '../../../components/styles.ts'
 import { CHOOSE_OPTION_ERROR_MESSAGE } from '../../../lib/errors.ts'
@@ -18,6 +18,8 @@ export type StepIds = {
 type HeadingProps = StepIds & {
   title: string
   help: string
+  /** A short line under the help, 8 px from it (UX-226), if it has one. */
+  children?: ReactNode
 }
 
 /** The question as a large title and, under it, its help in gray. */
@@ -27,6 +29,7 @@ export function StepHeading({
   titleRef,
   title,
   help,
+  children,
 }: HeadingProps) {
   return (
     <div>
@@ -38,9 +41,13 @@ export function StepHeading({
       >
         {title}
       </h2>
-      <p id={helpId} className="mt-2 mb-6 text-sm text-pretty text-ink-soft">
+      <p
+        id={helpId}
+        className={`mt-2 ${children === undefined ? 'mb-6' : 'mb-2'} text-sm text-pretty text-ink-soft`}
+      >
         {help}
       </p>
+      {children !== undefined && <div className="mb-6">{children}</div>}
     </div>
   )
 }

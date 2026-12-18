@@ -15,31 +15,46 @@ import {
   GlucoseError,
   NIGHTSCOUT_KEY_REQUIRED_MESSAGE,
   NIGHTSCOUT_NEW_KEY_TITLE,
+  dexcomConnectErrorMessage,
   libreConnectErrorMessage,
   nightscoutAddressErrorMessage,
   nightscoutConnectErrorMessage,
   nightscoutNewKeyHelp,
+  removesMessage,
 } from '../../../lib/errors.ts'
 import { useGlucoseOrigin, useLatestGlucose } from '../../../lib/glucose.ts'
-import type { GlucoseSource } from '../../../../supabase/functions/glucose-latest/contract.ts'
+import type {
+  DexcomRegion,
+  GlucoseSource,
+} from '../../../../supabase/functions/glucose-latest/contract.ts'
 import {
   parseSiteAddress,
   type SiteAddressError,
 } from '../../../../supabase/functions/glucose-latest/siteAddress.ts'
-import { useConnectLibre, useConnectNightscout } from '../queries.ts'
+import {
+  useConnectDexcom,
+  useConnectLibre,
+  useConnectNightscout,
+} from '../queries.ts'
 import {
   connectSteps,
+  dexcomFieldErrors,
   embeddedKey,
   libreFieldErrors,
   nightscoutAddressError,
   nightscoutErrorStep,
   sensorStatus,
   type ConnectStep,
+  type DexcomField,
+  type DexcomFieldErrors,
   type LibreField,
   type LibreFieldErrors,
 } from '../sensor.ts'
 import { ConnectDone } from './ConnectDone.tsx'
 import { ConnectingStep } from './ConnectingStep.tsx'
+import { DexcomAccountStep, DexcomConnectNotice } from './DexcomAccountStep.tsx'
+import { DexcomRegionStep } from './DexcomRegionStep.tsx'
+import { DexcomShareStep } from './DexcomShareStep.tsx'
 import { LibreAccountStep } from './LibreAccountStep.tsx'
 import { LibreShareStep } from './LibreShareStep.tsx'
 import { NightscoutAddressStep } from './NightscoutAddressStep.tsx'
@@ -52,12 +67,15 @@ import { SourceStep } from './SourceStep.tsx'
  * marked when it is changed (null to connect the first one); or only the
  * key of the Nightscout site connected now ("Volver a conectar"), with its
  * address (as glucose-latest needs it) and its name (for the help); or
- * only the account of LibreLink ("Volver a conectar", with empty fields).
+ * only the account of LibreLink ("Volver a conectar", with empty fields); or
+ * only the account of Dexcom, with the region saved, which is not shown
+ * (UX-230).
  */
 export type SensorSheetStart =
   | { step: 'source'; current: GlucoseSource | null }
   | { step: 'key'; address: string; site: string }
   | { step: 'account' }
+  | { step: 'dexcomAccount'; region: DexcomRegion }
 
 type Props = {
   start: SensorSheetStart
@@ -65,22 +83,39 @@ type Props = {
   onClose: () => void
 }
 
-/** What the server said, in the step to fix (null: above the button). */
-type ServerError = { step: 'address' | 'key' | null; message: string }
+/**
+ * What the server said, in the step to fix (null: above the button), one
+ * paragraph per line; with Dexcom, maybe with "Cambiar la región" (UX-227).
+ */
+type ServerError = {
+  step: 'address' | 'key' | null
+  lines: readonly string[]
+  regionAction: boolean
+}
+
+/** A message of one line, without "Cambiar la región". */
+function oneLine(step: ServerError['step'], message: string): ServerError {
+  return { step, lines: [message], regionAction: false }
+}
 
 /** "Seguir" on the address with a key inside it, not moved (UX-213). */
 type AddressShown = SiteAddressError | 'EMBEDDED_KEY' | null
 
 /**
- * While connecting (UX-216): the name shown, and whether the other sensor
- * was saved when it started (connecting deletes it).
+ * While connecting (UX-216): the name shown, and the other sensor saved when
+ * it started, if there was one (connecting deletes it, UX-232).
  */
-type Connecting = { name: string; removes: boolean }
+type Connecting = { name: string; removes: GlucoseSource | null }
 
-/** The end of connecting (UX-216). */
-type Done = { source: GlucoseSource; actionNeeded: boolean; removed: boolean }
+/** The end of connecting (UX-216), with the sensor it deleted (UX-232). */
+type Done = {
+  source: GlucoseSource
+  actionNeeded: boolean
+  removed: GlucoseSource | null
+}
 
 const NO_LIBRE_ERRORS: LibreFieldErrors = { email: null, password: null }
+const NO_DEXCOM_ERRORS: DexcomFieldErrors = { username: null, password: null }
 
 const KEY_TITLE = 'Pegá la clave'
 const KEY_HELP =
@@ -90,7 +125,7 @@ const KEY_HELP =
  * The sheet that connects a sensor (UX-211 to UX-217), one question per
  * step. Everything chosen and typed is local state: "Atrás" and "Seguir"
  * keep it, and closing drops it (nothing was saved). The key and the
- * password are in the variables of the mutation only while it runs: each
+ * passwords are in the variables of the mutation only while it runs: each
  * result calls `reset()`, and the end empties them here too. While it
  * connects, the sheet does not close.
  */
@@ -102,7 +137,9 @@ export function SensorConnectSheet({ start, onClose }: Props) {
       ? start.current
       : start.step === 'key'
         ? 'nightscout'
-        : 'librelink',
+        : start.step === 'dexcomAccount'
+          ? 'dexcom'
+          : 'librelink',
   )
   const [needsKey, setNeedsKey] = useState<boolean | null>(
     start.step === 'key' ? true : null,
@@ -117,6 +154,17 @@ export function SensorConnectSheet({ start, onClose }: Props) {
   // ones found the last time a field was left (or on "Conectar").
   const [libreLeft, setLibreLeft] = useState<ReadonlySet<LibreField>>(new Set())
   const [libreShown, setLibreShown] = useState(NO_LIBRE_ERRORS)
+  // Dexcom: no region marked at first (UX-225); the account apart from the
+  // one of LibreLink, so changing the sensor does not carry the password.
+  const [region, setRegion] = useState<DexcomRegion | null>(
+    start.step === 'dexcomAccount' ? start.region : null,
+  )
+  const [username, setUsername] = useState('')
+  const [dexcomPassword, setDexcomPassword] = useState('')
+  const [dexcomLeft, setDexcomLeft] = useState<ReadonlySet<DexcomField>>(
+    new Set(),
+  )
+  const [dexcomShown, setDexcomShown] = useState(NO_DEXCOM_ERRORS)
   const [keyTaken, setKeyTaken] = useState(false)
   const [optionError, setOptionError] = useState<ConnectStep | null>(null)
   const [addressShown, setAddressShown] = useState<AddressShown>(null)
@@ -127,17 +175,20 @@ export function SensorConnectSheet({ start, onClose }: Props) {
 
   const connectNightscout = useConnectNightscout()
   const connectLibre = useConnectLibre()
+  const connectDexcom = useConnectDexcom()
   const pending = connecting !== null
 
-  // Connecting one sensor deletes the other one saved.
+  // Connecting one sensor deletes the other one saved (UX-232).
   const origin = useGlucoseOrigin()
   const latest = useLatestGlucose({ live: false })
   const status = sensorStatus(latest.data, latest.error)
-  const otherSaved =
+  const otherSaved: GlucoseSource | null =
     (status === 'connected' || status === 'review') &&
     origin.source !== null &&
     source !== null &&
     origin.source !== source
+      ? origin.source
+      : null
 
   const id = useId()
   const titleId = `${id}-title`
@@ -218,33 +269,37 @@ export function SensorConnectSheet({ start, onClose }: Props) {
   }
 
   /**
-   * "Conectando…" in place of the form. Whether the other sensor was saved
-   * is taken now: connecting deletes it and reads the glucose again.
+   * "Conectando…" in place of the form. The other sensor saved is taken
+   * now: connecting deletes it and reads the glucose again.
    */
-  function beginConnect(name: string): boolean {
+  function beginConnect(name: string): GlucoseSource | null {
     const removes = otherSaved
     setServerError(null)
     setConnecting({ name, removes })
     return removes
   }
 
-  /** The end: the key and the password are not kept any more. */
+  /** The end: the key and the passwords are not kept any more. */
   function finishConnect(
     chosen: GlucoseSource,
-    removed: boolean,
+    removed: GlucoseSource | null,
     actionNeeded: boolean,
   ) {
     setConnecting(null)
     setKey('')
     setPassword('')
+    setDexcomPassword('')
     setDone({ source: chosen, actionNeeded, removed })
   }
 
-  /** A failure above the button of the last step, with its focus. */
-  function failAboveButton(message: string) {
+  /**
+   * A failure above the button of the last step, with its focus (the first
+   * field, if the step has one).
+   */
+  function failAboveButton(error: ServerError) {
     flushSync(() => {
       setConnecting(null)
-      setServerError({ step: null, message })
+      setServerError(error)
     })
     focusStep()
   }
@@ -281,15 +336,15 @@ export function SensorConnectSheet({ start, onClose }: Props) {
                 setKey('')
                 setKeyTaken(false)
               }
-              setServerError({ step: 'key', message })
+              setServerError(oneLine('key', message))
             })
           } else if (place === 'address' && !single) {
             goTo('address', () => {
               setConnecting(null)
-              setServerError({ step: 'address', message })
+              setServerError(oneLine('address', message))
             })
           } else {
-            failAboveButton(message)
+            failAboveButton(oneLine(null, message))
           }
         },
       },
@@ -314,11 +369,51 @@ export function SensorConnectSheet({ start, onClose }: Props) {
           ) {
             finishConnect('librelink', removes, true)
           } else {
-            failAboveButton(libreConnectErrorMessage(error))
+            failAboveButton(oneLine(null, libreConnectErrorMessage(error)))
           }
         },
       },
     )
+  }
+
+  function startDexcom(chosen: DexcomRegion) {
+    const removes = beginConnect(username.trim())
+    connectDexcom.mutate(
+      { username, password: dexcomPassword, region: chosen },
+      {
+        onSuccess: () => {
+          connectDexcom.reset()
+          finishConnect('dexcom', removes, false)
+        },
+        onError: (error) => {
+          connectDexcom.reset()
+          // In "Volver a conectar" the region is the saved one: no line
+          // nor button of the region (UX-230).
+          const { lines, regionAction } = dexcomConnectErrorMessage(
+            error,
+            chosen,
+            single,
+          )
+          failAboveButton({ step: null, lines, regionAction })
+        },
+      },
+    )
+  }
+
+  function leaveDexcomField(name: DexcomField) {
+    const errors = dexcomFieldErrors(username, dexcomPassword)
+    const left = new Set(dexcomLeft).add(name)
+    setDexcomLeft(left)
+    setDexcomShown({
+      username: left.has('username') ? errors.username : null,
+      password: left.has('password') ? errors.password : null,
+    })
+  }
+
+  function editDexcomField(name: DexcomField, value: string) {
+    if (name === 'username') setUsername(value)
+    else setDexcomPassword(value)
+    clearServerError()
   }
 
   function leaveLibreField(name: LibreField) {
@@ -393,6 +488,29 @@ export function SensorConnectSheet({ start, onClose }: Props) {
         startLibre()
         return
       }
+      case 'dexcomShare':
+        goTo(steps[index + 1])
+        return
+      case 'dexcomRegion':
+        if (region === null) showOptionError()
+        else goTo(steps[index + 1])
+        return
+      case 'dexcomAccount': {
+        const errors = dexcomFieldErrors(username, dexcomPassword)
+        if (errors.username !== null || errors.password !== null) {
+          flushSync(() => {
+            setDexcomLeft(new Set<DexcomField>(['username', 'password']))
+            setDexcomShown(errors)
+          })
+          ;(errors.username !== null
+            ? fieldRef.current
+            : passwordRef.current
+          )?.focus()
+          return
+        }
+        if (region !== null) startDexcom(region)
+        return
+      }
     }
   }
 
@@ -425,9 +543,15 @@ export function SensorConnectSheet({ start, onClose }: Props) {
   }
 
   const ids = { titleId, helpId, titleRef }
-  const hasField = step === 'address' || step === 'key' || step === 'account'
+  const hasField =
+    step === 'address' ||
+    step === 'key' ||
+    step === 'account' ||
+    step === 'dexcomAccount'
   const serverMessage = (place: 'address' | 'key') =>
-    serverError?.step === place ? serverError.message : null
+    serverError?.step === place ? serverError.lines.join(' ') : null
+  /** Back to the region, marked, with the fields still typed (UX-226). */
+  const changeRegion = () => goTo('dexcomRegion')
   const addressError =
     serverMessage('address') ??
     (addressShown !== null && addressShown !== 'EMBEDDED_KEY'
@@ -555,24 +679,62 @@ export function SensorConnectSheet({ start, onClose }: Props) {
             onBlur={leaveLibreField}
           />
         )}
+        {step === 'dexcomShare' && <DexcomShareStep {...ids} />}
+        {step === 'dexcomRegion' && (
+          <DexcomRegionStep
+            {...ids}
+            value={region}
+            error={optionError === 'dexcomRegion'}
+            disabled={pending}
+            firstOptionRef={optionRef}
+            onChange={(value) => chooseOption(() => setRegion(value))}
+          />
+        )}
+        {step === 'dexcomAccount' && region !== null && (
+          <DexcomAccountStep
+            {...ids}
+            usernameRef={fieldRef}
+            passwordRef={passwordRef}
+            username={username}
+            password={dexcomPassword}
+            region={region}
+            errors={dexcomShown}
+            reconnect={single}
+            onChange={editDexcomField}
+            onBlur={leaveDexcomField}
+            onChangeRegion={changeRegion}
+          />
+        )}
 
         <div className={hasField ? 'mt-6' : 'mt-auto pt-6'}>
           {last && serverError?.step === null && (
             <div className="mb-4">
-              <Notice tone="error" role="alert">
-                <p>{serverError.message}</p>
-              </Notice>
+              {step === 'dexcomAccount' ? (
+                <DexcomConnectNotice
+                  lines={serverError.lines}
+                  regionAction={serverError.regionAction}
+                  onChangeRegion={changeRegion}
+                />
+              ) : (
+                <Notice tone="error" role="alert">
+                  {serverError.lines.map((line) => (
+                    <p key={line}>{line}</p>
+                  ))}
+                </Notice>
+              )}
             </div>
           )}
-          {last && otherSaved && (
+          {last && otherSaved !== null && (
             <p className="mb-3 text-center text-sm text-ink">
-              {source === 'nightscout'
-                ? 'Al conectar, se borra la cuenta de LibreLink guardada.'
-                : 'Al conectar, se borra el sitio de Nightscout guardado.'}
+              {removesMessage(otherSaved)}
             </p>
           )}
           <button type="submit" className={`${button.primary} w-full`}>
-            {step === 'share' ? 'Ya lo hice' : last ? 'Conectar' : 'Seguir'}
+            {step === 'share' || step === 'dexcomShare'
+              ? 'Ya lo hice'
+              : last
+                ? 'Conectar'
+                : 'Seguir'}
           </button>
         </div>
       </form>

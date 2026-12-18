@@ -83,6 +83,8 @@ export const glucoseAddressSchema = z
  */
 export const DEXCOM_REGIONS = ['us', 'ous'] as const
 
+export type DexcomRegion = (typeof DEXCOM_REGIONS)[number]
+
 /**
  * The server of the Dexcom account the read used, only to connect it again
  * with the same one. Same rules as the email.
@@ -117,7 +119,7 @@ export type GlucoseRequest =
       account: {
         username: string
         password: string
-        region: (typeof DEXCOM_REGIONS)[number]
+        region: DexcomRegion
       }
     }
 
