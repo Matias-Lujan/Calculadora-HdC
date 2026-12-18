@@ -1,11 +1,14 @@
 import { z } from 'zod'
+import { DEXCOM_REGIONS } from './contract.ts'
+import type { DexcomAccount } from './dexcom.ts'
 import type { LibreCredentials } from './provider.ts'
 
-// Encrypts and decrypts the LibreLinkUp account and the Nightscout site of
-// each user (docs/spec.md §9.8), with AES-GCM and a 32-byte key that only
+// Encrypts and decrypts the LibreLinkUp account, the Nightscout site and the
+// Dexcom account of each user (docs/spec.md §9.8), with AES-GCM and a 32-byte key that only
 // the Edge Function has. The user id goes as additional data, so a row
-// copied to another user does not decrypt; the Nightscout rows add their
-// own prefix, so a row of one table does not decrypt as one of the other.
+// copied to another user does not decrypt; the Nightscout and Dexcom rows
+// add their own prefix, so a row of one table does not decrypt as one of
+// another.
 // Pure: the key comes as a parameter, it does not read Deno.env nor log
 // anything.
 
@@ -48,6 +51,12 @@ const nightscoutSiteSchema = z.object({
  * last "/", as siteAddress.ts gives it) and its key.
  */
 export type NightscoutSite = z.infer<typeof nightscoutSiteSchema>
+
+const dexcomAccountSchema = z.object({
+  username: z.string().min(1),
+  password: z.string().min(1),
+  region: z.enum(DEXCOM_REGIONS),
+})
 
 function toBase64(bytes: Uint8Array): string {
   let binary = ''
@@ -167,4 +176,28 @@ export async function decryptNightscout(
   key: CryptoKey,
 ): Promise<NightscoutSite | null> {
   return decryptJson(row, nightscoutData(userId), key, nightscoutSiteSchema)
+}
+
+/** The additional data of a Dexcom row. */
+function dexcomData(userId: string): string {
+  return `dexcom:${userId}`
+}
+
+/** A random IV and the encrypted Dexcom account, both in base64. */
+export async function encryptDexcom(
+  account: DexcomAccount,
+  userId: string,
+  key: CryptoKey,
+): Promise<EncryptedRow> {
+  const { username, password, region } = account
+  return encryptJson({ username, password, region }, dexcomData(userId), key)
+}
+
+/** The Dexcom account of a row; null if anything fails. */
+export async function decryptDexcom(
+  row: EncryptedRow,
+  userId: string,
+  key: CryptoKey,
+): Promise<DexcomAccount | null> {
+  return decryptJson(row, dexcomData(userId), key, dexcomAccountSchema)
 }

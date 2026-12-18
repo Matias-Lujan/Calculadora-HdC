@@ -4,12 +4,30 @@ import { connectLibre } from './connect.ts'
 import { parseGlucoseRequest, type GlucoseReading } from './contract.ts'
 import {
   decryptCredentials,
+  decryptDexcom,
   decryptNightscout,
   encryptCredentials,
+  encryptDexcom,
   encryptNightscout,
   importCredentialsKey,
   type NightscoutSite,
 } from './credentials.ts'
+import {
+  readHistory as readDexcomHistory,
+  type DexcomAccount,
+  type DexcomConfig,
+  type DexcomRegion,
+} from './dexcom.ts'
+import {
+  connectDexcom,
+  latestDexcom,
+  type DexcomResult,
+} from './dexcomLatest.ts'
+import {
+  dexcomHistorySession,
+  toDexcomSessionRow,
+  toDexcomState,
+} from './dexcomRow.ts'
 import {
   EMPTY_STATE,
   LATEST_ERROR_CODES,
@@ -54,17 +72,20 @@ import {
 // uses Deno; the logic it calls is tested with Vitest. Logs carry technical
 // codes only: never the email, the password, the token, the site address,
 // its key, the user id nor a glucose value. Each user connects one sensor
-// (M27): their own LibreLink account, saved encrypted in libre_accounts, or
-// their Nightscout site, saved encrypted in nightscout_accounts; if both rows
-// are left, Nightscout wins. Modes:
+// (M27): their own LibreLink account, saved encrypted in libre_accounts,
+// their Nightscout site, saved encrypted in nightscout_accounts, or their
+// Dexcom account, saved encrypted in dexcom_accounts; if several rows are
+// left, Nightscout wins, then Dexcom, then LibreLink. Modes:
 // - read (the user's JWT, empty body or `{}`): the last reading, answered
 //   before the readings are saved;
 // - connect (`{"action":"connect",...}`, JWT): checks the LibreLink account
-//   with one login and saves it (the Nightscout site goes);
+//   with one login and saves it (the Nightscout site and Dexcom go);
 // - connect_nightscout (`{"action":"connect_nightscout",...}`, JWT): checks
-//   the site with one read and saves it (LibreLink goes);
-// - disconnect (`{"action":"disconnect"}`, JWT): removes both, and the
-//   LibreLink session;
+//   the site with one read and saves it (LibreLink and Dexcom go);
+// - connect_dexcom (`{"action":"connect_dexcom",...}`, JWT): checks the
+//   Dexcom account with one login and saves it (the others go);
+// - disconnect (`{"action":"disconnect"}`, JWT): removes all of them, and
+//   the LibreLink session;
 // - the scheduled sync (the secret key in the apikey header, only reads):
 //   saves the readings of every connected user, one after the other.
 
@@ -94,6 +115,8 @@ type ErrorCode = keyof typeof ERRORS
  * (two when it also reads the graph, because then it does not log in).
  * Also each call to a Nightscout site, with its DNS check: two at most (the
  * reading and the history, or the two tries of the key when connecting).
+ * And each call to Dexcom: four at most (two to log in, the reading and, in
+ * a call that did not log in, the history).
  */
 const PROVIDER_TIMEOUT_MS = 10_000
 
@@ -124,13 +147,15 @@ function json(status: number, body: unknown): Response {
 
 /**
  * Where a read came from, in its answers, good or failed: the LibreLink
- * account (its email, UX-205) or the Nightscout site (its host name, and
- * its saved address, without the key, to connect it again), only to show
- * which one is connected (M27).
+ * account (its email, UX-205), the Nightscout site (its host name, and
+ * its saved address, without the key, to connect it again) or the Dexcom
+ * account (its user name, in `email`, and its server), only to show which
+ * one is connected (M27).
  */
 type ReadOrigin =
   | { source: 'librelink'; email: string }
   | { source: 'nightscout'; site: string; address: string }
+  | { source: 'dexcom'; email: string; region: DexcomRegion }
 
 /**
  * retryAt (ms): while waiting after a failed login, sent as retry_at.
@@ -790,6 +815,170 @@ async function runNightscout(
   }
 }
 
+const dexcomConfig: DexcomConfig = { fetch, timeoutMs: PROVIDER_TIMEOUT_MS }
+
+const dexcomRowSchema = accountRowSchema.extend({
+  session_id: z.string().nullable(),
+  login_after: z.string().nullable(),
+  login_error: z.string().nullable(),
+  graph_synced_at: z.string().nullable(),
+})
+
+type DexcomRow = z.infer<typeof dexcomRowSchema>
+
+const dexcomRowsSchema = z.array(
+  dexcomRowSchema.extend({ user_id: z.string() }),
+)
+
+const DEXCOM_COLUMNS =
+  'iv, ciphertext, session_id, login_after, login_error, graph_synced_at'
+
+/**
+ * The dexcom_accounts row of a user, or null if they did not connect a
+ * Dexcom account. A Response is an internal error to answer as is.
+ */
+async function readDexcomRow(
+  admin: SupabaseClient,
+  userId: string,
+): Promise<DexcomRow | null | Response> {
+  const { data, error } = await admin
+    .from('dexcom_accounts')
+    .select(DEXCOM_COLUMNS)
+    .eq('user_id', userId)
+    .maybeSingle()
+  const row = dexcomRowSchema.nullable().safeParse(data)
+  if (error !== null || !row.success) {
+    return internalError('ACCOUNT_READ_FAILED')
+  }
+  return row.data
+}
+
+/**
+ * Saves the history of a Dexcom account like the one of a Nightscout site
+ * (#230): one reading per slot of 5 min, without deleting the live readings
+ * it covers, then what is older than 24 h except the window of each meal,
+ * and the time of the save only if the row still has the iv the read
+ * started with. A session Dexcom rejects here does not log in again: the
+ * next read does it.
+ */
+async function syncDexcomHistory(
+  admin: SupabaseClient,
+  userId: string,
+  sessionId: string,
+  account: DexcomAccount,
+  row: DexcomRow,
+  now: number,
+): Promise<void> {
+  console.log('glucose-latest: DX_HISTORY')
+  const history = await readDexcomHistory(
+    sessionId,
+    account.region,
+    historySince(row.graph_synced_at, now),
+    now,
+    dexcomConfig,
+  )
+  if (!history.ok) {
+    console.error(`glucose-latest: DX_HISTORY_FAILED ${history.error}`)
+    return
+  }
+  const readings = readingsToKeep(oneEvery5Min(history.readings), now)
+  if (readings.length > 0) {
+    const { error } = await admin.from('glucose_readings').upsert(
+      readings.map((reading) => ({ user_id: userId, ...reading })),
+      { onConflict: 'user_id,measured_at', ignoreDuplicates: true },
+    )
+    if (error !== null) {
+      console.error('glucose-latest: GRAPH_SAVE_FAILED')
+      return
+    }
+  }
+  const { error: deleteError } = await admin.rpc('prune_glucose_readings', {
+    target_user: userId,
+    cutoff: cutoffIso(now),
+  })
+  if (deleteError !== null) {
+    console.error('glucose-latest: GRAPH_SAVE_FAILED')
+    return
+  }
+  const { error: markError } = await admin
+    .from('dexcom_accounts')
+    .update({ graph_synced_at: new Date(now).toISOString() })
+    .eq('user_id', userId)
+    .eq('iv', row.iv)
+  if (markError !== null) console.error('glucose-latest: GRAPH_SAVE_FAILED')
+}
+
+/** A read from a Dexcom account, with the account it used. */
+type DexcomRun = { result: DexcomResult; account: DexcomAccount }
+
+/**
+ * What both modes do with a Dexcom account (M27): decrypts it, gets the
+ * last reading with the saved session (logging in if needed, or waiting
+ * after a failed login), saves the session and then, with `runSaves`, every
+ * 15 min the history (never in a call that logged in) and the live reading.
+ * A Response is an internal error to answer as is.
+ */
+async function runDexcom(
+  admin: SupabaseClient,
+  userId: string,
+  row: DexcomRow,
+  key: CryptoKey | null,
+  now: number,
+  runSaves: RunSaves,
+): Promise<DexcomRun | Response> {
+  if (key === null) return internalError('MISSING_CREDENTIALS_KEY')
+  const account = await decryptDexcom(row, userId, key)
+  if (account === null) return internalError('ACCOUNT_DECRYPT_FAILED')
+
+  const outcome = await latestDexcom(
+    toDexcomState(row),
+    now,
+    account,
+    dexcomConfig,
+  )
+  for (const event of outcome.events) console.log(`glucose-latest: ${event}`)
+
+  // Before answering, so the next call finds the session. An update with
+  // the iv the read started with: if a connect changed the account
+  // meanwhile, or it was disconnected, the old session is not saved (#221).
+  if (outcome.changed) {
+    const { data, error } = await admin
+      .from('dexcom_accounts')
+      .update(toDexcomSessionRow(outcome.state))
+      .eq('user_id', userId)
+      .eq('iv', row.iv)
+      .select('user_id')
+    if (error !== null) console.error('glucose-latest: SAVE_FAILED')
+    else if (!Array.isArray(data) || data.length === 0) {
+      console.log('glucose-latest: DX_SESSION_STALE')
+    }
+  }
+
+  // Their failures do not change the answer. The history first, so the
+  // newest saved one includes its points.
+  const historySession = dexcomHistorySession(
+    outcome,
+    toMs(row.graph_synced_at),
+    now,
+  )
+  const { result } = outcome
+  const latest = result.ok
+    ? latestToKeep({ ok: true, reading: result.reading, patientId: null }, now)
+    : null
+  await runSaves(async () => {
+    if (historySession !== null) {
+      await syncDexcomHistory(admin, userId, historySession, account, row, now)
+    }
+    if (latest !== null) await saveLatest(admin, userId, latest, now)
+  })
+  return { result, account }
+}
+
+/** Where a read of a Dexcom account came from: never logged. */
+function dexcomOrigin(account: DexcomAccount): ReadOrigin {
+  return { source: 'dexcom', email: account.username, region: account.region }
+}
+
 /** One user of the scheduled sync: failures only log their code. */
 async function runTaskUser(
   read: () => Promise<{ ok: true } | { ok: false; code: string } | Response>,
@@ -811,7 +1000,8 @@ async function runTaskUser(
  * The scheduled sync (pg_cron, with the secret key and no JWT): for each
  * connected user, one after the other, the same as a read, without the
  * glucose in the answer. A user that fails does not stop the others. The
- * Nightscout sites first; a user with both rows only reads from Nightscout.
+ * Nightscout sites first, then the Dexcom accounts, then LibreLink; a user
+ * with several rows only reads from the first one, as in a read.
  */
 async function handleTask(secretKey: string): Promise<Response> {
   const supabaseUrl = Deno.env.get('SUPABASE_URL')
@@ -832,8 +1022,20 @@ async function handleTask(secretKey: string): Promise<Response> {
   if (siteError !== null || !sites.success) {
     return internalError('ACCOUNT_READ_FAILED')
   }
+  const { data: dexcomData, error: dexcomError } = await admin
+    .from('dexcom_accounts')
+    .select(`user_id, ${DEXCOM_COLUMNS}`)
+  const dexcoms = dexcomRowsSchema.safeParse(dexcomData)
+  if (dexcomError !== null || !dexcoms.success) {
+    return internalError('ACCOUNT_READ_FAILED')
+  }
   const key = await credentialsKey()
-  if ((rows.data.length > 0 || sites.data.length > 0) && key === null) {
+  if (
+    (rows.data.length > 0 ||
+      sites.data.length > 0 ||
+      dexcoms.data.length > 0) &&
+    key === null
+  ) {
     return internalError('MISSING_CREDENTIALS_KEY')
   }
 
@@ -842,10 +1044,27 @@ async function handleTask(secretKey: string): Promise<Response> {
       runNightscout(admin, site.user_id, site, key, Date.now(), waitForSaves),
     )
   }
-  const withSite = new Set(sites.data.map((site) => site.user_id))
+  // Each user reads from one sensor, in the order of the read.
+  const withSensor = new Set(sites.data.map((site) => site.user_id))
+
+  for (const row of dexcoms.data) {
+    if (withSensor.has(row.user_id)) continue
+    await runTaskUser(async () => {
+      const run = await runDexcom(
+        admin,
+        row.user_id,
+        row,
+        key,
+        Date.now(),
+        waitForSaves,
+      )
+      return run instanceof Response ? run : run.result
+    })
+  }
+  for (const row of dexcoms.data) withSensor.add(row.user_id)
 
   for (const row of rows.data) {
-    if (withSite.has(row.user_id)) continue
+    if (withSensor.has(row.user_id)) continue
     const credentials =
       key === null ? null : await decryptCredentials(row, row.user_id, key)
     if (credentials === null) {
@@ -862,7 +1081,7 @@ async function handleTask(secretKey: string): Promise<Response> {
   const secrets = libreSecrets()
   if (
     secrets !== null &&
-    !withSite.has(secrets.appUserId) &&
+    !withSensor.has(secrets.appUserId) &&
     !rows.data.some((row) => row.user_id === secrets.appUserId)
   ) {
     await copySecretsAccount(admin, secrets.appUserId, secrets.credentials, key)
@@ -878,8 +1097,8 @@ async function handleTask(secretKey: string): Promise<Response> {
  * Connect a Nightscout site (M27): the address is checked and the site is
  * read once, with the key as the main key of the site and, if it refuses
  * it, as an access token. If it answers, the site is saved encrypted
- * (without the time of the history, so it comes whole) and then LibreLink
- * goes, one sensor at a time; if that fails, it is only logged, because
+ * (without the time of the history, so it comes whole) and then Dexcom and
+ * LibreLink go, one sensor at a time; if that fails, it is only logged, because
  * Nightscout wins anyway. If it does not answer, nothing is saved.
  */
 async function handleConnectNightscout(
@@ -913,17 +1132,82 @@ async function handleConnectNightscout(
     )
   if (error !== null) return internalError('ACCOUNT_SAVE_FAILED')
 
-  // The account first: a LibreLink read that is running then does not
-  // save its session back (sameAccount).
-  for (const table of ['libre_accounts', 'libre_sessions'] as const) {
-    const { error: deleteError } = await admin
-      .from(table)
-      .delete()
-      .eq('user_id', userId)
-    if (deleteError !== null)
-      console.error('glucose-latest: LIBRE_DELETE_FAILED')
-  }
+  const { error: dexcomError } = await admin
+    .from('dexcom_accounts')
+    .delete()
+    .eq('user_id', userId)
+  if (dexcomError !== null) console.error('glucose-latest: DX_DELETE_FAILED')
+  await deleteLibre(admin, userId)
   return json(200, { ok: true })
+}
+
+/**
+ * The LibreLink account and its session, after connecting another sensor.
+ * The account first: a LibreLink read that is running then does not save
+ * its session back (sameAccount). A failure is only logged, because the
+ * sensor just connected wins anyway.
+ */
+async function deleteLibre(
+  admin: SupabaseClient,
+  userId: string,
+): Promise<void> {
+  for (const table of ['libre_accounts', 'libre_sessions'] as const) {
+    const { error } = await admin.from(table).delete().eq('user_id', userId)
+    if (error !== null) console.error('glucose-latest: LIBRE_DELETE_FAILED')
+  }
+}
+
+/**
+ * Connect a Dexcom account (M27): one login and one reading check it. If
+ * the account is right, the Nightscout site goes (if it cannot go, nothing
+ * is saved, because it would win), the account is saved encrypted with its
+ * new session (without the time of the history, so it comes whole) and then
+ * LibreLink goes; if that fails, it is only logged, because Dexcom wins
+ * anyway. If it is not right, nothing changes.
+ */
+async function handleConnectDexcom(
+  admin: SupabaseClient,
+  userId: string,
+  account: DexcomAccount,
+): Promise<Response> {
+  const key = await credentialsKey()
+  if (key === null) return internalError('MISSING_CREDENTIALS_KEY')
+
+  const outcome = await connectDexcom(Date.now(), account, dexcomConfig)
+  for (const event of outcome.events) console.log(`glucose-latest: ${event}`)
+  const { result, sessionId } = outcome
+  if (!result.ok) return fail(result.code, result.retryAt)
+  // A good connect always brings its session.
+  if (sessionId === null) return fail('GLUCOSE_UNAVAILABLE')
+
+  const { error: siteError } = await admin
+    .from('nightscout_accounts')
+    .delete()
+    .eq('user_id', userId)
+  if (siteError !== null) return internalError('NS_DELETE_FAILED')
+
+  const encrypted = await encryptDexcom(account, userId, key)
+  const { error } = await admin.from('dexcom_accounts').upsert(
+    {
+      user_id: userId,
+      ...encrypted,
+      session_id: sessionId,
+      login_after: null,
+      login_error: null,
+      graph_synced_at: null,
+    },
+    { onConflict: 'user_id' },
+  )
+  if (error !== null) return internalError('ACCOUNT_SAVE_FAILED')
+
+  await deleteLibre(admin, userId)
+  // The user name and the server, only to show which account is connected:
+  // never logged.
+  return json(200, {
+    ok: true,
+    reading: result.reading,
+    ...dexcomOrigin(account),
+  })
 }
 
 /**
@@ -960,14 +1244,20 @@ async function handleConnect(
 
   const { session } = outcome
   if (session.kind === 'replace') {
-    // One sensor at a time (M27): the Nightscout site goes before anything
-    // is saved; if it cannot go, nothing changes.
+    // One sensor at a time (M27): the Nightscout site and the Dexcom
+    // account go before anything is saved, because they would win; if one
+    // cannot go, nothing changes.
     if (outcome.saveAccount) {
       const { error: siteError } = await admin
         .from('nightscout_accounts')
         .delete()
         .eq('user_id', userId)
       if (siteError !== null) return internalError('NS_DELETE_FAILED')
+      const { error: dexcomError } = await admin
+        .from('dexcom_accounts')
+        .delete()
+        .eq('user_id', userId)
+      if (dexcomError !== null) return internalError('DX_DELETE_FAILED')
     }
     // First the old session goes, then the account, then the new session:
     // never the session of one account with the credentials of another.
@@ -1005,23 +1295,32 @@ async function handleConnect(
   return json(200, { ok: true })
 }
 
+/** The tables of each sensor, with the log of a delete that fails. */
+const DISCONNECT_TABLES = [
+  ['nightscout_accounts', 'NS_DELETE_FAILED'],
+  ['dexcom_accounts', 'DX_DELETE_FAILED'],
+  ['libre_accounts', 'LIBRE_DELETE_FAILED'],
+  ['libre_sessions', 'LIBRE_DELETE_FAILED'],
+] as const
+
 /**
- * Disconnect: the Nightscout site, the LibreLink account and its session
- * go. Also if there was none.
+ * Disconnect: the Nightscout site, the Dexcom account, the LibreLink
+ * account and its session go. Also if there was none. Each one is tried
+ * even if another fails, and a failure is an internal error.
  */
 async function handleDisconnect(
   admin: SupabaseClient,
   userId: string,
 ): Promise<Response> {
-  for (const table of [
-    'nightscout_accounts',
-    'libre_accounts',
-    'libre_sessions',
-  ] as const) {
+  let failed = false
+  for (const [table, log] of DISCONNECT_TABLES) {
     const { error } = await admin.from(table).delete().eq('user_id', userId)
-    if (error !== null) return internalError('DISCONNECT_FAILED')
+    if (error !== null) {
+      console.error(`glucose-latest: ${log}`)
+      failed = true
+    }
   }
-  return json(200, { ok: true })
+  return failed ? internalError('DISCONNECT_FAILED') : json(200, { ok: true })
 }
 
 async function handle(request: Request): Promise<Response> {
@@ -1068,8 +1367,8 @@ async function handle(request: Request): Promise<Response> {
     return fail('UNAUTHORIZED')
   }
 
-  // libre_accounts, libre_sessions and nightscout_accounts have no
-  // policies: only the secret key reads and writes them.
+  // libre_accounts, libre_sessions, nightscout_accounts and dexcom_accounts
+  // have no policies: only the secret key reads and writes them.
   if (secretKey === null) return internalError('MISSING_SECRET_KEY')
   const admin = adminClient(supabaseUrl, secretKey)
 
@@ -1080,12 +1379,16 @@ async function handle(request: Request): Promise<Response> {
     const { url, secret } = glucoseRequest
     return handleConnectNightscout(admin, userId, url, secret)
   }
+  if (glucoseRequest.kind === 'connectDexcom') {
+    return handleConnectDexcom(admin, userId, glucoseRequest.account)
+  }
   if (glucoseRequest.kind === 'disconnect') {
     return handleDisconnect(admin, userId)
   }
 
   const key = await credentialsKey()
-  // One sensor at a time; if both rows are left, Nightscout wins.
+  // One sensor at a time; if several rows are left, Nightscout wins, then
+  // Dexcom, then LibreLink.
   const siteRow = await readNightscoutRow(admin, userId)
   if (siteRow instanceof Response) return siteRow
   if (siteRow !== null) {
@@ -1106,6 +1409,24 @@ async function handle(request: Request): Promise<Response> {
       address: result.base,
     }
     if (!result.ok) return fail(result.code, undefined, origin)
+    return json(200, { ok: true, reading: result.reading, ...origin })
+  }
+
+  const dexcomRow = await readDexcomRow(admin, userId)
+  if (dexcomRow instanceof Response) return dexcomRow
+  if (dexcomRow !== null) {
+    const run = await runDexcom(
+      admin,
+      userId,
+      dexcomRow,
+      key,
+      Date.now(),
+      afterAnswer,
+    )
+    if (run instanceof Response) return run
+    const origin = dexcomOrigin(run.account)
+    const { result } = run
+    if (!result.ok) return fail(result.code, result.retryAt, origin)
     return json(200, { ok: true, reading: result.reading, ...origin })
   }
 

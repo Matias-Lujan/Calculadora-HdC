@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
   decryptCredentials,
+  decryptDexcom,
   decryptNightscout,
   encryptCredentials,
+  encryptDexcom,
   encryptNightscout,
   importCredentialsKey,
   type NightscoutSite,
@@ -310,5 +312,105 @@ describe('encryptNightscout y decryptNightscout', () => {
     const key = await newKey()
     const row = await encryptRaw(value, `nightscout:${USER}`, key)
     expect(await decryptNightscout(row, USER, key)).toBeNull()
+  })
+})
+
+describe('encryptDexcom y decryptDexcom', () => {
+  const ACCOUNT = {
+    username: 'usuario-falso',
+    password: 'clave-falsa-de-dexcom',
+    region: 'ous' as const,
+  }
+  const SITE: NightscoutSite = {
+    base: 'https://ns.example.test',
+    auth: { kind: 'none' },
+  }
+
+  it.each(['us', 'ous'] as const)(
+    'ida y vuelta con la región %s da la misma cuenta',
+    async (region) => {
+      const key = await newKey()
+      const account = { ...ACCOUNT, region }
+      const row = await encryptDexcom(account, USER, key)
+      expect(await decryptDexcom(row, USER, key)).toEqual(account)
+    },
+  )
+
+  it('conserva una contraseña con espacios, ñ y emoji', async () => {
+    const key = await newKey()
+    const account = { ...ACCOUNT, password: ' contraseña con espacios 🔑 ' }
+    const row = await encryptDexcom(account, USER, key)
+    expect(await decryptDexcom(row, USER, key)).toEqual(account)
+  })
+
+  it('el cifrado no contiene la cuenta en claro', async () => {
+    const key = await newKey()
+    const row = await encryptDexcom(ACCOUNT, USER, key)
+    const raw = new TextDecoder().decode(bytes(row.ciphertext))
+    expect(raw).not.toContain(ACCOUNT.username)
+    expect(raw).not.toContain(ACCOUNT.password)
+  })
+
+  it('no guarda campos de más', async () => {
+    const key = await newKey()
+    const account = { ...ACCOUNT, extra: 'no se guarda' }
+    const row = await encryptDexcom(account, USER, key)
+    expect(await decryptDexcom(row, USER, key)).toEqual(ACCOUNT)
+  })
+
+  it('con otro usuario o con otra key da null', async () => {
+    const key = await newKey()
+    const row = await encryptDexcom(ACCOUNT, USER, key)
+    expect(await decryptDexcom(row, OTHER_USER, key)).toBeNull()
+    expect(await decryptDexcom(row, USER, await newKey())).toBeNull()
+  })
+
+  it('una fila de LibreLink o de Nightscout no se descifra como de Dexcom, y al revés', async () => {
+    const key = await newKey()
+    const dexcom = await encryptDexcom(ACCOUNT, USER, key)
+    const libre = await encryptCredentials(CREDENTIALS, USER, key)
+    const nightscout = await encryptNightscout(SITE, USER, key)
+    expect(await decryptDexcom(libre, USER, key)).toBeNull()
+    expect(await decryptDexcom(nightscout, USER, key)).toBeNull()
+    expect(await decryptCredentials(dexcom, USER, key)).toBeNull()
+    expect(await decryptNightscout(dexcom, USER, key)).toBeNull()
+  })
+
+  it('el dato asociado separa las tablas aunque el contenido tenga la forma de Dexcom', async () => {
+    const key = await newKey()
+    // A Dexcom account encrypted as a LibreLink or a Nightscout row.
+    const asLibre = await encryptRaw(ACCOUNT, USER, key)
+    const asNightscout = await encryptRaw(ACCOUNT, `nightscout:${USER}`, key)
+    const asOtherUser = await encryptRaw(ACCOUNT, `dexcom:${OTHER_USER}`, key)
+    expect(await decryptDexcom(asLibre, USER, key)).toBeNull()
+    expect(await decryptDexcom(asNightscout, USER, key)).toBeNull()
+    expect(await decryptDexcom(asOtherUser, USER, key)).toBeNull()
+    // The same content with its own additional data decrypts.
+    const own = await encryptRaw(ACCOUNT, `dexcom:${USER}`, key)
+    expect(await decryptDexcom(own, USER, key)).toEqual(ACCOUNT)
+  })
+
+  it('con un byte alterado del cifrado da null', async () => {
+    const key = await newKey()
+    const row = await encryptDexcom(ACCOUNT, USER, key)
+    const raw = bytes(row.ciphertext)
+    raw[0] = raw[0]! ^ 1
+    expect(
+      await decryptDexcom({ ...row, ciphertext: base64(raw) }, USER, key),
+    ).toBeNull()
+  })
+
+  it.each([
+    ['la forma de LibreLink', CREDENTIALS],
+    ['un usuario vacío', { ...ACCOUNT, username: '' }],
+    ['una contraseña vacía', { ...ACCOUNT, password: '' }],
+    ['sin región', { username: 'u', password: 'p' }],
+    ['una región desconocida', { ...ACCOUNT, region: 'eu' }],
+    ['un número', 42],
+    ['un texto que no es JSON', 'no json'],
+  ])('un contenido con %s da null', async (_label, value) => {
+    const key = await newKey()
+    const row = await encryptRaw(value, `dexcom:${USER}`, key)
+    expect(await decryptDexcom(row, USER, key)).toBeNull()
   })
 })
