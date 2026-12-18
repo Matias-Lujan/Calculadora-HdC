@@ -1,11 +1,14 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { z } from 'zod'
 import { connectLibre } from './connect.ts'
-import { parseGlucoseRequest } from './contract.ts'
+import { parseGlucoseRequest, type GlucoseReading } from './contract.ts'
 import {
   decryptCredentials,
+  decryptNightscout,
   encryptCredentials,
+  encryptNightscout,
   importCredentialsKey,
+  type NightscoutSite,
 } from './credentials.ts'
 import {
   EMPTY_STATE,
@@ -15,16 +18,33 @@ import {
   type LibreState,
 } from './latest.ts'
 import {
+  checkSite,
+  nightscoutErrorCode,
+  readHistory as readSiteHistory,
+  readLatest as readSiteLatest,
+  type NightscoutConfig,
+} from './nightscout.ts'
+import {
   readGraph,
   type GraphReading,
   type LibreCredentials,
   type LibreSession,
 } from './provider.ts'
 import {
+  checkResolved,
+  dnsErrorKind,
+  parseSiteAddress,
+  type AddressCheck,
+  type DnsAnswer,
+} from './siteAddress.ts'
+import {
   coveredByGraph,
   cutoffIso,
+  historySince,
+  isGraphDue,
   isTaskRequest,
   latestToKeep,
+  oneEvery5Min,
   readingsToKeep,
   shouldSaveLatest,
   shouldSyncGraph,
@@ -32,15 +52,19 @@ import {
 
 // HTTP entry point of glucose-latest (docs/spec.md §9.8). The only file that
 // uses Deno; the logic it calls is tested with Vitest. Logs carry technical
-// codes only: never the email, the password, the token, the user id nor a
-// glucose value. Each user connects their own LibreLink account, saved
-// encrypted in libre_accounts. Modes:
+// codes only: never the email, the password, the token, the site address,
+// its key, the user id nor a glucose value. Each user connects one sensor
+// (M27): their own LibreLink account, saved encrypted in libre_accounts, or
+// their Nightscout site, saved encrypted in nightscout_accounts; if both rows
+// are left, Nightscout wins. Modes:
 // - read (the user's JWT, empty body or `{}`): the last reading, answered
 //   before the readings are saved;
-// - connect (`{"action":"connect",...}`, JWT): checks the account with one
-//   login and saves it;
-// - disconnect (`{"action":"disconnect"}`, JWT): removes the account and its
-//   session;
+// - connect (`{"action":"connect",...}`, JWT): checks the LibreLink account
+//   with one login and saves it (the Nightscout site goes);
+// - connect_nightscout (`{"action":"connect_nightscout",...}`, JWT): checks
+//   the site with one read and saves it (LibreLink goes);
+// - disconnect (`{"action":"disconnect"}`, JWT): removes both, and the
+//   LibreLink session;
 // - the scheduled sync (the secret key in the apikey header, only reads):
 //   saves the readings of every connected user, one after the other.
 
@@ -68,6 +92,8 @@ type ErrorCode = keyof typeof ERRORS
 /**
  * Each call to LibreLinkUp; a call to this function makes four at most
  * (two when it also reads the graph, because then it does not log in).
+ * Also each call to a Nightscout site, with its DNS check: two at most (the
+ * reading and the history, or the two tries of the key when connecting).
  */
 const PROVIDER_TIMEOUT_MS = 10_000
 
@@ -97,19 +123,29 @@ function json(status: number, body: unknown): Response {
 }
 
 /**
- * retryAt (ms): while waiting after a failed login, sent as retry_at.
- * email: the LibreLink account of a read, in its errors (UX-205).
+ * Where a read came from, in its answers, good or failed: the LibreLink
+ * account (its email, UX-205) or the Nightscout site (its host name), only
+ * to show which one is connected (M27).
  */
-function fail(code: ErrorCode, retryAt?: number, email?: string): Response {
+type ReadOrigin =
+  | { source: 'librelink'; email: string }
+  | { source: 'nightscout'; site: string }
+
+/**
+ * retryAt (ms): while waiting after a failed login, sent as retry_at.
+ * origin: the account or the site of a read, in its errors.
+ */
+function fail(
+  code: ErrorCode,
+  retryAt?: number,
+  origin?: ReadOrigin,
+): Response {
   const { status, retryable } = ERRORS[code]
   const error =
     retryAt === undefined
       ? { code, retryable }
       : { code, retryable, retry_at: new Date(retryAt).toISOString() }
-  return json(
-    status,
-    email === undefined ? { ok: false, error } : { ok: false, error, email },
-  )
+  return json(status, { ok: false, error, ...origin })
 }
 
 function internalError(reason: string): Response {
@@ -531,20 +567,224 @@ async function resolveCredentials(
   return { credentials: secrets.credentials, iv: null }
 }
 
-/** One user of the scheduled sync: failures only log their code. */
-async function runTaskUser(
+const DNS_RECORD_TYPES = ['A', 'AAAA'] as const
+
+/**
+ * The A and AAAA records of a name. Without Deno.resolveDns (the runtime may
+ * not have it), the lookup counts as not supported, so the site is not
+ * called. A lookup that fails
+ * logs the name of its error, never the name looked up.
+ */
+async function resolveName(
+  host: string,
+  signal: AbortSignal | undefined,
+): Promise<DnsAnswer[]> {
+  const resolveDns = Deno.resolveDns
+  if (typeof resolveDns !== 'function') return [{ kind: 'unsupported' }]
+  return Promise.all(
+    DNS_RECORD_TYPES.map(async (type): Promise<DnsAnswer> => {
+      try {
+        return {
+          kind: 'records',
+          ips: await resolveDns(host, type, { signal }),
+        }
+      } catch (error) {
+        const name = error instanceof Error ? error.name : 'unknown'
+        const kind = dnsErrorKind(name)
+        if (kind === 'failed') {
+          console.error(`glucose-latest: DNS_FAILED ${name}`)
+        }
+        return { kind }
+      }
+    }),
+  )
+}
+
+/** The log of each check that stops the call to a Nightscout site. */
+const ADDRESS_CHECK_LOGS: Record<Exclude<AddressCheck, 'allowed'>, string> = {
+  blocked: 'NS_ADDRESS_BLOCKED',
+  not_found: 'NS_ADDRESS_NOT_FOUND',
+  skipped: 'DNS_CHECK_SKIPPED',
+}
+
+/**
+ * fetch for the Nightscout sites: before each call, the name of the site is
+ * resolved, and it is called only if all its IPs are public, so an address
+ * cannot make the function call inside a network (spec §9.8). A private IP,
+ * a name that does not resolve, a DNS that fails or a DNS that cannot be
+ * checked here stop the call, with its log. The lookup shares the timeout of
+ * the call. A call it stops is a network error for nightscout.ts
+ * (UNAVAILABLE).
+ */
+const nightscoutFetch: typeof fetch = async (input, init) => {
+  const url = input instanceof Request ? input.url : String(input)
+  const check = checkResolved(
+    await resolveName(new URL(url).hostname, init?.signal ?? undefined),
+  )
+  if (check !== 'allowed') {
+    const code = ADDRESS_CHECK_LOGS[check]
+    console.error(`glucose-latest: ${code}`)
+    throw new Error(code)
+  }
+  return fetch(input, init)
+}
+
+const nightscoutConfig: NightscoutConfig = {
+  fetch: nightscoutFetch,
+  timeoutMs: PROVIDER_TIMEOUT_MS,
+}
+
+const nightscoutRowSchema = accountRowSchema.extend({
+  graph_synced_at: z.string().nullable(),
+})
+
+type NightscoutRow = z.infer<typeof nightscoutRowSchema>
+
+const nightscoutRowsSchema = z.array(
+  nightscoutRowSchema.extend({ user_id: z.string() }),
+)
+
+const NIGHTSCOUT_COLUMNS = 'iv, ciphertext, graph_synced_at'
+
+/**
+ * The nightscout_accounts row of a user, or null if they did not connect a
+ * site. A Response is an internal error to answer as is.
+ */
+async function readNightscoutRow(
   admin: SupabaseClient,
   userId: string,
-  account: Account,
+): Promise<NightscoutRow | null | Response> {
+  const { data, error } = await admin
+    .from('nightscout_accounts')
+    .select(NIGHTSCOUT_COLUMNS)
+    .eq('user_id', userId)
+    .maybeSingle()
+  const row = nightscoutRowSchema.nullable().safeParse(data)
+  if (error !== null || !row.success) {
+    return internalError('ACCOUNT_READ_FAILED')
+  }
+  return row.data
+}
+
+/**
+ * Saves the history of a Nightscout site and deletes what is older than
+ * 24 h except the window of each meal, like the graph of LibreLinkUp but
+ * without deleting the live readings it covers (#230): Nightscout does not
+ * smooth its readings. At the end, the time of the save, with an update
+ * (not an upsert: a site disconnected meanwhile does not come back) and
+ * only if the row still has the iv the read started with (a site connected
+ * meanwhile gets its whole history).
+ */
+async function syncHistory(
+  admin: SupabaseClient,
+  userId: string,
+  site: NightscoutSite,
+  row: NightscoutRow,
+  now: number,
+): Promise<void> {
+  console.log('glucose-latest: NS_HISTORY')
+  const history = await readSiteHistory(
+    site,
+    historySince(row.graph_synced_at, now),
+    nightscoutConfig,
+  )
+  if (!history.ok) {
+    console.error(`glucose-latest: NS_HISTORY_FAILED ${history.error}`)
+    return
+  }
+  // First one reading per slot of 5 min, then the last 24 hours: a slot
+  // keeps the same point in every call.
+  const readings = readingsToKeep(oneEvery5Min(history.readings), now)
+  if (readings.length > 0) {
+    const { error } = await admin.from('glucose_readings').upsert(
+      readings.map((reading) => ({ user_id: userId, ...reading })),
+      { onConflict: 'user_id,measured_at', ignoreDuplicates: true },
+    )
+    if (error !== null) {
+      console.error('glucose-latest: GRAPH_SAVE_FAILED')
+      return
+    }
+  }
+  const { error: deleteError } = await admin.rpc('prune_glucose_readings', {
+    target_user: userId,
+    cutoff: cutoffIso(now),
+  })
+  if (deleteError !== null) {
+    console.error('glucose-latest: GRAPH_SAVE_FAILED')
+    return
+  }
+  const { error: markError } = await admin
+    .from('nightscout_accounts')
+    .update({ graph_synced_at: new Date(now).toISOString() })
+    .eq('user_id', userId)
+    .eq('iv', row.iv)
+  if (markError !== null) console.error('glucose-latest: GRAPH_SAVE_FAILED')
+}
+
+/** A read from a Nightscout site, with the host name of the site. */
+type NightscoutResult =
+  | { ok: true; reading: GlucoseReading | null; host: string }
+  | {
+      ok: false
+      code: 'GLUCOSE_LOGIN_FAILED' | 'GLUCOSE_UNAVAILABLE'
+      host: string
+    }
+
+/**
+ * What both modes do with a Nightscout site (M27): decrypts it, gets the
+ * last reading and then, with `runSaves`, every 15 min the history and the
+ * live reading, as with LibreLinkUp. Two calls to the site at most. No
+ * session nor wait: a key the site refuses is answered as is, and a
+ * reading of days ago too (the app shows it as old). A Response is an
+ * internal error to answer as is.
+ */
+async function runNightscout(
+  admin: SupabaseClient,
+  userId: string,
+  row: NightscoutRow,
+  key: CryptoKey | null,
+  now: number,
+  runSaves: RunSaves,
+): Promise<NightscoutResult | Response> {
+  if (key === null) return internalError('MISSING_CREDENTIALS_KEY')
+  const site = await decryptNightscout(row, userId, key)
+  // The address was checked when connecting; one that no longer passes
+  // counts as a row that does not decrypt.
+  const address = site === null ? null : parseSiteAddress(site.base)
+  if (site === null || address === null || !address.ok) {
+    return internalError('ACCOUNT_DECRYPT_FAILED')
+  }
+
+  const read = await readSiteLatest(site, nightscoutConfig)
+  if (!read.ok) {
+    console.error(`glucose-latest: NS_READ_FAILED ${read.error}`)
+    return {
+      ok: false,
+      code: nightscoutErrorCode(read.error),
+      host: address.host,
+    }
+  }
+
+  // Their failures do not change the answer. The history first, so the
+  // newest saved one includes its points.
+  const historyDue = isGraphDue(toMs(row.graph_synced_at), now)
+  const latest = latestToKeep(
+    { ok: true, reading: read.reading, patientId: null },
+    now,
+  )
+  await runSaves(async () => {
+    if (historyDue) await syncHistory(admin, userId, site, row, now)
+    if (latest !== null) await saveLatest(admin, userId, latest, now)
+  })
+  return { ok: true, reading: read.reading, host: address.host }
+}
+
+/** One user of the scheduled sync: failures only log their code. */
+async function runTaskUser(
+  read: () => Promise<{ ok: true } | { ok: false; code: string } | Response>,
 ): Promise<void> {
   try {
-    const result = await loadAndRun(
-      admin,
-      userId,
-      Date.now(),
-      account,
-      waitForSaves,
-    )
+    const result = await read()
     if (result instanceof Response) {
       console.error('glucose-latest: TASK_USER_FAILED INTERNAL_ERROR')
     } else if (!result.ok) {
@@ -559,7 +799,8 @@ async function runTaskUser(
 /**
  * The scheduled sync (pg_cron, with the secret key and no JWT): for each
  * connected user, one after the other, the same as a read, without the
- * glucose in the answer. A user that fails does not stop the others.
+ * glucose in the answer. A user that fails does not stop the others. The
+ * Nightscout sites first; a user with both rows only reads from Nightscout.
  */
 async function handleTask(secretKey: string): Promise<Response> {
   const supabaseUrl = Deno.env.get('SUPABASE_URL')
@@ -573,32 +814,103 @@ async function handleTask(secretKey: string): Promise<Response> {
   if (error !== null || !rows.success) {
     return internalError('ACCOUNT_READ_FAILED')
   }
+  const { data: siteData, error: siteError } = await admin
+    .from('nightscout_accounts')
+    .select(`user_id, ${NIGHTSCOUT_COLUMNS}`)
+  const sites = nightscoutRowsSchema.safeParse(siteData)
+  if (siteError !== null || !sites.success) {
+    return internalError('ACCOUNT_READ_FAILED')
+  }
   const key = await credentialsKey()
-  if (rows.data.length > 0 && key === null) {
+  if ((rows.data.length > 0 || sites.data.length > 0) && key === null) {
     return internalError('MISSING_CREDENTIALS_KEY')
   }
 
+  for (const site of sites.data) {
+    await runTaskUser(() =>
+      runNightscout(admin, site.user_id, site, key, Date.now(), waitForSaves),
+    )
+  }
+  const withSite = new Set(sites.data.map((site) => site.user_id))
+
   for (const row of rows.data) {
+    if (withSite.has(row.user_id)) continue
     const credentials =
       key === null ? null : await decryptCredentials(row, row.user_id, key)
     if (credentials === null) {
       console.error('glucose-latest: TASK_USER_FAILED ACCOUNT_DECRYPT_FAILED')
       continue
     }
-    await runTaskUser(admin, row.user_id, { credentials, iv: row.iv })
+    const account = { credentials, iv: row.iv }
+    await runTaskUser(() =>
+      loadAndRun(admin, row.user_id, Date.now(), account, waitForSaves),
+    )
   }
 
   // From M8: the user of the secrets, until their account is copied.
   const secrets = libreSecrets()
   if (
     secrets !== null &&
+    !withSite.has(secrets.appUserId) &&
     !rows.data.some((row) => row.user_id === secrets.appUserId)
   ) {
     await copySecretsAccount(admin, secrets.appUserId, secrets.credentials, key)
-    await runTaskUser(admin, secrets.appUserId, {
-      credentials: secrets.credentials,
-      iv: null,
-    })
+    const account = { credentials: secrets.credentials, iv: null }
+    await runTaskUser(() =>
+      loadAndRun(admin, secrets.appUserId, Date.now(), account, waitForSaves),
+    )
+  }
+  return json(200, { ok: true })
+}
+
+/**
+ * Connect a Nightscout site (M27): the address is checked and the site is
+ * read once, with the key as the main key of the site and, if it refuses
+ * it, as an access token. If it answers, the site is saved encrypted
+ * (without the time of the history, so it comes whole) and then LibreLink
+ * goes, one sensor at a time; if that fails, it is only logged, because
+ * Nightscout wins anyway. If it does not answer, nothing is saved.
+ */
+async function handleConnectNightscout(
+  admin: SupabaseClient,
+  userId: string,
+  url: string,
+  secret: string,
+): Promise<Response> {
+  const address = parseSiteAddress(url)
+  if (!address.ok) return fail('INVALID_REQUEST')
+  const key = await credentialsKey()
+  if (key === null) return internalError('MISSING_CREDENTIALS_KEY')
+
+  console.log('glucose-latest: NS_CONNECT')
+  const check = await checkSite(address.base, secret, nightscoutConfig)
+  if (!check.ok) {
+    console.error(`glucose-latest: NS_CONNECT_FAILED ${check.error}`)
+    return fail(nightscoutErrorCode(check.error))
+  }
+
+  const encrypted = await encryptNightscout(
+    { base: address.base, auth: check.auth },
+    userId,
+    key,
+  )
+  const { error } = await admin
+    .from('nightscout_accounts')
+    .upsert(
+      { user_id: userId, ...encrypted, graph_synced_at: null },
+      { onConflict: 'user_id' },
+    )
+  if (error !== null) return internalError('ACCOUNT_SAVE_FAILED')
+
+  // The account first: a LibreLink read that is running then does not
+  // save its session back (sameAccount).
+  for (const table of ['libre_accounts', 'libre_sessions'] as const) {
+    const { error: deleteError } = await admin
+      .from(table)
+      .delete()
+      .eq('user_id', userId)
+    if (deleteError !== null)
+      console.error('glucose-latest: LIBRE_DELETE_FAILED')
   }
   return json(200, { ok: true })
 }
@@ -637,6 +949,15 @@ async function handleConnect(
 
   const { session } = outcome
   if (session.kind === 'replace') {
+    // One sensor at a time (M27): the Nightscout site goes before anything
+    // is saved; if it cannot go, nothing changes.
+    if (outcome.saveAccount) {
+      const { error: siteError } = await admin
+        .from('nightscout_accounts')
+        .delete()
+        .eq('user_id', userId)
+      if (siteError !== null) return internalError('NS_DELETE_FAILED')
+    }
     // First the old session goes, then the account, then the new session:
     // never the session of one account with the credentials of another.
     const { error: deleteError } = await admin
@@ -673,21 +994,22 @@ async function handleConnect(
   return json(200, { ok: true })
 }
 
-/** Disconnect: the account and its session go. Also if there was none. */
+/**
+ * Disconnect: the Nightscout site, the LibreLink account and its session
+ * go. Also if there was none.
+ */
 async function handleDisconnect(
   admin: SupabaseClient,
   userId: string,
 ): Promise<Response> {
-  const { error: accountError } = await admin
-    .from('libre_accounts')
-    .delete()
-    .eq('user_id', userId)
-  if (accountError !== null) return internalError('DISCONNECT_FAILED')
-  const { error: sessionError } = await admin
-    .from('libre_sessions')
-    .delete()
-    .eq('user_id', userId)
-  if (sessionError !== null) return internalError('DISCONNECT_FAILED')
+  for (const table of [
+    'nightscout_accounts',
+    'libre_accounts',
+    'libre_sessions',
+  ] as const) {
+    const { error } = await admin.from(table).delete().eq('user_id', userId)
+    if (error !== null) return internalError('DISCONNECT_FAILED')
+  }
   return json(200, { ok: true })
 }
 
@@ -735,23 +1057,44 @@ async function handle(request: Request): Promise<Response> {
     return fail('UNAUTHORIZED')
   }
 
-  // libre_accounts and libre_sessions have no policies: only the secret key
-  // reads and writes them.
+  // libre_accounts, libre_sessions and nightscout_accounts have no
+  // policies: only the secret key reads and writes them.
   if (secretKey === null) return internalError('MISSING_SECRET_KEY')
   const admin = adminClient(supabaseUrl, secretKey)
 
   if (glucoseRequest.kind === 'connect') {
     return handleConnect(admin, userId, glucoseRequest.credentials)
   }
+  if (glucoseRequest.kind === 'connectNightscout') {
+    const { url, secret } = glucoseRequest
+    return handleConnectNightscout(admin, userId, url, secret)
+  }
   if (glucoseRequest.kind === 'disconnect') {
     return handleDisconnect(admin, userId)
   }
 
-  const account = await resolveCredentials(
-    admin,
-    userId,
-    await credentialsKey(),
-  )
+  const key = await credentialsKey()
+  // One sensor at a time; if both rows are left, Nightscout wins.
+  const siteRow = await readNightscoutRow(admin, userId)
+  if (siteRow instanceof Response) return siteRow
+  if (siteRow !== null) {
+    const result = await runNightscout(
+      admin,
+      userId,
+      siteRow,
+      key,
+      Date.now(),
+      afterAnswer,
+    )
+    if (result instanceof Response) return result
+    // The host of the site, only to show which one is connected: never
+    // logged.
+    const origin: ReadOrigin = { source: 'nightscout', site: result.host }
+    if (!result.ok) return fail(result.code, undefined, origin)
+    return json(200, { ok: true, reading: result.reading, ...origin })
+  }
+
+  const account = await resolveCredentials(admin, userId, key)
   if (account instanceof Response) return account
   if (account === 'NOT_CONFIGURED') return fail('GLUCOSE_NOT_CONFIGURED')
   const result = await loadAndRun(
@@ -764,9 +1107,12 @@ async function handle(request: Request): Promise<Response> {
   if (result instanceof Response) return result
   // The email of the account, only to show which one is connected (UX-205):
   // decrypted here, never logged.
-  const email = account.credentials.email
-  if (!result.ok) return fail(result.code, result.retryAt, email)
-  return json(200, { ok: true, reading: result.reading, email })
+  const origin: ReadOrigin = {
+    source: 'librelink',
+    email: account.credentials.email,
+  }
+  if (!result.ok) return fail(result.code, result.retryAt, origin)
+  return json(200, { ok: true, reading: result.reading, ...origin })
 }
 
 Deno.serve(async (request) => {

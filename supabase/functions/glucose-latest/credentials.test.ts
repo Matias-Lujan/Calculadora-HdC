@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import {
   decryptCredentials,
+  decryptNightscout,
   encryptCredentials,
+  encryptNightscout,
   importCredentialsKey,
+  type NightscoutSite,
 } from './credentials.ts'
 
 // Invented data only: random keys and made-up accounts.
@@ -161,5 +164,151 @@ describe('encryptCredentials y decryptCredentials', () => {
       ciphertext: base64(new Uint8Array(encrypted)),
     }
     expect(await decryptCredentials(row, USER, key)).toBeNull()
+  })
+})
+
+/** A value encrypted by hand, with that additional data. */
+async function encryptRaw(
+  value: unknown,
+  additionalData: string,
+  key: CryptoKey,
+): Promise<{ iv: string; ciphertext: string }> {
+  const iv = crypto.getRandomValues(new Uint8Array(12))
+  const encrypted = await crypto.subtle.encrypt(
+    {
+      name: 'AES-GCM',
+      iv,
+      additionalData: new TextEncoder().encode(additionalData),
+    },
+    key,
+    new TextEncoder().encode(
+      typeof value === 'string' ? value : JSON.stringify(value),
+    ),
+  )
+  return { iv: base64(iv), ciphertext: base64(new Uint8Array(encrypted)) }
+}
+
+describe('las filas de LibreLink de antes de M27', () => {
+  it('una fila cifrada como antes (dato asociado: el id del usuario) se sigue descifrando', async () => {
+    const key = await newKey()
+    const row = await encryptRaw(CREDENTIALS, USER, key)
+    expect(await decryptCredentials(row, USER, key)).toEqual(CREDENTIALS)
+  })
+})
+
+describe('encryptNightscout y decryptNightscout', () => {
+  const BASE = 'https://ns.example.test'
+  const SITES: [string, NightscoutSite][] = [
+    [
+      'la clave principal',
+      {
+        base: BASE,
+        auth: {
+          kind: 'secret',
+          sha1: '0123456789abcdef0123456789abcdef01234567',
+        },
+      },
+    ],
+    [
+      'un token',
+      { base: BASE, auth: { kind: 'token', token: 'token-falso-1' } },
+    ],
+    ['sin clave', { base: BASE, auth: { kind: 'none' } }],
+  ]
+
+  it.each(SITES)(
+    'ida y vuelta con %s da el mismo sitio',
+    async (_label, site) => {
+      const key = await newKey()
+      const row = await encryptNightscout(site, USER, key)
+      expect(await decryptNightscout(row, USER, key)).toEqual(site)
+    },
+  )
+
+  it('el cifrado no contiene la dirección ni el token en claro', async () => {
+    const key = await newKey()
+    const site = SITES[1]![1]
+    const row = await encryptNightscout(site, USER, key)
+    const raw = new TextDecoder().decode(bytes(row.ciphertext))
+    expect(raw).not.toContain(BASE)
+    expect(raw).not.toContain('token-falso-1')
+  })
+
+  it('no guarda campos de más', async () => {
+    const key = await newKey()
+    const site = {
+      base: BASE,
+      auth: { kind: 'none' as const },
+      extra: 'no se guarda',
+    }
+    const row = await encryptNightscout(site, USER, key)
+    expect(await decryptNightscout(row, USER, key)).toEqual({
+      base: BASE,
+      auth: { kind: 'none' },
+    })
+  })
+
+  it('con otro usuario o con otra key da null', async () => {
+    const key = await newKey()
+    const row = await encryptNightscout(SITES[0]![1], USER, key)
+    expect(await decryptNightscout(row, OTHER_USER, key)).toBeNull()
+    expect(await decryptNightscout(row, USER, await newKey())).toBeNull()
+  })
+
+  it('una fila de Nightscout no se descifra como de LibreLink, y al revés', async () => {
+    const key = await newKey()
+    const nightscout = await encryptNightscout(SITES[0]![1], USER, key)
+    const libre = await encryptCredentials(CREDENTIALS, USER, key)
+    expect(await decryptCredentials(nightscout, USER, key)).toBeNull()
+    expect(await decryptNightscout(libre, USER, key)).toBeNull()
+  })
+
+  it('el dato asociado separa las tablas aunque el contenido tenga la forma de la otra', async () => {
+    const key = await newKey()
+    // A Nightscout site encrypted as a LibreLink row, and the other way.
+    const asLibre = await encryptRaw(SITES[2]![1], USER, key)
+    const asNightscout = await encryptRaw(
+      CREDENTIALS,
+      `nightscout:${USER}`,
+      key,
+    )
+    expect(await decryptNightscout(asLibre, USER, key)).toBeNull()
+    expect(await decryptCredentials(asNightscout, USER, key)).toBeNull()
+    // The same content with its own additional data decrypts.
+    const own = await encryptRaw(SITES[2]![1], `nightscout:${USER}`, key)
+    expect(await decryptNightscout(own, USER, key)).toEqual(SITES[2]![1])
+  })
+
+  it('con un byte alterado del cifrado da null', async () => {
+    const key = await newKey()
+    const row = await encryptNightscout(SITES[1]![1], USER, key)
+    const raw = bytes(row.ciphertext)
+    raw[0] = raw[0]! ^ 1
+    expect(
+      await decryptNightscout({ ...row, ciphertext: base64(raw) }, USER, key),
+    ).toBeNull()
+  })
+
+  it.each([
+    ['otra forma', { url: BASE, secret: 'x' }],
+    ['una dirección vacía', { base: '', auth: { kind: 'none' } }],
+    ['sin clave', { base: BASE }],
+    ['un tipo de clave desconocido', { base: BASE, auth: { kind: 'otro' } }],
+    [
+      'un SHA-1 que no es hex',
+      { base: BASE, auth: { kind: 'secret', sha1: 'z'.repeat(40) } },
+    ],
+    [
+      'un SHA-1 corto',
+      { base: BASE, auth: { kind: 'secret', sha1: 'a'.repeat(39) } },
+    ],
+    ['un token vacío', { base: BASE, auth: { kind: 'token', token: '' } }],
+    ['un token que falta', { base: BASE, auth: { kind: 'token' } }],
+    ['un número', 42],
+    ['un texto que no es JSON', 'no json'],
+  ])('un contenido con %s da null', async (_label, value) => {
+    const key = await newKey()
+    const row = await encryptRaw(value, `nightscout:${USER}`, key)
+    expect(await decryptNightscout(row, USER, key)).toBeNull()
   })
 })

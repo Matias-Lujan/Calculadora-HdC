@@ -4,7 +4,7 @@ Este documento lleva las **mejoras** de la app, después del MVP descrito en [sp
 
 Lo ya hecho (los criterios y las etapas del MVP, y las subsecciones de las mejoras terminadas) está en [historia.md](historia.md), que se lee solo cuando hace falta ese detalle. Este archivo se lee en cada sesión: tiene que quedar corto.
 
-**Estado: MVP terminado y publicado sobre `prod`; se trabaja por mejoras (tabla de abajo). M11 y M17 a M23 terminadas y probadas en el iPhone (2026-12-08); sus subsecciones están en `historia.md`. M24 en curso (`mejora-editar-anotacion`): tandas 1 y 2 hechas, revisadas y verificadas con capturas (2026-12-09); falta probarla en el iPhone con la versión de prueba de la rama. M10 en `prod`; falta confirmar 24 h sin huecos. M9 terminada (PR #93, 2026-12-17); su subsección está en `historia.md`. M26 en curso (`mejora-tablas`): Ciqual 2025 (888 platos) sumada y cada usuario elige sus tablas en Configuración; migraciones en `dev` y en `prod`; falta probarla en el iPhone. El diseño y la UX quedan en pausa: el foco pasa a funcionalidades (2026-12-14). M29 en `prod` (PR #95): falta probarla en el iPhone. Desde el 2026-12-17 no se usan `dev` ni la versión de prueba (#229). Pendientes: M14 y M27.** Última actualización: 2026-12-17.
+**Estado: MVP terminado y publicado sobre `prod`; se trabaja por mejoras (tabla de abajo). M11 y M17 a M23 terminadas y probadas en el iPhone (2026-12-08); sus subsecciones están en `historia.md`. M24 en curso (`mejora-editar-anotacion`): tandas 1 y 2 hechas, revisadas y verificadas con capturas (2026-12-09); falta probarla en el iPhone con la versión de prueba de la rama. M10 en `prod`; falta confirmar 24 h sin huecos. M9 terminada (PR #93, 2026-12-17); su subsección está en `historia.md`. M26 en curso (`mejora-tablas`): Ciqual 2025 (888 platos) sumada y cada usuario elige sus tablas en Configuración; migraciones en `dev` y en `prod`; falta probarla en el iPhone. El diseño y la UX quedan en pausa: el foco pasa a funcionalidades (2026-12-14). M29 en `prod` (PR #95): falta probarla en el iPhone. Desde el 2026-12-17 no se usan `dev` ni la versión de prueba (#229). M27 en curso (`mejora-otros-sensores`): tanda 1, Nightscout; partes 1 a 4 (la función y la tabla) hechas y revisadas, sin llevar a `prod`; siguen la 5 y la 6 en una sesión nueva. Pendiente: M14.** Última actualización: 2026-12-18.
 
 ---
 
@@ -47,9 +47,44 @@ Desde el cierre de la etapa 7 la app está publicada sobre `prod`. Lo que sigue 
 | M24 | Editar sin trabalenguas: "Editar" siempre a la vista, una hoja para editar la comida y su insulina juntas, y un solo detalle por anotación | Pedido del usuario (2026-12-09); revisión 12 de UX | En curso (`mejora-editar-anotacion`) |
 | M25 | Historial de la misma familia que las demás pantallas: los días en tarjetas por semana, cada día en su pantalla y filas con aire | Pedido del usuario con captura del iPhone (2026-12-12); revisión 13 de UX | En curso (`mejora-historial`) |
 | M26 | Tablas de alimentos para elegir: la app trae las tablas de uso libre (empezando por la francesa, Ciqual: tiene ñoquis, ravioles y pizza) y cada usuario elige cuáles usa su buscador. Subir una tabla propia se descartó tras el análisis | Pedido del usuario (2026-12-14), para que la app sea de uso real; la comparación de tablas se hizo el 2026-11-28 (Ciqual, la mejor; la española y la italiana no se pueden copiar; la británica no tiene ñoquis) | En curso (`mejora-tablas`): tandas 1 y 2 hechas; falta probarla en el iPhone |
-| M27 | Otros sensores: cada usuario conecta el suyo, de otras marcas y versiones (por ejemplo, Dexcom, y los que se leen por Nightscout) | Pedido del usuario (2026-12-14), a continuación de M9 | Pendiente (después de M9) |
+| M27 | Otros sensores: cada usuario conecta el suyo, de otras marcas y versiones (por ejemplo, Dexcom, y los que se leen por Nightscout) | Pedido del usuario (2026-12-14), a continuación de M9 | En curso (`mejora-otros-sensores`) |
 | M28 | Más tablas para elegir: las de Alemania (BLS), Reino Unido (CoFID), Canadá (CNF) y los platos de Estados Unidos (FNDDS), cada una con su ajuste para que los HC queden sin fibra y en gramos | Pedido del usuario al cerrar M26 (2026-12-15); relevamiento en `analisis-m26.md` §11 | En curso (`mejora-mas-tablas`) |
 | M29 | Textos del sensor: la pantalla "Sensor de glucosa" con textos comunes y los datos en renglones, como Ajustes del iPhone (hora de la última lectura y email de la cuenta) | Pedido del usuario con captura del iPhone (2026-12-15); revisión 15 de UX | En curso (`mejora-textos-sensor`) |
+
+### M27 — Otros sensores
+
+**Objetivo**: que cada usuario vea la glucosa de su sensor, sea de la marca que sea, y no solo la de un FreeStyle Libre por LibreLink.
+
+Incluye, en tandas, cada una en una sesión nueva (orden elegido por el usuario el 2026-12-18):
+1. **Nightscout**: en "Sensor de glucosa", elegir de dónde se lee (LibreLink o Nightscout) y conectar Nightscout con su dirección y su clave de acceso. La glucosa, la flecha y el gráfico de 24 horas salen de ahí, igual que hoy con LibreLink. Nightscout es un servidor del usuario que reúne casi cualquier sensor (Libre 2 y 3, Dexcom, Medtronic, Eversense), que otras apps le suben.
+2. **Dexcom**: conectar con la cuenta de Dexcom (la de Dexcom Share), como hoy con LibreLink.
+
+No incluye: subir datos a Nightscout ni leer de ahí otra cosa que la glucosa (comidas, insulina); usar dos sensores a la vez.
+
+**Terminada cuando**:
+- [x] El usuario acordó el alcance (2026-12-18).
+- [ ] Nightscout se conecta en Configuración y su glucosa se ve en Hoy, en Comida y en el gráfico (tanda 1).
+- [ ] Dexcom, igual (tanda 2).
+- [ ] Llevada a `prod` y probada en el iPhone.
+
+#### Plan de la tanda 1 (planner, 2026-12-18)
+
+**Decisiones del usuario** (2026-12-18): un solo sensor a la vez (conectar Nightscout borra la cuenta y la sesión de LibreLink, y al revés; desconectar borra todo); se aceptan las dos claves de Nightscout, la principal del sitio (*API secret*) y una de acceso (*token*), y la clave es opcional; el usuario no tiene un sitio Nightscout, así que se prueba con `fetch` simulado y la prueba en el iPhone con Nightscout queda pendiente. La pantalla la diseña el `ux-designer` antes de la parte 6.
+
+**Decisiones técnicas** (del planner): tabla nueva `nightscout_accounts` (no se generaliza `libre_accounts`), con la dirección y la clave cifradas juntas con `LIBRE_CREDENTIALS_KEY` y dato asociado `nightscout:<user_id>`; se extiende `glucose-latest` con un provider propio, `nightscout.ts`; API v1: `GET <base>/api/v1/entries/sgv.json?count=1` y, para el historial, `count=1500&find[date][$gte]=<ms>`; el API secret va como SHA-1 en hex en el encabezado `api-secret` (se guarda solo el SHA-1) y el token en `?token=`; al conectar se prueba como API secret y, si da 401, como token; `sgv` siempre en mg/dL, redondeado al entero, y menos de 39 se saltea; flechas: `DoubleUp`/`TripleUp`/`SingleUp` → subiendo rápido, `FortyFiveUp` → subiendo, `Flat` → estable, `FortyFiveDown` → bajando, `SingleDown`/`DoubleDown`/`TripleDown` → bajando rápido, otro → sin flecha; la dirección solo `https`, puerto 443, sin usuario ni IP ni nombres internos, y antes de cada llamada se resuelve el DNS y se rechaza una IP privada (si `Deno.resolveDns` no anda, se loguea `DNS_CHECK_SKIPPED` y no se llama; corregido por el reviewer, antes se seguía); `redirect: 'manual'`, 10 s y 2 MB como máximo; del historial se guarda una lectura por tramo fijo de 5 min, pedido desde `max(ahora − 24 h, graph_synced_at − 30 min)`, sin borrar las lecturas en vivo que cubre; sin espera después de un 401.
+
+**Partes** (cada una, un pedido a un implementer; las 1 a 4 en una sesión, con tester y reviewer con Opus; la 5 y la 6, en otra):
+1. `supabase/functions/glucose-latest/siteAddress.ts` (`parseSiteAddress`, `isPrivateAddress`, puros; los usa también la app) y `nightscout.ts` (`checkSite`, `readLatest`, `readHistory`; errores `BAD_CREDENTIALS`, `UNAVAILABLE`, `BAD_RESPONSE`), con tests.
+2. `contract.ts` (acción `connect_nightscout` con `url` y `secret`; `source` y `site` opcionales en las respuestas de lectura), `credentials.ts` (`encryptNightscout`/`decryptNightscout`) y `sync.ts` (`oneEvery5Min`, `historySince`), con tests.
+3. Migración `nightscout_accounts` (como `libre_accounts`: RLS sin políticas, solo `service_role`) y su bloque en `scripts/rls-check/check.ts`.
+4. `index.ts`: leer de Nightscout si hay fila (si no, LibreLink); `BAD_CREDENTIALS` → `GLUCOSE_LOGIN_FAILED`, lo demás → `GLUCOSE_UNAVAILABLE`; `connect_nightscout`, el `connect` de Libre y `disconnect` con el borrado cruzado; la tarea recorre también Nightscout; logs nuevos solo con códigos (`NS_*`).
+   - *Hecha (2026-12-18)*: el chequeo del DNS va dentro del `fetch` que recibe `nightscout.ts`, así corre antes de cada llamada (también la segunda prueba de la clave); la decisión es pura (`checkResolved` y `dnsErrorKind` en `siteAddress.ts`). Logs de más: `NS_ADDRESS_NOT_FOUND`, `DNS_FAILED <nombre>`, `NS_DELETE_FAILED` y `LIBRE_DELETE_FAILED`. Después del reviewer: si el DNS no se puede consultar, **no se llama** (falla cerrado, log `DNS_CHECK_SKIPPED`), y las IPv6 que llevan una IPv4 adentro se juzgan por ella (NAT64, 6to4) o se bloquean (NAT64 de uso local, Teredo). **Paso antes de mergear**: comprobar en `prod` que `Deno.resolveDns` anda en Supabase; conectar una dirección pública que no sea Nightscout tiene que loguear `NS_CONNECT_FAILED BAD_RESPONSE` (no `NS_ADDRESS_NOT_FOUND` ni `DNS_CHECK_SKIPPED`). Si aparece `DNS_CHECK_SKIPPED`, Nightscout no anda en ese entorno y hay que buscar otra forma de proteger la dirección antes de seguir.
+5. La app sin pantallas: `src/lib/glucose.ts` y `errors.ts` (`source` y `site`, mensajes según el origen), `src/features/settings/` (`api.ts`, `queries.ts`, `sensor.ts`), con tests.
+6. Pantallas, después del `ux-designer`: `SensorPage.tsx`, `NightscoutConnectForm.tsx` nuevo, `SensorConnected.tsx`, `SensorRow.tsx`.
+
+Avance (2026-12-18): partes 1 a 4 hechas, con tester (sin hallazgos) y reviewer con Opus (dos huecos de la protección de la dirección, arreglados: el DNS que no se puede consultar no llama, y los rangos IPv6 con una IPv4 adentro). Nada llevado a `prod` todavía. Sigue, en una sesión nueva: la parte 5 (implementer y reviewer), el `ux-designer` para la pantalla y la parte 6. Antes de mergear: migración y `glucose-latest` en `prod`, `rls-check` contra `prod` y la prueba del DNS de la nota de la parte 4.
+
+**Casos que el spec no cubre** (van a `decisiones.md` y al PR): si quedan las dos filas, gana Nightscout; de la dirección pegada se descartan la query y el `#`; sin esquema se le agrega `https://`; una lectura de Nightscout de hace días se muestra como vieja, sin error; `GLUCOSE_NOT_SHARED` y `GLUCOSE_ACTION_NEEDED` no se usan con Nightscout.
 
 ### M29 — Textos del sensor
 
