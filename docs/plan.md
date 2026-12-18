@@ -4,7 +4,7 @@ Este documento lleva las **mejoras** de la app, después del MVP descrito en [sp
 
 Lo ya hecho (los criterios y las etapas del MVP, y las subsecciones de las mejoras terminadas) está en [historia.md](historia.md), que se lee solo cuando hace falta ese detalle. Este archivo se lee en cada sesión: tiene que quedar corto.
 
-**Estado: MVP terminado y publicado sobre `prod`; se trabaja por mejoras (tabla de abajo). M11 y M17 a M23 terminadas y probadas en el iPhone (2026-12-08); sus subsecciones están en `historia.md`. M24 en curso (`mejora-editar-anotacion`): tandas 1 y 2 hechas, revisadas y verificadas con capturas (2026-12-09); falta probarla en el iPhone con la versión de prueba de la rama. M10 en `prod`; falta confirmar 24 h sin huecos. M9 terminada (PR #93, 2026-12-17); su subsección está en `historia.md`. M26 en curso (`mejora-tablas`): Ciqual 2025 (888 platos) sumada y cada usuario elige sus tablas en Configuración; migraciones en `dev` y en `prod`; falta probarla en el iPhone. El diseño y la UX quedan en pausa: el foco pasa a funcionalidades (2026-12-14). M29 en curso (`mejora-textos-sensor`): textos del sensor hechos; falta desplegar `glucose-latest` y probarla en el iPhone. Pendientes: M14 y M27.** Última actualización: 2026-12-17.
+**Estado: MVP terminado y publicado sobre `prod`; se trabaja por mejoras (tabla de abajo). M11 y M17 a M23 terminadas y probadas en el iPhone (2026-12-08); sus subsecciones están en `historia.md`. M24 en curso (`mejora-editar-anotacion`): tandas 1 y 2 hechas, revisadas y verificadas con capturas (2026-12-09); falta probarla en el iPhone con la versión de prueba de la rama. M10 en `prod`; falta confirmar 24 h sin huecos. M9 terminada (PR #93, 2026-12-17); su subsección está en `historia.md`. M26 en curso (`mejora-tablas`): Ciqual 2025 (888 platos) sumada y cada usuario elige sus tablas en Configuración; migraciones en `dev` y en `prod`; falta probarla en el iPhone. El diseño y la UX quedan en pausa: el foco pasa a funcionalidades (2026-12-14). M29 en `prod` (PR #95): falta probarla en el iPhone. Desde el 2026-12-17 no se usan `dev` ni la versión de prueba (#229). Pendientes: M14 y M27.** Última actualización: 2026-12-17.
 
 ---
 
@@ -59,7 +59,7 @@ Incluye: los textos y los renglones de la pantalla y del renglón de Configuraci
 
 **Terminada cuando**:
 - [x] Implementada y revisada.
-- [ ] `glucose-latest` desplegada en `dev` y en `prod`.
+- [x] `glucose-latest` desplegada en `prod` (2026-12-17; PR #95 mergeado).
 - [ ] Probada en el iPhone.
 
 ### M28 — Más tablas para elegir
