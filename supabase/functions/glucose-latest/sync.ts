@@ -1,7 +1,8 @@
 import type { LatestOutcome, LatestResult } from './latest.ts'
 import type { GraphReading, LibreSession } from './provider.ts'
 
-// When glucose-latest saves the graph of LibreLinkUp in glucose_readings and
+// When glucose-latest saves the graph of LibreLinkUp (or the history of a
+// Nightscout site) in glucose_readings and
 // which readings it keeps (docs/spec.md §9.8, M10), without Deno nor the
 // database. index.ts reads and saves.
 
@@ -165,4 +166,58 @@ export function isTaskRequest(
     difference |= (given[index] ?? 0) ^ (expected[index] ?? 0)
   }
   return difference === 0
+}
+
+/**
+ * The history of a Nightscout site is saved with one reading per fixed slot
+ * of 5 min: Nightscout may give one a minute, and LibreLinkUp gives about
+ * one every 15.
+ */
+export const SLOT_MS = 5 * 60 * 1000
+
+/**
+ * The history of a Nightscout site is asked from this long before the last
+ * save, so a reading that reached the site late is not lost.
+ */
+export const HISTORY_OVERLAP_MS = 30 * 60 * 1000
+
+/**
+ * The first reading (the oldest) of each fixed slot of 5 min, oldest
+ * first, whatever the order they come in. The slots are fixed, so two
+ * calls that overlap keep the same points; a reading with an invalid time
+ * is skipped.
+ */
+export function oneEvery5Min(
+  readings: readonly GraphReading[],
+): GraphReading[] {
+  const firstOfSlot = new Map<number, { ms: number; reading: GraphReading }>()
+  for (const reading of readings) {
+    const ms = Date.parse(reading.measured_at)
+    if (Number.isNaN(ms)) continue
+    const slot = Math.floor(ms / SLOT_MS)
+    const kept = firstOfSlot.get(slot)
+    if (kept === undefined || ms < kept.ms) {
+      firstOfSlot.set(slot, { ms, reading })
+    }
+  }
+  return [...firstOfSlot.values()]
+    .sort((a, b) => a.ms - b.ms)
+    .map(({ reading }) => reading)
+}
+
+/**
+ * Since when (ms) to ask the history of a Nightscout site: 30 min before the
+ * last save, but never more than 24 hours back; 24 hours back if it was
+ * never saved or its time is invalid or in the future. Rounded down to the
+ * start of its slot of 5 min, so the first slot comes whole and gives the
+ * same point as the call before.
+ */
+export function historySince(syncedAt: string | null, now: number): number {
+  const dayBack = now - KEEP_MS
+  const synced = syncedAt === null ? Number.NaN : Date.parse(syncedAt)
+  const since =
+    Number.isNaN(synced) || synced > now
+      ? dayBack
+      : Math.max(dayBack, synced - HISTORY_OVERLAP_MS)
+  return Math.floor(since / SLOT_MS) * SLOT_MS
 }

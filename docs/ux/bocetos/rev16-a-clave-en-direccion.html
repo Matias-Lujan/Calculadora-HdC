@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisión 16 · A. La dirección trae la clave</title>
+<style>
+  :root { --paper:#101317; --surface:#1a1e24; --sunken:#0b0d10; --ink:#eef1f5; --ink-soft:#aab1bb; --line:#2f343b; --line-strong:#858c96; --accent:#9dbbeb; --accent-soft:#1e2c42; --on-accent:#0f1a2b; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:16px; width:422px; background:#2a2d33; font:17px/1.4 system-ui,-apple-system,sans-serif; color:var(--ink); }
+  .cap { margin:0 0 12px; font-size:15px; font-weight:600; color:#e8e8e8; }
+  .cap small { display:block; margin-top:2px; font-weight:400; color:#b8bcc4; }
+  .phone { width:390px; min-height:844px; background:var(--paper); border:1px solid #444; border-radius:44px; overflow:hidden; display:flex; flex-direction:column; }
+  .screen { flex:1; padding:58px 16px 24px; display:flex; flex-direction:column; gap:24px; }
+  .head { display:flex; flex-direction:column; gap:16px; }
+  .back { min-height:44px; display:flex; align-items:center; color:var(--accent); font-weight:500; }
+  h1 { margin:0; font-size:28px; line-height:34px; font-weight:700; }
+  .sec { display:flex; flex-direction:column; gap:8px; }
+  .gt { padding:0 16px; font-size:13px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-soft); }
+  .note { margin:0; padding:0 16px; font-size:13px; line-height:18px; color:var(--ink-soft); }
+  .card { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:16px; display:flex; flex-direction:column; gap:16px; }
+  .f { display:flex; flex-direction:column; gap:6px; }
+  .f label { font-size:15px; font-weight:500; color:var(--ink-soft); }
+  .f label b { font-weight:500; color:var(--ink); }
+  .hint { margin:0; font-size:13px; line-height:18px; color:var(--ink-soft); }
+  .in { min-height:48px; padding:12px; border:1px solid var(--line-strong); border-radius:10px; background:var(--sunken); display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .in .txt { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .show { color:var(--accent); font-weight:500; }
+  .offer { display:flex; align-items:center; gap:8px; padding:4px 12px 4px 12px; border-radius:10px; background:var(--accent-soft); }
+  .offer svg { flex:none; color:var(--accent); }
+  .offer span { flex:1; font-size:15px; line-height:20px; }
+  .offer .do { flex:none; min-height:44px; display:flex; align-items:center; color:var(--accent); font-weight:600; font-size:15px; }
+  .btn { min-height:52px; border-radius:10px; background:var(--accent); color:var(--on-accent); font-weight:600; display:grid; place-items:center; }
+  .tab { height:84px; border-top:1px solid var(--line); background:var(--surface); display:flex; justify-content:space-around; padding-top:14px; font-size:12px; color:var(--ink-soft); }
+  .tab .on { color:var(--accent); font-weight:600; }
+</style>
+</head>
+<body>
+<p class="cap">A. Si se pega el link con la clave adentro<small>El link que comparte Nightscout trae la clave. La app la ve y ofrece pasarla al campo "Clave"; lo decide la persona con un toque.</small></p>
+<div class="phone">
+  <div class="screen">
+    <div class="head">
+      <div class="back">‹ Sensor de glucosa</div>
+      <h1>Nightscout</h1>
+    </div>
+    <div class="sec">
+      <div class="gt">Sitio</div>
+      <div class="card">
+        <div class="f">
+          <label><b>Dirección</b></label>
+          <p class="hint">La que abrís en el navegador para ver tu glucosa, como https://nombre.ejemplo.com</p>
+          <div class="in"><span class="txt">https://nombre.ejemplo.com/?token=lectura-a595d5f0aeff64c0</span></div>
+          <div class="offer">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></svg>
+            <span>Esta dirección trae una clave.</span>
+            <span class="do">Pasarla a Clave</span>
+          </div>
+        </div>
+        <div class="f"><label><b>Clave</b> (opcional)</label><p class="hint">Si tu sitio es privado: mejor una de solo lectura (token), o la principal (API_SECRET)</p><div class="in"><span></span><span class="show">Mostrar</span></div></div>
+      </div>
+      <p class="note">Se guardan cifradas y solo se usan para traer la glucosa.</p>
+    </div>
+    <div class="btn">Conectar</div>
+  </div>
+  <div class="tab"><span class="on">Hoy</span><span>Historial</span><span>Alimentos</span></div>
+</div>
+</body>
+</html>

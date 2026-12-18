@@ -7,3 +7,5 @@ package-lock.json
 src/lib/database.types.ts
 # Design sketches (docs/ux/bocetos): hand-made HTML, not app code.
 docs/ux/bocetos
+# Other sessions' worktrees: copies of the repo, not this checkout.
+.claude/worktrees

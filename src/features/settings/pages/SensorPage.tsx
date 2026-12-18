@@ -1,23 +1,28 @@
 import { ChevronLeft } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { LoadingShapes } from '../../../components/LoadingShapes.tsx'
 import { Notice } from '../../../components/Notice.tsx'
-import { backLink, pageTitle } from '../../../components/styles.ts'
 import {
-  GlucoseError,
+  backLink,
+  button,
+  group,
+  groupNote,
+  pageTitle,
+  valueRow,
+} from '../../../components/styles.ts'
+import {
   LIBRE_DISCONNECTED_MESSAGE,
+  NIGHTSCOUT_DISCONNECTED_MESSAGE,
 } from '../../../lib/errors.ts'
-import { useLatestGlucose, useLibreEmail } from '../../../lib/glucose.ts'
-import { SensorConnectForm } from '../components/SensorConnectForm.tsx'
-import { SensorConnected } from '../components/SensorConnected.tsx'
-import { useConnectLibre } from '../queries.ts'
+import { useGlucoseOrigin, useLatestGlucose } from '../../../lib/glucose.ts'
+import type { GlucoseSource } from '../../../../supabase/functions/glucose-latest/contract.ts'
 import {
-  knownConnection,
-  sensorStatus,
-  sensorView,
-  type VisitResult,
-} from '../sensor.ts'
+  SensorConnectSheet,
+  type SensorSheetStart,
+} from '../components/SensorConnectSheet.tsx'
+import { SensorConnected } from '../components/SensorConnected.tsx'
+import { knownConnection, sensorStatus, sensorView } from '../sensor.ts'
 
 /** Hoy opens this screen with this navigation state (UX-202, UX-203). */
 function cameFromToday(state: unknown): boolean {
@@ -30,69 +35,51 @@ function cameFromToday(state: unknown): boolean {
 }
 
 /**
- * Sensor de glucosa (`/settings/sensor`, spec §6.8, UX-198 to UX-201):
- * connecting, changing and disconnecting the LibreLink account. Whether it
+ * Sensor de glucosa (`/settings/sensor`, spec §6.8, UX-210 to UX-220):
+ * without a sensor, "Conectar sensor"; with one, its rows and actions. The
+ * sheet of steps connects, changes or connects again a sensor. Whether it
  * is connected comes from the read of the last glucose, shared with Hoy;
- * what connecting or disconnecting gave in this visit wins over it. A 401
- * goes to the login through the query client, like the rest.
+ * having disconnected in this visit wins over it. A 401 goes to the login
+ * through the query client, like the rest.
  */
 export function SensorPage() {
   const fromToday = cameFromToday(useLocation().state)
   const glucose = useLatestGlucose({ live: false })
-  const email = useLibreEmail()
-  const connect = useConnectLibre()
-  // What connecting or disconnecting gave in this visit: from it on, the
-  // screen shows it, whatever the read of the glucose says while it
-  // reloads.
-  const [result, setResult] = useState<VisitResult | null>(null)
-  // Why the last try failed (nothing was saved), kept here because the
-  // mutation is reset as soon as it ends.
-  const [connectError, setConnectError] = useState<unknown>(null)
+  const { source, email, site, address } = useGlucoseOrigin()
+  // The sensor disconnected in this visit, for its notice (UX-219).
+  const [disconnected, setDisconnected] = useState<GlucoseSource | null>(null)
+  const [sheet, setSheet] = useState<SensorSheetStart | null>(null)
+  // What opened the sheet, to give it the focus back when it closes.
+  const openerRef = useRef<HTMLElement | null>(null)
+  const titleRef = useRef<HTMLHeadingElement>(null)
 
-  // Whether the account is connected, as last known: connecting resets the
-  // read of the glucose, and the form must not give way to the gray shapes
-  // (losing what was typed) while it loads again after a failed try.
+  // Whether a sensor is connected, as last known: connecting resets the
+  // read of the glucose, and the screen must not give way to the gray
+  // shapes while it loads again.
   const known = knownConnection(sensorStatus(glucose.data, glucose.error))
   const [lastKnown, setLastKnown] = useState(known)
   if (known !== null && known !== lastKnown) setLastKnown(known)
 
-  const view = sensorView(result, known, lastKnown)
+  const view = sensorView(disconnected !== null, known, lastKnown)
+  // As "now" for "Ayer, 18:02" and an old reading: when it was last read.
+  const readAt = Math.max(glucose.dataUpdatedAt, glucose.errorUpdatedAt)
 
-  // Each result resets the mutation at once, so the password does not stay
-  // in its cache (useConnectLibre).
-  function handleConnect(
-    email: string,
-    password: string,
-    onSaved?: () => void,
-  ) {
-    setConnectError(null)
-    connect.mutate(
-      { email, password },
-      {
-        onSuccess: () => {
-          connect.reset()
-          setResult('connected')
-          onSaved?.()
-        },
-        onError: (error) => {
-          connect.reset()
-          // The account is right and saved, with a step left in LibreLinkUp.
-          if (
-            error instanceof GlucoseError &&
-            error.code === 'GLUCOSE_ACTION_NEEDED'
-          ) {
-            setResult('actionNeeded')
-            onSaved?.()
-          } else {
-            setConnectError(error)
-          }
-        },
-      },
-    )
+  function openSheet(start: SensorSheetStart) {
+    const active = document.activeElement
+    openerRef.current = active instanceof HTMLElement ? active : null
+    // Connecting a sensor ends the notice of the one disconnected.
+    setDisconnected(null)
+    setSheet(start)
   }
 
-  function resetConnectError() {
-    setConnectError(null)
+  function closeSheet() {
+    setSheet(null)
+    // The button may be gone (a sensor was connected): then the title.
+    setTimeout(() => {
+      const opener = openerRef.current
+      if (opener?.isConnected) opener.focus()
+      else titleRef.current?.focus()
+    })
   }
 
   return (
@@ -102,43 +89,60 @@ export function SensorPage() {
           <ChevronLeft aria-hidden="true" className="shrink-0" />
           {fromToday ? 'Hoy' : 'Configuración'}
         </Link>
-        <h1 className={pageTitle}>Sensor de glucosa</h1>
+        <h1 ref={titleRef} tabIndex={-1} className={pageTitle}>
+          Sensor de glucosa
+        </h1>
       </div>
 
       {view === 'loading' && <LoadingShapes shapes={['h-48', 'h-32']} />}
       {view === 'connected' && (
         <SensorConnected
-          justConnected={result === 'disconnected' ? null : result}
+          source={source}
           reading={glucose.data}
           error={glucose.error}
-          readAt={Math.max(glucose.dataUpdatedAt, glucose.errorUpdatedAt)}
+          readAt={readAt}
           email={email}
-          connectPending={connect.isPending}
-          connectError={connectError}
-          onConnect={handleConnect}
-          onConnectEdit={resetConnectError}
-          onDisconnected={() => {
-            // Without waiting for the read of the glucose again.
-            connect.reset()
-            setConnectError(null)
-            setResult('disconnected')
-          }}
+          site={site}
+          address={address}
+          onOpen={openSheet}
+          onDisconnected={setDisconnected}
         />
       )}
       {view === 'disconnected' && (
         <>
-          {result === 'disconnected' && (
+          {disconnected !== null && (
             <Notice tone="success" role="status">
-              <p>{LIBRE_DISCONNECTED_MESSAGE}</p>
+              <p>
+                {disconnected === 'nightscout'
+                  ? NIGHTSCOUT_DISCONNECTED_MESSAGE
+                  : LIBRE_DISCONNECTED_MESSAGE}
+              </p>
             </Notice>
           )}
-          <SensorConnectForm
-            pending={connect.isPending}
-            error={connectError}
-            onConnect={handleConnect}
-            onEdit={resetConnectError}
-          />
+          <section className="flex flex-col gap-2">
+            <dl className={group}>
+              <div className={valueRow.info}>
+                <dt className={valueRow.label}>Conexión</dt>
+                <dd className={valueRow.value}>No conectado</dd>
+              </div>
+            </dl>
+            <p className={groupNote}>
+              Funciona con LibreLink (FreeStyle Libre) o con un sitio
+              Nightscout. La glucosa se muestra en Hoy y no se usa para calcular
+              la dosis.
+            </p>
+          </section>
+          <button
+            type="button"
+            className={`${button.primary} w-full`}
+            onClick={() => openSheet({ step: 'source', current: null })}
+          >
+            Conectar sensor
+          </button>
         </>
+      )}
+      {sheet !== null && (
+        <SensorConnectSheet start={sheet} onClose={closeSheet} />
       )}
     </section>
   )

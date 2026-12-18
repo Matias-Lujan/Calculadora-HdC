@@ -10,6 +10,8 @@ import {
   type QuantityMode,
   type TypedNumberNotice,
 } from '../domain/dose/index.ts'
+import type { GlucoseSource } from '../../supabase/functions/glucose-latest/contract.ts'
+import type { SiteAddressError } from '../../supabase/functions/glucose-latest/siteAddress.ts'
 import {
   RANGE_MAX_MGDL,
   LOW_LINE_MGDL,
@@ -483,28 +485,53 @@ export const GLUCOSE_ERROR_CODES = [
 export type GlucoseErrorCode = (typeof GLUCOSE_ERROR_CODES)[number]
 
 /**
- * An expected error of glucose-latest, with its code and retryable, and
- * retryAt (ISO) while the function waits after a failed login.
+ * Where a read of glucose-latest came from (M27): LibreLink or Nightscout,
+ * the email of the LibreLink account (UX-205) and the name of the Nightscout
+ * site; each null if the function did not send it. Only to show it.
  */
-export class GlucoseError extends Error {
+export type GlucoseOrigin = {
+  source: GlucoseSource | null
+  email: string | null
+  site: string | null
+  /**
+   * The saved address of the Nightscout site (without the key), to connect
+   * it again with a new key (UX-219).
+   */
+  address: string | null
+}
+
+/**
+ * An expected error of glucose-latest, with its code and retryable,
+ * retryAt (ISO) while the function waits after a failed login, and where
+ * the read came from, if the function sent it.
+ */
+export class GlucoseError extends Error implements GlucoseOrigin {
   readonly code: GlucoseErrorCode
   readonly retryable: boolean
   readonly retryAt: string | null
+  readonly source: GlucoseSource | null
   /** The LibreLink account of the read, if the function sent it (UX-205). */
   readonly email: string | null
+  /** The Nightscout site of the read, if the function sent it (M27). */
+  readonly site: string | null
+  /** The saved address of the Nightscout site, if the function sent it. */
+  readonly address: string | null
 
   constructor(
     code: GlucoseErrorCode,
     retryable: boolean,
     retryAt: string | null = null,
-    email: string | null = null,
+    origin: Partial<GlucoseOrigin> = {},
   ) {
     super(code)
     this.name = 'GlucoseError'
     this.code = code
     this.retryable = retryable
     this.retryAt = retryAt
-    this.email = email
+    this.source = origin.source ?? null
+    this.email = origin.email ?? null
+    this.site = origin.site ?? null
+    this.address = origin.address ?? null
   }
 }
 
@@ -527,10 +554,24 @@ const GLUCOSE_ERRORS: Record<
   GLUCOSE_UNAVAILABLE: GLUCOSE_READ_ERROR_MESSAGE,
 }
 
+// Nightscout refused the key saved, or asks for one and none was saved.
+const NIGHTSCOUT_LOGIN_FAILED_MESSAGE =
+  'Nightscout no deja leer la glucosa. Si cambiaste la clave, volvé a conectar.'
+
+/**
+ * The message of an error of the glucose, by where it is read from (M27).
+ * Nightscout only gives a refused key (GLUCOSE_LOGIN_FAILED) or that it
+ * could not be read: the other errors of the account are of LibreLink.
+ * Without a source (the function before M27), the ones of LibreLink.
+ */
 export function glucoseErrorMessage(
   code: Exclude<GlucoseErrorCode, 'GLUCOSE_NOT_CONFIGURED'>,
+  source: GlucoseSource | null = null,
 ): string {
-  return GLUCOSE_ERRORS[code]
+  if (source !== 'nightscout') return GLUCOSE_ERRORS[code]
+  return code === 'GLUCOSE_LOGIN_FAILED'
+    ? NIGHTSCOUT_LOGIN_FAILED_MESSAGE
+    : GLUCOSE_READ_ERROR_MESSAGE
 }
 
 // The glucose could not be read again, but the last one is still shown.
@@ -551,18 +592,52 @@ export function libreFieldErrorMessage(code: LibreFieldError): string {
   return LIBRE_FIELD_ERRORS[code]
 }
 
-// Connecting LibreLink (UX-199): it logged in, or the account is right but
-// the user has to accept the terms in LibreLinkUp (it is saved anyway).
-export const LIBRE_CONNECTED_MESSAGE =
-  'LibreLink conectado. La glucosa aparece en Hoy en unos minutos.'
+// Connecting LibreLink (UX-216): the account is right but the user has to
+// accept the terms in LibreLinkUp (it is saved anyway).
 export const LIBRE_ACTION_NEEDED_MESSAGE =
-  'Falta aceptar las condiciones en LibreLinkUp. Abrí la app, entrá y aceptalas.'
+  'La cuenta quedó guardada. Falta aceptar las condiciones en LibreLinkUp: abrí la app, entrá y aceptalas.'
 
-// Disconnecting LibreLink (UX-201).
+// The end of connecting, in the sheet (UX-216): "Listo", or "Falta un paso"
+// when LibreLink is saved with the terms not accepted yet.
+export const NIGHTSCOUT_CONNECTED_TITLE = 'Nightscout conectado'
+export const LIBRE_CONNECTED_TITLE = 'LibreLink conectado'
+export const SENSOR_CONNECTED_MESSAGE = 'La glucosa se muestra en Hoy.'
+/** Connecting one sensor deletes the other one saved (M27). */
+export const LIBRE_REMOVED_MESSAGE = 'Se borró la cuenta de LibreLink.'
+export const NIGHTSCOUT_REMOVED_MESSAGE = 'Se borró el sitio de Nightscout.'
+export const LAST_READING_LOADING_MESSAGE = 'Buscando la última lectura…'
+export const NO_READINGS_YET_MESSAGE = 'Todavía no hay lecturas.'
+export const ACTION_NEEDED_TITLE = 'Falta un paso'
+
+// Disconnecting (UX-201, UX-219).
 export const LIBRE_DISCONNECTED_MESSAGE =
   'LibreLink desconectado. Se borraron el email y la contraseña.'
+export const NIGHTSCOUT_DISCONNECT_QUESTION = '¿Desconectar Nightscout?'
+export const NIGHTSCOUT_DISCONNECT_WARNING =
+  'Hoy deja de mostrar la glucosa y se borran la dirección y la clave guardadas.'
+export const NIGHTSCOUT_DISCONNECTED_MESSAGE =
+  'Nightscout desconectado. Se borraron la dirección y la clave.'
 export const LIBRE_DISCONNECT_ERROR_MESSAGE =
   'No se pudo desconectar. Revisá la conexión y reintentá.'
+
+// "Volver a conectar" in one step (UX-219): a failed try keeps what was saved.
+export const RECONNECT_NOTE = 'Si no conecta, no se cambia nada.'
+export const NIGHTSCOUT_NEW_KEY_TITLE = 'Pegá la clave nueva'
+
+/** The help of the new key, with the name of the site (UX-219). */
+export function nightscoutNewKeyHelp(site: string): string {
+  return `De ${site}. Mejor una de solo lectura (token); también sirve la principal del sitio (API_SECRET).`
+}
+
+/**
+ * The sensor is connected, but its last reading is more than an hour old
+ * (UX-220). Without a source (the function before M27), LibreLink.
+ */
+export function staleSensorMessage(source: GlucoseSource | null): string {
+  return source === 'nightscout'
+    ? 'Tu sitio no recibe lecturas nuevas. Revisá la app que le manda la glucosa.'
+    : 'No llegan lecturas nuevas de LibreLink. Revisá el sensor y la app LibreLink.'
+}
 
 /**
  * The sensor screen, when the account does not share the glucose: before
@@ -605,4 +680,63 @@ export function libreConnectErrorMessage(error: unknown): string {
     }
   }
   return 'No se pudo comprobar la cuenta. Revisá tu conexión a internet y reintentá.'
+}
+
+/**
+ * A question of the sheet (which sensor, whether the site asks for a key)
+ * left without an answer (UX-217).
+ */
+export const CHOOSE_OPTION_ERROR_MESSAGE = 'Elegí una opción.'
+
+const NIGHTSCOUT_ADDRESS_ERRORS: Record<SiteAddressError, string> = {
+  REQUIRED: POSITIVE_NUMBER_ERRORS.REQUIRED,
+  NOT_HTTPS: 'La dirección tiene que ser https, no http.',
+  INVALID: 'Revisá la dirección: no parece la de un sitio.',
+}
+
+/** The error of the address of the Nightscout site, before connecting (M27). */
+export function nightscoutAddressErrorMessage(code: SiteAddressError): string {
+  return NIGHTSCOUT_ADDRESS_ERRORS[code]
+}
+
+// The address brings a key (UX-213): the strip offers to move it to the key,
+// and "Seguir" without moving it says so, so the key is not lost in silence.
+export const EMBEDDED_KEY_NOTICE = 'Esta dirección trae una clave.'
+export const EMBEDDED_KEY_ACTION = 'Pasarla a Clave'
+export const EMBEDDED_KEY_TAKEN_MESSAGE = 'Se tomó de la dirección.'
+export const EMBEDDED_KEY_ERROR_MESSAGE =
+  'Esta dirección trae una clave: tocá “Pasarla a Clave”.'
+
+/** The step of the key left empty, before connecting (UX-217). */
+export const NIGHTSCOUT_KEY_REQUIRED_MESSAGE = POSITIVE_NUMBER_ERRORS.REQUIRED
+
+/**
+ * The site refused the key (GLUCOSE_LOGIN_FAILED, UX-217): with a key
+ * typed, it did not accept it; without one, the site asks for one.
+ */
+export function nightscoutKeyErrorMessage(hadKey: boolean): string {
+  return hadKey ? 'El sitio no aceptó esa clave.' : 'Tu sitio pide una clave.'
+}
+
+/**
+ * Why connecting Nightscout failed (M27, UX-217), with nothing saved: the
+ * site refused the key (shown in the step of the key), the site could not
+ * be read (down, not a Nightscout, an address that does not exist or is
+ * blocked; in the step of the address), or anything else (the network, an
+ * unexpected error; above the button). Nightscout has no wait, so no time
+ * is named.
+ */
+export function nightscoutConnectErrorMessage(
+  error: unknown,
+  hadKey: boolean,
+): string {
+  if (error instanceof GlucoseError) {
+    if (error.code === 'GLUCOSE_LOGIN_FAILED') {
+      return nightscoutKeyErrorMessage(hadKey)
+    }
+    if (error.code === 'GLUCOSE_UNAVAILABLE') {
+      return 'No se pudo leer la glucosa de ese sitio. Revisá que la dirección sea la de tu Nightscout y que esté andando.'
+    }
+  }
+  return 'No se pudo comprobar el sitio. Revisá tu conexión a internet y reintentá.'
 }

@@ -105,11 +105,12 @@ export async function fetchLastWorkout(): Promise<LastWorkout | null> {
   return lastWorkoutSchema.parse(data as unknown)
 }
 
-// Connecting and disconnecting the LibreLink account (spec §9.8, UX-198 to
-// UX-201): glucose-latest checks it with one login and saves it encrypted;
-// the app never reads it back. A 401 is UnauthorizedError (to the login),
-// an expected error of §9.8 is a GlucoseError, anything else is thrown as
-// it came.
+// Connecting the LibreLink account or the Nightscout site, and
+// disconnecting (spec §9.8, UX-198 to UX-201, M27): glucose-latest checks
+// it with one login or one read and saves it encrypted; the app never reads
+// it back. One sensor at a time: the function deletes the other when it
+// saves one. A 401 is UnauthorizedError (to the login), an expected error
+// of §9.8 is a GlucoseError, anything else is thrown as it came.
 
 /** The email goes without spaces around it; the password, as typed. */
 export async function connectLibre(
@@ -124,7 +125,26 @@ export async function connectLibre(
   libreActionSuccessSchema.parse(data as unknown)
 }
 
-/** Removes the account and its session; also if there was none. */
+/**
+ * The address goes without spaces around it (glucose-latest reads it as
+ * siteAddress.ts does); the key, as typed, empty if the site asks for none.
+ */
+export async function connectNightscout(
+  url: string,
+  secret: string,
+): Promise<void> {
+  const { data, error } = await supabase.functions.invoke('glucose-latest', {
+    body: { action: 'connect_nightscout', url: url.trim(), secret },
+    timeout: GLUCOSE_TIMEOUT_MS,
+  })
+  if (error) throw await glucoseFailure(error)
+  libreActionSuccessSchema.parse(data as unknown)
+}
+
+/**
+ * Removes the LibreLink account and its session and the Nightscout site;
+ * also if there was none.
+ */
 export async function disconnectLibre(): Promise<void> {
   const { data, error } = await supabase.functions.invoke('glucose-latest', {
     body: { action: 'disconnect' },
