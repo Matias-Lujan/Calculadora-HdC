@@ -84,6 +84,8 @@ No incluye: subir datos a Nightscout ni leer de ahí otra cosa que la glucosa (c
 
 Avance (2026-12-18): partes 1 a 4 hechas, con tester (sin hallazgos) y reviewer con Opus (dos huecos de la protección de la dirección, arreglados: el DNS que no se puede consultar no llama, y los rangos IPv6 con una IPv4 adentro). Nada llevado a `prod` todavía. Sigue, en una sesión nueva: la parte 5 (implementer y reviewer), el `ux-designer` para la pantalla y la parte 6. Antes de mergear: migración y `glucose-latest` en `prod`, `rls-check` contra `prod` y la prueba del DNS de la nota de la parte 4.
 
+**DNS comprobado en `prod`** (2026-12-18, con una función de prueba que se borró enseguida, sin tocar `glucose-latest` ni la base): `Deno.resolveDns` anda en el runtime de Supabase. Un nombre con IPv4 y IPv6 da las dos; uno sin IPv6 (como `github.com`) da `NotFound` en AAAA, que se toma como sin registros, así que se puede llamar; uno que no existe da `NotFound` en las dos (`NS_ADDRESS_NOT_FOUND`); y `localtest.me` da `127.0.0.1` y `::1`, que se bloquean. El resolvedor prueba además el dominio interno de AWS cuando un nombre no existe, pero lo que devuelva pasa igual por el chequeo de IP privadas. Antes de mergear alcanza con la prueba de punta a punta (una dirección pública que no es Nightscout da `NS_CONNECT_FAILED BAD_RESPONSE`).
+
 **Casos que el spec no cubre** (van a `decisiones.md` y al PR): si quedan las dos filas, gana Nightscout; de la dirección pegada se descartan la query y el `#`; sin esquema se le agrega `https://`; una lectura de Nightscout de hace días se muestra como vieja, sin error; `GLUCOSE_NOT_SHARED` y `GLUCOSE_ACTION_NEEDED` no se usan con Nightscout.
 
 ### M29 — Textos del sensor
