@@ -11,7 +11,6 @@ import { FoodsPage } from './features/foods/pages/FoodsPage.tsx'
 import { NewFoodPage } from './features/foods/pages/NewFoodPage.tsx'
 import { NewLabelFoodPage } from './features/foods/pages/NewLabelFoodPage.tsx'
 import { RangeSampleChart } from './features/meals/components/RangeSampleChart.tsx'
-import { glucoseAgoText, minutesSince } from './features/meals/glucose.ts'
 import { DayPage } from './features/meals/pages/DayPage.tsx'
 import { GlucoseChartPage } from './features/meals/pages/GlucoseChartPage.tsx'
 import { HistoryPage } from './features/meals/pages/HistoryPage.tsx'
@@ -21,15 +20,11 @@ import { MealSheetPage } from './features/meals/pages/MealSheetPage.tsx'
 import { ExercisePage } from './features/settings/pages/ExercisePage.tsx'
 import { SensorPage } from './features/settings/pages/SensorPage.tsx'
 import { SettingsPage } from './features/settings/pages/SettingsPage.tsx'
-import type { ReadingAgo } from './features/settings/types.ts'
 
 // App wiring: the only file outside the features that imports their pages.
 // Protection is done by RequireAuth (component), without loaders. It also
 // gives Configuración the chart of example of "Rango objetivo" (UX-164), which is
 // of features/meals: a feature does not import another one (CLAUDE.md).
-// The same with the "hace 3 min" of a reading, for "Sensor de glucosa".
-const readingAgo: ReadingAgo = (measuredAt, now) =>
-  glucoseAgoText(minutesSince(measuredAt, now))
 
 export const router = createBrowserRouter([
   {
@@ -113,7 +108,7 @@ export const router = createBrowserRouter([
       },
       {
         path: 'settings/sensor',
-        element: <SensorPage readingAgo={readingAgo} />,
+        element: <SensorPage />,
         ErrorBoundary: RouteErrorBoundary,
       },
     ],

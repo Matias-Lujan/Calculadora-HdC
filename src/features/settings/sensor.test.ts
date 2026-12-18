@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { GlucoseError } from '../../lib/errors.ts'
 import {
-  connectedLine,
+  connectionText,
+  emailParts,
   knownConnection,
+  lastReadingText,
   libreFieldErrors,
   reviewCode,
   sensorStatus,
@@ -116,35 +118,92 @@ describe('sensorView', () => {
   })
 })
 
-describe('connectedLine', () => {
-  const ago = () => 'hace 3 min'
+describe('connectionText', () => {
+  it('connected, or what the user has to fix', () => {
+    expect(connectionText(null)).toBe('Conectado')
+    expect(connectionText('GLUCOSE_LOGIN_FAILED')).toBe('No entra')
+    expect(connectionText('GLUCOSE_ACTION_NEEDED')).toBe('Falta un paso')
+    expect(connectionText('GLUCOSE_NOT_SHARED')).toBe('No comparte')
+  })
+})
+
+describe('lastReadingText', () => {
+  // 13:00 of the 27th in Argentina (UTC-3).
+  const now = Date.parse('2026-11-27T16:00:00.000Z')
+  const at = (measured_at: string) => ({ ...reading, measured_at })
+
+  it('only the time, in Argentina, if it is of today', () => {
+    expect(lastReadingText(reading, null, now)).toBe('12:05')
+    // 03:00 UTC is midnight of the same day in Argentina.
+    expect(lastReadingText(at('2026-11-27T03:00:00.000Z'), null, now)).toBe(
+      '00:00',
+    )
+  })
+
+  it('"Ayer" for the day before in Argentina, not in UTC', () => {
+    // 23:59 of the 26th in Argentina, already the 27th in UTC.
+    expect(lastReadingText(at('2026-11-27T02:59:00.000Z'), null, now)).toBe(
+      'Ayer, 23:59',
+    )
+    expect(lastReadingText(at('2026-11-26T21:02:00.000Z'), null, now)).toBe(
+      'Ayer, 18:02',
+    )
+  })
+
+  it('the date for older days, also across a year', () => {
+    expect(lastReadingText(at('2026-11-25T21:02:00.000Z'), null, now)).toBe(
+      '25/11, 18:02',
+    )
+    const january = Date.parse('2027-01-01T15:00:00.000Z')
+    expect(lastReadingText(at('2026-12-31T21:02:00.000Z'), null, january)).toBe(
+      'Ayer, 18:02',
+    )
+    expect(lastReadingText(at('2026-12-12T21:02:00.000Z'), null, january)).toBe(
+      '12/12, 18:02',
+    )
+  })
 
   it('the time of the last reading, even with a later error', () => {
-    expect(connectedLine(reading, null, ago)).toBe('Última lectura: hace 3 min')
     const error = new GlucoseError('GLUCOSE_LOGIN_FAILED', false)
-    expect(connectedLine(reading, error, ago)).toBe(
-      'Última lectura: hace 3 min',
-    )
+    expect(lastReadingText(reading, error, now)).toBe('12:05')
   })
 
   it('a sensor without readings', () => {
-    expect(connectedLine(null, null, ago)).toBe(
-      'El sensor no tiene lecturas por ahora.',
-    )
+    expect(lastReadingText(null, null, now)).toBe('Ninguna todavía')
   })
 
-  it('a momentary or unexpected error, without a reading', () => {
-    const expected = 'No se pudo leer la glucosa. Se vuelve a probar sola.'
-    const unavailable = new GlucoseError('GLUCOSE_UNAVAILABLE', true)
-    expect(connectedLine(undefined, unavailable, ago)).toBe(expected)
-    expect(connectedLine(null, new TypeError('Failed to fetch'), ago)).toBe(
-      expected,
-    )
+  it('an error without a reading, of the account or not', () => {
+    for (const error of [
+      new GlucoseError('GLUCOSE_UNAVAILABLE', true),
+      new GlucoseError('GLUCOSE_NOT_SHARED', false),
+      new TypeError('Failed to fetch'),
+    ]) {
+      expect(lastReadingText(undefined, error, now)).toBe('No se pudo leer')
+      expect(lastReadingText(null, error, now)).toBe('No se pudo leer')
+    }
   })
 
-  it('nothing while loading nor with an error of the account', () => {
-    expect(connectedLine(undefined, null, ago)).toBe(null)
-    const error = new GlucoseError('GLUCOSE_NOT_SHARED', false)
-    expect(connectedLine(undefined, error, ago)).toBe(null)
+  it('nothing while loading', () => {
+    expect(lastReadingText(undefined, null, now)).toBe(null)
+  })
+})
+
+describe('emailParts', () => {
+  // Invented emails.
+  it.each([
+    ['nombre@ejemplo.com', 'nombre', '@ejemplo.com'],
+    ['a@b.co', 'a', '@b.co'],
+    [
+      'nombre.apellido@un-dominio-muy-largo.com.ar',
+      'nombre.apellido@un-dominio-muy-la',
+      'rgo.com.ar',
+    ],
+    ['sin-arroba-valida', 'sin-arr', 'oba-valida'],
+    ['@ejemplo.com', '@e', 'jemplo.com'],
+    ['corto', '', 'corto'],
+  ])('%s keeps its end whole', (email, head, tail) => {
+    const parts = emailParts(email)
+    expect(parts.head + parts.tail).toBe(email)
+    expect(parts).toEqual({ head, tail })
   })
 })

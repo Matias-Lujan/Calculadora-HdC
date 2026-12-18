@@ -766,3 +766,25 @@ No incluye: prender las tablas nuevas por defecto (arrancan apagadas para todos)
 - [ ] Probada en el iPhone.
 
 Resultado: cerrada el 2026-12-15 a pedido del usuario, con la tanda 1 (PR #92). CNF y BLS quedan descartadas (#226). La prueba en el iPhone queda pendiente.
+
+### M9 — Cada usuario conecta su LibreLink
+
+**Objetivo**: que cualquier usuario de la app vea su propia glucosa, cargando su cuenta de LibreLink en Configuración, sin que nadie toque los secrets de Supabase. Es lo que falta para abrir el registro. El alcance lo acordó el usuario al pedir M8 (2026-11-27) y M9 (2026-12-15, sin consultas: lo abierto se resuelve con la opción más simple y va al PR).
+
+Incluye:
+1. ✅ **La cuenta guardada cifrada**: tabla `libre_accounts` (una fila por usuario: el email y la contraseña cifrados con AES-GCM en la función, con una key que está solo en los secrets de Supabase, `LIBRE_CREDENTIALS_KEY`). RLS sin políticas, como `libre_sessions`: solo la función la lee y la escribe.
+2. ✅ **`glucose-latest` por usuario**: cada usuario entra con su cuenta; sin cuenta, `GLUCOSE_NOT_CONFIGURED`. Dos acciones nuevas en el mismo `POST`, con cuerpo: **conectar** (prueba el email y la contraseña con un login y, si entra, los guarda; si no, no guarda nada) y **desconectar** (borra la cuenta y su sesión). Sin cuerpo, lo de siempre (la versión publicada sigue andando). La tarea programada pasa por todos los usuarios con cuenta. Mientras tanto, el usuario de los secrets de M8 sigue andando: la primera vez, la función copia esa cuenta a la tabla; después se borran los secrets.
+3. ✅ **Configuración**: un grupo para conectar, ver y desconectar el sensor; y en Hoy, "Todavía no conectaste tu sensor." lleva a conectarlo. La pantalla la diseña el `ux-designer` (revisión 14 de UX, UX-197 a UX-203, elegidas por la sesión por pedido del usuario; verificada con capturas, con un retoque).
+
+Avance (2026-12-15): todo implementado, revisado (la base y la función con Opus) y en `dev`: la tarea copió la cuenta de los secrets de M8 a `libre_accounts`, los secrets de `dev` se borraron y la función sigue leyendo con la cuenta de la tabla. En `prod` (2026-12-16): key, migración y función; la cuenta se copió a la tabla, se borraron los secrets y la tarea sigue guardando lecturas.
+
+No incluye: otros sensores (M27; la tabla y la acción quedan solo para LibreLink, sin impedir sumar otras), ni guardar la glucosa con la comida (regla 7).
+
+**Terminada cuando**:
+- [x] Un usuario sin cuenta conecta la suya en Configuración y ve su glucosa en Hoy; otro usuario no la ve (otro usuario: probado con `rls-check`).
+- [x] La contraseña no está en claro en la base ni llega nunca a la app; `rls-check` prueba que nadie lee `libre_accounts`.
+- [x] La tarea programada guarda las lecturas de cada usuario con cuenta.
+- [x] Migración, función y key en `dev` y en `prod`; los secrets de M8 borrados (2026-12-16; `rls-check` en verde contra `prod`).
+- [x] Probada en el iPhone: el usuario la mergeó y pidió no hacer más pruebas (2026-12-17).
+
+Resultado: terminada, en `prod` y mergeada (PR #93, 2026-12-16). La pantalla del sensor se reescribió después en M29 (PR #95).

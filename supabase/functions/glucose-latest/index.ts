@@ -96,14 +96,20 @@ function json(status: number, body: unknown): Response {
   })
 }
 
-/** retryAt (ms): while waiting after a failed login, sent as retry_at. */
-function fail(code: ErrorCode, retryAt?: number): Response {
+/**
+ * retryAt (ms): while waiting after a failed login, sent as retry_at.
+ * email: the LibreLink account of a read, in its errors (UX-205).
+ */
+function fail(code: ErrorCode, retryAt?: number, email?: string): Response {
   const { status, retryable } = ERRORS[code]
   const error =
     retryAt === undefined
       ? { code, retryable }
       : { code, retryable, retry_at: new Date(retryAt).toISOString() }
-  return json(status, { ok: false, error })
+  return json(
+    status,
+    email === undefined ? { ok: false, error } : { ok: false, error, email },
+  )
 }
 
 function internalError(reason: string): Response {
@@ -756,8 +762,11 @@ async function handle(request: Request): Promise<Response> {
     afterAnswer,
   )
   if (result instanceof Response) return result
-  if (!result.ok) return fail(result.code, result.retryAt)
-  return json(200, { ok: true, reading: result.reading })
+  // The email of the account, only to show which one is connected (UX-205):
+  // decrypted here, never logged.
+  const email = account.credentials.email
+  if (!result.ok) return fail(result.code, result.retryAt, email)
+  return json(200, { ok: true, reading: result.reading, email })
 }
 
 Deno.serve(async (request) => {

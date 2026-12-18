@@ -1,8 +1,16 @@
-import { Check } from 'lucide-react'
+import { Check, TriangleAlert } from 'lucide-react'
 import { useRef, useState, type RefObject } from 'react'
 import { Confirmation } from '../../../components/Confirmation.tsx'
 import { Notice } from '../../../components/Notice.tsx'
-import { button, group, groupTitle } from '../../../components/styles.ts'
+import {
+  button,
+  group,
+  groupNote,
+  groupRow,
+  groupRowDanger,
+  groupTitle,
+  valueRow,
+} from '../../../components/styles.ts'
 import {
   glucoseErrorMessage,
   LIBRE_ACTION_NEEDED_MESSAGE,
@@ -12,8 +20,13 @@ import {
 } from '../../../lib/errors.ts'
 import type { GlucoseReading } from '../../../lib/glucose.ts'
 import { useDisconnectLibre } from '../queries.ts'
-import { connectedLine, reviewCode, type ConnectResult } from '../sensor.ts'
-import type { ReadingAgo } from '../types.ts'
+import {
+  connectionText,
+  emailParts,
+  lastReadingText,
+  reviewCode,
+  type ConnectResult,
+} from '../sensor.ts'
 import { LibreSteps } from './LibreSteps.tsx'
 import { SensorConnectForm } from './SensorConnectForm.tsx'
 
@@ -23,9 +36,10 @@ type Props = {
   /** The read of the last glucose, shared with Hoy. */
   reading: GlucoseReading | null | undefined
   error: unknown
-  /** When it was read, as "now" for "hace 3 min". */
+  /** When it was last read, as "now" for "Ayer, 18:02". */
   readAt: number
-  readingAgo: ReadingAgo
+  /** The email of the account, if the read gave it (UX-205). */
+  email: string | null
   /** Changing the account: the same connecting of the page (UX-199). */
   connectPending: boolean
   connectError: unknown
@@ -36,18 +50,19 @@ type Props = {
 }
 
 /**
- * "Sensor de glucosa" with an account (UX-199 to UX-201): the notice of
- * what connecting gave, which stays until leaving the screen; "Conectado"
- * with the time of the last reading; the notice of a problem of the
- * account; and "Cambiar de cuenta" (the form, in the place of the actions)
- * and "Desconectar" (with a confirmation).
+ * "Sensor de glucosa" with an account (UX-199 to UX-201, UX-204 to UX-206):
+ * the notice of what connecting gave, which stays until leaving the
+ * screen; the rows "Conexión", "Última lectura" and "Cuenta" (if the
+ * read gave the email); the notice of a
+ * problem of the account; and the rows "Cambiar de cuenta" (the form, in
+ * the place of the actions) and "Desconectar" (with a confirmation).
  */
 export function SensorConnected({
   justConnected,
   reading,
   error,
   readAt,
-  readingAgo,
+  email,
   connectPending,
   connectError,
   onConnect,
@@ -60,10 +75,9 @@ export function SensorConnected({
   const disconnectButtonRef = useRef<HTMLButtonElement>(null)
   const cancelButtonRef = useRef<HTMLButtonElement>(null)
 
-  const line = connectedLine(reading, error, (measuredAt) =>
-    readingAgo(measuredAt, readAt),
-  )
   const review = reviewCode(error)
+  const lastReading = lastReadingText(reading, error, readAt)
+  const emailShown = email === null ? null : emailParts(email)
 
   // The box or the form takes the place of the button: once it is back,
   // the focus returns to it.
@@ -97,15 +111,49 @@ export function SensorConnected({
 
       <section className="flex flex-col gap-2">
         <h2 className={groupTitle}>LibreLink</h2>
-        <div className={group}>
-          <div className="flex flex-col gap-0.5 px-4 py-3.5">
-            <p className="flex items-center gap-2 font-semibold text-ink">
-              <Check aria-hidden="true" className="size-5 text-success" />
-              Conectado
-            </p>
-            {line !== null && <p className="text-sm text-ink-soft">{line}</p>}
+        <dl className={group}>
+          <div className={valueRow.info}>
+            <dt className={valueRow.label}>Conexión</dt>
+            <dd
+              className={`flex flex-1 items-center justify-end gap-1.5 text-right text-base ${
+                review === null ? 'text-success' : 'font-semibold text-warning'
+              }`}
+            >
+              {review === null ? (
+                <Check aria-hidden="true" className="size-5 shrink-0" />
+              ) : (
+                <TriangleAlert aria-hidden="true" className="size-5 shrink-0" />
+              )}
+              {connectionText(review)}
+            </dd>
           </div>
-        </div>
+          {lastReading !== null && (
+            <div className={valueRow.info}>
+              <dt className={valueRow.label}>Última lectura</dt>
+              <dd className={`${valueRow.value} tabular-nums`}>
+                {lastReading}
+              </dd>
+            </div>
+          )}
+          {emailShown !== null && (
+            // With bigger text, the email goes under the name when it does
+            // not fit beside it; a long one is cut with "…" in the middle.
+            <div className={`${valueRow.info} flex-wrap`}>
+              <dt className={valueRow.label}>Cuenta</dt>
+              <dd
+                className={`${valueRow.value} flex min-w-[12ch] justify-end overflow-hidden`}
+              >
+                <span className="min-w-0 truncate">{emailShown.head}</span>
+                <span className="shrink-0 whitespace-pre">
+                  {emailShown.tail}
+                </span>
+              </dd>
+            </div>
+          )}
+        </dl>
+        <p className={groupNote}>
+          La glucosa se muestra en Hoy. No se usa para calcular la dosis.
+        </p>
       </section>
 
       {(review === 'GLUCOSE_LOGIN_FAILED' ||
@@ -140,19 +188,21 @@ export function SensorConnected({
           }}
         />
       ) : (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-4">
           {/* Not next to the question of disconnecting (UX-201). */}
           {mode !== 'confirm' && (
-            <button
-              ref={changeButtonRef}
-              type="button"
-              className={`${button.secondary} w-full`}
-              onClick={openChange}
-            >
-              {review === 'GLUCOSE_LOGIN_FAILED'
-                ? 'Volver a conectar'
-                : 'Cambiar de cuenta'}
-            </button>
+            <div className={group}>
+              <button
+                ref={changeButtonRef}
+                type="button"
+                className={groupRow}
+                onClick={openChange}
+              >
+                {review === 'GLUCOSE_LOGIN_FAILED'
+                  ? 'Volver a conectar'
+                  : 'Cambiar de cuenta'}
+              </button>
+            </div>
           )}
           {mode === 'confirm' ? (
             <>
@@ -164,9 +214,8 @@ export function SensorConnected({
               <Confirmation focusRef={cancelButtonRef}>
                 <p className="font-semibold">¿Desconectar LibreLink?</p>
                 <p>
-                  La app deja de traer tu glucosa y se borran el email y la
-                  contraseña guardados. Podés volver a conectarla cuando
-                  quieras.
+                  Hoy deja de mostrar la glucosa y se borran el email y la
+                  contraseña guardados.
                 </p>
                 <div className="flex flex-col gap-3">
                   <button
@@ -194,14 +243,16 @@ export function SensorConnected({
               </Confirmation>
             </>
           ) : (
-            <button
-              ref={disconnectButtonRef}
-              type="button"
-              className={`${button.dangerText} self-center`}
-              onClick={openConfirm}
-            >
-              Desconectar
-            </button>
+            <div className={group}>
+              <button
+                ref={disconnectButtonRef}
+                type="button"
+                className={groupRowDanger}
+                onClick={openConfirm}
+              >
+                Desconectar
+              </button>
+            </div>
           )}
         </div>
       )}
