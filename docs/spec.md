@@ -1181,8 +1181,8 @@ Los logs tienen solo códigos (`UNAUTHORIZED`, `KEY_READ_FAILED`, `SAVE_FAILED`,
 
 | | Desarrollo | Producción |
 |---|---|---|
-| Supabase | `calculadora-hdc-dev` (ref `xyolhiklqqoejkapqbxt`) | `calculadora-hdc-prd` (ref `zoxlvutjqolwfjcsbtog`) |
-| Frontend | `npm run dev` local, o *preview* de Vercel | Vercel, rama `main`: https://calculadora-hdc.vercel.app/ |
+| Supabase | `calculadora-hdc-dev` (ref `xyolhiklqqoejkapqbxt`), **no se usa desde el 2026-12-17** (#229) | `calculadora-hdc-prd` (ref `zoxlvutjqolwfjcsbtog`) |
+| Frontend | `npm run dev` local (hasta #229, también el *preview* de Vercel) | Vercel, rama `main`: https://calculadora-hdc.vercel.app/ |
 | Variables en Vercel | entorno *Preview* → `dev` | entorno *Production* → `prod` (desde la etapa 7; antes apuntaba a `dev`) |
 
 - El *ref* es el identificador del proyecto. No es secreto: forma parte de la URL de Supabase, que va en el frontend.
@@ -1193,12 +1193,12 @@ Los logs tienen solo códigos (`UNAUTHORIZED`, `KEY_READ_FAILED`, `SAVE_FAILED`,
   - **registro de usuarios deshabilitado** (§10).
 - Estado al cerrar la etapa 7: `dev` y `prod` tienen las 10 migraciones aplicadas, la Edge Function `transcribe-label` con sus secrets y el usuario propio creado. `prod` empezó de cero (#59).
 - En Vercel, la **protección de los *preview* (Vercel Authentication) está desactivada**, para poder instalar la app en el iPhone desde un *preview* (§14, decisión 34). No expone nada nuevo: la URL de producción ya es pública y los datos los protegen RLS y el registro deshabilitado.
-- **No hay Docker**, así que no se corre Supabase en local. Se trabaja contra el proyecto `dev` en la nube.
-- Las migraciones se guardan en `supabase/migrations/` y se aplican con la Supabase CLI, instalada como dependencia del proyecto: `npx supabase link` y `npx supabase db push --remote`, primero en `dev` y después en `prod`, antes de mergear y compatibles con la versión publicada (el orden completo está en `CLAUDE.md`, "Cambios que llegan a prod", #63). La Edge Function se despliega con `npx supabase functions deploy --use-api`, que la empaqueta del lado de Supabase y no necesita Docker. `glucose-latest` se despliega además con `--no-verify-jwt` (también está en `supabase/config.toml`), porque la llama la tarea programada sin usuario y verifica sola (§9.8); `record-workout`, también, porque la llama el atajo del iPhone con la clave personal del usuario y no con un JWT (§9.9).
+- **No hay Docker**, así que no se corre Supabase en local. Desde el 2026-12-17 no se usa `dev` ni la versión de prueba de la rama: todo va directo a `prod`, después de los chequeos y el reviewer, con la base y las funciones antes de mergear y compatibles con la versión publicada (#229, `docs/prod.md`).
+- Las migraciones se guardan en `supabase/migrations/` y se aplican con la Supabase CLI, instalada como dependencia del proyecto: `npx supabase link` y `npx supabase db push --remote`, en `prod` (hasta #229, primero en `dev`), antes de mergear y compatibles con la versión publicada (el orden completo está en `CLAUDE.md`, "Cambios que llegan a prod", #63). La Edge Function se despliega con `npx supabase functions deploy --use-api`, que la empaqueta del lado de Supabase y no necesita Docker. `glucose-latest` se despliega además con `--no-verify-jwt` (también está en `supabase/config.toml`), porque la llama la tarea programada sin usuario y verifica sola (§9.8); `record-workout`, también, porque la llama el atajo del iPhone con la clave personal del usuario y no con un JWT (§9.9).
 - **Vault, para la tarea de la glucosa (M10)**: después de aplicar la migración de la tarea, el usuario crea a mano, en el editor SQL de cada proyecto y una sola vez, dos secrets de Vault: `glucose_sync_url` (la URL de `glucose-latest` de ese proyecto) y `glucose_sync_key` (la key secreta `default` de ese proyecto). Hasta entonces, la tarea corre y falla sin llamar a nada. Si se rota esa key, se actualiza el secret con `vault.update_secret`.
 - **`LIBRE_CREDENTIALS_KEY` (M9, #220)**: la key que cifra las cuentas de LibreLink de `libre_accounts`, 32 bytes al azar en base64, **distinta en cada proyecto**, en los secrets de Supabase (se genera y se carga en un solo comando, sin que el valor quede escrito en ningún lado). No se cambia: con otra key, las cuentas guardadas no se descifran y cada usuario tiene que conectar la suya de nuevo. Los secrets de M8 (`LIBRE_EMAIL`, `LIBRE_PASSWORD`, `LIBRE_APP_USER_ID`) se borran al pasar a M9, recién después de que la función copió esa cuenta a la tabla (#223; el orden está en `docs/prod.md`).
 - **La configuración de Auth se maneja desde el panel.** `supabase/config.toml` solo sirve para un stack local, que no se usa. No se corre `npx supabase config push`, porque pisaría la configuración real de los proyectos con la del archivo (por ejemplo, podría reabrir el registro).
-- Los proyectos del plan gratuito se **pausan después de una semana sin actividad**. Mientras la app se use, no le pasa a `prod`, pero sí le puede pasar a `dev`, que se reactiva desde el panel.
+- Los proyectos del plan gratuito se **pausan después de una semana sin actividad**. Mientras la app se use, no le pasa a `prod`; a `dev` le pasó y no se reactivó (#229).
 
 ### 12.2 Estructura del repo
 
