@@ -307,7 +307,7 @@ describe('where the read came from (UX-205, M27)', () => {
   )
 
   it.each([
-    ['an unknown source', { source: 'dexcom', site: SITE }, null, SITE],
+    ['an unknown source', { source: 'otro', site: SITE }, null, SITE],
     ['a source that is not a text', { source: 1, site: SITE }, null, SITE],
     ['an empty site', { source: 'nightscout', site: '' }, 'nightscout', null],
     [
@@ -437,7 +437,7 @@ describe('where the read came from (UX-205, M27)', () => {
         JSON.stringify({
           ok: false,
           error: { code: 'GLUCOSE_UNAVAILABLE', retryable: true },
-          source: 'dexcom',
+          source: 'otro',
         }),
       ),
     }

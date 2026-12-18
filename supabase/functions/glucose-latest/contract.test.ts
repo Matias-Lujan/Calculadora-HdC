@@ -1,9 +1,11 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, expectTypeOf, it } from 'vitest'
 import {
+  DEXCOM_REGIONS,
   glucoseSuccessSchema,
   libreActionSuccessSchema,
   parseGlucoseRequest,
 } from './contract.ts'
+import type { DexcomRegion } from './dexcom.ts'
 
 // Invented data only.
 
@@ -217,11 +219,14 @@ describe('glucoseSuccessSchema con el origen y el sitio', () => {
     measured_at: '2026-11-27T15:00:00.000Z',
   }
 
-  it.each(['librelink', 'nightscout'])('acepta el origen %s', (source) => {
-    expect(
-      glucoseSuccessSchema.parse({ ok: true, reading: READING, source }),
-    ).toEqual({ ok: true, reading: READING, source })
-  })
+  it.each(['librelink', 'nightscout', 'dexcom'])(
+    'acepta el origen %s',
+    (source) => {
+      expect(
+        glucoseSuccessSchema.parse({ ok: true, reading: READING, source }),
+      ).toEqual({ ok: true, reading: READING, source })
+    },
+  )
 
   it('acepta el sitio de Nightscout, de hasta 253 caracteres', () => {
     const site = `${'a'.repeat(240)}.example.test`
@@ -251,7 +256,7 @@ describe('glucoseSuccessSchema con el origen y el sitio', () => {
   })
 
   it.each([
-    ['un origen desconocido', { source: 'dexcom' }],
+    ['un origen desconocido', { source: 'otro' }],
     ['un origen vacío', { source: '' }],
     ['un origen que no es texto', { source: 1 }],
     ['un sitio vacío', { site: '' }],
@@ -271,4 +276,144 @@ describe('glucoseSuccessSchema con el origen y el sitio', () => {
     expect(parsed.site).toBeUndefined()
     expect(parsed.address).toBeUndefined()
   })
+})
+
+describe('parseGlucoseRequest con connect_dexcom', () => {
+  const USERNAME = 'usuario-falso'
+  const DEXCOM_PASSWORD = 'clave-falsa-de-dexcom'
+
+  function connectDexcom(fields: Record<string, unknown>): string {
+    return JSON.stringify({ action: 'connect_dexcom', ...fields })
+  }
+
+  it.each(['us', 'ous'])(
+    'devuelve la cuenta con la región %s e ignora los campos de más',
+    (region) => {
+      expect(
+        parseGlucoseRequest(
+          connectDexcom({
+            username: USERNAME,
+            password: DEXCOM_PASSWORD,
+            region,
+            x: 1,
+          }),
+        ),
+      ).toEqual({
+        kind: 'connectDexcom',
+        account: { username: USERNAME, password: DEXCOM_PASSWORD, region },
+      })
+    },
+  )
+
+  it('recorta los espacios del usuario y conserva los de la contraseña', () => {
+    expect(
+      parseGlucoseRequest(
+        connectDexcom({
+          username: `  ${USERNAME}\t`,
+          password: ' con espacios ',
+          region: 'us',
+        }),
+      ),
+    ).toEqual({
+      kind: 'connectDexcom',
+      account: { username: USERNAME, password: ' con espacios ', region: 'us' },
+    })
+  })
+
+  it('acepta un usuario de 254 y una contraseña de 256 caracteres', () => {
+    const username = 'u'.repeat(254)
+    const password = 'p'.repeat(256)
+    expect(
+      parseGlucoseRequest(connectDexcom({ username, password, region: 'ous' })),
+    ).toEqual({
+      kind: 'connectDexcom',
+      account: { username, password, region: 'ous' },
+    })
+  })
+
+  it.each([
+    ['sin usuario', { username: undefined }],
+    ['un usuario vacío', { username: '' }],
+    ['un usuario solo de espacios', { username: '   ' }],
+    ['un usuario de 255', { username: 'u'.repeat(255) }],
+    ['un usuario que no es texto', { username: 7 }],
+    ['sin contraseña', { password: undefined }],
+    ['una contraseña vacía', { password: '' }],
+    ['una contraseña de 257', { password: 'p'.repeat(257) }],
+    ['una contraseña que no es texto', { password: ['x'] }],
+    ['sin región', { region: undefined }],
+    ['una región desconocida', { region: 'eu' }],
+    ['una región en mayúsculas', { region: 'US' }],
+    ['una región vacía', { region: '' }],
+    ['una región que no es texto', { region: 1 }],
+  ])('%s no es válido', (_label, change) => {
+    expect(
+      parseGlucoseRequest(
+        connectDexcom({
+          username: USERNAME,
+          password: DEXCOM_PASSWORD,
+          region: 'us',
+          ...change,
+        }),
+      ),
+    ).toBeNull()
+  })
+
+  it('con los campos de LibreLink no es válido', () => {
+    expect(
+      parseGlucoseRequest(
+        connectDexcom({ email: EMAIL, password: PASSWORD, region: 'us' }),
+      ),
+    ).toBeNull()
+  })
+
+  it('las regiones coinciden con las de dexcom.ts', () => {
+    expectTypeOf<
+      (typeof DEXCOM_REGIONS)[number]
+    >().toEqualTypeOf<DexcomRegion>()
+  })
+})
+
+describe('glucoseSuccessSchema con la región de Dexcom', () => {
+  it.each(['us', 'ous'])('acepta la región %s', (region) => {
+    expect(
+      glucoseSuccessSchema.parse({
+        ok: true,
+        reading: null,
+        source: 'dexcom',
+        email: 'usuario-falso',
+        region,
+      }),
+    ).toEqual({
+      ok: true,
+      reading: null,
+      source: 'dexcom',
+      email: 'usuario-falso',
+      region,
+    })
+  })
+
+  it('sin región sigue valiendo (la versión anterior)', () => {
+    expect(
+      glucoseSuccessSchema.parse({ ok: true, reading: null }).region,
+    ).toBeUndefined()
+  })
+
+  it.each([['eu'], [''], ['US'], [1], [{ region: 'us' }], [null]])(
+    'una región rara (%j) se descarta sin romper la lectura',
+    (region) => {
+      const parsed = glucoseSuccessSchema.parse({
+        ok: true,
+        reading: null,
+        source: 'dexcom',
+        region,
+      })
+      expect(parsed).toEqual({
+        ok: true,
+        reading: null,
+        source: 'dexcom',
+        region: undefined,
+      })
+    },
+  )
 })
