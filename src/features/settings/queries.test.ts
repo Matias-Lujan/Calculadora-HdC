@@ -6,6 +6,7 @@ import { settingsKeys, type Settings } from '../../lib/settings.ts'
 import { supabase } from '../../lib/supabase.ts'
 import { updateSettings } from './api.ts'
 import {
+  useConnectDexcom,
   useConnectLibre,
   useConnectNightscout,
   useDisconnectLibre,
@@ -76,7 +77,7 @@ describe('useUpdateSettings', () => {
   })
 })
 
-describe('useConnectLibre, useConnectNightscout and useDisconnectLibre', () => {
+describe('useConnectLibre, useConnectNightscout, useConnectDexcom and useDisconnectLibre', () => {
   // Invented reading.
   const latest = {
     reading: {
@@ -88,6 +89,7 @@ describe('useConnectLibre, useConnectNightscout and useDisconnectLibre', () => {
     source: 'librelink',
     site: null,
     address: null,
+    region: null,
   }
 
   function setup(hook: () => unknown) {
@@ -112,6 +114,7 @@ describe('useConnectLibre, useConnectNightscout and useDisconnectLibre', () => {
   it.each([
     ['useConnectLibre', useConnectLibre],
     ['useConnectNightscout', useConnectNightscout],
+    ['useConnectDexcom', useConnectDexcom],
     ['useDisconnectLibre', useDisconnectLibre],
   ])(
     '%s, on success, resets the last reading and invalidates the rest of the glucose',
@@ -155,6 +158,7 @@ describe('useConnectLibre, useConnectNightscout and useDisconnectLibre', () => {
 
   it.each([
     ['useConnectNightscout', useConnectNightscout],
+    ['useConnectDexcom', useConnectDexcom],
     ['useDisconnectLibre', useDisconnectLibre],
   ])(
     '%s with an error keeps the reading of the sensor before',
@@ -169,6 +173,7 @@ describe('useConnectLibre, useConnectNightscout and useDisconnectLibre', () => {
   it.each([
     ['useConnectLibre', useConnectLibre],
     ['useConnectNightscout', useConnectNightscout],
+    ['useConnectDexcom', useConnectDexcom],
   ])(
     '%s does not keep the password or the key in the cache once it ended',
     (_name, useHook) => {
@@ -192,6 +197,27 @@ describe('useConnectLibre, useConnectNightscout and useDisconnectLibre', () => {
         action: 'connect_nightscout',
         url: 'https://prueba.example.test',
         secret: '',
+      },
+      timeout: 45_000,
+    })
+  })
+
+  it('useConnectDexcom calls connect_dexcom with the user, the password and the region', async () => {
+    const { options } = setup(useConnectDexcom)
+    const invoke = vi
+      .fn()
+      .mockResolvedValue({ data: { ok: true }, error: null })
+    Object.assign(supabase, { functions: { invoke } })
+    await options?.mutationFn?.(
+      { username: ' usuario.prueba ', password: ' clave ', region: 'us' },
+      undefined as never,
+    )
+    expect(invoke).toHaveBeenCalledWith('glucose-latest', {
+      body: {
+        action: 'connect_dexcom',
+        username: 'usuario.prueba',
+        password: ' clave ',
+        region: 'us',
       },
       timeout: 45_000,
     })

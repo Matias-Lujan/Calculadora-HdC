@@ -75,6 +75,7 @@ describe('fetchLatestGlucose', () => {
       source: null,
       site: null,
       address: null,
+      region: null,
     })
     expect(fake.state.invokeCalls).toEqual([
       ['glucose-latest', { timeout: 45_000 }],
@@ -89,6 +90,7 @@ describe('fetchLatestGlucose', () => {
       source: null,
       site: null,
       address: null,
+      region: null,
     })
   })
 
@@ -251,6 +253,7 @@ describe('where the read came from (UX-205, M27)', () => {
   // Invented data.
   const EMAIL = 'prueba@example.test'
   const SITE = 'prueba.example.test'
+  const USERNAME = 'usuario.prueba'
   const reading = {
     mgdl: 118,
     trend: 'steady' as const,
@@ -268,6 +271,7 @@ describe('where the read came from (UX-205, M27)', () => {
       source: 'librelink',
       site: null,
       address: null,
+      region: null,
     })
   })
 
@@ -282,6 +286,7 @@ describe('where the read came from (UX-205, M27)', () => {
       source: 'nightscout',
       site: SITE,
       address: null,
+      region: null,
     })
   })
 
@@ -302,6 +307,7 @@ describe('where the read came from (UX-205, M27)', () => {
         source: null,
         site: null,
         address: null,
+        region: null,
       })
     },
   )
@@ -335,6 +341,7 @@ describe('where the read came from (UX-205, M27)', () => {
         source,
         site,
         address: null,
+        region: null,
       })
     },
   )
@@ -360,6 +367,7 @@ describe('where the read came from (UX-205, M27)', () => {
       source: 'librelink',
       site: null,
       address: null,
+      region: null,
     })
   })
 
@@ -374,6 +382,7 @@ describe('where the read came from (UX-205, M27)', () => {
           source: 'nightscout',
           site: SITE,
           address: null,
+          region: null,
         }),
       ),
     }
@@ -385,6 +394,7 @@ describe('where the read came from (UX-205, M27)', () => {
       source: 'nightscout',
       site: SITE,
       address: null,
+      region: null,
     })
   })
 
@@ -426,6 +436,7 @@ describe('where the read came from (UX-205, M27)', () => {
       email: null,
       site: SITE,
       address: ADDRESS,
+      region: null,
     })
   })
 
@@ -457,6 +468,7 @@ describe('where the read came from (UX-205, M27)', () => {
       source: null,
       site: null,
       address: null,
+      region: null,
     })
   })
 
@@ -467,12 +479,14 @@ describe('where the read came from (UX-205, M27)', () => {
       source: 'librelink' as const,
       site: null,
       address: null,
+      region: null,
     }
     const fromData = {
       source: 'librelink',
       email: 'vieja@example.test',
       site: null,
       address: null,
+      region: null,
     }
     const withEmail = new GlucoseError('GLUCOSE_LOGIN_FAILED', false, null, {
       email: EMAIL,
@@ -484,6 +498,7 @@ describe('where the read came from (UX-205, M27)', () => {
       email: EMAIL,
       site: null,
       address: null,
+      region: null,
     })
     expect(glucoseOrigin(data, without)).toEqual(fromData)
     expect(glucoseOrigin(data, new TypeError('Failed to fetch'))).toEqual(
@@ -495,13 +510,27 @@ describe('where the read came from (UX-205, M27)', () => {
       email: null,
       site: null,
       address: null,
+      region: null,
     })
     expect(
       glucoseOrigin(
-        { reading: null, email: null, source: null, site: null, address: null },
+        {
+          reading: null,
+          email: null,
+          source: null,
+          site: null,
+          address: null,
+          region: null,
+        },
         without,
       ),
-    ).toEqual({ source: null, email: null, site: null, address: null })
+    ).toEqual({
+      source: null,
+      email: null,
+      site: null,
+      address: null,
+      region: null,
+    })
   })
 
   it('glucoseOrigin takes the origin of an error whole: no email of LibreLink next to a Nightscout site', () => {
@@ -511,17 +540,146 @@ describe('where the read came from (UX-205, M27)', () => {
       source: 'librelink' as const,
       site: null,
       address: null,
+      region: null,
     }
     const nightscout = new GlucoseError('GLUCOSE_LOGIN_FAILED', false, null, {
       source: 'nightscout',
       site: SITE,
       address: null,
+      region: null,
     })
     expect(glucoseOrigin(data, nightscout)).toEqual({
       source: 'nightscout',
       email: null,
       site: SITE,
       address: null,
+      region: null,
+    })
+  })
+
+  it('a 200 of Dexcom gives the source, the user and the region', async () => {
+    fake.state.invokeResult = {
+      data: {
+        ok: true,
+        reading,
+        source: 'dexcom',
+        email: USERNAME,
+        region: 'ous',
+      },
+      error: null,
+    }
+    await expect(fetchLatestGlucose()).resolves.toEqual({
+      reading,
+      email: USERNAME,
+      source: 'dexcom',
+      site: null,
+      address: null,
+      region: 'ous',
+    })
+  })
+
+  it.each([
+    ['unknown', 'eu'],
+    ['not a text', 1],
+    ['empty', ''],
+  ])(
+    'a region that is %s is dropped, without breaking the read nor the error',
+    async (_label, region) => {
+      fake.state.invokeResult = {
+        data: { ok: true, reading, source: 'dexcom', region },
+        error: null,
+      }
+      await expect(fetchLatestGlucose()).resolves.toMatchObject({
+        source: 'dexcom',
+        region: null,
+      })
+
+      fake.state.invokeResult = {
+        data: null,
+        error: httpError(
+          502,
+          JSON.stringify({
+            ok: false,
+            error: { code: 'GLUCOSE_LOGIN_FAILED', retryable: false },
+            source: 'dexcom',
+            region,
+          }),
+        ),
+      }
+      const error: unknown = await fetchLatestGlucose().catch((e: unknown) => e)
+      expect(error).toBeInstanceOf(GlucoseError)
+      expect(error).toMatchObject({ source: 'dexcom', region: null })
+    },
+  )
+
+  it('an error of Dexcom carries the user, the region and the time to retry', async () => {
+    const retryAt = '2026-11-27T18:20:05.000Z'
+    fake.state.invokeResult = {
+      data: null,
+      error: httpError(
+        503,
+        JSON.stringify({
+          ok: false,
+          error: {
+            code: 'GLUCOSE_UNAVAILABLE',
+            retryable: true,
+            retry_at: retryAt,
+          },
+          source: 'dexcom',
+          email: USERNAME,
+          region: 'us',
+        }),
+      ),
+    }
+    const error: unknown = await fetchLatestGlucose().catch((e: unknown) => e)
+    expect(error).toBeInstanceOf(GlucoseError)
+    expect(error).toMatchObject({
+      code: 'GLUCOSE_UNAVAILABLE',
+      retryAt,
+      email: USERNAME,
+      source: 'dexcom',
+      site: null,
+      address: null,
+      region: 'us',
+    })
+    expect(glucoseOrigin(undefined, error)).toEqual({
+      source: 'dexcom',
+      email: USERNAME,
+      site: null,
+      address: null,
+      region: 'us',
+    })
+  })
+
+  it('glucoseOrigin takes the origin of an error whole: no region of Dexcom next to another sensor', () => {
+    const dexcom = {
+      reading,
+      email: USERNAME,
+      source: 'dexcom' as const,
+      site: null,
+      address: null,
+      region: 'ous' as const,
+    }
+    const nightscout = new GlucoseError('GLUCOSE_LOGIN_FAILED', false, null, {
+      source: 'nightscout',
+      site: SITE,
+    })
+    expect(glucoseOrigin(dexcom, nightscout)).toEqual({
+      source: 'nightscout',
+      email: null,
+      site: SITE,
+      address: null,
+      region: null,
+    })
+    const otherRegion = new GlucoseError('GLUCOSE_LOGIN_FAILED', false, null, {
+      source: 'dexcom',
+      email: USERNAME,
+      region: 'us',
+    })
+    expect(glucoseOrigin(dexcom, otherRegion)).toMatchObject({ region: 'us' })
+    expect(glucoseOrigin(dexcom, null)).toMatchObject({
+      source: 'dexcom',
+      region: 'ous',
     })
   })
 
@@ -532,6 +690,7 @@ describe('where the read came from (UX-205, M27)', () => {
       source: 'librelink',
       site: null,
       address: null,
+      region: null,
     }
     vi.mocked(useQuery).mockClear()
     vi.mocked(useQuery).mockReturnValue({
@@ -547,6 +706,7 @@ describe('where the read came from (UX-205, M27)', () => {
       email: EMAIL,
       site: null,
       address: null,
+      region: null,
     })
     const options = vi.mocked(useQuery).mock.calls[1]?.[0]
     expect(options).toMatchObject({

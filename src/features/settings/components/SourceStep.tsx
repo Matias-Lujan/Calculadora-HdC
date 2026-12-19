@@ -20,7 +20,10 @@ type Props = StepIds & {
   onChange: (source: GlucoseSource) => void
 }
 
-/** Step 1 of connecting a sensor: where the glucose is read from (UX-212). */
+/**
+ * Step 1 of connecting a sensor: where the glucose is read from (UX-212),
+ * in alphabetical order (UX-223).
+ */
 export function SourceStep({
   value,
   current,
@@ -31,6 +34,12 @@ export function SourceStep({
   ...ids
 }: Props) {
   const options: StepOption<GlucoseSource>[] = [
+    {
+      value: 'dexcom',
+      label: 'Dexcom',
+      detail:
+        current === 'dexcom' ? CURRENT_DETAIL : 'Sensor Dexcom G7, ONE+ o G6',
+    },
     {
       value: 'librelink',
       label: 'LibreLink',
@@ -43,7 +52,7 @@ export function SourceStep({
       detail:
         current === 'nightscout'
           ? CURRENT_DETAIL
-          : 'Si ya tenés tu sitio, con cualquier sensor',
+          : 'Tu propio sitio, con cualquier sensor',
     },
   ]
   return (

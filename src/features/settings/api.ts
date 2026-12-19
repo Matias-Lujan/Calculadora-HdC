@@ -4,7 +4,10 @@ import {
   type Settings,
 } from '../../lib/settings.ts'
 import { z } from 'zod'
-import { libreActionSuccessSchema } from '../../../supabase/functions/glucose-latest/contract.ts'
+import {
+  libreActionSuccessSchema,
+  type DexcomRegion,
+} from '../../../supabase/functions/glucose-latest/contract.ts'
 import { GLUCOSE_TIMEOUT_MS, glucoseFailure } from '../../lib/glucose.ts'
 import { supabase } from '../../lib/supabase.ts'
 import type { SettingsUpdate } from './types.ts'
@@ -105,10 +108,10 @@ export async function fetchLastWorkout(): Promise<LastWorkout | null> {
   return lastWorkoutSchema.parse(data as unknown)
 }
 
-// Connecting the LibreLink account or the Nightscout site, and
-// disconnecting (spec §9.8, UX-198 to UX-201, M27): glucose-latest checks
-// it with one login or one read and saves it encrypted; the app never reads
-// it back. One sensor at a time: the function deletes the other when it
+// Connecting the LibreLink account, the Nightscout site or the Dexcom
+// account, and disconnecting (spec §9.8, UX-198 to UX-201, M27):
+// glucose-latest checks it with one login or one read and saves it
+// encrypted; the app never reads it back. One sensor at a time: the function deletes the other when it
 // saves one. A 401 is UnauthorizedError (to the login), an expected error
 // of §9.8 is a GlucoseError, anything else is thrown as it came.
 
@@ -141,9 +144,39 @@ export async function connectNightscout(
   libreActionSuccessSchema.parse(data as unknown)
 }
 
+export type DexcomAccountInput = {
+  username: string
+  password: string
+  region: DexcomRegion
+}
+
 /**
- * Removes the LibreLink account and its session and the Nightscout site;
- * also if there was none.
+ * The user goes without spaces around it; the password, as typed. Only a
+ * good login saves the account (if the read after it fails, it is saved
+ * too and the sensor has no reading yet). With the account locked by
+ * Dexcom, the GlucoseError brings retryAt.
+ */
+export async function connectDexcom({
+  username,
+  password,
+  region,
+}: DexcomAccountInput): Promise<void> {
+  const { data, error } = await supabase.functions.invoke('glucose-latest', {
+    body: {
+      action: 'connect_dexcom',
+      username: username.trim(),
+      password,
+      region,
+    },
+    timeout: GLUCOSE_TIMEOUT_MS,
+  })
+  if (error) throw await glucoseFailure(error)
+  libreActionSuccessSchema.parse(data as unknown)
+}
+
+/**
+ * Removes the LibreLink account and its session, the Nightscout site and
+ * the Dexcom account; also if there was none.
  */
 export async function disconnectLibre(): Promise<void> {
   const { data, error } = await supabase.functions.invoke('glucose-latest', {

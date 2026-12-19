@@ -4,6 +4,7 @@ import { GlucoseError, UnauthorizedError } from '../../lib/errors.ts'
 import type { Settings } from '../../lib/settings.ts'
 import { supabase } from '../../lib/supabase.ts'
 import {
+  connectDexcom,
   connectLibre,
   connectNightscout,
   disconnectLibre,
@@ -224,10 +225,17 @@ const PASSWORD = ' una clave '
 // Invented site.
 const SITE_URL = 'https://prueba.example.test'
 const SECRET = ' una clave larga '
+// Invented Dexcom account.
+const USERNAME = 'usuario.prueba'
 
 describe.each([
   ['connectLibre', () => connectLibre(EMAIL, PASSWORD)],
   ['connectNightscout', () => connectNightscout(SITE_URL, SECRET)],
+  [
+    'connectDexcom',
+    () =>
+      connectDexcom({ username: USERNAME, password: PASSWORD, region: 'ous' }),
+  ],
   ['disconnectLibre', () => disconnectLibre()],
 ])('%s', (_name, call) => {
   it('a 200 with ok resolves', async () => {
@@ -342,6 +350,64 @@ describe('the body of the calls', () => {
         timeout: 45_000,
       },
     )
+  })
+
+  it.each(['ous', 'us'] as const)(
+    'connect_dexcom sends the user without spaces around it, the password as typed and the region (%s)',
+    async (region) => {
+      invokeAnswers({ ok: true }, null)
+      await connectDexcom({
+        username: `  ${USERNAME} `,
+        password: PASSWORD,
+        region,
+      })
+      expect(supabase.functions.invoke).toHaveBeenLastCalledWith(
+        'glucose-latest',
+        {
+          body: {
+            action: 'connect_dexcom',
+            username: USERNAME,
+            password: PASSWORD,
+            region,
+          },
+          timeout: 45_000,
+        },
+      )
+    },
+  )
+
+  it('connect_dexcom with the account locked gives the time to retry and the origin', async () => {
+    const retryAt = '2026-11-27T18:20:05.000Z'
+    invokeAnswers(
+      null,
+      httpError(
+        503,
+        JSON.stringify({
+          ok: false,
+          error: {
+            code: 'GLUCOSE_UNAVAILABLE',
+            retryable: true,
+            retry_at: retryAt,
+          },
+          source: 'dexcom',
+          email: USERNAME,
+          region: 'us',
+        }),
+      ),
+    )
+    const error: unknown = await connectDexcom({
+      username: USERNAME,
+      password: PASSWORD,
+      region: 'us',
+    }).catch((e: unknown) => e)
+    expect(error).toBeInstanceOf(GlucoseError)
+    expect(error).toMatchObject({
+      code: 'GLUCOSE_UNAVAILABLE',
+      retryAt,
+      source: 'dexcom',
+      email: USERNAME,
+      region: 'us',
+    })
   })
 
   it('disconnect sends only the action', async () => {

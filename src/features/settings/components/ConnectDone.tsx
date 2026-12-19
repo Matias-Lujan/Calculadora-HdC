@@ -2,14 +2,15 @@ import { Check, TriangleAlert } from 'lucide-react'
 import { button, card } from '../../../components/styles.ts'
 import {
   ACTION_NEEDED_TITLE,
+  DEXCOM_CONNECTED_TITLE,
+  DEXCOM_NO_READINGS_HINT,
   LAST_READING_LOADING_MESSAGE,
   LIBRE_ACTION_NEEDED_MESSAGE,
   LIBRE_CONNECTED_TITLE,
-  LIBRE_REMOVED_MESSAGE,
   NIGHTSCOUT_CONNECTED_TITLE,
-  NIGHTSCOUT_REMOVED_MESSAGE,
   NO_READINGS_YET_MESSAGE,
   SENSOR_CONNECTED_MESSAGE,
+  removedMessage,
 } from '../../../lib/errors.ts'
 import { useLatestGlucose } from '../../../lib/glucose.ts'
 import type { GlucoseSource } from '../../../../supabase/functions/glucose-latest/contract.ts'
@@ -20,15 +21,26 @@ type Props = Omit<StepIds, 'helpId'> & {
   source: GlucoseSource
   /** LibreLink saved the account, but its terms are not accepted yet. */
   actionNeeded: boolean
-  /** The other sensor was saved when connecting started: it was deleted. */
-  removed: boolean
+  /**
+   * The other sensor saved when connecting started, which was deleted
+   * (UX-232); null if there was none.
+   */
+  removed: GlucoseSource | null
   onClose: () => void
 }
 
+const CONNECTED_TITLE: Record<GlucoseSource, string> = {
+  dexcom: DEXCOM_CONNECTED_TITLE,
+  librelink: LIBRE_CONNECTED_TITLE,
+  nightscout: NIGHTSCOUT_CONNECTED_TITLE,
+}
+
 /**
- * The end of connecting (UX-216): "Nightscout conectado" or "LibreLink
- * conectado", with the last reading as it arrives (the read of the glucose
- * was reset on connecting); or "Falta un paso", with the account saved.
+ * The end of connecting (UX-216, UX-228): "Dexcom conectado", "LibreLink
+ * conectado" or "Nightscout conectado", with the last reading as it arrives
+ * (the read of the glucose was reset on connecting); or "Falta un paso",
+ * with the account saved. With Dexcom and no reading yet, the help of what
+ * to check goes under it: sharing may be off, which Dexcom does not tell.
  */
 export function ConnectDone({
   titleId,
@@ -39,8 +51,6 @@ export function ConnectDone({
   onClose,
 }: Props) {
   const latest = useLatestGlucose({ live: false })
-  const removedMessage =
-    source === 'nightscout' ? LIBRE_REMOVED_MESSAGE : NIGHTSCOUT_REMOVED_MESSAGE
 
   // The box of the last reading: none if the read failed.
   let reading: string | null = null
@@ -51,6 +61,8 @@ export function ConnectDone({
       reading = `Última lectura: ${lastReadingText(latest.data, null, latest.dataUpdatedAt) ?? ''}`
     }
   }
+  const noReadingsHint =
+    source === 'dexcom' && latest.error === null && latest.data === null
 
   return (
     <>
@@ -75,18 +87,16 @@ export function ConnectDone({
           tabIndex={-1}
           className="text-title font-bold tracking-tight text-pretty outline-none"
         >
-          {actionNeeded
-            ? ACTION_NEEDED_TITLE
-            : source === 'nightscout'
-              ? NIGHTSCOUT_CONNECTED_TITLE
-              : LIBRE_CONNECTED_TITLE}
+          {actionNeeded ? ACTION_NEEDED_TITLE : CONNECTED_TITLE[source]}
         </h2>
         <p className="text-base text-pretty text-ink">
           {actionNeeded
             ? LIBRE_ACTION_NEEDED_MESSAGE
             : SENSOR_CONNECTED_MESSAGE}
         </p>
-        {removed && <p className="text-base text-ink">{removedMessage}</p>}
+        {removed !== null && (
+          <p className="text-base text-ink">{removedMessage(removed)}</p>
+        )}
       </div>
       {!actionNeeded && reading !== null && (
         <div
@@ -94,6 +104,11 @@ export function ConnectDone({
           className={`${card} text-center text-base text-ink tabular-nums`}
         >
           {reading}
+          {noReadingsHint && (
+            <p className="mt-1.5 text-left text-sm text-pretty text-ink-soft">
+              {DEXCOM_NO_READINGS_HINT}
+            </p>
+          )}
         </div>
       )}
       <button

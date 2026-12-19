@@ -4,14 +4,17 @@ import {
   type LibreFieldError,
 } from '../../lib/errors.ts'
 import type { GlucoseReading } from '../../lib/glucose.ts'
-import type { GlucoseSource } from '../../../supabase/functions/glucose-latest/contract.ts'
+import type {
+  DexcomRegion,
+  GlucoseSource,
+} from '../../../supabase/functions/glucose-latest/contract.ts'
 import {
   parseSiteAddress,
   type SiteAddressError,
 } from '../../../supabase/functions/glucose-latest/siteAddress.ts'
 
 // "Sensor de glucosa" (UX-197 to UX-201, M27): whether the sensor
-// (LibreLink or Nightscout) is connected, and the fields to connect it.
+// (LibreLink, Nightscout or Dexcom) is connected, and the fields to connect it.
 // Without React nor Supabase.
 
 /**
@@ -91,9 +94,38 @@ export function siteToReconnect(
 }
 
 /**
+ * The name of where the glucose is read from, for the group, the row and
+ * VoiceOver (M27). Without a source (the function before M27), LibreLink.
+ */
+export function sourceName(
+  source: GlucoseSource | null,
+): 'Dexcom' | 'LibreLink' | 'Nightscout' {
+  switch (source) {
+    case 'dexcom':
+      return 'Dexcom'
+    case 'nightscout':
+      return 'Nightscout'
+    default:
+      return 'LibreLink'
+  }
+}
+
+/**
+ * The Dexcom account to connect again with a new password (M27, UX-229):
+ * only its step, with the region glucose-latest saved, so it is not asked
+ * again. Null without the region (the function did not send it).
+ */
+export function dexcomToReconnect(
+  region: DexcomRegion | null,
+): { step: 'dexcomAccount'; region: DexcomRegion } | null {
+  return region === null ? null : { step: 'dexcomAccount', region }
+}
+
+/**
  * The value of the row "Conexión" (UX-205, UX-218, UX-222): "Conectado", or
  * what the user has to fix (shown in the color of the warnings). A refused
- * login is the key with Nightscout and the password with LibreLink (also
+ * login is the key with Nightscout and the password with LibreLink and
+ * Dexcom (also
  * without a source, the function before M27).
  */
 export function connectionText(
@@ -209,21 +241,36 @@ export function middleCut(text: string): { head: string; tail: string } {
   return { head: text.slice(0, split), tail: text.slice(split) }
 }
 
-/** The steps of the sheet that connects a sensor (UX-211 to UX-215). */
+/**
+ * The steps of the sheet that connects a sensor (UX-211 to UX-215; Dexcom,
+ * revision 17 of UX).
+ */
 export type ConnectStep =
-  'source' | 'address' | 'needsKey' | 'key' | 'share' | 'account'
+  | 'source'
+  | 'address'
+  | 'needsKey'
+  | 'key'
+  | 'share'
+  | 'account'
+  | 'dexcomShare'
+  | 'dexcomRegion'
+  | 'dexcomAccount'
 
 /**
  * The steps of the sheet, for "Paso N de M" and its bar: Nightscout asks
  * the address, whether the site asks for a key and, if it does, the key;
- * LibreLink, to share the glucose and the account. `needsKey` is only for
- * Nightscout; while it is not answered, the caller passes true (four steps).
+ * LibreLink, to share the glucose and the account; Dexcom, to share the
+ * glucose, the region and the account. `needsKey` is only for Nightscout;
+ * while it is not answered, the caller passes true (four steps).
  */
 export function connectSteps(
   source: GlucoseSource,
   needsKey: boolean,
 ): ConnectStep[] {
   if (source === 'librelink') return ['source', 'share', 'account']
+  if (source === 'dexcom') {
+    return ['source', 'dexcomShare', 'dexcomRegion', 'dexcomAccount']
+  }
   return needsKey
     ? ['source', 'address', 'needsKey', 'key']
     : ['source', 'address', 'needsKey']
@@ -305,6 +352,28 @@ export function libreFieldErrors(
         : at === -1 || at === trimmed.length - 1
           ? 'INCOMPLETE_EMAIL'
           : null,
+    password: password === '' ? 'REQUIRED' : null,
+  }
+}
+
+export type DexcomField = 'username' | 'password'
+
+export type DexcomFieldErrors = Record<
+  DexcomField,
+  Extract<LibreFieldError, 'REQUIRED'> | null
+>
+
+/**
+ * The errors of the fields of the Dexcom account (M27, UX-227): only empty.
+ * The user can be a name or an email, so there is no "@" to check: Dexcom
+ * checks the account. The password goes as typed (spaces count).
+ */
+export function dexcomFieldErrors(
+  username: string,
+  password: string,
+): DexcomFieldErrors {
+  return {
+    username: username.trim() === '' ? 'REQUIRED' : null,
     password: password === '' ? 'REQUIRED' : null,
   }
 }
