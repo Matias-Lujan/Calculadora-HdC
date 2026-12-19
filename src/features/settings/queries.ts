@@ -8,7 +8,9 @@ import { GlucoseError } from '../../lib/errors.ts'
 import { glucoseKeys } from '../../lib/glucose.ts'
 import { afterSettingsSaved, settingsKeys } from '../../lib/settings.ts'
 import {
+  connectDexcom,
   connectLibre,
+  connectNightscout,
   disconnectLibre,
   fetchLastWorkout,
   fetchWorkoutKey,
@@ -77,18 +79,19 @@ export function useRegenerateWorkoutKey() {
 }
 
 /**
- * After the account saved changed (connected, changed or disconnected), the
- * glucose is read again, so Hoy and Configuración know at once (with
- * GLUCOSE_NOT_CONFIGURED the read stopped repeating). Connecting changes it
- * on success and with GLUCOSE_ACTION_NEEDED (the account is saved too); any
- * other failure leaves the account before, and its reading, as they were.
- * The last reading is reset, so the one of the account before is not shown,
- * and left out of the invalidation, so it is read once (each read may log
- * in to LibreLinkUp). The promises are not awaited, so the screen shows the
+ * After the sensor saved changed (the LibreLink account, the Nightscout
+ * site or the Dexcom account connected, changed or disconnected), the glucose is read again, so
+ * Hoy and Configuración know at once (with GLUCOSE_NOT_CONFIGURED the read
+ * stopped repeating). Connecting changes it on success and, with LibreLink,
+ * with GLUCOSE_ACTION_NEEDED (the account is saved too); any other failure
+ * leaves the sensor before, and its reading, as they were. The last reading
+ * is reset, so the one of the sensor before is not shown, and left out of
+ * the invalidation, so it is read once (each read may log in to
+ * LibreLinkUp). The promises are not awaited, so the screen shows the
  * result without waiting for that read. These callbacks run even if the
  * user left the screen while it was checking.
  */
-function afterLibreChange(queryClient: QueryClient) {
+function afterSensorChange(queryClient: QueryClient) {
   void queryClient.resetQueries({ queryKey: glucoseKeys.latest })
   void queryClient.invalidateQueries({
     queryKey: glucoseKeys.all,
@@ -108,22 +111,54 @@ export function useConnectLibre() {
     mutationFn: ({ email, password }: { email: string; password: string }) =>
       connectLibre(email, password),
     gcTime: 0,
-    onSuccess: () => afterLibreChange(queryClient),
+    onSuccess: () => afterSensorChange(queryClient),
     onError: (error) => {
       if (
         error instanceof GlucoseError &&
         error.code === 'GLUCOSE_ACTION_NEEDED'
       ) {
-        afterLibreChange(queryClient)
+        afterSensorChange(queryClient)
       }
     },
   })
 }
 
+/**
+ * Connecting the Nightscout site (M27). Only a success saves it: a refused
+ * key or a site that does not answer leave the sensor before as it was. The
+ * key is in the variables, as the password of LibreLink: `gcTime: 0` and
+ * `reset()` from the screen.
+ */
+export function useConnectNightscout() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ url, secret }: { url: string; secret: string }) =>
+      connectNightscout(url, secret),
+    gcTime: 0,
+    onSuccess: () => afterSensorChange(queryClient),
+  })
+}
+
+/**
+ * Connecting the Dexcom account (M27). Only a good login saves it: a wrong
+ * account or a locked one (GLUCOSE_UNAVAILABLE with retryAt) leave the
+ * sensor before as it was. The password is in the variables, as the one of
+ * LibreLink: `gcTime: 0` and `reset()` from the screen.
+ */
+export function useConnectDexcom() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: connectDexcom,
+    gcTime: 0,
+    onSuccess: () => afterSensorChange(queryClient),
+  })
+}
+
+/** Removes every sensor: the function deletes the accounts and the site. */
 export function useDisconnectLibre() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: disconnectLibre,
-    onSuccess: () => afterLibreChange(queryClient),
+    onSuccess: () => afterSensorChange(queryClient),
   })
 }

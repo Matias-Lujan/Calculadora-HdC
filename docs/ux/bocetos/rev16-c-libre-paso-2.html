@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisión 16 · C. LibreLink, paso 2 de 3</title>
+<style>
+  :root { --paper:#101317; --surface:#1a1e24; --sunken:#0b0d10; --ink:#eef1f5; --ink-soft:#aab1bb; --line:#2f343b; --line-strong:#858c96; --accent:#9dbbeb; --accent-soft:#1e2c42; --on-accent:#0f1a2b; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:16px; width:422px; background:#2a2d33; font:17px/1.4 system-ui,-apple-system,sans-serif; color:var(--ink); }
+  .cap { margin:0 0 12px; font-size:15px; font-weight:600; color:#e8e8e8; }
+  .cap small { display:block; margin-top:2px; font-weight:400; color:#b8bcc4; }
+  .phone { width:390px; min-height:844px; background:#07090b; border:1px solid #444; border-radius:44px; overflow:hidden; display:flex; flex-direction:column; }
+  .sheet { margin-top:58px; flex:1; background:var(--paper); border-radius:14px 14px 0 0; padding:8px 16px 32px; display:flex; flex-direction:column; }
+  .bar { min-height:48px; display:flex; align-items:center; justify-content:space-between; }
+  .bar .b { color:var(--accent); font-weight:500; min-width:72px; min-height:44px; display:flex; align-items:center; }
+  .bar .p { font-size:15px; color:var(--ink-soft); }
+  .bar .x { width:72px; height:44px; display:flex; align-items:center; justify-content:flex-end; color:var(--ink-soft); font-size:22px; }
+  .dots { display:flex; gap:6px; justify-content:center; margin:4px 0 32px; }
+  .dots i { width:40px; height:4px; border-radius:2px; background:var(--line); }
+  .dots i.on { background:var(--accent); }
+  h2 { margin:0 0 8px; font-size:28px; line-height:34px; font-weight:700; }
+  .sub { margin:0 0 24px; color:var(--ink-soft); font-size:15px; line-height:20px; }
+  .group { background:var(--surface); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  .step { display:flex; gap:12px; padding:14px 16px; }
+  .step + .step { border-top:1px solid var(--line); }
+  .num { flex:none; width:26px; height:26px; border-radius:50%; background:var(--accent); color:var(--on-accent); font-weight:700; font-size:15px; display:grid; place-items:center; }
+  .step b { display:block; font-weight:600; }
+  .step span { color:var(--ink-soft); font-size:15px; line-height:20px; }
+  .step a { display:inline-flex; min-height:44px; align-items:center; color:var(--accent); font-size:15px; font-weight:500; }
+  .grow { flex:1; }
+  .btn { min-height:52px; border-radius:10px; background:var(--accent); color:var(--on-accent); font-weight:600; display:grid; place-items:center; }
+</style>
+</head>
+<body>
+<p class="cap">C. LibreLink, paso 2 de 3: compartir<small>Si en el paso 1 se elige LibreLink, son tres pasos. Este muestra lo que hay que hacer antes en las apps de Abbott, con los dos pasos de siempre.</small></p>
+<div class="phone">
+  <div class="sheet">
+    <div class="bar"><span class="b">‹ Atrás</span><span class="p">Paso 2 de 3</span><span class="x">✕</span></div>
+    <div class="dots"><i class="on"></i><i class="on"></i><i></i></div>
+    <h2>Primero, compartí la glucosa</h2>
+    <p class="sub">Se hace una sola vez, en las apps de LibreLink.</p>
+    <div class="group">
+      <div class="step"><span class="num">1</span><div><b>En LibreLink</b><span>Menú › Aplicaciones conectadas › LibreLinkUp › Agregar contacto. Poné tu propio email.</span></div></div>
+      <div class="step"><span class="num">2</span><div><b>En LibreLinkUp</b><span>Instalá la app, entrá con la misma cuenta y aceptá la invitación.</span><br><a>Abrir el App Store ↗</a></div></div>
+    </div>
+    <div class="grow"></div>
+    <div class="btn">Ya lo hice</div>
+  </div>
+</div>
+</body>
+</html>

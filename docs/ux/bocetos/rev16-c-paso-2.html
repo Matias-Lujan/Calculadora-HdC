@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisión 16 · C. Paso 2 de 4</title>
+<style>
+  :root { --paper:#101317; --surface:#1a1e24; --sunken:#0b0d10; --ink:#eef1f5; --ink-soft:#aab1bb; --line:#2f343b; --line-strong:#858c96; --accent:#9dbbeb; --accent-soft:#1e2c42; --on-accent:#0f1a2b; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:16px; width:422px; background:#2a2d33; font:17px/1.4 system-ui,-apple-system,sans-serif; color:var(--ink); }
+  .cap { margin:0 0 12px; font-size:15px; font-weight:600; color:#e8e8e8; }
+  .cap small { display:block; margin-top:2px; font-weight:400; color:#b8bcc4; }
+  .phone { width:390px; min-height:844px; background:#07090b; border:1px solid #444; border-radius:44px; overflow:hidden; display:flex; flex-direction:column; }
+  .sheet { margin-top:58px; flex:1; background:var(--paper); border-radius:14px 14px 0 0; padding:8px 16px 32px; display:flex; flex-direction:column; }
+  .bar { min-height:48px; display:flex; align-items:center; justify-content:space-between; }
+  .bar .b { color:var(--accent); font-weight:500; min-width:72px; min-height:44px; display:flex; align-items:center; }
+  .bar .p { font-size:15px; color:var(--ink-soft); }
+  .bar .x { width:72px; height:44px; display:flex; align-items:center; justify-content:flex-end; color:var(--ink-soft); font-size:22px; }
+  .dots { display:flex; gap:6px; justify-content:center; margin:4px 0 32px; }
+  .dots i { width:28px; height:4px; border-radius:2px; background:var(--line); }
+  .dots i.on { background:var(--accent); }
+  h2 { margin:0 0 8px; font-size:28px; line-height:34px; font-weight:700; }
+  .sub { margin:0 0 24px; color:var(--ink-soft); font-size:15px; line-height:20px; }
+  .in { min-height:52px; padding:12px; border:2px solid var(--accent); border-radius:10px; background:var(--sunken); display:flex; align-items:center; gap:2px; font-size:17px; }
+  .caret { width:2px; height:22px; background:var(--accent); }
+  .grow { flex:1; }
+  .btn { min-height:52px; border-radius:10px; background:var(--accent); color:var(--on-accent); font-weight:600; display:grid; place-items:center; }
+  .kb { margin:16px -16px -32px; height:260px; background:#1f2328; border-top:1px solid var(--line); display:grid; place-items:center; color:var(--ink-soft); font-size:13px; }
+</style>
+</head>
+<body>
+<p class="cap">C. Paso 2 de 4: la dirección<small>Un solo campo grande, con el teclado de direcciones abierto. El ejemplo va en la frase de arriba, no adentro del campo. Si se pega el link con la clave adentro, se ofrece separarla (UX-212).</small></p>
+<div class="phone">
+  <div class="sheet">
+    <div class="bar"><span class="b">‹ Atrás</span><span class="p">Paso 2 de 4</span><span class="x">✕</span></div>
+    <div class="dots"><i class="on"></i><i class="on"></i><i></i><i></i></div>
+    <h2>¿Cuál es la dirección de tu Nightscout?</h2>
+    <p class="sub">La que abrís en el navegador para ver tu glucosa, como https://nombre.ejemplo.com</p>
+    <div class="in"><span>https://nombre.ejemplo.com</span><span class="caret"></span></div>
+    <div class="grow"></div>
+    <div class="btn">Seguir</div>
+    <div class="kb">Teclado del iPhone (con "/" y ".com")</div>
+  </div>
+</div>
+</body>
+</html>

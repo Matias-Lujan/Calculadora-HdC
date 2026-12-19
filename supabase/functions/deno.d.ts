@@ -9,6 +9,17 @@ declare namespace Deno {
   const env: {
     get(key: string): string | undefined
   }
+  /**
+   * The A or AAAA records of a name. Declared as optional: the runtime of
+   * Supabase may not have it, and glucose-latest goes on without it.
+   */
+  const resolveDns:
+    | ((
+        query: string,
+        recordType: 'A' | 'AAAA',
+        options?: { signal?: AbortSignal },
+      ) => Promise<string[]>)
+    | undefined
 }
 
 /** Supabase's runtime: keeps the function alive until the promise ends. */

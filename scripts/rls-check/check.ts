@@ -634,6 +634,73 @@ console.log('\nlibre_accounts: ningún usuario la lee ni la escribe')
   check('libre_accounts: A no puede borrar', remove.error !== null)
 }
 
+// --- nightscout_accounts: only the Edge Function, with the secret key ----------
+// Same as libre_accounts: it holds the encrypted Nightscout site and key, and
+// authenticated has no privileges at all.
+
+console.log('\nnightscout_accounts: ningún usuario la lee ni la escribe')
+{
+  const read = await a.supabase.from('nightscout_accounts').select('*')
+  check(
+    'nightscout_accounts: A no lee nada (ni su propia fila)',
+    read.error !== null,
+    `${read.data?.length} filas`,
+  )
+  const insert = await a.supabase.from('nightscout_accounts').insert({
+    user_id: a.id,
+    iv: 'x',
+    ciphertext: 'x',
+  })
+  check(
+    'nightscout_accounts: A no puede insertar su fila',
+    insert.error !== null,
+  )
+  const update = await a.supabase
+    .from('nightscout_accounts')
+    .update({ iv: 'x' })
+    .eq('user_id', a.id)
+    .select()
+  check('nightscout_accounts: A no puede actualizar', update.error !== null)
+  const remove = await a.supabase
+    .from('nightscout_accounts')
+    .delete()
+    .eq('user_id', a.id)
+    .select()
+  check('nightscout_accounts: A no puede borrar', remove.error !== null)
+}
+
+// --- dexcom_accounts: only the Edge Function, with the secret key ----------
+// Same as libre_accounts: it holds the encrypted Dexcom account and the
+// session, and authenticated has no privileges at all.
+
+console.log('\ndexcom_accounts: ningún usuario la lee ni la escribe')
+{
+  const read = await a.supabase.from('dexcom_accounts').select('*')
+  check(
+    'dexcom_accounts: A no lee nada (ni su propia fila)',
+    read.error !== null,
+    `${read.data?.length} filas`,
+  )
+  const insert = await a.supabase.from('dexcom_accounts').insert({
+    user_id: a.id,
+    iv: 'x',
+    ciphertext: 'x',
+  })
+  check('dexcom_accounts: A no puede insertar su fila', insert.error !== null)
+  const update = await a.supabase
+    .from('dexcom_accounts')
+    .update({ iv: 'x' })
+    .eq('user_id', a.id)
+    .select()
+  check('dexcom_accounts: A no puede actualizar', update.error !== null)
+  const remove = await a.supabase
+    .from('dexcom_accounts')
+    .delete()
+    .eq('user_id', a.id)
+    .select()
+  check('dexcom_accounts: A no puede borrar', remove.error !== null)
+}
+
 // --- glucose_readings: the user reads their own; only the function writes ----
 // Only glucose-latest inserts rows, so the table may be empty for A: B
 // reading A's rows must give none without error, and every write of A must
@@ -1054,6 +1121,8 @@ for (const table of [
   'vision_requests',
   'libre_sessions',
   'libre_accounts',
+  'nightscout_accounts',
+  'dexcom_accounts',
   'glucose_readings',
   'workouts',
   'workout_keys',

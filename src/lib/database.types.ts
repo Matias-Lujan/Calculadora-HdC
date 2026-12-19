@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "17.1"
+    PostgrestVersion: "14.18"
   }
   graphql_public: {
     Tables: {
@@ -39,6 +39,43 @@ export type Database = {
   }
   public: {
     Tables: {
+      dexcom_accounts: {
+        Row: {
+          ciphertext: string
+          created_at: string
+          graph_synced_at: string | null
+          iv: string
+          login_after: string | null
+          login_error: string | null
+          session_id: string | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          ciphertext: string
+          created_at?: string
+          graph_synced_at?: string | null
+          iv: string
+          login_after?: string | null
+          login_error?: string | null
+          session_id?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          ciphertext?: string
+          created_at?: string
+          graph_synced_at?: string | null
+          iv?: string
+          login_after?: string | null
+          login_error?: string | null
+          session_id?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       foods: {
         Row: {
           archived_at: string | null
@@ -311,6 +348,34 @@ export type Database = {
           kind?: string
           notes?: string | null
           total_carbs_g?: number | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      nightscout_accounts: {
+        Row: {
+          ciphertext: string
+          created_at: string
+          graph_synced_at: string | null
+          iv: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          ciphertext: string
+          created_at?: string
+          graph_synced_at?: string | null
+          iv: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          ciphertext?: string
+          created_at?: string
+          graph_synced_at?: string | null
+          iv?: string
+          updated_at?: string
           user_id?: string
         }
         Relationships: []

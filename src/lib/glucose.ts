@@ -3,6 +3,10 @@ import { useQuery } from '@tanstack/react-query'
 import { z } from 'zod'
 import {
   accountEmailSchema,
+  glucoseAddressSchema,
+  glucoseRegionSchema,
+  glucoseSiteSchema,
+  glucoseSourceSchema,
   glucoseSuccessSchema,
   type GlucoseReading,
 } from '../../supabase/functions/glucose-latest/contract.ts'
@@ -10,11 +14,13 @@ import {
   GLUCOSE_ERROR_CODES,
   GlucoseError,
   UnauthorizedError,
+  type GlucoseOrigin,
 } from './errors.ts'
 import { supabase } from './supabase.ts'
 
 // The last reading of the sensor (spec §6.9, §9.8), shared by Hoy, Comida
-// and the settings (where LibreLink is connected).
+// and the settings (where the sensor is connected: LibreLink, Nightscout or
+// Dexcom).
 
 /**
  * The last reading of the sensor, as glucose-latest answers it (spec §9.8).
@@ -35,8 +41,12 @@ export const glucoseErrorSchema = z.object({
     // While waiting after a failed login: when it logs in again.
     retry_at: z.iso.datetime().optional(),
   }),
-  // The account of the read, in its errors (UX-205).
+  // The account or the site of the read, in its errors (UX-205, M27).
   email: accountEmailSchema,
+  source: glucoseSourceSchema,
+  site: glucoseSiteSchema,
+  address: glucoseAddressSchema,
+  region: glucoseRegionSchema,
 })
 
 /**
@@ -60,23 +70,22 @@ export async function glucoseFailure(error: unknown): Promise<unknown> {
   const parsed = glucoseErrorSchema.safeParse(body)
   if (!parsed.success) return error
   const { code, retryable, retry_at } = parsed.data.error
-  return new GlucoseError(
-    code,
-    retryable,
-    retry_at ?? null,
-    parsed.data.email ?? null,
-  )
+  const { email, source, site, address, region } = parsed.data
+  return new GlucoseError(code, retryable, retry_at ?? null, {
+    email: email ?? null,
+    source: source ?? null,
+    site: site ?? null,
+    address: address ?? null,
+    region: region ?? null,
+  })
 }
 
 /**
  * What a read of glucose-latest gives: the last reading (null if the sensor
- * has none right now) and the email of the LibreLink account (null if the
- * function did not send it), only to show it in "Sensor de glucosa".
+ * has none right now) and where it came from (each null if the function did
+ * not send it), only to show it in "Sensor de glucosa".
  */
-export type LatestGlucose = {
-  reading: GlucoseReading | null
-  email: string | null
-}
+export type LatestGlucose = { reading: GlucoseReading | null } & GlucoseOrigin
 
 /**
  * The last reading of the sensor (spec §6.9, §9.8) and its account,
@@ -88,20 +97,46 @@ export async function fetchLatestGlucose(): Promise<LatestGlucose> {
   })
   if (error) throw await glucoseFailure(error)
   const parsed = glucoseSuccessSchema.parse(data as unknown)
-  return { reading: parsed.reading, email: parsed.email ?? null }
+  return {
+    reading: parsed.reading,
+    email: parsed.email ?? null,
+    source: parsed.source ?? null,
+    site: parsed.site ?? null,
+    address: parsed.address ?? null,
+    region: parsed.region ?? null,
+  }
+}
+
+const NO_ORIGIN: GlucoseOrigin = {
+  source: null,
+  email: null,
+  site: null,
+  address: null,
+  region: null,
 }
 
 /**
- * The email of the connected LibreLink account (UX-205): the one of an
- * error of the account, which is newer than the last reading kept; else the
- * one of the last read; null if none came.
+ * Where the glucose of the connected sensor comes from (UX-205, M27): the
+ * origin of an error of the account or the site, which is newer than the
+ * last reading kept; else the one of the last read; each null if none came.
+ * It goes whole, so the email of LibreLink does not stay next to a
+ * Nightscout site connected later, nor the region of a Dexcom account next
+ * to another sensor.
  */
-export function libreEmail(
+export function glucoseOrigin(
   data: LatestGlucose | undefined,
   error: unknown,
-): string | null {
-  if (error instanceof GlucoseError && error.email !== null) return error.email
-  return data?.email ?? null
+): GlucoseOrigin {
+  if (
+    error instanceof GlucoseError &&
+    (error.source !== null || error.email !== null || error.site !== null)
+  ) {
+    const { source, email, site, address, region } = error
+    return { source, email, site, address, region }
+  }
+  if (data === undefined) return NO_ORIGIN
+  const { source, email, site, address, region } = data
+  return { source, email, site, address, region }
 }
 
 // Everything of the glucose. Outside mealsKeys.all: saving a meal does not
@@ -160,11 +195,11 @@ function readingOf(data: LatestGlucose): GlucoseReading | null {
 }
 
 /**
- * The email of the connected LibreLink account (UX-205), from the same read
- * of the glucose (without the call every minute); null while it is not
- * known or if the function did not send it.
+ * Where the glucose of the connected sensor comes from (UX-205, M27), from
+ * the same read of the glucose (without the call every minute); each null
+ * while it is not known or if the function did not send it.
  */
-export function useLibreEmail(): string | null {
+export function useGlucoseOrigin(): GlucoseOrigin {
   const query = useQuery({
     queryKey: glucoseKeys.latest,
     queryFn: fetchLatestGlucose,
@@ -172,5 +207,5 @@ export function useLibreEmail(): string | null {
     refetchIntervalInBackground: false,
     retry: false,
   })
-  return libreEmail(query.data, query.error)
+  return glucoseOrigin(query.data, query.error)
 }

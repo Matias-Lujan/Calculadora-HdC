@@ -24,8 +24,17 @@ import {
   cookingFactorUnusualMessage,
   foodFieldErrorMessage,
   GlucoseError,
+  GLUCOSE_READ_ERROR_MESSAGE,
+  glucoseErrorMessage,
+  dexcomConnectErrorMessage,
+  removedMessage,
+  removesMessage,
   isPermissionDenied,
   libreConnectErrorMessage,
+  nightscoutAddressErrorMessage,
+  nightscoutConnectErrorMessage,
+  nightscoutKeyErrorMessage,
+  staleSensorMessage,
   isUnauthorized,
   UnauthorizedError,
   VisionError,
@@ -708,5 +717,216 @@ describe('libreConnectErrorMessage', () => {
     ]
     expect(new Set(messages).size).toBe(3)
     for (const message of messages) expect(message).not.toMatch(/\d/)
+  })
+})
+
+describe('glucoseErrorMessage by where the glucose is read from (M27)', () => {
+  it('without a source, or with LibreLink, the messages of LibreLink', () => {
+    for (const source of [null, 'librelink'] as const) {
+      expect(glucoseErrorMessage('GLUCOSE_LOGIN_FAILED', source)).toContain(
+        'LibreLink',
+      )
+    }
+    expect(glucoseErrorMessage('GLUCOSE_NOT_SHARED')).toContain('LibreLink')
+  })
+
+  it('with Nightscout, a refused key says to connect again, without naming LibreLink', () => {
+    const message = glucoseErrorMessage('GLUCOSE_LOGIN_FAILED', 'nightscout')
+    expect(message).toBe(
+      'Nightscout no deja leer la glucosa. Si cambiaste la clave, volvé a conectar.',
+    )
+  })
+
+  it.each([
+    'GLUCOSE_ACTION_NEEDED',
+    'GLUCOSE_NOT_SHARED',
+    'GLUCOSE_UNAVAILABLE',
+  ] as const)('with Nightscout, %s is that it could not be read', (code) => {
+    expect(glucoseErrorMessage(code, 'nightscout')).toBe(
+      GLUCOSE_READ_ERROR_MESSAGE,
+    )
+  })
+
+  it('with Dexcom, a refused account says to connect again, naming Dexcom', () => {
+    expect(glucoseErrorMessage('GLUCOSE_LOGIN_FAILED', 'dexcom')).toBe(
+      'La contraseña guardada ya no funciona. Si la cambiaste en Dexcom, volvé a conectar.',
+    )
+  })
+
+  it.each([
+    'GLUCOSE_ACTION_NEEDED',
+    'GLUCOSE_NOT_SHARED',
+    'GLUCOSE_UNAVAILABLE',
+  ] as const)('with Dexcom, %s is that it could not be read', (code) => {
+    expect(glucoseErrorMessage(code, 'dexcom')).toBe(GLUCOSE_READ_ERROR_MESSAGE)
+  })
+})
+
+describe('dexcomConnectErrorMessage', () => {
+  const REFUSED = 'Dexcom no aceptó el usuario o la contraseña.'
+
+  it('a refused account names the region chosen and offers to change it', () => {
+    const error = new GlucoseError('GLUCOSE_LOGIN_FAILED', false)
+    expect(dexcomConnectErrorMessage(error, 'ous', false)).toEqual({
+      lines: [
+        REFUSED,
+        'Revisalos. Si están bien, puede ser la región: elegiste fuera de Estados Unidos.',
+      ],
+      regionAction: true,
+    })
+    expect(dexcomConnectErrorMessage(error, 'us', false).lines[1]).toContain(
+      'elegiste en Estados Unidos.',
+    )
+  })
+
+  it('when connecting again, a refused account says nothing of the region', () => {
+    const error = new GlucoseError('GLUCOSE_LOGIN_FAILED', false)
+    expect(dexcomConnectErrorMessage(error, 'ous', true)).toEqual({
+      lines: [REFUSED],
+      regionAction: false,
+    })
+  })
+
+  it('a locked account gives the time in Argentina, rounded up to the minute', () => {
+    // 02:49:05 UTC is 23:49:05 in Argentina: it can be tried at 23:50.
+    const error = new GlucoseError(
+      'GLUCOSE_UNAVAILABLE',
+      true,
+      '2026-12-19T02:49:05.000Z',
+    )
+    expect(dexcomConnectErrorMessage(error, 'ous', false)).toEqual({
+      lines: [
+        'Dexcom frenó la cuenta por muchos intentos. Conviene esperar hasta las 23:50 antes de volver a probar; si probás antes, la espera puede alargarse.',
+      ],
+      regionAction: false,
+    })
+  })
+
+  it('without a valid time, Dexcom does not answer', () => {
+    for (const retryAt of [null, 'not a time']) {
+      const error = new GlucoseError('GLUCOSE_UNAVAILABLE', true, retryAt)
+      expect(dexcomConnectErrorMessage(error, 'us', false)).toEqual({
+        lines: ['Dexcom no responde. Probá de nuevo en unos minutos.'],
+        regionAction: false,
+      })
+    }
+  })
+
+  it('anything else is the connection, without the region action', () => {
+    const errors = [
+      new TypeError('Failed to fetch'),
+      new GlucoseError('GLUCOSE_NOT_SHARED', false),
+    ]
+    for (const error of errors) {
+      expect(dexcomConnectErrorMessage(error, 'ous', false)).toEqual({
+        lines: [
+          'No se pudo comprobar la cuenta. Revisá tu conexión a internet y reintentá.',
+        ],
+        regionAction: false,
+      })
+    }
+  })
+})
+
+describe('what connecting deletes, by the sensor saved', () => {
+  it('names the saved one, before and after', () => {
+    expect(removesMessage('dexcom')).toBe(
+      'Al conectar, se borra la cuenta de Dexcom guardada.',
+    )
+    expect(removesMessage('librelink')).toContain('LibreLink')
+    expect(removesMessage('nightscout')).toContain('Nightscout')
+    expect(removedMessage('dexcom')).toBe('Se borró la cuenta de Dexcom.')
+    expect(removedMessage('librelink')).toContain('LibreLink')
+    expect(removedMessage('nightscout')).toContain('Nightscout')
+  })
+})
+
+describe('GlucoseError keeps where the read came from', () => {
+  it('each null when the function did not send it', () => {
+    expect(new GlucoseError('GLUCOSE_UNAVAILABLE', true)).toMatchObject({
+      retryAt: null,
+      source: null,
+      email: null,
+      site: null,
+    })
+  })
+
+  it('the source and the site of Nightscout', () => {
+    const error = new GlucoseError('GLUCOSE_LOGIN_FAILED', false, null, {
+      source: 'nightscout',
+      site: 'prueba.example.test',
+    })
+    expect(error).toMatchObject({
+      source: 'nightscout',
+      email: null,
+      site: 'prueba.example.test',
+    })
+  })
+})
+
+describe('nightscoutKeyErrorMessage', () => {
+  it('a key typed and not accepted, or a site that asks for one', () => {
+    expect(nightscoutKeyErrorMessage(true)).toBe(
+      'El sitio no aceptó esa clave.',
+    )
+    expect(nightscoutKeyErrorMessage(false)).toBe('Tu sitio pide una clave.')
+  })
+})
+
+describe('nightscoutConnectErrorMessage', () => {
+  it('a refused key, a site that could not be read and anything else say different things, without LibreLink nor a time', () => {
+    const messages = [
+      nightscoutConnectErrorMessage(
+        new GlucoseError('GLUCOSE_LOGIN_FAILED', false),
+        true,
+      ),
+      nightscoutConnectErrorMessage(
+        new GlucoseError('GLUCOSE_UNAVAILABLE', true),
+        true,
+      ),
+      nightscoutConnectErrorMessage(new TypeError('Failed to fetch'), true),
+    ]
+    expect(new Set(messages).size).toBe(3)
+    for (const message of messages) {
+      expect(message).not.toMatch(/LibreLink|\d/)
+    }
+  })
+
+  it('a refused key depends on whether one was typed; the rest does not', () => {
+    const refused = new GlucoseError('GLUCOSE_LOGIN_FAILED', false)
+    expect(nightscoutConnectErrorMessage(refused, true)).toBe(
+      nightscoutKeyErrorMessage(true),
+    )
+    expect(nightscoutConnectErrorMessage(refused, false)).toBe(
+      nightscoutKeyErrorMessage(false),
+    )
+    for (const error of [
+      new GlucoseError('GLUCOSE_UNAVAILABLE', true),
+      new TypeError('Failed to fetch'),
+    ]) {
+      expect(nightscoutConnectErrorMessage(error, true)).toBe(
+        nightscoutConnectErrorMessage(error, false),
+      )
+    }
+  })
+})
+
+describe('staleSensorMessage', () => {
+  it('names the site with Nightscout, Dexcom with Dexcom, LibreLink otherwise', () => {
+    expect(staleSensorMessage('nightscout')).not.toContain('LibreLink')
+    expect(staleSensorMessage('dexcom')).toContain('app de Dexcom')
+    expect(staleSensorMessage('dexcom')).not.toContain('LibreLink')
+    expect(staleSensorMessage('librelink')).toContain('LibreLink')
+    expect(staleSensorMessage(null)).toBe(staleSensorMessage('librelink'))
+  })
+})
+
+describe('nightscoutAddressErrorMessage', () => {
+  it('has a message for each error of the address', () => {
+    const messages = (['REQUIRED', 'NOT_HTTPS', 'INVALID'] as const).map(
+      nightscoutAddressErrorMessage,
+    )
+    expect(messages[0]).toBe('Completá este campo.')
+    expect(new Set(messages).size).toBe(3)
   })
 })

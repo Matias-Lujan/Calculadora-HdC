@@ -3,13 +3,17 @@ import {
   COVER_MS,
   FUTURE_MS,
   GRAPH_SYNC_MS,
+  HISTORY_OVERLAP_MS,
   LATEST_SAVE_MS,
   KEEP_MS,
+  SLOT_MS,
   coveredByGraph,
   cutoffIso,
+  historySince,
   isGraphDue,
   isTaskRequest,
   latestToKeep,
+  oneEvery5Min,
   readingsToKeep,
   shouldSaveLatest,
   shouldSyncGraph,
@@ -352,5 +356,143 @@ describe('coveredByGraph', () => {
     expect(coveredByGraph([], graph)).toEqual([])
     expect(coveredByGraph([at(NOW + 5 * MIN)], [])).toEqual([])
     expect(coveredByGraph(['no-es-hora'], graph)).toEqual([])
+  })
+})
+
+describe('oneEvery5Min', () => {
+  const MIN = 60_000
+  const point = (ms: number, mgdl = 100) => ({ measured_at: at(ms), mgdl })
+  /** One reading a minute, from `from` (included), `count` of them. */
+  const everyMinute = (from: number, count: number) =>
+    Array.from({ length: count }, (_, index) =>
+      point(from + index * MIN, 100 + index),
+    )
+
+  it('de una lectura por minuto deja la primera de cada tramo de 5 min', () => {
+    expect(SLOT_MS).toBe(5 * MIN)
+    // 15:00 to 15:14: the slots of 15:00, 15:05 and 15:10.
+    expect(oneEvery5Min(everyMinute(NOW, 15))).toEqual([
+      point(NOW, 100),
+      point(NOW + 5 * MIN, 105),
+      point(NOW + 10 * MIN, 110),
+    ])
+  })
+
+  it('los tramos son fijos: empezar a mitad de tramo deja la primera de ese tramo', () => {
+    // 15:02 to 15:12.
+    expect(oneEvery5Min(everyMinute(NOW + 2 * MIN, 11))).toEqual([
+      point(NOW + 2 * MIN, 100),
+      point(NOW + 5 * MIN, 103),
+      point(NOW + 10 * MIN, 108),
+    ])
+  })
+
+  it('en el borde exacto: 15:05:00 empieza un tramo y 15:04:59.999 es del anterior', () => {
+    const before = point(NOW + 5 * MIN - 1)
+    const border = point(NOW + 5 * MIN)
+    const endOfSlot = point(NOW + 10 * MIN - 1)
+    expect(oneEvery5Min([before, border, endOfSlot])).toEqual([before, border])
+  })
+
+  it('sin ordenar: deja la más vieja de cada tramo y las devuelve de la más vieja a la más nueva', () => {
+    const readings = everyMinute(NOW, 15)
+    const shuffled = [
+      readings[13]!,
+      readings[6]!,
+      readings[0]!,
+      readings[11]!,
+      readings[4]!,
+      readings[10]!,
+      readings[5]!,
+      readings[2]!,
+      readings[14]!,
+      readings[1]!,
+      readings[12]!,
+      readings[8]!,
+      readings[3]!,
+      readings[9]!,
+      readings[7]!,
+    ]
+    expect(oneEvery5Min(shuffled)).toEqual(oneEvery5Min(readings))
+  })
+
+  it('dos lecturas a la misma hora: queda la primera que llega', () => {
+    const first = point(NOW, 100)
+    const second = point(NOW, 200)
+    expect(oneEvery5Min([first, second])).toEqual([first])
+  })
+
+  it('saltea una hora inválida', () => {
+    expect(
+      oneEvery5Min([{ measured_at: 'no es hora', mgdl: 90 }, point(NOW + MIN)]),
+    ).toEqual([point(NOW + MIN)])
+  })
+
+  it('sin lecturas da una lista vacía', () => {
+    expect(oneEvery5Min([])).toEqual([])
+  })
+
+  it('dos llamadas que se pisan (pedidas con historySince) dan los mismos puntos en lo que comparten', () => {
+    // One reading a minute for the whole day, as a Nightscout site gives.
+    const all = everyMinute(NOW - KEEP_MS, 24 * 60 + 60)
+    const asked = (since: number, until: number) =>
+      all.filter((reading) => {
+        const ms = Date.parse(reading.measured_at)
+        return ms >= since && ms <= until
+      })
+    // The first call, never saved, at 15:03; the next one, at 15:21.
+    const firstNow = NOW + 3 * MIN
+    const secondNow = NOW + 21 * MIN
+    const first = oneEvery5Min(asked(historySince(null, firstNow), firstNow))
+    const secondSince = historySince(at(firstNow), secondNow)
+    const second = oneEvery5Min(asked(secondSince, secondNow))
+    const shared = first.filter(
+      (reading) => Date.parse(reading.measured_at) >= secondSince,
+    )
+    expect(shared.length).toBeGreaterThan(0)
+    expect(second.slice(0, shared.length)).toEqual(shared)
+  })
+})
+
+describe('historySince', () => {
+  const MIN = 60_000
+
+  it('sin guardado previo pide las últimas 24 horas', () => {
+    expect(historySince(null, NOW)).toBe(NOW - KEEP_MS)
+  })
+
+  it('con un guardado reciente pide desde 30 min antes de él', () => {
+    expect(HISTORY_OVERLAP_MS).toBe(30 * MIN)
+    expect(historySince(at(NOW - 10 * MIN), NOW)).toBe(NOW - 40 * MIN)
+    expect(historySince(at(NOW), NOW)).toBe(NOW - 30 * MIN)
+  })
+
+  it('con un guardado de hace 24 horas o más, no pide más de 24 horas', () => {
+    expect(historySince(at(NOW - KEEP_MS), NOW)).toBe(NOW - KEEP_MS)
+    expect(historySince(at(NOW - KEEP_MS + 20 * MIN), NOW)).toBe(NOW - KEEP_MS)
+    expect(historySince(at(NOW - 3 * KEEP_MS), NOW)).toBe(NOW - KEEP_MS)
+  })
+
+  it('con un guardado en el futuro pide las últimas 24 horas', () => {
+    expect(historySince(at(NOW + 1), NOW)).toBe(NOW - KEEP_MS)
+    expect(historySince(at(NOW + 60 * MIN), NOW)).toBe(NOW - KEEP_MS)
+  })
+
+  it.each(['', 'no es fecha'])(
+    'con un guardado inválido (%j) pide las últimas 24 horas',
+    (syncedAt) => {
+      expect(historySince(syncedAt, NOW)).toBe(NOW - KEEP_MS)
+    },
+  )
+
+  it('redondea hacia atrás al comienzo de su tramo de 5 min', () => {
+    // Saved at 14:48: 14:18, and its slot starts at 14:15.
+    expect(historySince(at(NOW - 12 * MIN), NOW)).toBe(NOW - 45 * MIN)
+    // Never saved, at 15:03: 24 hours back is 15:03 of the day before.
+    expect(historySince(null, NOW + 3 * MIN)).toBe(NOW - KEEP_MS)
+  })
+
+  it('acepta la hora como la devuelve la base, con su zona', () => {
+    expect(historySince('2026-11-27T14:50:00+00:00', NOW)).toBe(NOW - 40 * MIN)
   })
 })

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisión 16 · C. Conectando</title>
+<style>
+  :root { --paper:#101317; --surface:#1a1e24; --ink:#eef1f5; --ink-soft:#aab1bb; --line:#2f343b; --line-strong:#858c96; --accent:#9dbbeb; --on-accent:#0f1a2b; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:16px; width:422px; background:#2a2d33; font:17px/1.4 system-ui,-apple-system,sans-serif; color:var(--ink); }
+  .cap { margin:0 0 12px; font-size:15px; font-weight:600; color:#e8e8e8; }
+  .cap small { display:block; margin-top:2px; font-weight:400; color:#b8bcc4; }
+  .phone { width:390px; min-height:844px; background:#07090b; border:1px solid #444; border-radius:44px; overflow:hidden; display:flex; flex-direction:column; }
+  .sheet { margin-top:58px; flex:1; background:var(--paper); border-radius:14px 14px 0 0; padding:8px 16px 32px; display:flex; flex-direction:column; }
+  .bar { min-height:48px; }
+  .mid { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; text-align:center; padding-bottom:80px; }
+  .spin { width:48px; height:48px; border-radius:50%; border:4px solid var(--line); border-top-color:var(--accent); }
+  h2 { margin:0; font-size:24px; line-height:32px; font-weight:700; }
+  .sub { margin:0; color:var(--ink-soft); font-size:15px; line-height:20px; }
+  .site { margin:0; color:var(--ink); font-size:15px; }
+</style>
+</head>
+<body>
+<p class="cap">C. Conectando<small>Después de "Conectar" la hoja muestra solo eso, sin Atrás ni cerrar, hasta que el sitio responde. Si falla, vuelve al paso del problema (dirección o clave) con el error ahí.</small></p>
+<div class="phone">
+  <div class="sheet">
+    <div class="bar"></div>
+    <div class="mid">
+      <div class="spin" aria-hidden="true"></div>
+      <h2>Conectando…</h2>
+      <p class="site">nombre.ejemplo.com</p>
+      <p class="sub">Puede tardar hasta 20 segundos.</p>
+    </div>
+  </div>
+</div>
+</body>
+</html>
