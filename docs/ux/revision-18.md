@@ -237,7 +237,7 @@ Cada una dice el problema, por qué importa, hacia dónde va y qué recomiendo. 
 | Orden de las sesiones (§3) | Se arranca por la sesión 1 | 1 | «Sí, por Anotar» (2026-12-20). Las demás sesiones, después. |
 | Arreglos ya: ratio en la línea y sacar la manija | | | |
 | UX-233 · La cuenta, protagonista de "Anotar" | Sí | 1 | Idea A de [revision-19.md](revision-19.md), la cuenta fija arriba (2026-12-20). |
-| UX-234 · En el detalle, primero lo que te pusiste | | | |
+| UX-234 · En el detalle, primero lo que te pusiste | Sí | 2 | Idea A de [revision-20.md](revision-20.md), el visor de "Anotar" (2026-12-20). |
 | UX-235 · Rápida y Lenta, bien distintas | Sí | 1 | Idea B de [revision-19.md](revision-19.md), dos bloques con su lapicera (2026-12-20). |
 | UX-236 · "Anotar" con lugar para trabajar | Sí | 1 | Idea A de [revision-19.md](revision-19.md), junto con UX-233 (2026-12-20). |
 | UX-237 · La glucosa vuelve a la carga (o se corrige el spec) | Sí, vuelve | 1 | Como dice [revision-19.md](revision-19.md) (2026-12-20). |
@@ -246,4 +246,4 @@ Cada una dice el problema, por qué importa, hacia dónde va y qué recomiendo. 
 | UX-240 · Un solo lenguaje para el número que importa | Sí | 1 | Idea A de [revision-19.md](revision-19.md), el visor como firma (2026-12-20); se aplica en las sesiones 2 y 3. |
 | UX-241 · Una forma de salir y una de confirmar | | | |
 | UX-242 · Títulos y botones de texto parejos | | | |
-| UX-243 · El mismo dato, escrito igual | | | |
+| UX-243 · El mismo dato, escrito igual | Los días, sí | 2 | "Hoy" y "Ayer" en todo el historial, como dice [revision-20.md](revision-20.md) (2026-12-20). Lo demás, en la sesión 3. |
