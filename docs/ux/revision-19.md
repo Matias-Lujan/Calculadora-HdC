@@ -348,3 +348,45 @@ Ninguno afecta la lectura de la dosis. **La tanda queda bien para mergear**; los
 - Con letra grande: que el nombre largo con su marca baje a dos renglones sin pisar la ✕, y que los hidratos bajen a su propio renglón sin cortarse.
 - Con VoiceOver: que el botón de la unidad se anuncie como "Cantidad en unidades. Cambiar" y que al cerrar el globo el foco vuelva al botón.
 - El globo de la cuenta del último alimento de la lista: que no se salga por abajo de la pantalla.
+
+## 11. Verificación de la tanda 3
+
+Capturas: antes en `scripts/ux-screens/out/m14t2-despues-{claro,oscuro}/`; después en `m14t3-despues-{claro,oscuro}/` (y `m14t3-despues-oscuro-2/`, una segunda corrida de `09`, `11` y `12` en oscuro). Se miraron `02`, `05`, `09`, `11`, `12`, `13`, `39`, `42`, `45`, `74` y `75`. Para UX-237 se leyó el código (`MealSheetGlucose.tsx`, `MealSheet.tsx`, `MealSheetPage.tsx`), porque ninguna captura lo muestra (ver abajo).
+
+**Qué se ve bien (cumplido)**
+
+- **UX-235, rápida y lenta en dos tarjetas** (`02-inicio-vacio`, `09-inicio-rapida`, `74-anotar-visor-foco-rapida`, contra `m14t2-despues-claro/11-anotar`): cada una en su recuadro, con más aire antes de la lenta que entre los renglones de cualquier tarjeta, así que ya no se leen como dos versiones de lo mismo. Debajo de "Rápida" dice "Humalog" y debajo de "Lenta", "Lantus", chico y en gris: se lee como aclaración, sin competir con el tipo. Los campos quedan a la misma altura que antes y del mismo ancho. La lenta conserva "Última: ayer, 22:00 · 18 unidades" dentro de su tarjeta. El aviso de la rápida por encima de la alerta queda adentro de la tarjeta de la rápida, pegado a su número (`39-inicio-alerta-dosis`), y el error de un número mal escrito también (`m14t3-despues-oscuro/09`). Con la rápida enfocada, queda justo debajo del visor (`74`). En oscuro las dos tarjetas se separan bien del fondo y las marcas (hueca la rápida, llena la lenta) siguen distinguiéndose (`m14t3-despues-oscuro/02`). Para VoiceOver, el rótulo dice "Insulina rápida, Humalog (unidades)", como pedía la propuesta.
+- **UX-237, la glucosa en el renglón de la hora** (por código): "Glucosa **135** mg/dL → · hace 3 min" a la derecha de la hora, en el gris de las notas, con el valor en seminegrita y sin el color del nivel ni link. Una lectura vieja va sin flecha, con el valor en gris y "· puede no ser la actual"; si no entra, baja entera a su renglón y solo se corta en los puntos. Sin lecturas, "Glucosa: sin lecturas por ahora."; si falla sin una lectura en pantalla, "Glucosa: no se pudo leer."; si falla con una en pantalla, la conserva (#131); sin sensor conectado o mientras carga, solo la hora, así que nada salta. VoiceOver lee "Glucosa del sensor: 135 mg/dL, estable, hace 3 minutos. No cambia la dosis." Solo la recibe "Anotar": "Editar" muestra solo la hora (`45-detalle-editar`). No toca el cálculo (regla 7).
+- **Nada empeoró** en el visor, los alimentos ni "Editar" (`05`, `13`, `42`, `45`, `75` iguales a la tanda 2, salvo la insulina).
+
+**Lo que las capturas no muestran**
+
+- (Resuelto después con los estados `77` y `78`, ver "Agregado" abajo.) **La glucosa en "Anotar" no aparece en ninguna captura**: los estados de "Anotar" corren sin sensor conectado, que es justo el caso en que no se muestra nada. No se pudo ver cómo queda al lado de la hora, si entra en un renglón con "hace 12 min", ni la lectura vieja bajando a su renglón. Haría falta un estado de "Anotar" con sensor (normal y viejo); no se agregó, como pidió la sesión principal.
+- ~~**Una lapicera con nombre largo**~~: ya se vio (ver "Agregado", abajo).
+- **La glucosa en "Anotar" con letra grande** y con "hace más de una hora": no hay captura; por el código, el renglón de la glucosa baja entero debajo de la hora.
+- **Las capturas `09` (en oscuro, las dos corridas) y `12` muestran un número tipeado a medias** (",5" en lugar de "8,5"; "8" en lugar de "18"), y `12` además arrastra la comida del estado anterior. Es el script: escribe más rápido que la selección de todo el texto que hace el campo al recibir el foco (UX-15), y el segundo carácter reemplaza al primero; un dedo no llega a escribir en ese instante. No es de esta tanda (el campo no cambió), pero conviene confirmarlo en el iPhone (abajo).
+
+**Para corregir**
+
+Nada más que la glucosa vieja (ver "Agregado" abajo). Una observación, sin cambio: en "Editar" la marca de la lapicera es la de Configuración hoy, no la que se usó en esa comida. Si la persona cambió de lapicera, verá la nueva en una comida vieja; el número y el tipo, que es lo que se guarda, son los correctos. No lo cambiaría: la marca ayuda a no confundir el campo, no es un registro.
+
+**La tanda queda bien para mergear.** La dosis se lee igual que en la tanda 2 y la confusión entre rápida y lenta queda más difícil.
+
+**Agregado: la glucosa y la lapicera larga, con capturas** (`scripts/ux-screens/out/m14t3-glucosa/` y `m14t3-glucosa-oscuro/`, estados `77-anotar-glucosa` y `78-anotar-glucosa-vieja`)
+
+- **La lectura reciente** (`77`, claro y oscuro): "Hoy, 13:43" a la izquierda y "Glucosa **135** mg/dL → · hace 3 min" a la derecha, en un solo renglón, en el gris de las notas y en la misma línea base que la hora. Se lee como dato de referencia: es chica al lado del 12,83 del visor, no tiene color y el 135 no compite con la cuenta. La flecha queda centrada con el texto. En oscuro se lee igual. **Cumplido.**
+- **La lectura vieja** (`78`): no entra en el renglón de la hora, baja a su renglón y ahí tampoco entra entera, así que queda en tres renglones ("Hoy, 13:44" / "Glucosa 143 mg/dL · hace 22 min" / "· puede no ser la actual"), con el último arrancando con el punto. Son tres renglones grises arriba del visor (le quita el lugar que UX-236 ganó) y un renglón que empieza con "·" se lee como un error. **Para corregir** (abajo).
+- **La lapicera con nombre largo** (`78` claro, "Glargina del dispensario"): baja a dos renglones dentro de su columna, sin correr el campo ni la línea de "Última:", y la tarjeta crece pareja. **Cumplido**; sale de "Lo que las capturas no muestran".
+
+**Para corregir: la glucosa vieja, en un renglón.** En "Anotar", la lectura vieja se muestra igual que la reciente pero sin "· puede no ser la actual": "Glucosa 143 mg/dL · hace 22 min", con el valor en gris y sin flecha. Así entra en el renglón de la hora como la reciente (y con letra grande baja entera a su renglón, como ya hace). Que es vieja ya lo dicen tres cosas a la vista (los minutos, el gris del valor y la falta de flecha), y la frase sigue en lo que lee VoiceOver; en Hoy, donde hay lugar, queda como está. No se descarta solo por espacio: es una referencia que no entra al cálculo, y la frase en un tercer renglón pesaba más que el dato.
+
+- *Para implementar*: en `MealSheetGlucose.tsx`, sacar el `<span>` de `GLUCOSE_STALE_TEXT` (el resto del componente y `glucoseSheetLabel` no cambian). Con "hace más de una hora", el renglón entero baja debajo de la hora sin cortarse, porque cada parte ya va sin cortes. Spec §6.6: donde describa la lectura vieja de la hoja, sacar "puede no ser la actual" del texto visible y dejarlo en VoiceOver.
+- *Descartado*: dejarla siempre en su propio renglón con la frase en uno más (tres renglones, el mismo problema); poner el separador al final del renglón anterior en vez del principio (sigue siendo un tercer renglón); acortar la frase a "puede ser vieja" (no entra igual al lado de la hora y suma un texto distinto del de Hoy para lo mismo).
+
+**A probar en el iPhone** (además de §6, §9 y §10; las tres tandas juntas)
+
+- **La glucosa al lado de la hora**, con el sensor conectado: que entre en el mismo renglón que "Hoy, 13:40"; con una lectura de más de 15 minutos, que baje a su renglón sin cortarse en el medio; que se actualice sola con la hoja abierta (cada minuto, como Hoy). Con letra grande, que baje entera debajo de la hora. Con VoiceOver, que diga "No cambia la dosis.". Si en el renglón se ve apretada o compite con la hora, avisar: la alternativa es dejarla siempre en su propio renglón, debajo de la hora.
+- **Que se lea como referencia y no como dato de la dosis**: con el visor justo debajo, que el 135 no se confunda con un número de la cuenta. Si alguien lo lee como parte de la dosis, hay que bajarle el peso al valor (sin seminegrita).
+- **Las dos tarjetas de insulina** al sol y de noche: que "Humalog" y "Lantus" en gris se lean; que, con la hoja bajada hasta la insulina, se note que son dos recuadros distintos.
+- **Escribir rápido en "Rápida" y en "Lenta"** tocando el campo y tipeando enseguida: que no se pierda la primera cifra. Si se pierde, es la selección al tocar el campo (UX-15) y hay que corregirla en todos los campos de números.
+- **Un nombre de lapicera largo** (elegir "Otra…" en Configuración con un nombre largo): que baje a dos renglones sin empujar el campo (§6, punto 5).

@@ -1483,6 +1483,48 @@ function buildStates(baseUrl: string, backend: FakeSupabase): State[] {
         await page.locator('[popover]:popover-open').waitFor()
       },
     },
+
+    // --- Added in M14, tanda 3 (the insulin and the glucose, UX-235,
+    // UX-237) ---
+    {
+      name: 'anotar-glucosa',
+      description:
+        'Anotar con el sensor conectado y tres alimentos: «Glucosa 135 mg/dL → · hace 3 min», chica y en gris, a la derecha de la hora, lejos de la dosis del visor (UX-237).',
+      run: async (page) => {
+        fakeGlucose(backend.state, {
+          mgdl: 135,
+          trend: 'steady',
+          minutesAgo: 3,
+        })
+        await buildMeal(page)
+        await page
+          .getByRole('dialog')
+          .getByText('Glucosa', { exact: true })
+          .waitFor()
+        await toTop(page)
+      },
+    },
+    {
+      name: 'anotar-glucosa-vieja',
+      description:
+        'Anotar con la última lectura de hace 22 min y una lenta con un nombre de 24 letras: la glucosa en gris y sin flecha, en el renglón de la hora, con «puede no ser la actual» solo para VoiceOver (UX-237), y el nombre de la lenta en dos renglones sin correr el campo (UX-235).',
+      run: async (page) => {
+        fakeGlucose(backend.state, {
+          mgdl: 143,
+          trend: 'steady',
+          minutesAgo: 22,
+        })
+        for (const row of backend.state.db.user_settings)
+          row.basal_insulin_name = 'Glargina del dispensario'
+        await go(page, '/')
+        await page.getByRole('button', { name: /^Anotar/ }).click()
+        await page.getByRole('heading', { name: 'Anotar' }).waitFor()
+        await page
+          .getByRole('dialog')
+          .getByText('· hace 22 min', { exact: true })
+          .waitFor()
+      },
+    },
   ]
 }
 

@@ -11,9 +11,9 @@ import {
 } from '../../lib/workoutText.ts'
 import type { ChartWorkout, GlucoseReading, MealMark } from './types.ts'
 
-// The texts of the glucose of the sensor (spec §6.9): the card of Hoy and
-// the row of Comida. The reading is only shown: it never goes into the
-// calculation (CLAUDE.md, rule 7).
+// The texts of the glucose of the sensor (spec §6.9): the header of Hoy and
+// the line of the time of "Anotar". The reading is only shown: it never goes
+// into the calculation (CLAUDE.md, rule 7).
 
 /** A reading older than this may no longer be the current one. */
 export const GLUCOSE_STALE_MINUTES = 15
@@ -125,6 +125,28 @@ export function headerLevel(
   return isStaleReading(minutesSince(reading.measured_at, now))
     ? null
     : glucoseLevel(reading.mgdl, range)
+}
+
+/** In the line of the time of "Anotar" (UX-237), when the sensor has none. */
+export const GLUCOSE_SHEET_EMPTY_TEXT = 'Glucosa: sin lecturas por ahora.'
+
+/**
+ * What VoiceOver says of the glucose in the line of the time of "Anotar"
+ * (UX-237): "Glucosa del sensor: 135 mg/dL, estable, hace 3 minutos. No
+ * cambia la dosis." Without the level, unlike the header of Hoy; an old
+ * one, without the trend and with "puede no ser la actual".
+ */
+export function glucoseSheetLabel(
+  reading: GlucoseReading,
+  now: number,
+): string {
+  const minutes = minutesSince(reading.measured_at, now)
+  const stale = isStaleReading(minutes)
+  const parts = [`${reading.mgdl} mg/dL`]
+  if (!stale && reading.trend !== null) parts.push(trendLabel(reading.trend))
+  parts.push(glucoseAgoSpoken(minutes))
+  if (stale) parts.push(GLUCOSE_STALE_TEXT)
+  return `Glucosa del sensor: ${parts.join(', ')}. No cambia la dosis.`
 }
 
 /** glucoseAgoText for VoiceOver: "ahora", "hace 1 minuto", "hace 3 minutos". */

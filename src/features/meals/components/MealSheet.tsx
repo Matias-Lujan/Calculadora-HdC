@@ -15,6 +15,11 @@ type Props = {
    * entry of "Editar" is loading), no line.
    */
   time?: string
+  /**
+   * To the right of the time: the glucose of the sensor, only in "Anotar"
+   * (UX-237). It goes down to its own line when it does not fit.
+   */
+  glucose?: ReactNode
   /** The ✕ (or "Cancelar"), Escape or a tap on the veil. */
   onClose: () => void
   /** A text button instead of the ✕ ("Cancelar", in "Editar"). */
@@ -31,6 +36,7 @@ type Props = {
 export function MealSheet({
   title,
   time,
+  glucose,
   onClose,
   closeText,
   children,
@@ -42,7 +48,10 @@ export function MealSheet({
       title={title}
       header={
         time === undefined ? undefined : (
-          <p className="text-sm text-ink-soft tabular-nums">{time}</p>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+            <p className="text-sm text-ink-soft tabular-nums">{time}</p>
+            {glucose}
+          </div>
         )
       }
       scrollId={MEAL_SHEET_SCROLL_ID}
