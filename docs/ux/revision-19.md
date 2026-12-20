@@ -282,9 +282,9 @@ En "Editar" no va: lo que se edita es de otra hora y la glucosa de ahora no dice
 |---|---|---|---|
 | UX-233 · La cuenta arriba, siempre a la vista | Sí | A, el visor arriba | Elegido por el usuario (2026-12-20). |
 | UX-236 · "Anotar" con lugar para trabajar | Sí | A (va con UX-233) | Elegido por el usuario junto con UX-233 (2026-12-20). |
-| UX-235 · Rápida y lenta, en dos bloques | | A / B / C | |
-| UX-237 · La glucosa vuelve a "Anotar" | | | |
-| UX-240 · El visor como firma de la app | | A / B / C | |
-| UX-244 · La alerta de dosis también mira la cuenta | | | |
-| UX-245 · La dosis sin ceros de más | | | |
-| UX-246 · La cuenta de un alimento sin cortes en el medio | | | |
+| UX-235 · Rápida y lenta, en dos bloques | Sí | B, dos bloques con su lapicera | Lo recomendado; el usuario: «Sí, lo recomendado» (2026-12-20). |
+| UX-237 · La glucosa vuelve a "Anotar" | Sí | — | Lo recomendado (2026-12-20). |
+| UX-240 · El visor como firma de la app | Sí | A, el visor como firma | Lo recomendado (2026-12-20). |
+| UX-244 · La alerta de dosis también mira la cuenta | Sí | — | Lo recomendado (2026-12-20). |
+| UX-245 · La dosis sin ceros de más | Sí | — | Lo recomendado (2026-12-20). |
+| UX-246 · La cuenta de un alimento sin cortes en el medio | Sí | — | Lo recomendado (2026-12-20). |
