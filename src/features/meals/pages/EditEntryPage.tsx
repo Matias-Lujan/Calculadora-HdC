@@ -8,11 +8,7 @@ import {
   EDIT_TITLE,
   EditEntryForm,
 } from '../components/EditEntryForm.tsx'
-import {
-  MEAL_SHEET_TITLE_ID,
-  MealSheet,
-  mealSheetTitle,
-} from '../components/MealSheet.tsx'
+import { MealSheet } from '../components/MealSheet.tsx'
 import { LoadingOrFailed } from '../components/mealForm/LoadingOrFailed.tsx'
 import { detailBackFromState } from '../history.ts'
 import { editableEntry } from '../mealCopy.ts'
@@ -112,10 +108,11 @@ function EditContent({ mealId, editStart, onLeave }: ContentProps) {
       entry.data === null ? null : editableEntry(entry.data.records)
     if (editable === null) {
       return (
-        <MealSheet onClose={onLeave} closeText={EDIT_CANCEL_TEXT}>
-          <h1 id={MEAL_SHEET_TITLE_ID} className={mealSheetTitle}>
-            {EDIT_TITLE}
-          </h1>
+        <MealSheet
+          title={EDIT_TITLE}
+          onClose={onLeave}
+          closeText={EDIT_CANCEL_TEXT}
+        >
           <p>No encontramos esta comida.</p>
         </MealSheet>
       )
@@ -135,11 +132,15 @@ function EditContent({ mealId, editStart, onLeave }: ContentProps) {
   }
 
   return (
-    <MealSheet onClose={onLeave} closeText={EDIT_CANCEL_TEXT}>
+    // Without the line of the time: it is the one of the entry, not loaded.
+    <MealSheet
+      title={EDIT_TITLE}
+      onClose={onLeave}
+      closeText={EDIT_CANCEL_TEXT}
+    >
       <LoadingOrFailed
-        title={EDIT_TITLE}
         queries={[entry, foods, referenceFoods, settings]}
-        // The time under the title and the search field.
+        // In the place of the time under the title, and the search field.
         shapes={['h-5 w-1/2', 'h-12']}
       />
     </MealSheet>

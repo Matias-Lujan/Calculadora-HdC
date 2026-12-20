@@ -489,7 +489,7 @@ const ALL_WARNINGS: MealSaveWarning[] = [
   },
   { code: 'COOKING_FACTOR_UNUSUAL', foodName: 'A', cookedGrams: '1' },
   { code: 'COOKING_FACTOR_UNUSUAL', foodName: 'A', cookedGrams: null },
-  { code: 'APPLIED_DOSE_ABOVE_THRESHOLD', dose: '1', threshold: '1' },
+  { code: 'DOSE_ABOVE_THRESHOLD', dose: '1', threshold: '1' },
 ]
 
 describe('mealLiveWarningMessage (in sight, without waiting for "Guardar")', () => {
@@ -529,14 +529,14 @@ describe('mealLiveWarningMessage (in sight, without waiting for "Guardar")', () 
   it('the dose, in the dose display', () => {
     expect(
       mealLiveWarningMessage({
-        code: 'APPLIED_DOSE_ABOVE_THRESHOLD',
+        code: 'DOSE_ABOVE_THRESHOLD',
         dose: '16,55',
         threshold: '15',
       }),
     ).toBe(`Más que tu alerta de 15${NBSP}unidades.`)
     expect(
       mealLiveWarningMessage({
-        code: 'APPLIED_DOSE_ABOVE_THRESHOLD',
+        code: 'DOSE_ABOVE_THRESHOLD',
         dose: '2,00',
         threshold: '1',
       }),

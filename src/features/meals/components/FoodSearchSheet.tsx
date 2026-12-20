@@ -1,5 +1,5 @@
 import { Search } from 'lucide-react'
-import { useId, useMemo, useState } from 'react'
+import { useId, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { MissingFactorBadge } from '../../../components/MissingFactorBadge.tsx'
 import { PhotoPickerButton } from '../../../components/PhotoPickerButton.tsx'
@@ -13,7 +13,8 @@ import { tableOf } from '../../../lib/foodText.ts'
 import { REFERENCE_TABLE_TEXTS } from '../../../lib/referenceTables.ts'
 import { pickerResults } from '../tableFoods.ts'
 import type { MealFood } from '../types.ts'
-import { sheetPanel, SheetHandle } from '../../../components/Sheet.tsx'
+import { tallSheetPanel } from '../../../components/Sheet.tsx'
+import { useVisualViewportFit } from '../../../components/useVisualViewportFit.ts'
 import { FoodName, PickRow } from './PickRow.tsx'
 import { RecentFoods } from './RecentFoods.tsx'
 
@@ -35,11 +36,12 @@ type Props = {
 }
 
 /**
- * "Agregar alimento" (spec §6.6, M17): it takes the place of the meal sheet,
- * over it, with the field on top and "Cancelar" at its right as in iOS
- * (UX-64). While nothing is written, the foods of always, with how much was
- * eaten the last time. Written something, the results in one list (the
- * user's foods first, then the reference table, #51), with the same search
+ * "Agregar alimento" (spec §6.6, M17): it takes the place of the meal sheet
+ * (the tall one, M14), over it, with the field on top and "Cancelar" at its
+ * right as in iOS (UX-64). While nothing is written, the foods of always,
+ * with how much was eaten the last time. Written something, the results in
+ * one list (the user's foods first, then the reference table, #51), with
+ * the same search
  * as the catalog (spec §6.5). A food eaten cooked without how much it yields
  * is listed but cannot be picked (spec §6.4). Under the results, "Alimento
  * nuevo": with a photo of the label or by hand; saving, both go back to
@@ -61,6 +63,9 @@ export function FoodSearchSheet({
   const titleId = useId()
   const newFoodId = useId()
   const navigate = useNavigate()
+  // The keyboard opens always here: the sheet stays over it.
+  const panelRef = useRef<HTMLDivElement>(null)
+  useVisualViewportFit(panelRef, true)
   const [query, setQuery] = useState('')
   const trimmed = query.trim()
   const results = useMemo(
@@ -82,12 +87,12 @@ export function FoodSearchSheet({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`${sheetPanel} z-50`}
+        ref={panelRef}
+        className={`${tallSheetPanel} z-50`}
         onKeyDown={(event) => {
           if (event.key === 'Escape') onClose()
         }}
       >
-        <SheetHandle />
         <h2 id={titleId} className="sr-only">
           Agregar alimento
         </h2>

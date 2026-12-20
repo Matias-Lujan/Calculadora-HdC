@@ -20,7 +20,7 @@ import {
 } from '../storedDraft.ts'
 import type { EntryToSave, RecentMeal, ReferenceFood } from '../types.ts'
 import { DiscardChangesSheet } from './DiscardChangesSheet.tsx'
-import { MEAL_SHEET_TITLE_ID, MealSheet, mealSheetTitle } from './MealSheet.tsx'
+import { MealSheet } from './MealSheet.tsx'
 import { EntryFields } from './mealForm/EntryFields.tsx'
 import { useEntryFields } from './mealForm/useEntryFields.ts'
 
@@ -243,15 +243,12 @@ export function EditEntryForm({
   return (
     <>
       <div inert={discardShown}>
-        <MealSheet onClose={requestClose} closeText={EDIT_CANCEL_TEXT}>
-          <div className="flex flex-col">
-            <h1 id={MEAL_SHEET_TITLE_ID} className={mealSheetTitle}>
-              {EDIT_TITLE}
-            </h1>
-            <p className="text-[15px] text-ink-soft tabular-nums">
-              {formatMealDateTime(editable.eatenAt, now)}
-            </p>
-          </div>
+        <MealSheet
+          title={EDIT_TITLE}
+          time={formatMealDateTime(editable.eatenAt, now)}
+          onClose={requestClose}
+          closeText={EDIT_CANCEL_TEXT}
+        >
           <EntryFields
             fields={fields}
             foods={foods}

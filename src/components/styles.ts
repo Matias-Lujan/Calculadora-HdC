@@ -113,6 +113,20 @@ export const markCircle =
 export const basalCircle =
   'flex size-7 shrink-0 items-center justify-center rounded-md border border-accent bg-accent text-on-accent'
 
+/**
+ * A number with its unit in words on the same line (revision 19, UX-240):
+ * the number in semibold, the word in normal letter after a space, on the
+ * same baseline and never split. `hero` is the protagonist, one per
+ * screen, on a background of its own (the dose of the display).
+ */
+export const figure = {
+  hero: {
+    number:
+      'font-display text-4xl font-semibold whitespace-nowrap tabular-nums',
+    word: 'text-base font-normal',
+  },
+} as const
+
 /** The label above a field. */
 export const fieldLabel = 'text-sm font-medium text-ink-soft'
 

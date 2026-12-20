@@ -2,16 +2,8 @@ import { Syringe } from 'lucide-react'
 import { FieldMessage } from '../../../../components/FieldMessage.tsx'
 import { NumberInput } from '../../../../components/NumberInput.tsx'
 import { basalCircle, markCircle } from '../../../../components/styles.ts'
-import type {
-  MealResult,
-  PositiveNumberError,
-} from '../../../../domain/dose/index.ts'
-import {
-  INVALID_RATIO_MESSAGE,
-  MEAL_OUT_OF_RANGE_MESSAGE,
-  insulinUnitsErrorMessage,
-} from '../../../../lib/errors.ts'
-import { countedDoseLine } from '../../breakdown.ts'
+import type { PositiveNumberError } from '../../../../domain/dose/index.ts'
+import { insulinUnitsErrorMessage } from '../../../../lib/errors.ts'
 import { lastBasalText, NO_LAST_BASAL_TEXT } from '../../history.ts'
 import {
   errorOnBlur,
@@ -21,7 +13,7 @@ import {
 import { useLastBasal } from '../../queries.ts'
 import type { InsulinType } from '../../types.ts'
 import { useNow } from '../../useNow.ts'
-import { INSULIN_ROW_IDS, MEAL_LINE_ID } from './formIds.ts'
+import { INSULIN_ROW_IDS } from './formIds.ts'
 
 /** What a row of insulin has: the text as typed, and its error on screen. */
 export type InsulinRowState = {
@@ -34,8 +26,6 @@ export type InsulinRowState = {
 type Props = {
   rapid: InsulinRowState
   basal: InsulinRowState
-  /** calculateMeal of the items, or null without items. */
-  mealResult: MealResult | null
   /** The warning of the rapid dose typed, already worded, or null. */
   rapidWarning: string | null
   /** "Última:" under "Lenta". */
@@ -61,15 +51,14 @@ const referenceLine = 'pb-3 pl-[38px] text-sm text-ink-soft tabular-nums'
  * "Insulina" (M18, UX-125, UX-178): a card with two rows, "Rápida"
  * and "Lenta", one under the other, each with its mark, its name and its
  * number, empty (it is noted only if something is written). The whole row
- * focuses the field. Under "Rápida", what the count of the meal gives, as
- * a reference (never written in the field), and the warning of a dose
- * above the alert; under "Lenta", the last one noted. The errors show when
- * leaving the field.
+ * focuses the field. Under "Rápida", the warning of a dose typed above
+ * the alert (what the calculation gives is in the dose display, and never
+ * written in the field); under "Lenta", the last one noted. The errors
+ * show when leaving the field.
  */
 export function InsulinRows({
   rapid,
   basal,
-  mealResult,
   rapidWarning,
   showLastBasal,
   onTextChange,
@@ -87,12 +76,10 @@ export function InsulinRows({
         const errorId = `${id}-error`
         const lineId = `${id}-line`
         const warningId = `${id}-warning`
-        const mealLine = type === 'rapid' && mealResult !== null
         const lastLine =
           type === 'basal' && showLastBasal && lastBasal.isSuccess
         const describedBy = [
           row.shownError !== null ? errorId : null,
-          mealLine ? MEAL_LINE_ID : null,
           lastLine ? lineId : null,
           type === 'rapid' && rapidWarning !== null ? warningId : null,
         ]
@@ -151,7 +138,6 @@ export function InsulinRows({
                 </FieldMessage>
               </div>
             )}
-            {mealLine && <MealLine result={mealResult} />}
             {type === 'rapid' && (
               // Always in the page, so the warning is announced when it
               // shows (WCAG 4.1.3); empty, it takes no room.
@@ -180,45 +166,6 @@ export function InsulinRows({
           </div>
         )
       })}
-    </div>
-  )
-}
-
-/**
- * Under "Rápida", with foods: what the count gives, or why there is none
- * (spec §8.4, #45). Focusable from code: where a problem of the meal itself
- * takes the user, without opening the keyboard.
- */
-function MealLine({ result }: { result: MealResult }) {
-  if (result.ok) {
-    const { before, strong, after } = countedDoseLine(
-      result.totalCarbsG,
-      result.doseUnits,
-    )
-    return (
-      <p
-        id={MEAL_LINE_ID}
-        tabIndex={-1}
-        className={`${referenceLine} outline-none`}
-      >
-        {before}
-        <strong className="font-semibold text-ink">{strong}</strong>
-        {after}
-      </p>
-    )
-  }
-  const error = result.errors.includes('INVALID_RATIO')
-    ? INVALID_RATIO_MESSAGE
-    : result.errors.includes('INVALID_QUANTITY')
-      ? MEAL_OUT_OF_RANGE_MESSAGE
-      : null
-  return (
-    <div id={MEAL_LINE_ID} tabIndex={-1} className="pb-3 outline-none">
-      {error !== null ? (
-        <FieldMessage>{error}</FieldMessage>
-      ) : (
-        <p className={referenceLine}>Se calcula al completar los alimentos.</p>
-      )}
     </div>
   )
 }

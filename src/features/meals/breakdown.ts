@@ -3,15 +3,13 @@ import {
   foodUnitsWord,
   formatCarbs,
   formatCarbsWhole,
-  formatDose,
+  formatDoseCompact,
   formatGrams,
   formatUserNumber,
-  unitsWord,
   withUnitsWord,
   type ItemSuccess,
   type MealItemInput,
 } from '../../domain/dose/index.ts'
-import type { EmphasizedMessage } from '../../lib/errors.ts'
 import type { Food } from '../../lib/foods.ts'
 import { cookedPer100gText } from '../../lib/foodText.ts'
 import type { SavedMealItem } from './types.ts'
@@ -20,30 +18,17 @@ import type { SavedMealItem } from './types.ts'
 // number comes from the food, the typed input or calculateMeal's result
 // (in the history, from the values saved in the record).
 // Carbs with formatCarbs, grams (and how much 100 g raw yield) with
-// formatGrams, dose with formatDose; typed units and the ratio exact, with
+// formatGrams, dose with formatDoseCompact (up to 2 decimals, without
+// trailing zeros, UX-245); typed units and the ratio exact, with
 // formatUserNumber.
-// What is always in sight (the carbs of an item, the total and the dose)
-// and the calculation, which opens in a bubble from the number (spec §6.6,
-// §14 #52, UX-60).
+// What is always in sight (the carbs of an item, the ratio) and the
+// calculation, which opens in a bubble from the number (spec §6.6, §14 #52,
+// UX-60). The total and the dose of the dose display are only numbers,
+// with formatCarbsWhole and formatDoseCompact.
 
 /** The carbs of a valid item, in sight: "75 g de HC". */
 export function itemCarbsText(carbsG: number): string {
   return `${formatCarbsWhole(carbsG)} g de HC`
-}
-
-/** The meal total, in sight: "HC total 128 g". */
-export function totalCarbsText(totalCarbsG: number): string {
-  return `HC total ${formatCarbsWhole(totalCarbsG)} g`
-}
-
-/** The meal total in the dose display, under "Hidratos": "128 g". */
-export function displayCarbsText(totalCarbsG: number): string {
-  return `${formatCarbsWhole(totalCarbsG)} g`
-}
-
-/** The calculated dose, in sight: "Dosis 8,55 unidades". */
-export function doseText(doseUnits: number): string {
-  return `Dosis ${withUnitsWord(formatDose(doseUnits))}`
 }
 
 /**
@@ -52,25 +37,6 @@ export function doseText(doseUnits: number): string {
  */
 export function ratioText(carbRatioGPerUnit: number): string {
   return `Ratio: 1 unidad cada ${formatUserNumber(carbRatioGPerUnit)} g de HC`
-}
-
-/**
- * Under "Rápida" in the sheet, with a valid meal (M18, UX-125): "104 g
- * de HC · la cuenta da **6,93** unidades", as a reference: the number is
- * never written in the field.
- */
-export function countedDoseLine(
-  totalCarbsG: number,
-  doseUnits: number,
-): EmphasizedMessage {
-  const dose = formatDose(doseUnits)
-  return {
-    // "la cuenta da 6,93 unidades" never breaks (non-breaking spaces).
-    before: `${itemCarbsText(totalCarbsG)} · la cuenta da `,
-    strong: dose,
-    // The space before the word does not break, as in withUnitsWord.
-    after: ` ${unitsWord(dose)}`,
-  }
 }
 
 /**
@@ -226,7 +192,7 @@ export function savedDoseNoteLines(
   carbRatioGPerUnit: number,
 ): [string, string] {
   return [
-    `Calculada: ${withUnitsWord(formatDose(calculatedDoseUnits))}`,
+    `Calculada: ${withUnitsWord(formatDoseCompact(calculatedDoseUnits))}`,
     ratioText(carbRatioGPerUnit),
   ]
 }
@@ -241,5 +207,5 @@ export function doseLine(
   carbRatioGPerUnit: number,
   doseUnits: number,
 ): string {
-  return `Dosis = ${formatCarbs(totalCarbsG)} ÷ ${formatUserNumber(carbRatioGPerUnit)} = ${withUnitsWord(formatDose(doseUnits))}`
+  return `Dosis = ${formatCarbs(totalCarbsG)} ÷ ${formatUserNumber(carbRatioGPerUnit)} = ${withUnitsWord(formatDoseCompact(doseUnits))}`
 }

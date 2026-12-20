@@ -8,7 +8,6 @@ import {
 } from '../../../lib/mealDraftStorage.ts'
 import { MEAL_PATH, foodToAddToMeal } from '../../../lib/mealHandoff.ts'
 import type { Settings } from '../../../lib/settings.ts'
-import { formatMealDateTime } from '../eatenAt.ts'
 import type { EntryInput, EntryTarget } from '../mealDraft.ts'
 import { useOtherMealSave, useSaveEntry } from '../queries.ts'
 import {
@@ -22,8 +21,6 @@ import {
   type StoredEntryDraft,
 } from '../storedDraft.ts'
 import type { EntryToSave, RecentMeal, ReferenceFood } from '../types.ts'
-import { useNow } from '../useNow.ts'
-import { MEAL_SHEET_TITLE_ID, mealSheetTitle } from './MealSheet.tsx'
 import { EntryFields } from './mealForm/EntryFields.tsx'
 import { useEntryFields } from './mealForm/useEntryFields.ts'
 
@@ -76,8 +73,6 @@ export function MealForm({
       foodToAddToMeal(location.state),
     ),
   )
-  // The time under the title follows the clock.
-  const clock = useNow()
   // What was just saved: the sheet goes to Hoy with its notice (UX-59).
   const [saved, setSaved] = useState<EntrySavedNotice | null>(null)
   // A food saved from the photo that could not be added (it still needs how
@@ -196,27 +191,17 @@ export function MealForm({
   }
 
   return (
-    <>
-      <div className="flex flex-col">
-        <h1 id={MEAL_SHEET_TITLE_ID} className={mealSheetTitle}>
-          {MEAL_TITLE}
-        </h1>
-        <p className="text-[15px] text-ink-soft tabular-nums">
-          {formatMealDateTime(new Date(clock).toISOString(), new Date(clock))}
-        </p>
-      </div>
-      <EntryFields
-        fields={fields}
-        foods={foods}
-        referenceFoods={referenceFoods}
-        recentMeals={recentMeals}
-        saving={saving}
-        saveFailed={saveEntry.isError}
-        notUsableFood={notUsableFood}
-        showLastBasal
-        returnTo={MEAL_PATH}
-        onSave={handleSave}
-      />
-    </>
+    <EntryFields
+      fields={fields}
+      foods={foods}
+      referenceFoods={referenceFoods}
+      recentMeals={recentMeals}
+      saving={saving}
+      saveFailed={saveEntry.isError}
+      notUsableFood={notUsableFood}
+      showLastBasal
+      returnTo={MEAL_PATH}
+      onSave={handleSave}
+    />
   )
 }

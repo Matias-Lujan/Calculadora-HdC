@@ -414,7 +414,15 @@ export function useEntryFields({
       // Nothing written: only the message next to "Guardar"; the focus
       // stays where it is.
       const id = problemElementId(built.problem, built.itemKey)
-      if (id !== null) revealAndFocus(document.getElementById(id))
+      if (id === null) return
+      const element = document.getElementById(id)
+      // A problem of the meal itself is in the dose display, always in
+      // sight on top (UX-233): scrolling to it would only move the page.
+      if (built.problem.code === 'MEAL') {
+        element?.focus({ preventScroll: true })
+      } else {
+        revealAndFocus(element)
+      }
       return
     }
     // The warnings (spec §8.5) are already in sight: they do not ask for a

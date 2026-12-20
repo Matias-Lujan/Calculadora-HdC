@@ -9,7 +9,7 @@ import {
   markCircle,
   pageTitle,
 } from '../../../components/styles.ts'
-import { formatDose, unitsWord } from '../../../domain/dose/index.ts'
+import { formatDoseCompact, unitsWord } from '../../../domain/dose/index.ts'
 import {
   itemCarbsText,
   ratioText,
@@ -139,7 +139,7 @@ function insulinRowName(
 /** The dark summary of the detail, with the look of the dose display. */
 function Summary({ children }: { children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-2 rounded-display border border-transparent bg-display p-4 text-on-display dark:border-line-raised">
+    <div className="flex flex-col gap-2 rounded-display bg-display p-4 text-on-display">
       {children}
     </div>
   )
@@ -155,7 +155,7 @@ function SummaryNote({ children }: { children: string }) {
  * ratio saved.
  */
 function CalculatedDose({ units, ratio }: { units: number; ratio: number }) {
-  const dose = formatDose(units)
+  const dose = formatDoseCompact(units)
   return (
     <>
       <p className="text-base tabular-nums">

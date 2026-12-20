@@ -469,7 +469,7 @@ function buildStates(baseUrl: string, backend: FakeSupabase): State[] {
     {
       name: 'inicio-items',
       description:
-        'Anotar con tres alimentos y sus cantidades (uno en unidades, uno cocido y uno de la tabla), cada uno con sus hidratos, «Agregar alimento», «Insulina» con «la cuenta da…» bajo «Rápida», y «Guardar» (M18).',
+        'Anotar con tres alimentos y sus cantidades (uno en unidades, uno cocido y uno de la tabla), cada uno con sus hidratos, el visor de la dosis arriba (hidratos, «La cuenta da» y el ratio con su flecha, UX-233), «Agregar alimento», «Insulina» y «Guardar» (M18).',
       run: async (page) => {
         await buildMeal(page)
         await page
@@ -493,7 +493,7 @@ function buildStates(baseUrl: string, backend: FakeSupabase): State[] {
     {
       name: 'inicio-error-cantidad',
       description:
-        'Inicio con «0» en la cantidad de un alimento, después de salir del campo: «Tiene que ser mayor que 0.» y, bajo «Rápida», por qué no hay cuenta (un campo vacío no muestra el error hasta tocar «Guardar»).',
+        'Inicio con «0» en la cantidad de un alimento, después de salir del campo: «Tiene que ser mayor que 0.» y, en el visor, «—» en los dos números y «Se calcula al completar los alimentos.» (un campo vacío no muestra el error hasta tocar «Guardar»).',
       run: async (page) => {
         await buildMeal(page)
         const field = itemCard(page, foods.table).locator(
@@ -526,7 +526,7 @@ function buildStates(baseUrl: string, backend: FakeSupabase): State[] {
     {
       name: 'inicio-rapida',
       description:
-        'Anotar con tres alimentos y 8,5 en «Rápida» (M18): encima, «la cuenta da…», y «Lenta» vacía.',
+        'Anotar con tres alimentos y 8,5 en «Rápida» (M18): lo que da la cuenta, en el visor de arriba, y «Lenta» vacía.',
       run: async (page) => {
         await buildMeal(page)
         const dose = page.locator('#entry-rapid-units')
@@ -865,11 +865,12 @@ function buildStates(baseUrl: string, backend: FakeSupabase): State[] {
     {
       name: 'inicio-alerta-dosis',
       description:
-        'Inicio con una comida cuya dosis calculada supera la alerta de dosis máxima y una dosis por encima de la alerta escrita en «Rápida»: debajo, «Más que tu alerta de … unidades.» (sin tocar «Guardar»).',
+        'Inicio con una comida cuya dosis calculada supera la alerta de dosis máxima y una dosis por encima de la alerta escrita en «Rápida»: «Más que tu alerta de … unidades.» dos veces, en el visor (la cuenta, UX-244) y debajo de «Rápida» (sin tocar «Guardar»).',
       run: async (page) => {
         await buildMeal(page, String(cookedGramsAbove(foods.cooked)))
-        // The warning follows the dose typed in "Rápida" (M18), not the
-        // calculation: a dose above the alert.
+        // Each warning next to its number: the calculation's in the
+        // display, and the one of a dose above the alert typed in
+        // "Rápida" under it (the last one).
         const alert = settings.max_dose_warning_units ?? DOSE_ALERT_UNITS
         const dose = page.locator('#entry-rapid-units')
         // The focus selects the whole field a moment later (UX-15): typing
@@ -880,7 +881,7 @@ function buildStates(baseUrl: string, backend: FakeSupabase): State[] {
         await dose.blur()
         const warning = page
           .getByText(/Más que tu alerta de [\d.,]+\sunidad/)
-          .first()
+          .last()
         await warning.waitFor()
         await center(warning)
       },
@@ -1431,6 +1432,40 @@ function buildStates(baseUrl: string, backend: FakeSupabase): State[] {
           },
         ])
         await openMealGlucose(page, meal)
+      },
+    },
+
+    // --- Added in M14 (the dose display of "Anotar", UX-233, UX-244) ---
+    {
+      name: 'anotar-visor-foco-rapida',
+      description:
+        'Anotar con tres alimentos y el foco en «Rápida», con la hoja desplazada hasta ella: el visor de la dosis sigue fijo arriba y «Rápida» queda justo debajo, sin que el visor la tape (UX-233).',
+      run: async (page) => {
+        await buildMeal(page)
+        const dose = page.locator('#entry-rapid-units')
+        await dose.focus()
+        // Its scroll margin is the height of the display, measured in the
+        // page: without it, the display could cover the field.
+        const margin: unknown = await page.evaluate(
+          "getComputedStyle(document.getElementById('entry-rapid-units')).scrollMarginTop",
+        )
+        if (margin === '0px') {
+          throw new Error('«Rápida» no tiene el margen del visor.')
+        }
+        // As high as it goes: its scroll margin keeps it under the display.
+        await dose.evaluate((element) =>
+          element.scrollIntoView({ block: 'start' }),
+        )
+      },
+    },
+    {
+      name: 'anotar-visor-alerta',
+      description:
+        'Anotar con una comida cuya cuenta pasa la alerta de dosis máxima (15 unidades en los datos inventados) y «Rápida» vacía: «Más que tu alerta de 15 unidades.» dentro del visor, debajo del ratio (UX-244).',
+      run: async (page) => {
+        await buildMeal(page, String(cookedGramsAbove(foods.cooked)))
+        await page.getByText(/Más que tu alerta de [\d.,]+\sunidad/).waitFor()
+        await toTop(page)
       },
     },
   ]

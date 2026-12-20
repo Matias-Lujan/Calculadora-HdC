@@ -49,6 +49,8 @@ Desde la tanda 4 de M19 (revisión 10, verificación), siguen `configuracion-ins
 
 Desde la tanda 3 de M22 (UX-138 a UX-141), los cuatro últimos son del ejercicio, con entrenamientos inventados (tipos en inglés, como los manda HealthKit, para que se vea la traducción) y las comidas de los datos inventados: `glucosa-ejercicio` (el gráfico en 6 horas con la cinta de "Running" tocada y su globo abierto), `glucosa-ejercicio-24h` (el gráfico de 24 horas con una caminata que empezó antes del período y dos entrenamientos a 10 minutos, juntos en un botón), `glucosa-ejercicio-toque` (en 6 horas, el dedo apoyado sobre la línea durante la carrera: "· Correr" junto al valor) y `comida-glucosa-ejercicio` (el detalle de una comida de hace 6 horas con una caminata dentro de su ventana y su renglón en el resumen).
 
+Desde la tanda 1 de M14 (UX-233, UX-244), los dos últimos son del visor de la dosis de "Anotar": `anotar-visor-foco-rapida` (tres alimentos, la hoja desplazada hasta "Rápida" con el foco en ella: el visor fijo arriba y "Rápida" justo debajo) y `anotar-visor-alerta` (la cuenta por encima de la alerta de 15 unidades, con "Rápida" vacía: el aviso dentro del visor). Ninguno guarda nada.
+
 ## Lo que no puede imitar
 
 - **Es WebKit, no Safari de iOS**: cambian algunos detalles de dibujo y las fuentes pueden no ser las del iPhone.

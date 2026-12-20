@@ -24,6 +24,7 @@ import {
   toMealItemInput,
   toNewMealRecord,
   appliedDoseWarning,
+  calculatedDoseWarning,
   uncountedNotes,
 } from './mealDraft.ts'
 import { tableFoodAsMealFood } from './tableFoods.ts'
@@ -1682,7 +1683,7 @@ describe('a food of the reference table (spec §6.2, §14 #51)', () => {
 describe('appliedDoseWarning', () => {
   it('only above the alert, with the dose as typed', () => {
     expect(appliedDoseWarning(10.5, row)).toEqual({
-      code: 'APPLIED_DOSE_ABOVE_THRESHOLD',
+      code: 'DOSE_ABOVE_THRESHOLD',
       dose: '10,5',
       threshold: '10',
     })
@@ -1693,6 +1694,65 @@ describe('appliedDoseWarning', () => {
   it('none without a dose or without an alert', () => {
     expect(appliedDoseWarning(null, row)).toBeNull()
     expect(appliedDoseWarning(50, noDoseThreshold)).toBeNull()
+  })
+})
+
+describe('calculatedDoseWarning (UX-244)', () => {
+  const success = (
+    doseUnits: number,
+    warnings: MealSuccess['warnings'],
+  ): MealSuccess => ({
+    ok: true,
+    items: [],
+    totalCarbsG: doseUnits * 15,
+    doseUnits,
+    warnings,
+  })
+
+  it('when the calculation gives it, with the dose and the alert', () => {
+    expect(
+      calculatedDoseWarning(success(10.5, ['DOSE_ABOVE_THRESHOLD']), row),
+    ).toEqual({ code: 'DOSE_ABOVE_THRESHOLD', dose: '10,5', threshold: '10' })
+  })
+
+  it('the comparison is the calculation one: without its warning, none', () => {
+    expect(calculatedDoseWarning(success(10.5, []), row)).toBeNull()
+  })
+
+  it('none without a calculation or without an alert', () => {
+    expect(
+      calculatedDoseWarning(
+        { ok: false, items: [], errors: ['INVALID_RATIO'] },
+        row,
+      ),
+    ).toBeNull()
+    expect(
+      calculatedDoseWarning(
+        success(50, ['DOSE_ABOVE_THRESHOLD']),
+        noDoseThreshold,
+      ),
+    ).toBeNull()
+  })
+
+  it('from calculateMeal: above the alert yes, at the alert no', () => {
+    const doseSettings = toDoseSettings(row)
+    // 50 g of carbs every 100 g, ratio 15, alert 10: 300 g give exactly 10
+    // units (150 g of carbs), and 310 g give 10,33.
+    const food: Food = { ...base, carbs_per_100g: 50 }
+    const at = calculateMeal(
+      [toMealItemInput(draft(food, '300'))],
+      doseSettings,
+    )
+    const above = calculateMeal(
+      [toMealItemInput(draft(food, '310'))],
+      doseSettings,
+    )
+    expect(calculatedDoseWarning(above, row)).toEqual({
+      code: 'DOSE_ABOVE_THRESHOLD',
+      dose: '10,33',
+      threshold: '10',
+    })
+    expect(calculatedDoseWarning(at, row)).toBeNull()
   })
 })
 

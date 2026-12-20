@@ -14,9 +14,7 @@ import {
   yieldLine,
 } from './features/foods/foodForm.ts'
 import {
-  displayCarbsText,
   doseLine,
-  doseText,
   foodCarbsLine,
   foodLines,
   foodYieldLine,
@@ -24,10 +22,8 @@ import {
   itemCarbsText,
   ratioText,
   savedDoseNoteLines,
-  countedDoseLine,
   savedItemLines,
   savedItemQuantityText,
-  totalCarbsText,
 } from './features/meals/breakdown.ts'
 import { foodDetailRows, foodKeyFigure } from './features/foods/foodDetail.ts'
 import {
@@ -238,7 +234,7 @@ describe('plain words on the screen', () => {
       { code: 'COOKING_FACTOR_UNUSUAL', foodName: 'Arroz', cookedGrams: '450' },
       { code: 'COOKING_FACTOR_UNUSUAL', foodName: 'Arroz', cookedGrams: '90' },
       { code: 'COOKING_FACTOR_UNUSUAL', foodName: 'Arroz', cookedGrams: null },
-      { code: 'APPLIED_DOSE_ABOVE_THRESHOLD', dose: '8,55', threshold: '8' },
+      { code: 'DOSE_ABOVE_THRESHOLD', dose: '8,55', threshold: '8' },
     ]
     expectPlain(warnings.map(errors.mealLiveWarningMessage))
   })
@@ -403,9 +399,6 @@ describe('plain words on the screen', () => {
       )
     })
     texts.push(
-      totalCarbsText(result.totalCarbsG),
-      displayCarbsText(result.totalCarbsG),
-      doseText(result.doseUnits),
       doseLine(result.totalCarbsG, 12.5, result.doseUnits),
       ratioText(12.5),
     )
@@ -431,7 +424,6 @@ describe('plain words on the screen', () => {
       mealRowLabel({ ...meal, applied_dose_units: 8.5 }),
       formatMealDateTime(meal.eaten_at, now),
       ...savedDoseNoteLines(8.55, 15),
-      ...Object.values(countedDoseLine(104, 6.93)),
       ...['2026-11-16', '2026-11-15', '2026-11-14', '2025-11-14'].map((day) =>
         formatDayTitle(day, now),
       ),
@@ -533,7 +525,7 @@ describe('plain words: every code, exhaustively', () => {
   const warningCodes: Record<errors.MealSaveWarning['code'], true> = {
     ITEM_GRAMS_ABOVE_THRESHOLD: true,
     COOKING_FACTOR_UNUSUAL: true,
-    APPLIED_DOSE_ABOVE_THRESHOLD: true,
+    DOSE_ABOVE_THRESHOLD: true,
   }
 
   it('food field errors', () => {

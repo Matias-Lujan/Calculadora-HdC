@@ -5,7 +5,10 @@ import { Bubble } from '../../../components/Bubble.tsx'
 type Props = {
   /** What the button shows: the carbs of the item ("29,0 g de HC"). */
   label: string
-  /** The name of the food, for screen readers. */
+  /**
+   * What the calculation is of, for screen readers: the name of the food,
+   * or "la dosis" (the ratio in the dose display).
+   */
   foodName: string
   /** The lines of the calculation, already formatted (breakdown.ts). */
   lines: readonly string[]
@@ -13,6 +16,11 @@ type Props = {
   className?: string
   /** Whether the ⌄ shows next to the number (not in the detail, UX-188). */
   chevron?: boolean
+  /**
+   * The size and color of the ⌄, when accent does not show on its
+   * background (the display of the dose: `size-4 text-on-display`).
+   */
+  chevronClassName?: string
 }
 
 /**
@@ -30,6 +38,7 @@ export function CalculationButton({
   lines,
   className,
   chevron = true,
+  chevronClassName,
 }: Props) {
   const [open, setOpen] = useState(false)
   const id = useId()
@@ -47,7 +56,7 @@ export function CalculationButton({
         className={`inline-flex min-h-11 items-center gap-1 whitespace-nowrap tabular-nums${className === undefined ? '' : ` ${className}`}`}
       >
         {label}
-        {chevron && <ChevronOpen open={open} />}
+        {chevron && <ChevronOpen open={open} className={chevronClassName} />}
       </button>
       <CalculationBubble
         id={id}

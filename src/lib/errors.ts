@@ -271,7 +271,7 @@ export function mealItemErrorMessage(code: MealItemFoodError): string {
 /**
  * A warning of a meal (spec §8.5), shown in sight as soon as it appears,
  * with its values already formatted (src/features/meals/mealDraft.ts:
- * itemWarnings and appliedDoseWarning).
+ * itemWarnings, appliedDoseWarning and calculatedDoseWarning).
  * Declared here, and not in the feature, because lib does
  * not import features.
  */
@@ -288,8 +288,10 @@ export type MealSaveWarning =
       /** How much 100 g raw yield, formatted; null if it cannot be shown. */
       cookedGrams: string | null
     }
-  // The rapid insulin typed (M18: the calculated dose no longer warns).
-  | { code: 'APPLIED_DOSE_ABOVE_THRESHOLD'; dose: string; threshold: string }
+  // A dose above the alert: the one the calculation gives (in the dose
+  // display, UX-244) or the rapid insulin typed (under its field), with the
+  // same text.
+  | { code: 'DOSE_ABOVE_THRESHOLD'; dose: string; threshold: string }
 
 /**
  * A message with the number to check in bold: `before`, then `strong` (in
@@ -304,7 +306,8 @@ export type EmphasizedMessage = {
 /**
  * A warning in sight as soon as it appears, without waiting for "Guardar"
  * (spec §6.6): the ones of an item go under its quantity, so they do not
- * repeat its name; the dose one goes in the dose display.
+ * repeat its name; the dose one goes next to its number: in the dose
+ * display (the calculation) or under "Rápida" (the dose typed).
  */
 export function mealLiveWarningMessage(warning: MealSaveWarning): string {
   switch (warning.code) {
@@ -314,7 +317,7 @@ export function mealLiveWarningMessage(warning: MealSaveWarning): string {
       return warning.cookedGrams === null
         ? 'Lo que rinde al cocinarlo está muy lejos de lo habitual.'
         : `100 g crudos rinden ${warning.cookedGrams} g cocidos, y lo habitual es entre 100 y 400 g.`
-    case 'APPLIED_DOSE_ABOVE_THRESHOLD':
+    case 'DOSE_ABOVE_THRESHOLD':
       return `Más que tu alerta de ${withUnitsWord(warning.threshold)}.`
   }
 }

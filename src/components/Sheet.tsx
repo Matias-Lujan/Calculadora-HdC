@@ -2,16 +2,24 @@ import { X } from 'lucide-react'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { APP_NAV_ID } from './AppLayout.tsx'
 import { press } from './styles.ts'
+import { useVisualViewportFit } from './useVisualViewportFit.ts'
 
-/**
- * Where a sheet is drawn, without its z-index: the search of a meal
- * (FoodSearchSheet) takes the same place over the sheet of the meal.
- */
-export const sheetPanel =
+/** Where a short sheet is drawn (Configuración), without its z-index. */
+const sheetPanel =
   'fixed inset-x-0 top-[calc(150px+env(safe-area-inset-top))] bottom-0 mx-auto flex max-w-md flex-col rounded-t-display bg-paper shadow-level-2 outline-none'
 
-/** The handle on top of a sheet (only drawn: it does not drag). */
-export function SheetHandle() {
+/**
+ * Where a tall sheet is drawn (Anotar, Editar), without its z-index: right
+ * under the time of the iPhone, down to the keyboard if it is open
+ * (useVisualViewportFit), with a strip of the veil on top (M14, revisión 19
+ * §2). The search of a meal (FoodSearchSheet) takes the same place over the
+ * sheet of the meal.
+ */
+export const tallSheetPanel =
+  'fixed inset-x-0 top-[calc(var(--vv-top,0px)+8px+env(safe-area-inset-top))] mx-auto flex h-[calc(var(--vv-height,100dvh)-8px-env(safe-area-inset-top))] max-w-md flex-col rounded-t-display bg-paper shadow-level-2 outline-none'
+
+/** The handle on top of a short sheet (only drawn: it does not drag). */
+function SheetHandle() {
   return (
     <div
       aria-hidden="true"
@@ -26,8 +34,20 @@ type Props = {
   /** The id of the part that scrolls, for who needs to reach it. */
   scrollId?: string
   /**
-   * What stays on top while the rest scrolls, under the handle: the title
-   * of a list (UX-177). Without it, the title scrolls with the content.
+   * Almost the whole screen, without the handle (Anotar, Editar; M14,
+   * revisión 19), and inside what can be seen with the keyboard open.
+   */
+  tall?: boolean
+  /**
+   * The title, in the band of the ✕ (the tall sheets): on the left, or in
+   * the middle when `closeText` is on the left. Without it, the title goes
+   * in `header` or in the content.
+   */
+  title?: string
+  /**
+   * What stays on top while the rest scrolls, under the band of the ✕: the
+   * title of a list (UX-177), the time of the meal. Without it, the title
+   * scrolls with the content.
    */
   header?: ReactNode
   /**
@@ -53,15 +73,18 @@ type Props = {
 /**
  * A sheet over the screen (M17, the one of the meal; also the range of
  * Configuración): fixed at the bottom, over everything (also the tab bar,
- * which is inert while it is open), from about 150 px under the top, with
- * its content scrolling inside. A veil covers the rest, also the band of
- * the glucose, so no color of the glucose is next to the dose (UX-80).
- * Without transforms: the search of a meal opens in its place from inside
- * it.
+ * which is inert while it is open), with its content scrolling inside. The
+ * short ones start about 150 px under the top, with a handle; the tall ones
+ * (`tall`), right under the time of the iPhone. A veil covers the rest,
+ * also the band of the glucose, so no color of the glucose is next to the
+ * dose (UX-80). Without transforms: the search of a meal opens in its place
+ * from inside it.
  */
 export function Sheet({
   labelledBy,
   scrollId,
+  tall = false,
+  title,
   header,
   onClose,
   closeText,
@@ -69,6 +92,7 @@ export function Sheet({
   children,
 }: Props) {
   const dialogRef = useRef<HTMLDivElement>(null)
+  useVisualViewportFit(dialogRef, tall)
 
   // The bar at the bottom is outside: aria-modal alone does not keep the
   // keyboard out.
@@ -100,7 +124,7 @@ export function Sheet({
         aria-modal="true"
         aria-labelledby={labelledBy}
         tabIndex={-1}
-        className={`${sheetPanel} z-40`}
+        className={`${tall ? tallSheetPanel : sheetPanel} z-40`}
         onKeyDown={(event) => {
           // Escape inside another dialog (the search) closes only that one.
           if (event.key !== 'Escape' || onClose === undefined) return
@@ -114,11 +138,22 @@ export function Sheet({
           onClose()
         }}
       >
-        {/* A band that does not scroll, with the handle and the ✕ (or the
-            text that closes): what scrolls passes under it, never under the
-            ✕ (UX-125 check). */}
-        <div className="relative h-12 shrink-0">
-          <SheetHandle />
+        {/* A band that does not scroll, with the handle (or the title, in a
+            tall sheet) and the ✕ (or the text that closes): what scrolls
+            passes under it, never under the ✕ (UX-125 check). */}
+        <div
+          className={
+            tall
+              ? `relative flex h-13 shrink-0 items-center px-4 ${closeText !== undefined ? 'justify-center' : ''}`
+              : 'relative h-12 shrink-0'
+          }
+        >
+          {!tall && <SheetHandle />}
+          {title !== undefined && (
+            <h1 id={labelledBy} className="font-display text-xl font-semibold">
+              {title}
+            </h1>
+          )}
           {bar !== undefined && (
             <div className="absolute inset-0 grid grid-cols-[1fr_auto_1fr] items-center px-4">
               <div className="justify-self-start">{bar[0]}</div>
