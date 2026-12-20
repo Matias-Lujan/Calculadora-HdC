@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Revisión 19 · El número que importa · A: el visor como firma</title>
+<style>
+:root{--paper:#f5f4f1;--surface:#fff;--ink:#161a20;--ink-soft:#535862;--line:#e2e1dc;--line-strong:#82868e;--accent:#1d3d6e;--on-accent:#fff;--display:#14233a;--on-display:#fff8ec;--on-display-soft:#c3cad6;--level-in:#d7ece6}
+.dark{--paper:#101317;--surface:#1a1e24;--ink:#eef1f5;--ink-soft:#aab1bb;--line:#2f343b;--line-strong:#858c96;--accent:#9dbbeb;--on-accent:#0f1a2b;--display:#274778;--level-in:#183a34}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#cfccc6}
+body{font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;align-items:center;gap:14px;padding:20px 0 28px}
+.cap{width:390px;padding:0 6px;font-size:13px;line-height:18px;color:#2a2d33}
+.cap b{display:block;font-size:15px;line-height:20px;margin-bottom:2px}
+.board{width:390px;background:var(--paper);color:var(--ink);border-radius:24px;padding:20px 16px 24px;display:flex;flex-direction:column;gap:12px;font-size:17px;line-height:24px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.h{font-size:13px;line-height:18px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft);margin-top:8px}
+.h:first-child{margin-top:0}
+.why{font-size:13px;line-height:18px;color:var(--ink-soft);margin-top:-4px}
+.band{background:var(--level-in);border-radius:14px;padding:12px 16px;display:flex;justify-content:space-between;align-items:flex-end}
+.g{display:flex;align-items:flex-end;gap:6px}
+.g .n{font-size:72px;line-height:64px;font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.g .u{font-size:13px;line-height:18px;font-weight:600;padding-bottom:2px}
+.g svg{margin-bottom:34px}
+.band .t{font-size:15px;line-height:20px;color:var(--ink-soft)}
+.visor{background:var(--display);color:var(--on-display);border-radius:14px;padding:12px 16px 0}
+.vrow{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.vrow .r{text-align:right}
+.vl{font-size:13px;line-height:18px;color:var(--on-display-soft)}
+.vn{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.vn.l{font-size:36px;line-height:40px;letter-spacing:-.01em}
+.vn.m{font-size:24px;line-height:40px;position:relative;top:4px}
+.vn small{font-size:17px;font-weight:400;letter-spacing:0}
+.vratio{display:flex;justify-content:space-between;align-items:center;min-height:44px;margin-top:6px;border-top:1px solid rgba(255,248,236,.16);font-size:15px;color:var(--on-display-soft)}
+.vratio svg{color:var(--on-display)}
+.vnote{min-height:44px;display:flex;flex-direction:column;justify-content:center;margin-top:6px;border-top:1px solid rgba(255,248,236,.16);font-size:15px;line-height:20px;color:var(--on-display-soft);padding:8px 0}
+.dk{background:var(--paper);color:var(--ink);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;padding:0 16px}
+.row+.row{border-top:1px solid var(--line)}
+.row .lbl{min-width:0}
+.row .val{white-space:nowrap;font-variant-numeric:tabular-nums}
+.row .val b{font-weight:600}
+.row .val i{font-style:normal;font-size:15px;color:var(--ink-soft)}
+.bad{display:flex;justify-content:space-between;align-items:center;padding:8px 16px;font-size:15px;color:var(--ink-soft)}
+.bad .x{text-decoration:line-through;text-decoration-color:#b3261e;display:flex;flex-direction:column;align-items:flex-end;line-height:20px}
+</style>
+</head>
+<body>
+<div class="cap"><b>UX-240 · Concepto A: el visor como firma de la app (recomendado)</b>Dos niveles para los números que importan, iguales en todas las pantallas. El protagonista (uno por pantalla, arriba, sobre su propio fondo) y el número de un renglón (a la derecha, con la unidad al lado).</div>
+<div class="board">
+  <div class="h">Protagonista · Hoy (no cambia)</div>
+  <div class="band"><div class="g"><span class="n">135</span><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div><span class="t">mg/dL · hace 3 min</span></div>
+  <div class="why">La glucosa conserva su franja con el color de su nivel.</div>
+
+  <div class="h">Protagonista · Anotar</div>
+  <div class="visor">
+    <div class="vrow">
+      <div><div class="vl">Hidratos</div><div class="vn m">128 <small>g</small></div></div>
+      <div class="r"><div class="vl">La cuenta da</div><div class="vn l">12,83 <small>unidades</small></div></div>
+    </div>
+    <div class="vratio"><span>Ratio: 1 unidad cada 10 g de HC</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div>
+  </div>
+  <div class="why">La dosis tiene su visor: el único bloque oscuro de la pantalla. El número grande a la derecha, la unidad en palabras al lado.</div>
+
+  <div class="h">Protagonista · Una comida guardada (sesión 2)</div>
+  <div class="visor">
+    <div class="vrow">
+      <div><div class="vl">Hidratos</div><div class="vn m">99 <small>g</small></div></div>
+      <div class="r"><div class="vl">Rápida</div><div class="vn l">7 <small>unidades</small></div></div>
+    </div>
+    <div class="vnote">La cuenta daba 9,93 unidades<br>Ratio: 1 unidad cada 10 g de HC</div>
+  </div>
+  <div class="why">El detalle hereda el mismo visor. Qué número va grande ahí lo decide la sesión 2 (UX-234); acá se muestra la recomendación del diagnóstico.</div>
+
+  <div class="h">Protagonista · Modo oscuro</div>
+  <div class="dk dark">
+    <div class="visor">
+      <div class="vrow">
+        <div><div class="vl">Hidratos</div><div class="vn m">128 <small>g</small></div></div>
+        <div class="r"><div class="vl">La cuenta da</div><div class="vn l">12,83 <small>unidades</small></div></div>
+      </div>
+      <div class="vratio"><span>Ratio: 1 unidad cada 10 g de HC</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div>
+    </div>
+    <div class="card"><div class="row"><span class="lbl">Arroz largo fino</span><span class="val"><b>75</b> <i>g de HC</i></span></div></div>
+  </div>
+  <div class="why">En oscuro el visor pasa a un azul más encendido: se separa de las tarjetas (hoy casi no se distingue de ellas).</div>
+
+  <div class="h">Renglón · en cualquier lista</div>
+  <div class="card">
+    <div class="row"><span class="lbl">Arroz largo fino</span><span class="val"><b>75</b> <i>g de HC</i></span></div>
+    <div class="row"><span class="lbl">Rápida · Humalog</span><span class="val"><b>7</b> <i>unidades</i></span></div>
+    <div class="row"><span class="lbl">Lenta · Lantus</span><span class="val"><b>18</b> <i>unidades</i></span></div>
+    <div class="row"><span class="lbl">Glucosa</span><span class="val"><b>135</b> <i>mg/dL</i></span></div>
+  </div>
+  <div class="card">
+    <div class="bad"><span>Hoy en el historial</span><span class="x"><b style="color:var(--ink)">7</b><span>unidades</span></span></div>
+  </div>
+  <div class="why">El número en seminegrita y la unidad en palabras, al lado y en la misma línea. Nunca la unidad abajo del número ni “U”.</div>
+</div>
+</body>
+</html>
