@@ -604,6 +604,10 @@ export function glucoseErrorMessage(
 // The glucose could not be read again, but the last one is still shown.
 export const GLUCOSE_UPDATE_ERROR_MESSAGE = 'No se pudo actualizar.'
 
+// In the line of the time of "Anotar" (UX-237), without a reading to show:
+// short, whatever the error.
+export const GLUCOSE_SHEET_ERROR_MESSAGE = 'Glucosa: no se pudo leer.'
+
 /**
  * The errors of the fields of the LibreLink account in "Sensor de glucosa"
  * (UX-198): empty, or an email without "@" or without anything after it.

@@ -4,6 +4,7 @@ import { sheetCloseDelta } from '../../../lib/mealSheetHistory.ts'
 import { useSettings } from '../../../lib/settings.ts'
 import { MEAL_TITLE, MealForm } from '../components/MealForm.tsx'
 import { MealSheet } from '../components/MealSheet.tsx'
+import { MealSheetGlucose } from '../components/MealSheetGlucose.tsx'
 import { LoadingOrFailed } from '../components/mealForm/LoadingOrFailed.tsx'
 import { formatMealDateTime } from '../eatenAt.ts'
 import { useRecentMeals, useReferenceFoods } from '../queries.ts'
@@ -39,7 +40,8 @@ export function MealSheetPage() {
 
 /**
  * The sheet, with the time under the title following the clock, also while
- * what it needs loads (so nothing moves when it arrives). Apart from the
+ * what it needs loads (so nothing moves when it arrives), and the glucose of
+ * the sensor beside it (UX-237), on the same clock. Apart from the
  * page, so the clock does not draw Hoy again behind the veil.
  */
 function MealNowSheet({ onClose }: { onClose: () => void }) {
@@ -48,6 +50,7 @@ function MealNowSheet({ onClose }: { onClose: () => void }) {
     <MealSheet
       title={MEAL_TITLE}
       time={formatMealDateTime(new Date(clock).toISOString(), new Date(clock))}
+      glucose={<MealSheetGlucose now={clock} />}
       onClose={onClose}
     >
       <MealContent />
