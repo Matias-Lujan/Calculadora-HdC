@@ -1,23 +1,23 @@
 // Screenshots of the app for a design review (improvement M1). Not part of
-// the app. It signs in as a throwaway demo user of dev, makes sure that user
-// has invented demo data (foods, meals on several days, the dose alert),
-// starts the app with Vite (or uses --url) and takes a screenshot of each
-// screen and state with Playwright WebKit, emulating an iPhone.
+// the app. It starts the app with Vite (or uses --url) against an invented
+// Supabase (fakeSupabase.ts, with the invented data of demoData.ts), which
+// answers in the browser every request of the app to Supabase, without
+// network, and takes a screenshot of each screen and state with Playwright
+// WebKit, emulating an iPhone. The data starts again before each state.
 //
-// Needs in the environment (.env.local): VITE_SUPABASE_URL,
-// VITE_SUPABASE_PUBLISHABLE_KEY, UX_DEMO_EMAIL and UX_DEMO_PASSWORD. Never
-// runs against prod, and never with a real account. The data goes through
-// the same API the app uses, signed in as the demo user (RLS applies; no
-// service_role).
+// Needs no environment nor .env.local (decisiones #235): it sets
+// VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY itself, whatever they
+// say. Never runs against prod: a --url of prod stops it before starting,
+// and any request to prod is blocked.
 //
-// Run: node --env-file=.env.local scripts/ux-screens/capture.ts
-//        [--device "iPhone 15"] [--url <url>] [--out <folder>] [--sin-alerta] [--oscuro]
+// Run: node scripts/ux-screens/capture.ts
+//        [--device "iPhone 15"] [--url <url>] [--out <folder>] [--sin-alerta] [--oscuro] [--solo <state,state>]
 // See README.md in this folder.
 
-import { mkdir, writeFile } from 'node:fs/promises'
+import { randomUUID } from 'node:crypto'
+import { mkdir, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { parseArgs, stripVTControlCharacters } from 'node:util'
-import { createClient } from '@supabase/supabase-js'
 import {
   devices,
   webkit,
@@ -30,19 +30,24 @@ import { createServer, type ViteDevServer } from 'vite'
 import {
   CALC_VERSION,
   calculateMeal,
-  needsCookingFactor,
-  parseNonNegativeUserNumber,
-  parseUserNumber,
-  type FoodState,
   type MealItemInput,
-  type QuantityMode,
 } from '../../src/domain/dose/index.ts'
-import { eatenAtFromInput, eatenDay } from '../../src/features/meals/eatenAt.ts'
-import type {
-  Database,
-  Tables,
-  TablesInsert,
-} from '../../src/lib/database.types.ts'
+import { eatenDay } from '../../src/features/meals/eatenAt.ts'
+import type { Tables } from '../../src/lib/database.types.ts'
+import { insulinDisplayName } from '../../src/lib/insulins.ts'
+import {
+  DEMO_FOODS,
+  DEMO_SETTINGS,
+  DEMO_USER,
+  DOSE_ALERT_UNITS,
+  demoSeed,
+  type DemoFood,
+} from './demoData.ts'
+import {
+  createFakeSupabase,
+  type FakeState,
+  type FakeSupabase,
+} from './fakeSupabase.ts'
 
 const PROD_REF = 'zoxlvutjqolwfjcsbtog'
 const PROD_APP_HOST = 'calculadora-hdc.vercel.app'
@@ -52,11 +57,14 @@ const TIME_ZONE = 'America/Argentina/Buenos_Aires'
 const ROOT = path.resolve(import.meta.dirname, '..', '..')
 // The key of the meal in progress (src/lib/mealDraftStorage.ts).
 const MEAL_DRAFT_KEY = 'meal-draft'
-// The dose alert set when the demo user has none, so warnings show up.
-const DOSE_ALERT_UNITS = 15
+// The invented Supabase: the app always gets this URL and an invented key.
+const FAKE_SUPABASE_URL = 'http://localhost:54321'
+const FAKE_PUBLISHABLE_KEY = 'sb_publishable_invented-for-screenshots'
+// Typed in the login: the invented Supabase accepts any password.
+const DEMO_PASSWORD = 'invented-password'
 
 const USAGE =
-  'Uso: node --env-file=.env.local scripts/ux-screens/capture.ts [--device "<nombre>"] [--url <url>] [--out <carpeta>] [--sin-alerta] [--oscuro] [--solo <estado,estado>]'
+  'Uso: node scripts/ux-screens/capture.ts [--device "<nombre>"] [--url <url>] [--out <carpeta>] [--sin-alerta] [--oscuro] [--solo <estado,estado>]'
 
 function fail(message: string): never {
   console.error(message)
@@ -91,28 +99,6 @@ if (args.help) {
   process.exit(0)
 }
 
-// The prod guard goes first: nothing else runs with a prod URL.
-const supabaseUrl = process.env.VITE_SUPABASE_URL ?? ''
-if (supabaseUrl.toLowerCase().includes(PROD_REF)) {
-  fail(
-    'VITE_SUPABASE_URL apunta al proyecto de prod. Este script corre solo contra dev (.env.local).',
-  )
-}
-const missing = [
-  'VITE_SUPABASE_URL',
-  'VITE_SUPABASE_PUBLISHABLE_KEY',
-  'UX_DEMO_EMAIL',
-  'UX_DEMO_PASSWORD',
-].filter((name) => !process.env[name])
-if (missing.length > 0) {
-  fail(
-    `Falta ${missing.join(', ')} en el entorno (.env.local, ver .env.example).\n${USAGE}`,
-  )
-}
-const supabaseKey = process.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? ''
-const demoEmail = process.env.UX_DEMO_EMAIL ?? ''
-const demoPassword = process.env.UX_DEMO_PASSWORD ?? ''
-
 const deviceName = args.device
 const device = devices[deviceName]
 if (device === undefined) {
@@ -136,7 +122,7 @@ if (args.url !== undefined) {
     fail('--url tiene que empezar con http:// o https://.')
   }
   if (parsed.hostname === PROD_APP_HOST || parsed.hostname.includes(PROD_REF)) {
-    fail('--url apunta a la app de prod. Este script corre solo contra dev.')
+    fail('--url apunta a la app de prod. Este script nunca corre contra prod.')
   }
   remoteUrl = parsed.origin
 }
@@ -164,568 +150,23 @@ function folderStamp(date: Date): string {
     .replaceAll(':', '-')
 }
 
-// What must never reach the console or index.json.
-const secrets = [demoPassword]
+// The app always runs against the invented Supabase, whatever the
+// environment or .env.local say: Vite gives process.env priority over the
+// .env files. Nothing is read from the environment.
+process.env.VITE_SUPABASE_URL = FAKE_SUPABASE_URL
+process.env.VITE_SUPABASE_PUBLISHABLE_KEY = FAKE_PUBLISHABLE_KEY
+const backend = createFakeSupabase({
+  origin: FAKE_SUPABASE_URL,
+  user: DEMO_USER,
+  seed: () => demoSeed(now),
+})
 
-/** The message of an error, without colors, secrets or long call logs. */
+/** The message of an error, without colors or long call logs. */
 function clean(error: unknown): string {
-  let text = stripVTControlCharacters(
+  const text = stripVTControlCharacters(
     error instanceof Error ? error.message : String(error),
   )
-  for (const secret of secrets) {
-    if (secret !== '') text = text.split(secret).join('***')
-  }
   return text.split('\n').slice(0, 6).join('\n').trim()
-}
-
-// --- Demo data (supabase-js, signed in as the demo user) ----------------------
-
-function demoClient() {
-  return createClient<Database>(supabaseUrl, supabaseKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  })
-}
-type Supabase = ReturnType<typeof demoClient>
-
-const FOOD_COLUMNS =
-  'id, name, brand, source, state, carbs_per_100g, cooking_factor, unit_weight_g, unit_label, reference_db, reference_code'
-type Food = Pick<
-  Tables<'foods'>,
-  | 'id'
-  | 'name'
-  | 'brand'
-  | 'source'
-  | 'state'
-  | 'carbs_per_100g'
-  | 'cooking_factor'
-  | 'unit_weight_g'
-  | 'unit_label'
-  | 'reference_db'
-  | 'reference_code'
->
-
-const SETTINGS_COLUMNS =
-  'carb_ratio_g_per_unit, max_dose_warning_units, max_item_grams_warning'
-type Settings = Pick<
-  Tables<'user_settings'>,
-  'carb_ratio_g_per_unit' | 'max_dose_warning_units' | 'max_item_grams_warning'
->
-
-// Invented foods. The note of a manual food is optional (spec §14 #49).
-const MANUAL_FOODS: TablesInsert<'foods'>[] = [
-  {
-    name: 'Alfajor de chocolate',
-    brand: 'Dulcería Ejemplo',
-    source: 'manual',
-    state: 'as_eaten',
-    carbs_per_100g: 58,
-    unit_weight_g: 50,
-    unit_label: 'alfajor',
-  },
-  {
-    name: 'Yogur bebible de frutilla',
-    brand: 'Lácteos Ejemplo',
-    source: 'manual',
-    state: 'as_eaten',
-    carbs_per_100g: 12.5,
-  },
-  {
-    name: 'Pan lactal integral',
-    brand: 'Panificadora Ejemplo',
-    source: 'manual',
-    state: 'as_eaten',
-    carbs_per_100g: 41,
-  },
-  {
-    name: 'Pan de campo',
-    brand: null,
-    source: 'manual',
-    state: 'as_eaten',
-    carbs_per_100g: 52,
-    notes: 'De la panadería del barrio',
-  },
-  {
-    name: 'Arroz largo fino',
-    brand: 'Molinos Ejemplo',
-    source: 'manual',
-    state: 'raw_cooked',
-    carbs_per_100g: 78,
-    cooking_factor: 2.6,
-  },
-  {
-    // Without how much it yields: "Falta cuánto rinde".
-    name: 'Fideos tirabuzón',
-    brand: 'Pastas Ejemplo',
-    source: 'manual',
-    state: 'raw_cooked',
-    carbs_per_100g: 72,
-  },
-]
-// SR Legacy fdc_id of the reference table foods copied to the catalog:
-// Banana and Manzana con cáscara. Any other two are used if they are gone.
-const TABLE_CODES = ['173944', '171688']
-
-function foodState(food: Food): FoodState {
-  if (food.state === 'as_eaten' || food.state === 'raw_cooked') {
-    return food.state
-  }
-  throw new Error(`Estado de alimento desconocido: ${food.state}`)
-}
-
-/**
- * The id of the user's copy of a reference table food, inserting it if there
- * is none: the same lookup as findOrCreateTableFood in
- * src/features/meals/api.ts (spec §6.2, §14 #51).
- */
-async function findOrCreateTableFood(
-  supabase: Supabase,
-  copy: TablesInsert<'foods'> & { reference_code: string },
-): Promise<string> {
-  const found = await supabase
-    .from('foods')
-    .select('id')
-    .eq('source', 'reference')
-    .eq('reference_db', 'usda_fdc')
-    .eq('reference_code', copy.reference_code)
-    .is('archived_at', null)
-    .order('created_at')
-    .limit(1)
-    .maybeSingle()
-  if (found.error) throw new Error(found.error.message)
-  if (found.data !== null) return found.data.id
-  const inserted = await supabase
-    .from('foods')
-    .insert(copy)
-    .select('id')
-    .single()
-  if (inserted.error) throw new Error(inserted.error.message)
-  return inserted.data.id
-}
-
-/** Loads the demo foods if the user has none. Returns how many it loaded. */
-async function ensureFoods(supabase: Supabase): Promise<number> {
-  const existing = await supabase
-    .from('foods')
-    .select('id', { count: 'exact', head: true })
-  if (existing.error) {
-    throw new Error(
-      `No se pudieron leer los alimentos: ${existing.error.message}`,
-    )
-  }
-  if ((existing.count ?? 0) > 0) return 0
-
-  const manual = await supabase.from('foods').insert(MANUAL_FOODS)
-  if (manual.error) {
-    throw new Error(
-      `No se pudieron cargar los alimentos: ${manual.error.message}`,
-    )
-  }
-  // The reference table as the meal screen reads it (fetchReferenceFoods).
-  const table = await supabase
-    .from('reference_foods')
-    .select(
-      'reference_code, description_original, name_es, state, carbs_per_100g',
-    )
-    .eq('reference_db', 'usda_fdc')
-    .eq('state', 'as_eaten')
-  if (table.error) {
-    throw new Error(
-      `No se pudo leer la tabla de alimentos: ${table.error.message}`,
-    )
-  }
-  const chosen = [
-    ...table.data.filter((ref) => TABLE_CODES.includes(ref.reference_code)),
-    ...table.data.filter((ref) => !TABLE_CODES.includes(ref.reference_code)),
-  ].slice(0, 2)
-  for (const ref of chosen) {
-    // The copy as tableFoodCopy makes it: named as in the table, no brand.
-    await findOrCreateTableFood(supabase, {
-      name: ref.name_es,
-      brand: null,
-      source: 'reference',
-      state: ref.state,
-      carbs_per_100g: ref.carbs_per_100g,
-      reference_db: 'usda_fdc',
-      reference_code: ref.reference_code,
-      reference_description: ref.description_original,
-    })
-  }
-  return MANUAL_FOODS.length + chosen.length
-}
-
-async function activeFoods(supabase: Supabase): Promise<Food[]> {
-  const { data, error } = await supabase
-    .from('foods')
-    .select(FOOD_COLUMNS)
-    .is('archived_at', null)
-    .order('created_at')
-    .order('name')
-  if (error)
-    throw new Error(`No se pudieron leer los alimentos: ${error.message}`)
-  return data
-}
-
-/** The demo foods each state needs, by what they are (and by name first). */
-type DemoFoods = {
-  units: Food | undefined
-  cooked: Food | undefined
-  missingYield: Food | undefined
-  table: Food | undefined
-  yogurt: Food | undefined
-  bread: Food | undefined
-  sliced: Food | undefined
-}
-
-function demoFoods(foods: Food[]): DemoFoods {
-  const pick = (name: string, fits: (food: Food) => boolean) =>
-    foods.find((food) => food.name === name && fits(food)) ?? foods.find(fits)
-  const plain = (food: Food) =>
-    food.state === 'as_eaten' &&
-    food.unit_weight_g === null &&
-    food.source !== 'reference'
-  return {
-    units: pick(
-      'Alfajor de chocolate',
-      (food) => food.state === 'as_eaten' && food.unit_weight_g !== null,
-    ),
-    cooked: pick(
-      'Arroz largo fino',
-      (food) => food.state === 'raw_cooked' && food.cooking_factor !== null,
-    ),
-    missingYield: pick('Fideos tirabuzón', (food) =>
-      needsCookingFactor(foodState(food), food.cooking_factor),
-    ),
-    table: pick(
-      'Banana',
-      (food) => food.source === 'reference' && food.reference_db === 'usda_fdc',
-    ),
-    yogurt: pick('Yogur bebible de frutilla', plain),
-    bread: pick('Pan de campo', plain),
-    sliced: pick('Pan lactal integral', plain),
-  }
-}
-
-/** The settings, with a dose alert: without one there are no dose warnings. */
-async function ensureDoseAlert(
-  supabase: Supabase,
-  userId: string,
-): Promise<Settings> {
-  const { data, error } = await supabase
-    .from('user_settings')
-    .select(SETTINGS_COLUMNS)
-    .single()
-  if (error)
-    throw new Error(`No se pudo leer la configuración: ${error.message}`)
-  if (data.max_dose_warning_units !== null) return data
-  return setDoseAlert(supabase, userId, DOSE_ALERT_UNITS)
-}
-
-/**
- * Accepts the usage notice of the demo user (plan M7) if it has not been
- * accepted yet: otherwise its window would cover every screen.
- */
-async function ensureUsageNoticeAccepted(
-  supabase: Supabase,
-  userId: string,
-): Promise<void> {
-  const { error } = await supabase
-    .from('user_settings')
-    .update({ usage_notice_accepted_at: new Date().toISOString() })
-    .eq('user_id', userId)
-    .is('usage_notice_accepted_at', null)
-  if (error) {
-    throw new Error(`No se pudo aceptar el aviso de uso: ${error.message}`)
-  }
-}
-
-async function setDoseAlert(
-  supabase: Supabase,
-  userId: string,
-  units: number | null,
-): Promise<Settings> {
-  const { data, error } = await supabase
-    .from('user_settings')
-    .update({ max_dose_warning_units: units })
-    .eq('user_id', userId)
-    .select(SETTINGS_COLUMNS)
-    .single()
-  if (error) {
-    throw new Error(`No se pudo cambiar la alerta de dosis: ${error.message}`)
-  }
-  return data
-}
-
-type ItemSpec = { food: Food | undefined; mode: QuantityMode; quantity: string }
-type MealSpec = {
-  /** Wall-clock time in Buenos Aires, "HH:mm". */
-  time: string
-  items: ItemSpec[]
-  /**
-   * The applied dose: undefined follows the calculated dose (as the field
-   * does until it is edited), a text is what the user typed, and null is a
-   * meal without applied dose (the history shows "Aplicada —").
-   */
-  applied?: string | null
-}
-
-function mealSpecs(foods: DemoFoods) {
-  const breakfast: MealSpec = {
-    time: '08:30',
-    items: [
-      { food: foods.yogurt, mode: 'grams', quantity: '200' },
-      { food: foods.sliced, mode: 'grams', quantity: '50' },
-    ],
-  }
-  const lunch: MealSpec = {
-    time: '13:15',
-    items: [
-      { food: foods.cooked, mode: 'grams', quantity: '250' },
-      { food: foods.table, mode: 'grams', quantity: '120' },
-    ],
-    applied: '7',
-  }
-  const snack: MealSpec = {
-    time: '17:30',
-    items: [{ food: foods.units, mode: 'units', quantity: '1' }],
-    applied: null,
-  }
-  const dinner: MealSpec = {
-    time: '21:00',
-    items: [
-      { food: foods.cooked, mode: 'grams', quantity: '200' },
-      { food: foods.bread, mode: 'grams', quantity: '40' },
-    ],
-  }
-  return { breakfast, lunch, snack, dinner }
-}
-
-/**
- * Saves a meal with create_meal, as the app does (toNewMealRecord and
- * createMeal in src/features/meals): the values come from calculateMeal,
- * unrounded, and each item carries a copy of its food. Items without a food
- * (or that cannot be calculated) are left out. Returns whether it saved.
- */
-async function saveMeal(
-  supabase: Supabase,
-  settings: Settings,
-  spec: MealSpec,
-  eatenAt: string,
-): Promise<boolean> {
-  const items = spec.items.flatMap(({ food, mode, quantity }) =>
-    food !== undefined &&
-    !needsCookingFactor(foodState(food), food.cooking_factor)
-      ? [{ food, mode, quantity }]
-      : [],
-  )
-  if (items.length === 0) return false
-  const inputs: MealItemInput[] = items.map(({ food, mode, quantity }) => ({
-    foodState: foodState(food),
-    carbsPer100g: food.carbs_per_100g,
-    cookingFactor: food.cooking_factor,
-    unitWeightG: food.unit_weight_g,
-    quantityMode: mode,
-    quantity: parseUserNumber(quantity),
-  }))
-  const result = calculateMeal(inputs, {
-    carbRatioGPerUnit: settings.carb_ratio_g_per_unit,
-    maxDoseWarningUnits: settings.max_dose_warning_units,
-    maxItemGramsWarning: settings.max_item_grams_warning,
-  })
-  if (!result.ok) throw new Error('Una comida de demo no se pudo calcular.')
-
-  let applied: number | null
-  if (spec.applied === undefined) {
-    applied = result.doseUnits
-  } else if (spec.applied === null) {
-    applied = null
-  } else {
-    const typed = parseNonNegativeUserNumber(spec.applied)
-    if ('error' in typed) throw new Error('Dosis aplicada de demo inválida.')
-    applied = typed.value
-  }
-
-  const payload = {
-    meal: {
-      eaten_at: eatenAt,
-      carb_ratio_g_per_unit: settings.carb_ratio_g_per_unit,
-      total_carbs_g: result.totalCarbsG,
-      calculated_dose_units: result.doseUnits,
-      applied_dose_units: applied,
-      calc_version: CALC_VERSION,
-    },
-    items: items.map(({ food, mode }, position) => {
-      const calc = result.items[position]
-      const input = inputs[position]
-      if (calc === undefined || input === undefined) {
-        throw new Error('El cálculo no coincide con los ítems.')
-      }
-      const inUnits = mode === 'units'
-      return {
-        food_id: food.id,
-        position,
-        food_name: food.name,
-        food_brand: food.brand,
-        food_source: food.source,
-        food_state: food.state,
-        quantity_mode: mode,
-        units: inUnits ? input.quantity : null,
-        unit_weight_g: inUnits ? food.unit_weight_g : null,
-        grams: calc.grams,
-        carbs_per_100g: food.carbs_per_100g,
-        cooking_factor:
-          food.state === 'raw_cooked' ? food.cooking_factor : null,
-        effective_carbs_per_100g: calc.effectiveCarbsPer100g,
-        carbs_g: calc.carbsG,
-      }
-    }),
-  }
-  const { error } = await supabase.rpc('create_meal', { payload })
-  if (error)
-    throw new Error(`No se pudo guardar una comida de demo: ${error.message}`)
-  return true
-}
-
-/** The Buenos Aires day `count` days before `day` ("YYYY-MM-DD"). */
-function daysBefore(day: string, count: number): string {
-  const [year = NaN, month = NaN, dayOfMonth = NaN] = day.split('-').map(Number)
-  return new Date(Date.UTC(year, month - 1, dayOfMonth - count))
-    .toISOString()
-    .slice(0, 10)
-}
-
-function instantAt(day: string, time: string): string {
-  const instant = eatenAtFromInput(`${day}T${time}`)
-  if (instant === null) throw new Error(`Fecha inválida: ${day} ${time}`)
-  return instant
-}
-
-/**
- * Makes sure yesterday has a record of rapid insulin alone, one of basal
- * insulin alone (M18) and one eaten without
- * counting (M17, spec §6.6), for the history and their details. Yesterday,
- * not today: the most recent record of today stays a counted meal, which
- * the states of the meal detail open. Returns how many it added.
- */
-async function ensureOtherKinds(supabase: Supabase): Promise<number> {
-  const yesterday = daysBefore(eatenDay(new Date().toISOString()), 1)
-  const { data, error } = await supabase
-    .from('meals')
-    .select('kind, insulin_type')
-    .is('deleted_at', null)
-    .in('kind', ['insulin_only', 'unknown_carbs'])
-    .gte('eaten_at', instantAt(yesterday, '00:00'))
-    .lte('eaten_at', instantAt(yesterday, '23:59'))
-  if (error)
-    throw new Error(`No se pudieron leer los registros: ${error.message}`)
-  const kinds = new Set(data.map((row) => `${row.kind} ${row.insulin_type}`))
-  const records = [
-    {
-      kind: 'insulin_only',
-      insulin_type: 'rapid',
-      eaten_at: instantAt(yesterday, '10:30'),
-      applied_dose_units: 2,
-    },
-    {
-      kind: 'insulin_only',
-      insulin_type: 'basal',
-      eaten_at: instantAt(yesterday, '22:00'),
-      applied_dose_units: 18,
-    },
-    {
-      kind: 'unknown_carbs',
-      insulin_type: 'rapid',
-      eaten_at: instantAt(yesterday, '17:00'),
-      applied_dose_units: 3,
-      notes: 'Dos empanadas de carne\ny un café con leche',
-    },
-  ].filter((record) => !kinds.has(`${record.kind} ${record.insulin_type}`))
-  for (const meal of records) {
-    const { error: saveError } = await supabase.rpc('create_meal', {
-      payload: { meal, items: [] },
-    })
-    if (saveError) {
-      throw new Error(
-        `No se pudo guardar un registro de demo: ${saveError.message}`,
-      )
-    }
-  }
-  return records.length
-}
-
-/**
- * Makes sure the history has meals today, yesterday and on at least 3 other
- * days (Buenos Aires days, as the history groups them). Adds 1 to 3 meals to
- * each missing day; if none is missing, adds nothing.
- */
-async function ensureMeals(
-  supabase: Supabase,
-  settings: Settings,
-  foods: DemoFoods,
-): Promise<{ meals: number; days: number }> {
-  // As the history lists them: not deleted, with at least one item.
-  const { data, error } = await supabase
-    .from('meals')
-    .select('eaten_at, meal_items!inner(id)')
-    .is('deleted_at', null)
-    .order('eaten_at', { ascending: false })
-    .limit(1000)
-  if (error)
-    throw new Error(`No se pudieron leer las comidas: ${error.message}`)
-  const days = new Set(data.map((meal) => eatenDay(meal.eaten_at)))
-  const today = eatenDay(now.toISOString())
-  const yesterday = daysBefore(today, 1)
-  const { breakfast, lunch, snack, dinner } = mealSpecs(foods)
-
-  const plan: { spec: MealSpec; eatenAt: string }[][] = []
-  if (!days.has(today)) {
-    // Today, before now (a future meal would be odd under "Hoy"), but not
-    // before today's midnight.
-    const start = Date.parse(instantAt(today, '00:01'))
-    const at = (minutesAgo: number, minutesAfterStart: number) =>
-      new Date(
-        Math.max(
-          now.getTime() - minutesAgo * 60_000,
-          start + minutesAfterStart * 60_000,
-        ),
-      ).toISOString()
-    plan.push([
-      { spec: breakfast, eatenAt: at(180, 0) },
-      { spec: lunch, eatenAt: at(45, 1) },
-    ])
-  }
-  if (!days.has(yesterday)) {
-    plan.push(
-      [breakfast, lunch, dinner].map((spec) => ({
-        spec,
-        eatenAt: instantAt(yesterday, spec.time),
-      })),
-    )
-  }
-  const olderDays = [...days].filter((day) => day < yesterday).length
-  let needed = Math.max(0, 3 - olderDays)
-  const rotation = [[lunch], [breakfast, snack], [breakfast, lunch, dinner]]
-  for (const offset of [2, 4, 7, 10, 14, 21, 30]) {
-    if (needed === 0) break
-    const day = daysBefore(today, offset)
-    if (days.has(day)) continue
-    const specs = rotation[needed % rotation.length] ?? [lunch]
-    plan.push(
-      specs.map((spec) => ({ spec, eatenAt: instantAt(day, spec.time) })),
-    )
-    needed -= 1
-  }
-
-  let meals = 0
-  let addedDays = 0
-  for (const day of plan) {
-    let saved = 0
-    for (const { spec, eatenAt } of day) {
-      if (await saveMeal(supabase, settings, spec, eatenAt)) saved += 1
-    }
-    meals += saved
-    if (saved > 0) addedDays += 1
-  }
-  return { meals, days: addedDays }
 }
 
 // --- Screenshots ----------------------------------------------------------------
@@ -765,7 +206,7 @@ const index = {
   notes: [
     'Capturas de Playwright WebKit (no Safari de iOS) emulando el dispositivo: tamaño de pantalla, densidad, toque y user agent.',
     'No imitan la app agregada a la pantalla de inicio (sin las barras de Safari la pantalla es más alta), el teclado de iOS (los estados con un campo enfocado lo tendrían abierto) ni las safe areas reales (notch y barra de inicio). Las fuentes pueden no ser las de iOS.',
-    'Los datos son inventados, de un usuario de demo de dev.',
+    'Los datos son inventados (scripts/ux-screens/demoData.ts): el script responde en el navegador todos los pedidos a Supabase, sin red.',
   ],
   captures: [] as Capture[],
   failed: [] as Failure[],
@@ -809,25 +250,17 @@ async function shoot(page: Page, base: string): Promise<Capture['kind'][]> {
   return ['viewport', 'full']
 }
 
-function need(food: Food | undefined, what: string): Food {
-  if (food === undefined) {
-    throw new Error(`El usuario de demo no tiene un alimento ${what}.`)
-  }
-  return food
-}
-
 function firstWord(text: string): string {
   return text.split(/\s+/)[0] ?? text
 }
 
-function buildStates(
-  baseUrl: string,
-  foods: DemoFoods,
-  settings: Settings,
-  clearDoseAlert: () => Promise<void>,
-  // The states after the --sin-alerta ones need the dose alert back.
-  putDoseAlertBack: () => Promise<void>,
-): State[] {
+// Each state starts from the seed (backend.reset() before its run): what a
+// state needs beyond it, it loads in backend.state before opening its
+// screen.
+function buildStates(baseUrl: string, backend: FakeSupabase): State[] {
+  const foods = DEMO_FOODS
+  const settings = DEMO_SETTINGS
+
   // The search over the whole screen, inside the sheet of the meal (also a
   // dialog).
   const searchDialog = (page: Page) =>
@@ -839,9 +272,13 @@ function buildStates(
 
   // The sheet of the meal over Hoy (`/meal`, M17) with an empty meal: the meal in progress lives
   // in sessionStorage (spec §6.6), so it is removed and the page reloaded.
+  // The search left open by a state before lives in the history entry of
+  // /meal, which WebKit keeps when going to the same URL: it goes too.
   const emptyMeal = async (page: Page) => {
     await go(page, '/meal')
-    await page.evaluate(`sessionStorage.removeItem('${MEAL_DRAFT_KEY}')`)
+    await page.evaluate(
+      `sessionStorage.removeItem('${MEAL_DRAFT_KEY}'); history.replaceState(null, '')`,
+    )
     await page.reload()
     await page.locator('#meal-food-search-open').waitFor()
   }
@@ -858,14 +295,14 @@ function buildStates(
     await searchDialog(page).waitFor()
   }
 
-  const itemCard = (page: Page, food: Food) =>
+  const itemCard = (page: Page, food: DemoFood) =>
     page
       .locator('li')
       .filter({ has: page.getByText(food.name, { exact: true }) })
       .first()
 
   // Picks a food in the search of Inicio and types its quantity, as a user.
-  const addItem = async (page: Page, food: Food, quantity: string) => {
+  const addItem = async (page: Page, food: DemoFood, quantity: string) => {
     await openSearch(page)
     await page.locator('#meal-food-search').fill(food.name)
     await page
@@ -886,13 +323,9 @@ function buildStates(
   // A meal of three items: one in units, one cooked and one of the table.
   const buildMeal = async (page: Page, cookedGrams = '250') => {
     await emptyMeal(page)
-    await addItem(page, need(foods.units, 'con peso por unidad'), '1')
-    await addItem(
-      page,
-      need(foods.cooked, 'que se cocina, con cuánto rinde'),
-      cookedGrams,
-    )
-    await addItem(page, need(foods.table, 'copiado de la tabla'), '120')
+    await addItem(page, foods.units, '1')
+    await addItem(page, foods.cooked, cookedGrams)
+    await addItem(page, foods.table, '120')
   }
 
   const clearField = async (field: Locator) => {
@@ -923,7 +356,7 @@ function buildStates(
   const center = (locator: Locator) =>
     locator.evaluate((element) => element.scrollIntoView({ block: 'center' }))
 
-  const foodDetail = async (page: Page, food: Food) => {
+  const foodDetail = async (page: Page, food: DemoFood) => {
     await go(page, `/foods/${food.id}`)
     await page.getByRole('link', { name: 'Editar' }).waitFor()
   }
@@ -948,11 +381,11 @@ function buildStates(
       .waitFor()
   }
 
-  // The most recent meal of today, as todayMeal, but its time can be moved
-  // to yesterday (fakeMealGlucose); "Glucosa antes y después" on top.
-  const openMealGlucose = async (page: Page) => {
-    await openDay(page, 0)
-    await page.locator('a[href^="/history/"]').first().click()
+  // The meal of fakeMealGlucose, by its id: with its time moved, it may no
+  // longer be the first of today (or be of yesterday). "Glucosa antes y
+  // después" on top.
+  const openMealGlucose = async (page: Page, id: string) => {
+    await go(page, `/history/${id}`)
     const title = page.getByRole('heading', {
       name: 'Glucosa antes y después',
     })
@@ -963,10 +396,9 @@ function buildStates(
     )
   }
 
-  // Hoy with the real meals of the demo user and the workouts of
+  // Hoy with the meals of the invented data and the workouts of
   // fakeWorkouts, on the period asked for, once a ribbon is there.
   const chartWithWorkouts = async (page: Page, period: string) => {
-    await page.unroute(MEALS_ROUTE)
     await go(page, '/')
     await page.getByRole('button', { name: period }).click()
     await page.getByRole('slider', { name: 'Lecturas de glucosa' }).waitFor()
@@ -976,12 +408,12 @@ function buildStates(
       .waitFor()
   }
 
-  const breadQuery = firstWord(foods.bread?.name ?? 'pan').toLowerCase()
+  const breadQuery = firstWord(foods.bread.name).toLowerCase()
 
   // Cooked grams of a food that, alone, give more than the dose alert with
   // the demo ratio: the meal of buildMeal adds two more foods, so its dose
   // is above the alert. Only to type the quantity; the app calculates.
-  const cookedGramsAbove = (food: Food) => {
+  const cookedGramsAbove = (food: DemoFood) => {
     const alert = settings.max_dose_warning_units ?? DOSE_ALERT_UNITS
     const perGram = food.carbs_per_100g / (food.cooking_factor ?? 1) / 100
     if (!(perGram > 0)) {
@@ -1022,7 +454,7 @@ function buildStates(
       description:
         'Inicio con el buscador en el lugar de la hoja, buscando un alimento que se cocina y no tiene cargado cuánto rinde: no se puede elegir, con «Falta cuánto rinde» y «Cargar cuánto rinde».',
       run: async (page) => {
-        const food = need(foods.missingYield, 'que se cocina sin cuánto rinde')
+        const food = foods.missingYield
         await emptyMeal(page)
         await openSearch(page)
         await page
@@ -1051,7 +483,7 @@ function buildStates(
         'Inicio con la cuenta del alimento cocido abierta en el globo, desde sus HC (UX-60).',
       run: async (page) => {
         await buildMeal(page)
-        const cooked = need(foods.cooked, 'que se cocina, con cuánto rinde')
+        const cooked = foods.cooked
         // The carbs of the item are the button of its calculation.
         await itemCard(page, cooked)
           .getByRole('button', { name: /Ver la cuenta de/ })
@@ -1064,10 +496,9 @@ function buildStates(
         'Inicio con «0» en la cantidad de un alimento, después de salir del campo: «Tiene que ser mayor que 0.» y, bajo «Rápida», por qué no hay cuenta (un campo vacío no muestra el error hasta tocar «Guardar»).',
       run: async (page) => {
         await buildMeal(page)
-        const field = itemCard(
-          page,
-          need(foods.table, 'copiado de la tabla'),
-        ).locator('input[id$="-quantity"]')
+        const field = itemCard(page, foods.table).locator(
+          'input[id$="-quantity"]',
+        )
         await clearField(field)
         await field.pressSequentially('0')
         await field.blur()
@@ -1107,7 +538,7 @@ function buildStates(
     {
       name: 'hoy-comida-guardada',
       description:
-        'Hoy después de guardar una comida desde la hoja (se guarda de verdad; UX-59, #214): la píldora «✓ Guardado» arriba de la barra de anotar (se va sola a los 2,5 s).',
+        'Hoy después de guardar una comida desde la hoja (se guarda en los datos inventados; UX-59, #214): la píldora «✓ Guardado» arriba de la barra de anotar (se va sola a los 2,5 s).',
       run: async (page) => {
         await buildMeal(page)
         await saveButton(page).click()
@@ -1181,36 +612,31 @@ function buildStates(
       name: 'alimento-tabla',
       description:
         'Detalle de un alimento copiado de la tabla de alimentos: «De la tabla de alimentos» con su ⓘ.',
-      run: (page) => foodDetail(page, need(foods.table, 'copiado de la tabla')),
+      run: (page) => foodDetail(page, foods.table),
     },
     {
       name: 'alimento-cocido',
       description:
         'Detalle de un alimento que se cocina, con cuánto rinde cargado.',
-      run: (page) =>
-        foodDetail(page, need(foods.cooked, 'que se cocina, con cuánto rinde')),
+      run: (page) => foodDetail(page, foods.cooked),
     },
     {
       name: 'alimento-unidad',
       description: 'Detalle de un alimento con marca y peso por unidad.',
-      run: (page) => foodDetail(page, need(foods.units, 'con peso por unidad')),
+      run: (page) => foodDetail(page, foods.units),
     },
     {
       name: 'alimento-falta-rinde',
       description:
         'Detalle de un alimento que se cocina sin cuánto rinde: la marca «Falta cuánto rinde».',
-      run: (page) =>
-        foodDetail(
-          page,
-          need(foods.missingYield, 'que se cocina sin cuánto rinde'),
-        ),
+      run: (page) => foodDetail(page, foods.missingYield),
     },
     {
       name: 'alimento-archivar',
       description:
         'Detalle de un alimento sin marca y con nota, con la confirmación de «Archivar» abierta (sin confirmar).',
       run: async (page) => {
-        await foodDetail(page, need(foods.bread ?? foods.yogurt, 'manual'))
+        await foodDetail(page, foods.bread)
         // Only the first "Archivar": the one in the box would archive it.
         await page
           .getByRole('button', { name: 'Archivar alimento', exact: true })
@@ -1223,7 +649,7 @@ function buildStates(
       description:
         'Editar un alimento que se cocina, con cuánto rinde cargado.',
       run: async (page) => {
-        const food = need(foods.cooked, 'que se cocina, con cuánto rinde')
+        const food = foods.cooked
         await go(page, `/foods/${food.id}/edit`)
         await page
           .getByRole('button', { name: 'Guardar', exact: true })
@@ -1278,16 +704,16 @@ function buildStates(
       description:
         'Detalle de un registro de solo insulina rápida (de ayer, M17): «Insulina» con su renglón, la glucosa y «Borrar»; arriba, «Editar».',
       run: async (page) => {
+        // The brand chosen in the settings, if any, replaces "Insulina
+        // rápida" in the row and the title (#193).
+        const rapid = insulinDisplayName('rapid', settings)
         await openDay(page, 1)
         await page
-          .locator('a[href^="/history/"][aria-label*=". Insulina rápida. "]')
+          .locator(`a[href^="/history/"][aria-label*=". ${rapid}. "]`)
           .first()
           .click()
         await page
-          .getByRole('heading', {
-            level: 1,
-            name: /^Insulina rápida de ayer, /,
-          })
+          .getByRole('heading', { level: 1, name: `${rapid} de ayer, ` })
           .waitFor()
       },
     },
@@ -1358,14 +784,11 @@ function buildStates(
       description:
         'Ejercicio con una clave inventada y un entrenamiento inventado ya recibido («Running», hace unas 3 h): arriba, «Último entrenamiento recibido» y de qué hora a qué hora; el paso 2 con la clave, «Copiar» y «Generar otra clave»; el paso 4 queda solo con su texto (UX-155, UX-156).',
       run: async (page) => {
-        await fakeWorkoutKey(page)
-        await fakeWorkouts(page, [RUN_WORKOUT])
+        fakeWorkoutKey(backend.state)
+        fakeWorkouts(backend.state, [RUN_WORKOUT])
         await go(page, '/settings/exercise')
         await page.getByText('Último entrenamiento recibido').waitFor()
         await page.getByRole('button', { name: 'Copiar' }).waitFor()
-        // Already on screen: the states that follow read the real ones.
-        await page.unroute(WORKOUTS_ROUTE)
-        await page.unroute(WORKOUT_KEY_ROUTE)
       },
     },
     {
@@ -1373,20 +796,18 @@ function buildStates(
       description:
         'Ejercicio abierto sin entrenamientos, con una clave inventada; después llega uno inventado («Running», recién terminado) y, al volver a la app, el paso 4 muestra el aviso verde «Llegó.» (UX-155).',
       run: async (page) => {
-        await fakeWorkoutKey(page)
-        await fakeWorkouts(page, [])
+        fakeWorkoutKey(backend.state)
+        fakeWorkouts(backend.state, [])
         await go(page, '/settings/exercise')
         await page.getByText('Si entrenaste en las últimas 24 horas').waitFor()
         // As if the shortcut sent one while the user was in Atajos: the
         // next read finds it, and going back to the app reads again.
-        await fakeWorkouts(page, [JUST_DONE_WORKOUT])
+        fakeWorkouts(backend.state, [JUST_DONE_WORKOUT])
         // react-query listens on window, where the browser's bubbles up to.
         await page.evaluate(
           "window.dispatchEvent(new Event('visibilitychange'))",
         )
         await center(page.getByText('Llegó.'))
-        await page.unroute(WORKOUTS_ROUTE)
-        await page.unroute(WORKOUT_KEY_ROUTE)
       },
     },
 
@@ -1397,7 +818,8 @@ function buildStates(
         'Inicio vacío sin la alerta de dosis máxima configurada: el aviso ámbar con «Ir a Configuración».',
       omitted: args['sin-alerta'] ? undefined : 'Se captura con --sin-alerta.',
       run: async (page) => {
-        await clearDoseAlert()
+        for (const row of backend.state.db.user_settings)
+          row.max_dose_warning_units = null
         await emptyMeal(page)
         await page
           .getByText('Todavía no configuraste la alerta de dosis máxima')
@@ -1410,7 +832,8 @@ function buildStates(
         'Configuración sin la alerta de dosis máxima: el aviso «Para empezar, completá hasta cuántas unidades de rápida avisar…» arriba de «Dosis» y «Completar» en el renglón «Alerta de dosis».',
       omitted: args['sin-alerta'] ? undefined : 'Se captura con --sin-alerta.',
       run: async (page) => {
-        await clearDoseAlert()
+        for (const row of backend.state.db.user_settings)
+          row.max_dose_warning_units = null
         await go(page, '/settings')
         await page
           .getByText(/^Para empezar, completá hasta cuántas unidades/)
@@ -1425,7 +848,6 @@ function buildStates(
       description:
         'La hoja «Ratio» después de escribir otro ratio y tocar «Guardar»: el recuadro «¿Cambiar el ratio…?», en lugar de «Guardar», con «Cambiar el ratio» y «No cambiar», sin confirmar (no se guarda nada).',
       run: async (page) => {
-        await putDoseAlertBack()
         await go(page, '/settings')
         await page.getByRole('button', { name: /^Ratio/ }).click()
         const field = page.locator('#settings-carb_ratio_g_per_unit')
@@ -1443,18 +865,24 @@ function buildStates(
     {
       name: 'inicio-alerta-dosis',
       description:
-        'Inicio con una comida cuya dosis calculada supera la alerta de dosis máxima: debajo de «Insulina», «Más que tu alerta de … unidades.» (sin tocar «Guardar»).',
+        'Inicio con una comida cuya dosis calculada supera la alerta de dosis máxima y una dosis por encima de la alerta escrita en «Rápida»: debajo, «Más que tu alerta de … unidades.» (sin tocar «Guardar»).',
       run: async (page) => {
-        await putDoseAlertBack()
-        await buildMeal(
-          page,
-          String(cookedGramsAbove(need(foods.cooked, 'que se cocina'))),
-        )
-        await page
+        await buildMeal(page, String(cookedGramsAbove(foods.cooked)))
+        // The warning follows the dose typed in "Rápida" (M18), not the
+        // calculation: a dose above the alert.
+        const alert = settings.max_dose_warning_units ?? DOSE_ALERT_UNITS
+        const dose = page.locator('#entry-rapid-units')
+        // The focus selects the whole field a moment later (UX-15): typing
+        // before that would replace the first digit.
+        await dose.focus()
+        await page.waitForTimeout(50)
+        await dose.pressSequentially(String(alert + 5))
+        await dose.blur()
+        const warning = page
           .getByText(/Más que tu alerta de [\d.,]+\sunidad/)
           .first()
-          .waitFor()
-        await toTop(page)
+        await warning.waitFor()
+        await center(warning)
       },
     },
     {
@@ -1462,7 +890,7 @@ function buildStates(
       description:
         'Editar un alimento que se cocina con un rinde fuera de lo habitual (100 g crudo, 600 g cocido) y tocar «Guardar»: el recuadro en lugar de «Guardar» y «Cancelar», con «Revisar» (principal) y «Guardar igual», sin confirmar (no se guarda nada).',
       run: async (page) => {
-        const food = need(foods.cooked, 'que se cocina, con cuánto rinde')
+        const food = foods.cooked
         await go(page, `/foods/${food.id}/edit`)
         await saveButton(page).waitFor()
         // How much it yields is at sight, outside "Más opciones" (UX-69).
@@ -1487,7 +915,7 @@ function buildStates(
         'Inicio después de quitar un alimento con su ✕: en el lugar de su tarjeta, «Quitaste {nombre}.» con «Deshacer» (con el foco), que dura 5 segundos (no se toca).',
       run: async (page) => {
         await buildMeal(page)
-        const table = need(foods.table, 'copiado de la tabla')
+        const table = foods.table
         await page
           .getByRole('button', { name: `Quitar ${table.name}`, exact: true })
           .click()
@@ -1502,10 +930,9 @@ function buildStates(
         'Inicio con la cantidad de un alimento vacía y la página bajada del todo, después de tocar «Guardar»: la pantalla salta a esa cantidad, con el foco, y junto al botón «Falta la cantidad de {nombre}.» (no se guarda).',
       run: async (page) => {
         await buildMeal(page)
-        const field = itemCard(
-          page,
-          need(foods.table, 'copiado de la tabla'),
-        ).locator('input[id$="-quantity"]')
+        const field = itemCard(page, foods.table).locator(
+          'input[id$="-quantity"]',
+        )
         await clearField(field)
         await page.evaluate(
           "document.getElementById('meal-sheet-scroll')?.scrollTo(0, 1e6)",
@@ -1520,7 +947,7 @@ function buildStates(
         'Inicio con «1.250,5» en la cantidad de un alimento que se cocina, con el foco en el campo: el contorno de foco y el número entero junto a «g cocidos».',
       run: async (page) => {
         await emptyMeal(page)
-        const cooked = need(foods.cooked, 'que se cocina, con cuánto rinde')
+        const cooked = foods.cooked
         await addItem(page, cooked, '1250,5')
         const field = itemCard(page, cooked).locator('input[id$="-quantity"]')
         await field.focus()
@@ -1562,15 +989,15 @@ function buildStates(
     },
 
     // --- Added in M10 (the 24-hour glucose chart, spec §6.10), at the end
-    // so the numbers above do not move. The demo user has no sensor: the
-    // first two answer the glucose with invented readings, in the browser
-    // only (nothing is saved). ---
+    // so the numbers above do not move. The invented data has no sensor:
+    // the states that show the glucose load invented readings and a sensor
+    // (fakeGlucose). ---
     {
       name: 'glucosa',
       description:
         'Gráfico de la glucosa de las últimas 24 horas (lecturas inventadas, con un hueco de dos horas sin lecturas): el valor actual arriba, el selector de horas, la franja de 80 a 170, el valor en la franja de color arriba, las guías, el más bajo y el más alto, el punto de ahora y un ícono por cada comida guardada en esas horas.',
       run: async (page) => {
-        await fakeGlucose(page)
+        fakeGlucose(backend.state)
         await go(page, '/')
         await page
           .getByRole('slider', { name: 'Lecturas de glucosa' })
@@ -1582,7 +1009,11 @@ function buildStates(
       description:
         'Hoy con una baja (62, bajando): la franja en rojo lleno con el número y los íconos en blanco (UX-80).',
       run: async (page) => {
-        await fakeGlucose(page, { mgdl: 62, trend: 'falling', minutesAgo: 1 })
+        fakeGlucose(backend.state, {
+          mgdl: 62,
+          trend: 'falling',
+          minutesAgo: 1,
+        })
         await go(page, '/')
         await page
           .getByRole('slider', { name: 'Lecturas de glucosa' })
@@ -1594,7 +1025,11 @@ function buildStates(
       description:
         'Hoy fuera de la franja (212, subiendo): la franja en miel (UX-80).',
       run: async (page) => {
-        await fakeGlucose(page, { mgdl: 212, trend: 'rising', minutesAgo: 1 })
+        fakeGlucose(backend.state, {
+          mgdl: 212,
+          trend: 'rising',
+          minutesAgo: 1,
+        })
         await go(page, '/')
         await page
           .getByRole('slider', { name: 'Lecturas de glucosa' })
@@ -1606,7 +1041,7 @@ function buildStates(
       description:
         'Hoy muy alta (284, subiendo rápido): la franja en naranja (UX-80).',
       run: async (page) => {
-        await fakeGlucose(page, {
+        fakeGlucose(backend.state, {
           mgdl: 284,
           trend: 'rising_fast',
           minutesAgo: 1,
@@ -1622,7 +1057,11 @@ function buildStates(
       description:
         'Hoy con la última lectura de hace 22 min: la franja sin color, el número en gris, sin flecha, y «Hace 22 min · puede no ser la actual» (UX-81).',
       run: async (page) => {
-        await fakeGlucose(page, { mgdl: 143, trend: 'steady', minutesAgo: 22 })
+        fakeGlucose(backend.state, {
+          mgdl: 143,
+          trend: 'steady',
+          minutesAgo: 22,
+        })
         await go(page, '/')
         await page
           .getByRole('slider', { name: 'Lecturas de glucosa' })
@@ -1634,7 +1073,7 @@ function buildStates(
       description:
         'Gráfico de la glucosa con el período "Día": las lecturas de hoy desde las 0, con las horas debajo según cuánto va del día.',
       run: async (page) => {
-        await fakeGlucose(page)
+        fakeGlucose(backend.state)
         await go(page, '/')
         await page.getByRole('button', { name: 'Hoy, desde las 0' }).click()
         await page
@@ -1645,9 +1084,8 @@ function buildStates(
     {
       name: 'glucosa-sin-lecturas',
       description:
-        'Hoy sin sensor configurado (el usuario de demo no tiene): la franja neutra con «Hoy» y, en el panel, «Todavía no conectaste tu sensor.» (UX-81, UX-84).',
+        'Hoy sin sensor configurado: la franja neutra con «Hoy» y, en el panel, «Todavía no conectaste tu sensor.» (UX-81, UX-84).',
       run: async (page) => {
-        await realGlucose(page)
         await go(page, '/')
         await page.getByText('Todavía no conectaste tu sensor.').waitFor()
       },
@@ -1658,7 +1096,7 @@ function buildStates(
       description:
         'Gráfico de la glucosa en 6 horas, con el dedo apoyado sobre la línea a un poco más de la mitad: la línea vertical, el punto, el valor arriba como texto y su hora abajo, en lugar de las horas del eje (#116).',
       run: async (page) => {
-        await fakeGlucose(page)
+        fakeGlucose(backend.state)
         await go(page, '/')
         await page.getByRole('button', { name: '6 horas' }).click()
         const chart = page.getByRole('slider', { name: 'Lecturas de glucosa' })
@@ -1678,7 +1116,7 @@ function buildStates(
       description:
         'Detalle de un alimento de la tabla con el ⓘ de «De la tabla de alimentos» abierto (UX-42).',
       run: async (page) => {
-        await foodDetail(page, need(foods.table, 'copiado de la tabla'))
+        await foodDetail(page, foods.table)
         await openInfo(page)
       },
     },
@@ -1695,15 +1133,14 @@ function buildStates(
 
     // --- Added in tanda 3 of M11 (UX-56 and UX-57), at the end so the
     // numbers above do not move. The most recent meal of today, with its
-    // time moved and invented readings, in the browser only (nothing is
-    // saved). ---
+    // time moved and invented readings (fakeMealGlucose). ---
     {
       name: 'comida-glucosa-reciente',
       description:
-        'Detalle de una comida de hace 1 h 40 min (hora cambiada en el navegador) con «Glucosa antes y después»: la línea hasta la última lectura con el punto de ahora, el resto de las 4 horas con la franja y sin línea, «Al comer» y «Más alta», y «Se completa a las…» (lecturas inventadas).',
+        'Detalle de una comida de hace 1 h 40 min (hora cambiada en los datos inventados) con «Glucosa antes y después»: la línea hasta la última lectura con el punto de ahora, el resto de las 4 horas con la franja y sin línea, «Al comer» y «Más alta», y «Se completa a las…» (lecturas inventadas).',
       run: async (page) => {
-        await fakeMealGlucose(page, { minutesAgo: 100 })
-        await openMealGlucose(page)
+        const meal = fakeMealGlucose(backend.state, { minutesAgo: 100 })
+        await openMealGlucose(page, meal)
       },
     },
     {
@@ -1711,12 +1148,12 @@ function buildStates(
       description:
         'Detalle de una comida de hace 6 horas con «Glucosa antes y después» completa: de 1 h antes a 4 h después, la línea continua de esta comida, la marca de otra comida de esas horas (se toca y la abre), una bajada debajo de 70 en rojo y, debajo, «Al comer», «Más alta» y «● Más baja» (lecturas inventadas).',
       run: async (page) => {
-        await fakeMealGlucose(page, {
+        const meal = fakeMealGlucose(backend.state, {
           minutesAgo: 360,
           low: true,
           otherMeal: true,
         })
-        await openMealGlucose(page)
+        await openMealGlucose(page, meal)
       },
     },
     {
@@ -1724,8 +1161,11 @@ function buildStates(
       description:
         'Detalle de una comida de hace 6 horas con un hueco de casi una hora sin lecturas: la línea cortada y la punteada fina del hueco, y «Faltan lecturas entre las … y las …» (lecturas inventadas).',
       run: async (page) => {
-        await fakeMealGlucose(page, { minutesAgo: 360, gap: [65, 125] })
-        await openMealGlucose(page)
+        const meal = fakeMealGlucose(backend.state, {
+          minutesAgo: 360,
+          gap: [65, 125],
+        })
+        await openMealGlucose(page, meal)
       },
     },
     {
@@ -1733,8 +1173,11 @@ function buildStates(
       description:
         'Detalle de una comida de hace 6 horas sin lecturas guardadas (con la glucosa configurada): la tarjeta con su alto y «No hay lecturas guardadas de esta comida.».',
       run: async (page) => {
-        await fakeMealGlucose(page, { minutesAgo: 360, none: true })
-        await openMealGlucose(page)
+        const meal = fakeMealGlucose(backend.state, {
+          minutesAgo: 360,
+          none: true,
+        })
+        await openMealGlucose(page, meal)
       },
     },
     {
@@ -1742,8 +1185,8 @@ function buildStates(
       description:
         'Gráfico de la glucosa de 24 horas con dos comidas a 20 minutos y una aparte (comidas y lecturas inventadas, en el navegador): las dos juntas en una marca con «2», abierta, con el globo de una fila por comida («13:05 · Milanesa, Puré ›»); la otra, con sus cubiertos (UX-57).',
       run: async (page) => {
-        await fakeGlucose(page)
-        await fakeDayMeals(page)
+        fakeGlucose(backend.state)
+        fakeDayMeals(backend.state)
         await go(page, '/')
         await page
           .getByRole('slider', { name: 'Lecturas de glucosa' })
@@ -1759,9 +1202,9 @@ function buildStates(
     {
       name: 'hoy-guardada-glucosa',
       description:
-        'Hoy después de guardar una comida con la glucosa (se guarda de verdad; lecturas inventadas): el aviso flotando sobre la barra de pestañas (UX-82).',
+        'Hoy después de guardar una comida con la glucosa (se guarda en los datos inventados; lecturas inventadas): el aviso flotando sobre la barra de pestañas (UX-82).',
       run: async (page) => {
-        await fakeGlucose(page)
+        fakeGlucose(backend.state)
         await buildMeal(page)
         await saveButton(page).click()
         const saved = page.getByText('Guardado', { exact: true })
@@ -1774,14 +1217,13 @@ function buildStates(
     },
 
     // --- Added in batch 3 of M19 (UX-162, UX-163, UX-165), at the end so
-    // the numbers above do not move. Nothing is saved: the browser answers
-    // each change with the saved row plus the change. ---
+    // the numbers above do not move. Each change is saved in the invented
+    // data, which starts again in the next state. ---
     {
       name: 'configuracion-grafico',
       description:
-        'Configuración, grupo «Gráfico», después de elegir «Día» en «Período predeterminado» y apagar «Mostrar máximo y mínimo»: «Día» en el renglón, el interruptor apagado y «✓ Guardado» junto al título (se va a los 2 segundos; no se guarda nada).',
+        'Configuración, grupo «Gráfico», después de elegir «Día» en «Período predeterminado» y apagar «Mostrar máximo y mínimo»: «Día» en el renglón, el interruptor apagado y «✓ Guardado» junto al título (se va a los 2 segundos; se guarda en los datos inventados).',
       run: async (page) => {
-        await fakeSettingsSave(page)
         await go(page, '/settings')
         await page
           .getByRole('combobox', { name: 'Período predeterminado' })
@@ -1869,7 +1311,6 @@ function buildStates(
       description:
         'La hoja «Alerta de dosis» recién abierta (UX-175): «Avisar con más de» y el campo con «unidades», enfocado, la nota y «Guardar».',
       run: async (page) => {
-        await putDoseAlertBack()
         await go(page, '/settings')
         await page.getByRole('button', { name: /^Alerta de dosis/ }).click()
         await page.locator('#settings-max_dose_warning_units:focus').waitFor()
@@ -1904,15 +1345,15 @@ function buildStates(
     },
 
     // --- Added in batch 3 of M22 (revision 6, UX-138 to UX-141): the
-    // workouts on the glucose charts, invented in the browser (nothing
-    // reaches the base), with the real meals of the demo user. ---
+    // workouts on the glucose charts, invented (fakeWorkouts), with the
+    // meals of the invented data. ---
     {
       name: 'glucosa-ejercicio',
       description:
         'Gráfico de la glucosa en 6 horas con un entrenamiento inventado («Running» de HealthKit, 42 min, hace 3 h 30 min): el fondo violeta detrás de la línea y la cinta debajo del eje, tocada, con el globo «Correr», de qué hora a qué hora, cuánto duró y «380 calorías · 5,2 km» (UX-138, UX-139).',
       run: async (page) => {
-        await fakeGlucose(page)
-        await fakeWorkouts(page, [RUN_WORKOUT])
+        fakeGlucose(backend.state)
+        fakeWorkouts(backend.state, [RUN_WORKOUT])
         await chartWithWorkouts(page, '6 horas')
         await page
           .getByRole('button', { name: /^Correr, .*Ver detalle\.$/ })
@@ -1925,8 +1366,8 @@ function buildStates(
       description:
         'Gráfico de la glucosa de 24 horas con tres entrenamientos inventados: «Walking» que empezó antes del período (la cinta arranca en el borde) y, hace unas 3 horas, «Running» y uno de fuerza a 10 minutos, juntos en un solo botón («2 ejercicios»); sin globo abierto (UX-138).',
       run: async (page) => {
-        await fakeGlucose(page)
-        await fakeWorkouts(page, [
+        fakeGlucose(backend.state)
+        fakeWorkouts(backend.state, [
           {
             activityType: 'Walking',
             startedMinutesAgo: 24 * 60 + 40,
@@ -1953,8 +1394,8 @@ function buildStates(
       description:
         'Gráfico de la glucosa en 6 horas con el dedo apoyado sobre la línea en el medio del entrenamiento inventado de hace 3 h 30 min: el valor arriba y, abajo, su hora con «· Correr» (UX-140).',
       run: async (page) => {
-        await fakeGlucose(page)
-        await fakeWorkouts(page, [RUN_WORKOUT])
+        fakeGlucose(backend.state)
+        fakeWorkouts(backend.state, [RUN_WORKOUT])
         await chartWithWorkouts(page, '6 horas')
         const ribbon = await page
           .getByRole('button', { name: /^Correr, .*Ver detalle\.$/ })
@@ -1980,8 +1421,8 @@ function buildStates(
       description:
         'Detalle de una comida de hace 6 horas con «Glucosa antes y después» y una caminata inventada («Walking», 45 min, de 1 h 30 min a 2 h 15 min después de comer): el fondo violeta y la cinta en el gráfico de la comida y, en el resumen, el renglón «Ejercicio: Caminar de … a …» (lecturas inventadas, UX-141).',
       run: async (page) => {
-        await fakeMealGlucose(page, { minutesAgo: 360 })
-        await fakeWorkouts(page, [
+        const meal = fakeMealGlucose(backend.state, { minutesAgo: 360 })
+        fakeWorkouts(backend.state, [
           {
             activityType: 'Walking',
             startedMinutesAgo: 360 - 90,
@@ -1989,48 +1430,135 @@ function buildStates(
             activeKcal: 160,
           },
         ])
-        await openMealGlucose(page)
+        await openMealGlucose(page, meal)
       },
     },
   ]
 }
 
-/**
- * Answers each save of the settings with the saved row plus the change,
- * without saving it: the row is read with the same request as a GET.
- */
-async function fakeSettingsSave(page: Page): Promise<void> {
-  await page.route('**/rest/v1/user_settings*', async (route) => {
-    const request = route.request()
-    if (request.method() !== 'PATCH') {
-      await route.fallback()
-      return
-    }
-    const current = await route.fetch({ method: 'GET', postData: '' })
-    const row = (await current.json()) as Record<string, unknown>
-    const change = request.postDataJSON() as Record<string, unknown>
-    await route.fulfill({ response: current, json: { ...row, ...change } })
-  })
+// Opens the first ⓘ of the screen and waits for its bubble.
+async function openInfo(page: Page): Promise<void> {
+  const button = page.getByRole('button', { name: 'Más información' }).first()
+  await button.click()
+  await page.locator('[popover]:popover-open').waitFor()
 }
 
-// The meals of the glucose charts (UX-56, UX-57): the requests of the
-// detail of a meal and of the marks, answered or changed in the browser.
-const MEALS_ROUTE = '**/rest/v1/meals?*'
+// --- Invented data of the states -------------------------------------------------
+// Each one changes the data of the state now (backend.state), before its
+// screen opens or in the middle; the next state starts from the seed again.
 
-// The marks read `id, eaten_at, kind, insulin_type, notes,
-// applied_dose_units, meal_items(...)` (M17); the other reads of meals ask
-// for other columns (the list puts total_carbs_g before applied_dose_units).
-const isMarksRequest = (url: URL) =>
-  (url.searchParams.get('select') ?? '').startsWith(
-    'id,eaten_at,kind,insulin_type,notes,applied_dose_units,meal_items',
-  )
-
-// Invented ids of invented meals: tapping their marks finds nothing.
+// Fixed ids of the invented meals of the glucose charts.
 const FAKE_MEAL_IDS = [
   '00000000-0000-4000-8000-00000000f001',
   '00000000-0000-4000-8000-00000000f002',
   '00000000-0000-4000-8000-00000000f003',
 ]
+// The food of their items: none of the catalog (no state opens them).
+const FAKE_FOOD_ID = '00000000-0000-4000-8000-00000000f0f0'
+
+type InventedItem = { name: string; grams: number; carbsPer100g: number }
+
+/**
+ * Adds an invented counted meal and its items, as the app saves them: the
+ * values come from calculateMeal with the ratio of the settings, unrounded,
+ * and the applied dose is the calculated one.
+ */
+function addInventedMeal(
+  state: FakeState,
+  id: string,
+  eatenAt: string,
+  items: readonly InventedItem[],
+): void {
+  const settings = state.db.user_settings[0] ?? DEMO_SETTINGS
+  const inputs: MealItemInput[] = items.map((item) => ({
+    foodState: 'as_eaten',
+    carbsPer100g: item.carbsPer100g,
+    cookingFactor: null,
+    unitWeightG: null,
+    quantityMode: 'grams',
+    quantity: item.grams,
+  }))
+  const result = calculateMeal(inputs, {
+    carbRatioGPerUnit: settings.carb_ratio_g_per_unit,
+    maxDoseWarningUnits: settings.max_dose_warning_units,
+    maxItemGramsWarning: settings.max_item_grams_warning,
+  })
+  if (!result.ok) throw new Error('Una comida inventada no se pudo calcular.')
+  state.db.meals.push({
+    id,
+    user_id: DEMO_USER.id,
+    kind: 'counted',
+    insulin_type: 'rapid',
+    eaten_at: eatenAt,
+    carb_ratio_g_per_unit: settings.carb_ratio_g_per_unit,
+    total_carbs_g: result.totalCarbsG,
+    calculated_dose_units: result.doseUnits,
+    applied_dose_units: result.doseUnits,
+    calc_version: CALC_VERSION,
+    notes: null,
+    client_key: null,
+    created_at: eatenAt,
+    deleted_at: null,
+  })
+  items.forEach((item, position) => {
+    const calc = result.items[position]
+    if (calc === undefined) {
+      throw new Error('El cálculo no coincide con los ítems.')
+    }
+    state.db.meal_items.push({
+      id: randomUUID(),
+      user_id: DEMO_USER.id,
+      meal_id: id,
+      food_id: FAKE_FOOD_ID,
+      position,
+      food_name: item.name,
+      food_brand: null,
+      food_source: 'manual',
+      food_state: 'as_eaten',
+      quantity_mode: 'grams',
+      units: null,
+      unit_weight_g: null,
+      grams: calc.grams,
+      carbs_per_100g: item.carbsPer100g,
+      cooking_factor: null,
+      effective_carbs_per_100g: calc.effectiveCarbsPer100g,
+      carbs_g: calc.carbsG,
+    })
+  })
+}
+
+/** Takes out the records that `remove` picks, with their items. */
+function removeMeals(
+  state: FakeState,
+  remove: (meal: Tables<'meals'>) => boolean,
+): void {
+  const gone = new Set(state.db.meals.filter(remove).map((meal) => meal.id))
+  state.db.meals = state.db.meals.filter((meal) => !gone.has(meal.id))
+  state.db.meal_items = state.db.meal_items.filter(
+    (item) => !gone.has(item.meal_id),
+  )
+}
+
+type Reading = { measured_at: string; mgdl: number }
+
+/** The saved readings, and the sensor with the last one (null if none). */
+function setReadings(
+  state: FakeState,
+  readings: readonly Reading[],
+  trend: FakeLatest['trend'],
+): void {
+  state.db.glucose_readings = readings.map((reading) => ({
+    user_id: DEMO_USER.id,
+    ...reading,
+  }))
+  const last = readings.at(-1)
+  state.sensor = {
+    reading:
+      last === undefined
+        ? null
+        : { mgdl: last.mgdl, trend, measured_at: last.measured_at },
+  }
+}
 
 type FakeMealGlucose = {
   /** How long ago the meal was eaten. */
@@ -2039,18 +1567,22 @@ type FakeMealGlucose = {
   low?: boolean
   /** Minutes after the meal without readings. */
   gap?: [number, number]
-  /** No readings at all. */
+  /** No readings at all (the sensor connected, without a reading). */
   none?: boolean
   /** Another meal 2 h 30 min after, with its own mark. */
   otherMeal?: boolean
 }
 
-// The detail opened next (todayMeal) gets its time moved to `minutesAgo`,
-// the marks around it are that meal (and maybe another one), and the
-// readings are one every 15 min from 1 hour before up to 4 hours after or
-// now, invented. glucose-latest answers the last one.
-async function fakeMealGlucose(
-  page: Page,
+/**
+ * Moves the most recent counted meal of today of the seed (and any record
+ * of that same instant) to `minutesAgo` ago, and returns its id. The other
+ * records of its window (1 hour before to 4 hours after) are taken out, so
+ * only this meal (and the other one of `otherMeal`) has a mark, as before
+ * the invented Supabase. The readings are one every 15 min from 1 hour
+ * before up to 4 hours after or now, invented; the sensor has the last one.
+ */
+function fakeMealGlucose(
+  state: FakeState,
   {
     minutesAgo,
     low = false,
@@ -2058,57 +1590,46 @@ async function fakeMealGlucose(
     none = false,
     otherMeal = false,
   }: FakeMealGlucose,
-): Promise<void> {
-  await realGlucose(page)
-  await page.unroute(MEALS_ROUTE)
+): string {
+  const today = eatenDay(now.toISOString())
+  const meal = state.db.meals
+    .filter(
+      (row) =>
+        row.kind === 'counted' &&
+        row.deleted_at === null &&
+        eatenDay(row.eaten_at) === today,
+    )
+    .sort((a, b) => Date.parse(b.eaten_at) - Date.parse(a.eaten_at))[0]
+  if (meal === undefined) {
+    throw new Error('Los datos inventados no tienen una comida de hoy.')
+  }
   const eaten = Date.now() - minutesAgo * 60_000
   const eatenAt = new Date(eaten).toISOString()
-  let names: { position: number; food_name: string }[] = []
-  let mealId: string | null = null
-
-  await page.route(MEALS_ROUTE, async (route) => {
-    const url = new URL(route.request().url())
-    if (url.searchParams.has('id')) {
-      // The detail: the real meal, eaten `minutesAgo` ago. maybeSingle()
-      // asks for an array in a GET and picks the row in the client.
-      const response = await route.fetch()
-      const body: unknown = await response.json()
-      const row: unknown = Array.isArray(body) ? body[0] : body
-      if (typeof row === 'object' && row !== null && 'id' in row) {
-        const meal = row as {
-          id: string
-          eaten_at: string
-          meal_items: { position: number; food_name: string }[]
-        }
-        meal.eaten_at = eatenAt
-        mealId = meal.id
-        names = meal.meal_items.map(({ position, food_name }) => ({
-          position,
-          food_name,
-        }))
-      }
-      await route.fulfill({ response, json: body })
-      return
-    }
-    if (isMarksRequest(url) && mealId !== null) {
-      const marks = [
-        { kind: 'counted', id: mealId, eaten_at: eatenAt, meal_items: names },
-      ]
-      if (otherMeal) {
-        marks.push({
-          kind: 'counted',
-          id: FAKE_MEAL_IDS[0] ?? '',
-          eaten_at: new Date(eaten + 150 * 60_000).toISOString(),
-          meal_items: [{ position: 0, food_name: 'Yogur con granola' }],
-        })
-      }
-      await route.fulfill({ json: marks })
-      return
-    }
-    await route.fallback()
+  const before = Date.parse(meal.eaten_at)
+  const moved = new Set<string>()
+  for (const row of state.db.meals) {
+    if (Date.parse(row.eaten_at) !== before) continue
+    row.eaten_at = eatenAt
+    moved.add(row.id)
+  }
+  removeMeals(state, (row) => {
+    const at = Date.parse(row.eaten_at)
+    return (
+      !moved.has(row.id) &&
+      at >= eaten - 60 * 60_000 &&
+      at <= eaten + 240 * 60_000
+    )
   })
+  if (otherMeal) {
+    addInventedMeal(
+      state,
+      FAKE_MEAL_IDS[0] ?? '',
+      new Date(eaten + 150 * 60_000).toISOString(),
+      [{ name: 'Yogur con granola', grams: 200, carbsPer100g: 18 }],
+    )
+  }
 
-  const readings: { measured_at: string; mgdl: number }[] = []
+  const readings: Reading[] = []
   const last = Math.min(240, minutesAgo - 3)
   for (let minute = -60; !none && minute <= last; minute += 15) {
     if (gap !== undefined && minute > gap[0] && minute < gap[1]) continue
@@ -2119,93 +1640,36 @@ async function fakeMealGlucose(
       mgdl: Math.round(108 + rise - dip + 4 * Math.sin(minute / 11)),
     })
   }
-  const latest = readings.at(-1)
-  await page.route(LATEST_GLUCOSE_ROUTE, (route) =>
-    route.fulfill({
-      json: {
-        ok: true,
-        reading:
-          latest === undefined
-            ? null
-            : {
-                mgdl: latest.mgdl,
-                trend: 'steady',
-                measured_at: latest.measured_at,
-              },
-      },
-    }),
-  )
-  await page.route(SAVED_GLUCOSE_ROUTE, (route) =>
-    route.fulfill({ json: readings }),
-  )
+  setReadings(state, readings, 'steady')
+  return meal.id
 }
 
-// The marks of the 24-hour chart: two meals 20 minutes apart about 14
-// hours ago (one mark with "2") and one about 4 hours ago.
-async function fakeDayMeals(page: Page): Promise<void> {
-  await page.unroute(MEALS_ROUTE)
+// The marks of the 24-hour chart: the records of the last 24 hours are
+// replaced by two meals 20 minutes apart about 14 hours ago (one mark with
+// "2") and one about 4 hours ago.
+function fakeDayMeals(state: FakeState): void {
+  const current = Date.now()
+  removeMeals(
+    state,
+    (meal) => Date.parse(meal.eaten_at) > current - 24 * 60 * 60_000,
+  )
   const at = (minutesAgo: number) =>
-    new Date(Date.now() - minutesAgo * 60_000).toISOString()
-  const meals = [
-    {
-      kind: 'counted',
-      id: FAKE_MEAL_IDS[0] ?? '',
-      eaten_at: at(14 * 60),
-      meal_items: [
-        { position: 0, food_name: 'Milanesa' },
-        { position: 1, food_name: 'Puré' },
-      ],
-    },
-    {
-      kind: 'counted',
-      id: FAKE_MEAL_IDS[1] ?? '',
-      eaten_at: at(14 * 60 - 20),
-      meal_items: [{ position: 0, food_name: 'Flan' }],
-    },
-    {
-      kind: 'counted',
-      id: FAKE_MEAL_IDS[2] ?? '',
-      eaten_at: at(4 * 60),
-      meal_items: [{ position: 0, food_name: 'Yogur con granola' }],
-    },
-  ]
-  await page.route(MEALS_ROUTE, async (route) => {
-    if (isMarksRequest(new URL(route.request().url()))) {
-      await route.fulfill({ json: meals })
-      return
-    }
-    await route.fallback()
-  })
+    new Date(current - minutesAgo * 60_000).toISOString()
+  addInventedMeal(state, FAKE_MEAL_IDS[0] ?? '', at(14 * 60), [
+    { name: 'Milanesa', grams: 150, carbsPer100g: 12 },
+    { name: 'Puré', grams: 200, carbsPer100g: 14 },
+  ])
+  addInventedMeal(state, FAKE_MEAL_IDS[1] ?? '', at(14 * 60 - 20), [
+    { name: 'Flan', grams: 120, carbsPer100g: 24 },
+  ])
+  addInventedMeal(state, FAKE_MEAL_IDS[2] ?? '', at(4 * 60), [
+    { name: 'Yogur con granola', grams: 200, carbsPer100g: 18 },
+  ])
 }
 
-// The glucose of the demo user, which has no sensor, answered in the
-// browser with invented readings: the last one in glucose-latest and one
-// every 15 min of the last 24 hours in glucose_readings, with a gap of two
-// hours so the cut line shows. Nothing reaches the base.
-const LATEST_GLUCOSE_ROUTE = '**/functions/v1/glucose-latest'
-const SAVED_GLUCOSE_ROUTE = '**/rest/v1/glucose_readings*'
-
-// Opens the first ⓘ of the screen and waits for its bubble.
-async function openInfo(page: Page): Promise<void> {
-  const button = page.getByRole('button', { name: 'Más información' }).first()
-  await button.click()
-  await page.locator('[popover]:popover-open').waitFor()
-}
-
-async function realGlucose(page: Page): Promise<void> {
-  await page.unroute(LATEST_GLUCOSE_ROUTE)
-  await page.unroute(SAVED_GLUCOSE_ROUTE)
-  await page.unroute(WORKOUTS_ROUTE)
-}
-
-// The workouts of the charts (M22, UX-138 to UX-141), answered in the
-// browser with invented ones, with the type in English as HealthKit sends
-// it, so the translation shows. Each read (the day of Hoy and the window
-// of a meal) gets the ones its filters ask for (`ended_at` after,
-// `started_at` before), oldest first, as the base would. Nothing reaches
-// the base.
-const WORKOUTS_ROUTE = '**/rest/v1/workouts*'
-
+// The workouts of the charts (M22, UX-138 to UX-141), invented, with the
+// type in English as HealthKit sends it, so the translation shows. The
+// invented Supabase filters and orders them as the base would.
 type FakeWorkout = {
   activityType: string
   /** How long ago it started. */
@@ -2215,43 +1679,25 @@ type FakeWorkout = {
   details?: Record<string, string | number>
 }
 
-async function fakeWorkouts(
-  page: Page,
+/** Replaces the workouts: the ones of the list, received when they ended. */
+function fakeWorkouts(
+  state: FakeState,
   workouts: readonly FakeWorkout[],
-): Promise<void> {
-  await page.unroute(WORKOUTS_ROUTE)
-  const now = Date.now()
-  const rows = workouts
-    .map((workout, index) => {
-      const started = now - workout.startedMinutesAgo * 60_000
-      return {
-        external_id: `fake-workout-${index}`,
-        activity_type: workout.activityType,
-        started_at: new Date(started).toISOString(),
-        ended_at: new Date(started + workout.minutes * 60_000).toISOString(),
-        active_kcal: workout.activeKcal ?? null,
-        details: workout.details ?? {},
-      }
-    })
-    .sort((a, b) => Date.parse(a.started_at) - Date.parse(b.started_at))
-  // A filter like `ended_at=gt.2026-…` as a time; null without it.
-  const bound = (url: URL, column: string, operator: string) => {
-    const value = url.searchParams.get(column)
-    if (value === null || !value.startsWith(`${operator}.`)) return null
-    return Date.parse(value.slice(operator.length + 1))
-  }
-  await page.route(WORKOUTS_ROUTE, async (route) => {
-    const url = new URL(route.request().url())
-    const endedAfter = bound(url, 'ended_at', 'gt')
-    const startedBefore = bound(url, 'started_at', 'lt')
-    await route.fulfill({
-      json: rows.filter(
-        (row) =>
-          (endedAfter === null || Date.parse(row.ended_at) > endedAfter) &&
-          (startedBefore === null ||
-            Date.parse(row.started_at) < startedBefore),
-      ),
-    })
+): void {
+  const current = Date.now()
+  state.db.workouts = workouts.map((workout, index) => {
+    const started = current - workout.startedMinutesAgo * 60_000
+    const endedAt = new Date(started + workout.minutes * 60_000).toISOString()
+    return {
+      user_id: DEMO_USER.id,
+      external_id: `fake-workout-${index}`,
+      activity_type: workout.activityType,
+      started_at: new Date(started).toISOString(),
+      ended_at: endedAt,
+      active_kcal: workout.activeKcal ?? null,
+      details: workout.details ?? {},
+      created_at: endedAt,
+    }
   })
 }
 
@@ -2273,17 +1719,15 @@ const JUST_DONE_WORKOUT = {
   activeKcal: 380,
 } satisfies FakeWorkout
 
-// The key of the exercise shortcut (UX-154, UX-156), invented in the
-// browser: the demo user has none, and creating one would write to the
-// base. Only the read is answered.
-const WORKOUT_KEY_ROUTE = '**/rest/v1/workout_keys*'
-
-async function fakeWorkoutKey(page: Page): Promise<void> {
-  await page.route(WORKOUT_KEY_ROUTE, (route) =>
-    route.fulfill({
-      json: [{ key: '3f2a9c4e-7b1d-4e8a-9c6f-1d2e3b4a5c6d' }],
-    }),
-  )
+/** The key of the exercise shortcut (UX-154, UX-156), invented. */
+function fakeWorkoutKey(state: FakeState): void {
+  state.db.workout_keys = [
+    {
+      user_id: DEMO_USER.id,
+      key: '3f2a9c4e-7b1d-4e8a-9c6f-1d2e3b4a5c6d',
+      created_at: new Date().toISOString(),
+    },
+  ]
 }
 
 /** The last reading of fakeGlucose, when a state needs a given level. */
@@ -2293,10 +1737,12 @@ type FakeLatest = {
   minutesAgo: number
 }
 
-async function fakeGlucose(page: Page, latest?: FakeLatest): Promise<void> {
-  await realGlucose(page)
+// A sensor with invented readings: one every 15 min of the last 24 hours,
+// with a gap of two hours so the cut line shows, and the last one as the
+// reading of the sensor.
+function fakeGlucose(state: FakeState, latest?: FakeLatest): void {
   const end = Date.now() - (latest?.minutesAgo ?? 3) * 60_000
-  const readings: { measured_at: string; mgdl: number }[] = []
+  const readings: Reading[] = []
   for (let i = 95; i >= 0; i--) {
     // The gap: from 8 to 10 hours ago.
     if (i >= 32 && i < 40) continue
@@ -2306,31 +1752,13 @@ async function fakeGlucose(page: Page, latest?: FakeLatest): Promise<void> {
   }
   const newest = readings.at(-1)
   if (latest !== undefined && newest !== undefined) newest.mgdl = latest.mgdl
-  const last = readings.at(-1)
-  await page.route(LATEST_GLUCOSE_ROUTE, (route) =>
-    route.fulfill({
-      json: {
-        ok: true,
-        reading:
-          last === undefined
-            ? null
-            : {
-                mgdl: last.mgdl,
-                trend: latest?.trend ?? 'steady',
-                measured_at: last.measured_at,
-              },
-      },
-    }),
-  )
-  await page.route(SAVED_GLUCOSE_ROUTE, (route) =>
-    route.fulfill({ json: readings }),
-  )
+  setReadings(state, readings, latest?.trend ?? 'steady')
 }
 
 async function signInThroughUi(page: Page, baseUrl: string) {
   await page.goto(`${baseUrl}/login`)
-  await page.getByLabel('Email').fill(demoEmail)
-  await page.getByLabel('Contraseña').fill(demoPassword)
+  await page.getByLabel('Email').fill(DEMO_USER.email)
+  await page.getByLabel('Contraseña').fill(DEMO_PASSWORD)
   await page.getByRole('button', { name: 'Entrar' }).click()
   // Hoy, the glucose chart (#139).
   await page.waitForURL(`${baseUrl}/`)
@@ -2357,54 +1785,12 @@ async function startVite(): Promise<ViteDevServer> {
 
 let server: ViteDevServer | null = null
 let browser: Browser | null = null
-// Set by --sin-alerta when it clears the dose alert (in a closure: the cast
-// keeps TypeScript from narrowing it to null).
-let restoreDoseAlert = null as (() => Promise<void>) | null
-let prodRequests = 0
 
 try {
   await mkdir(outDir, { recursive: true })
 
-  // Demo data, signed in as the demo user.
-  const supabase = demoClient()
-  const signIn = await supabase.auth.signInWithPassword({
-    email: demoEmail,
-    password: demoPassword,
-  })
-  if (signIn.error || !signIn.data.user) {
-    throw new Error(
-      `No se pudo iniciar sesión como usuario de demo: ${signIn.error?.message ?? 'sin usuario'}`,
-    )
-  }
-  const userId = signIn.data.user.id
-  await ensureUsageNoticeAccepted(supabase, userId)
-  const loadedFoods = await ensureFoods(supabase)
-  const foods = demoFoods(await activeFoods(supabase))
-  const settings = await ensureDoseAlert(supabase, userId)
-  const added = await ensureMeals(supabase, settings, foods)
-  const otherKinds = await ensureOtherKinds(supabase)
-  if (otherKinds > 0) {
-    console.log(`Datos de demo: ${otherKinds} registros sin conteo agregados.`)
-  }
-  console.log(
-    `Datos de demo: ${loadedFoods > 0 ? `${loadedFoods} alimentos cargados` : 'los alimentos ya estaban'}; ${added.meals > 0 ? `${added.meals} comidas agregadas en ${added.days} días` : 'las comidas ya estaban'}.`,
-  )
-
-  const clearDoseAlert = async () => {
-    if (restoreDoseAlert !== null) return
-    const previous = settings.max_dose_warning_units
-    await setDoseAlert(supabase, userId, null)
-    restoreDoseAlert = async () => {
-      await setDoseAlert(supabase, userId, previous)
-    }
-  }
-  const putDoseAlertBack = async () => {
-    if (restoreDoseAlert === null) return
-    await restoreDoseAlert()
-    restoreDoseAlert = null
-  }
-
-  // The app: the Vite dev server, or the URL given.
+  // The app: the Vite dev server (with the invented Supabase, set above),
+  // or the URL given.
   if (remoteUrl === null) {
     server = await startVite()
   }
@@ -2419,20 +1805,20 @@ try {
     timezoneId: TIME_ZONE,
     // --oscuro: the dark mode of the iPhone (UX-21).
     colorScheme: args.oscuro ? ('dark' as const) : ('light' as const),
+    // A service worker would take the requests out of the routes.
+    serviceWorkers: 'block' as const,
   }
-  // Nothing in the browser may reach prod (for example, a --url whose app
-  // uses the prod project).
+  // The invented Supabase answers every request to its URL; nothing in the
+  // browser may reach prod (for example, a --url whose app uses the prod
+  // project) nor any other server.
   const newContext = async (): Promise<BrowserContext> => {
     const context = await launched.newContext(contextOptions)
     context.setDefaultTimeout(15_000)
     context.setDefaultNavigationTimeout(60_000)
-    await context.route(
-      (url) => url.hostname.includes(PROD_REF),
-      async (route) => {
-        prodRequests += 1
-        await route.abort()
-      },
-    )
+    await backend.install(context, {
+      appOrigin: baseUrl,
+      isProd: (url) => url.hostname.includes(PROD_REF),
+    })
     return context
   }
   const anonymousPage = await (await newContext()).newPage()
@@ -2449,21 +1835,24 @@ try {
   } catch (error) {
     blocked = `No se pudo iniciar sesión en la app: ${clean(error)}`
   }
-  if (prodRequests > 0) {
+  // What the first load and the sign-in asked for and got no invented
+  // answer: the states that ask for it again fail with it.
+  const startProblems = backend.takeProblems()
+  if (blocked !== null && startProblems.length > 0) {
+    blocked = `${blocked}\n${startProblems.join('\n')}`
+  }
+  for (const problem of startProblems) {
+    console.log(`! Al iniciar sesión: ${problem}`)
+  }
+  if (backend.prodRequests > 0) {
     blocked =
       'La app pidió datos al proyecto de prod (bloqueado): no se captura.'
   }
 
-  const states = buildStates(
-    baseUrl,
-    foods,
-    settings,
-    clearDoseAlert,
-    putDoseAlertBack,
-  )
+  const states = buildStates(baseUrl, backend)
   // --solo: only the named states (without their number). The others are
-  // listed as omitted, so the numbers do not move. A state that needs one
-  // before it may fail alone: then run without --solo.
+  // listed as omitted, so the numbers do not move. Each state loads what it
+  // needs, so it can run alone.
   const only =
     args.solo === undefined
       ? null
@@ -2495,12 +1884,16 @@ try {
       continue
     }
     const page = state.anonymous ? anonymousPage : userPage
+    const captures: Capture[] = []
+    let error: string | null = null
     try {
       if (blocked !== null && !state.anonymous) throw new Error(blocked)
+      // The invented data starts again: nothing of the state before.
+      backend.reset()
       await state.run(page)
       const route = new URL(page.url()).pathname
       for (const kind of await shoot(page, base)) {
-        index.captures.push({
+        captures.push({
           file: kind === 'full' ? `${base}-full.png` : `${base}.png`,
           route,
           description:
@@ -2510,33 +1903,37 @@ try {
           kind,
         })
       }
-      console.log(`✓ ${base}`)
-    } catch (error) {
-      const message = clean(error)
-      index.failed.push({
-        state: base,
-        route:
-          page.url() === 'about:blank' ? null : new URL(page.url()).pathname,
-        description: state.description,
-        error: message,
-      })
-      console.log(`✗ ${base}: ${message.split('\n')[0] ?? ''}`)
+    } catch (thrown) {
+      error = clean(thrown)
     }
+    // A request without an invented answer (or that the base would reject)
+    // fails the state, even if its screen looks fine.
+    const problems = backend.takeProblems()
+    if (error === null && problems.length === 0) {
+      index.captures.push(...captures)
+      console.log(`✓ ${base}`)
+      continue
+    }
+    // Its screenshots are not in the index: nor in the folder.
+    for (const capture of captures) {
+      await rm(path.join(outDir, capture.file), { force: true })
+    }
+    const message = [...problems, ...(error === null ? [] : [error])].join('\n')
+    index.failed.push({
+      state: base,
+      route: page.url() === 'about:blank' ? null : new URL(page.url()).pathname,
+      description: state.description,
+      error: message,
+    })
+    console.log(`✗ ${base}: ${message.split('\n')[0] ?? ''}`)
   }
-  if (prodRequests > 0) {
-    index.error = `La app intentó ${prodRequests} pedido(s) al proyecto de prod; se bloquearon.`
+  if (backend.prodRequests > 0) {
+    index.error = `La app intentó ${backend.prodRequests} pedido(s) al proyecto de prod; se bloquearon.`
   }
 } catch (error) {
   index.error = clean(error)
   console.error(index.error)
 } finally {
-  if (restoreDoseAlert !== null) {
-    await restoreDoseAlert().catch((error: unknown) => {
-      console.error(
-        `No se pudo volver a poner la alerta de dosis: ${clean(error)}`,
-      )
-    })
-  }
   await browser?.close().catch(() => {})
   await server?.close().catch(() => {})
 }
