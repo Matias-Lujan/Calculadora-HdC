@@ -1,7 +1,5 @@
 {
   "permissions": {
-    "allow": [
-      "Bash(node --env-file=.env.local scripts/ux-screens/capture.ts:*)"
-    ]
+    "allow": ["Bash(node scripts/ux-screens/capture.ts:*)"]
   }
 }
