@@ -280,8 +280,8 @@ En "Editar" no va: lo que se edita es de otra hora y la glucosa de ahora no dice
 
 | Propuesta | ¿Se hace? | Concepto | Nota |
 |---|---|---|---|
-| UX-233 · La cuenta arriba, siempre a la vista | | A / B / C | |
-| UX-236 · "Anotar" con lugar para trabajar | | (va con UX-233) | |
+| UX-233 · La cuenta arriba, siempre a la vista | Sí | A, el visor arriba | Elegido por el usuario (2026-12-20). |
+| UX-236 · "Anotar" con lugar para trabajar | Sí | A (va con UX-233) | Elegido por el usuario junto con UX-233 (2026-12-20). |
 | UX-235 · Rápida y lenta, en dos bloques | | A / B / C | |
 | UX-237 · La glucosa vuelve a "Anotar" | | | |
 | UX-240 · El visor como firma de la app | | A / B / C | |
