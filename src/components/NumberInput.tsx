@@ -1,4 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 import {
   applyTypedEdit,
   type TypedEditResult,
@@ -13,8 +19,10 @@ import {
 import { field } from './styles.ts'
 
 // The suffix sits 12 px from the right border (right-3; the spacing does not
-// grow with the letter), and the number stops 4 px before it.
+// grow with the letter), a suffix button right inside the border (right-px),
+// and the number stops 4 px before either.
 const SUFFIX_MARGIN_PX = 12
+const SUFFIX_BUTTON_MARGIN_PX = 1
 const SUFFIX_AIR_PX = 4
 
 type NumberInputProps = {
@@ -37,6 +45,12 @@ type NumberInputProps = {
    * screen readers.
    */
   suffix?: string
+  /**
+   * Instead of `suffix`, a button with the unit (UnitPicker, UX-236), flush
+   * with the right border of the field and as tall as it. It says what it
+   * is for screen readers itself.
+   */
+  suffixButton?: ReactNode
   /**
    * The color of the line of notice under the field: ink-soft, or a light
    * one inside the dark display (UX-158).
@@ -69,6 +83,7 @@ export function NumberInput({
   describedBy,
   className,
   suffix,
+  suffixButton,
   noticeClassName = 'text-ink-soft',
   boxClassName,
 }: NumberInputProps) {
@@ -200,7 +215,10 @@ export function NumberInput({
   // margin and a little air. Measured again when it changes size (the
   // letter of the iPhone, UX-27), so the number never runs under it. Until
   // the first measure (or where nothing has a size, as in the tests), a
-  // reserve that is wide enough: half a letter of the field per letter.
+  // reserve that is wide enough: half a letter of the field per letter
+  // (a button: "unidades ⌄").
+  const hasButton = suffixButton !== undefined
+  const hasSuffix = suffix !== undefined || hasButton
   const suffixRef = useRef<HTMLSpanElement>(null)
   const [suffixWidth, setSuffixWidth] = useState<number | null>(null)
   useLayoutEffect(() => {
@@ -215,16 +233,17 @@ export function NumberInput({
     const observer = new ResizeObserver(measure)
     observer.observe(span)
     return () => observer.disconnect()
-  }, [suffix])
-  const suffixRoom =
-    suffix === undefined
-      ? undefined
-      : {
-          paddingRight:
-            suffixWidth === null
-              ? `calc(${suffix.length * 0.5}em + 1rem)`
-              : `${Math.ceil(suffixWidth) + SUFFIX_MARGIN_PX + SUFFIX_AIR_PX}px`,
-        }
+  }, [suffix, hasButton])
+  const suffixMargin = hasButton ? SUFFIX_BUTTON_MARGIN_PX : SUFFIX_MARGIN_PX
+  const suffixReserve = hasButton ? 6 : (suffix?.length ?? 0) * 0.5
+  const suffixRoom = hasSuffix
+    ? {
+        paddingRight:
+          suffixWidth === null
+            ? `calc(${suffixReserve}em + 1rem)`
+            : `${Math.ceil(suffixWidth) + suffixMargin + SUFFIX_AIR_PX}px`,
+      }
+    : undefined
   const input = (
     <input
       ref={inputRef}
@@ -249,7 +268,7 @@ export function NumberInput({
 
   return (
     <>
-      {suffix === undefined && boxClassName === undefined ? (
+      {!hasSuffix && boxClassName === undefined ? (
         input
       ) : (
         <div
@@ -258,14 +277,20 @@ export function NumberInput({
           className={`relative h-fit${boxClassName === undefined ? '' : ` ${boxClassName}`}`}
         >
           {input}
-          {suffix !== undefined && (
-            <span
-              ref={suffixRef}
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-ink-soft"
-            >
-              {suffix}
+          {hasButton ? (
+            <span ref={suffixRef} className="absolute inset-y-px right-px flex">
+              {suffixButton}
             </span>
+          ) : (
+            suffix !== undefined && (
+              <span
+                ref={suffixRef}
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-ink-soft"
+              >
+                {suffix}
+              </span>
+            )
           )}
         </div>
       )}

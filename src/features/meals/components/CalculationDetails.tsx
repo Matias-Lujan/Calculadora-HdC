@@ -1,6 +1,7 @@
 import { ChevronDown } from 'lucide-react'
 import { useId, useRef, useState, type RefObject } from 'react'
 import { Bubble } from '../../../components/Bubble.tsx'
+import { unbrokenCalculationLine } from '../breakdown.ts'
 
 type Props = {
   /** What the button shows: the carbs of the item ("29,0 g de HC"). */
@@ -86,11 +87,10 @@ export function ChevronOpen({
 }
 
 /**
- * The lines of a calculation in the bubble (UX-60): 15 px, tabular, and a
- * line is never cut in the middle of a number (balanced). The "=" is glued
- * to the numbers on both sides with no-break spaces, so a line never starts
- * (or ends) with it: "Cocido: 78,0 × 100 ÷ 260 = 30,0 g de HC cada 100 g"
- * breaks elsewhere (UX-73).
+ * The lines of a calculation in the bubble (UX-60): 15 px, tabular and
+ * balanced. The operation of a line never breaks in the middle (UX-246,
+ * `unbrokenCalculationLine`): "Cocido: 78,0 × 100 ÷ 260 = 30,0 g de HC cada
+ * 100 g" breaks only in the words before or after it.
  */
 export function CalculationBubble({
   id,
@@ -115,7 +115,7 @@ export function CalculationBubble({
     >
       {lines.map((line, index) => (
         <p key={index} className="text-balance">
-          {line.replaceAll(' = ', ' = ')}
+          {unbrokenCalculationLine(line)}
         </p>
       ))}
     </Bubble>

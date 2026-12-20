@@ -51,6 +51,8 @@ Desde la tanda 3 de M22 (UX-138 a UX-141), los cuatro últimos son del ejercicio
 
 Desde la tanda 1 de M14 (UX-233, UX-244), los dos últimos son del visor de la dosis de "Anotar": `anotar-visor-foco-rapida` (tres alimentos, la hoja desplazada hasta "Rápida" con el foco en ella: el visor fijo arriba y "Rápida" justo debajo) y `anotar-visor-alerta` (la cuenta por encima de la alerta de 15 unidades, con "Rápida" vacía: el aviso dentro del visor). Ninguno guarda nada.
 
+Desde la tanda 2 de M14 (UX-233, UX-236), el último es `anotar-unidad-globo`: tres alimentos y el globo de la unidad del alimento en unidades abierto ("Unidades" con su tilde y cuánto pesa una, y "Gramos"). No guarda nada.
+
 ## Lo que no puede imitar
 
 - **Es WebKit, no Safari de iOS**: cambian algunos detalles de dibujo y las fuentes pueden no ser las del iPhone.

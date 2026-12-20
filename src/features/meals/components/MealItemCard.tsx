@@ -2,9 +2,8 @@ import { X } from 'lucide-react'
 import { FieldMessage } from '../../../components/FieldMessage.tsx'
 import { InfoTip } from '../../../components/InfoTip.tsx'
 import { NumberInput } from '../../../components/NumberInput.tsx'
-import { enter, segmented } from '../../../components/styles.ts'
+import { enter } from '../../../components/styles.ts'
 import {
-  formatUserNumber,
   type ItemResult,
   type MealItemInput,
   type PositiveNumberError,
@@ -20,6 +19,7 @@ import { foodLines, itemCalculationLines, itemCarbsText } from '../breakdown.ts'
 import { canUseUnits, foodErrors } from '../mealDraft.ts'
 import type { MealItemDraft } from '../types.ts'
 import { CalculationButton } from './CalculationDetails.tsx'
+import { UnitPicker } from './UnitPicker.tsx'
 
 type Props = {
   item: MealItemDraft
@@ -39,39 +39,29 @@ type Props = {
   onRemove: () => void
 }
 
-// Units first: an item that can be entered in units starts in units.
-const MODES: { value: QuantityMode; label: string }[] = [
-  { value: 'units', label: 'Unidades' },
-  { value: 'grams', label: 'Gramos' },
-]
-
 /** The label of the quantity, for screen readers: "Gramos cocidos". */
 function quantityLabel(item: MealItemDraft): string {
   if (item.quantityMode === 'units') return 'Unidades'
   return item.food.state === 'raw_cooked' ? 'Gramos cocidos' : 'Gramos'
 }
 
-/** The unit written inside the field: "g", "g cocidos" or "unidades". */
+/**
+ * The unit written inside the field of a food that only goes in grams:
+ * "g" or "g cocidos" ("unidades" only for an item in units whose food has
+ * no weight per unit, which cannot change its mode).
+ */
 function quantitySuffix(item: MealItemDraft): string {
   if (item.quantityMode === 'units') return 'unidades'
   return item.food.state === 'raw_cooked' ? 'g cocidos' : 'g'
 }
 
 /**
- * The letter of the quantity: a long number gets a smaller one, so it fits
- * next to "g cocidos" in the narrow field ("1.250,5" lost its last digit).
- */
-function quantityLetter(text: string): string {
-  if (text.length <= 6) return 'text-xl'
-  if (text.length === 7) return 'text-lg'
-  return 'text-base'
-}
-
-/**
- * An item of the meal (spec §6.6, M17): a row with the name and, under it,
- * the carbs it gives, which open its calculation in a bubble (UX-60); on
- * the right, the quantity in a narrow field with its unit inside, and a ✕
- * to remove it.
+ * An item of the meal (spec §6.6; M14, UX-233 and UX-236), in two rows:
+ * the name with its brand and the ✕ to remove it; under them, the quantity
+ * field with its unit inside (a button that changes it, if the food can go
+ * in units) and, at the other end, the carbs it gives, which open its
+ * calculation in a bubble (UX-60). The carbs of all the items make a
+ * column on the right, as in a written sum.
  */
 export function MealItemCard({
   item,
@@ -102,94 +92,99 @@ export function MealItemCard({
     ...(valid === null ? [] : itemCalculationLines(input, valid)),
   ]
 
+  // The unit inside the field: a button that changes it if the food can go
+  // in units (UX-236), plain text otherwise.
+  const unitPicker =
+    canUseUnits(food) && food.unit_weight_g !== null ? (
+      <UnitPicker
+        mode={item.quantityMode}
+        quantity={input.quantity}
+        unitLabel={food.unit_label}
+        unitWeightG={food.unit_weight_g}
+        onModeChange={onModeChange}
+      />
+    ) : undefined
+
   return (
-    // A row of the list (M17): the name with its carbs under it, and the
-    // quantity and the ✕ on the right. tabIndex -1: "Guardar" brings the
-    // focus here when the problem is the food and not its quantity (spec
-    // §6.6).
+    // A row of the list (M17). tabIndex -1: "Guardar" brings the focus here
+    // when the problem is the food and not its quantity (spec §6.6).
     <li
       id={`meal-item-${item.key}`}
       tabIndex={-1}
       className={`flex flex-col gap-2 border-b border-line py-2 ${enter}`}
     >
-      <div className="flex min-h-16 items-center gap-2">
-        <div className="flex min-w-0 flex-1 flex-col items-start">
-          {/* The ⓘ of a table food goes next to its name, always in sight
-              (spec §14 #51 (8)). */}
-          <div className="flex flex-wrap items-center gap-x-1.5">
-            <span className="font-semibold">{food.name}</span>
+      <div className="flex flex-col">
+        {/* First row: the name, its brand in the same paragraph, and the ✕.
+            pt-2.5: one line of name is centered on the ✕. */}
+        <div className="flex items-start gap-1">
+          {/* A div and not a p: the bubble of the ⓘ is a div. */}
+          <div className="min-w-0 flex-1 pt-2.5 font-semibold">
+            <span>{food.name}</span>
+            {food.brand !== null && (
+              <span className="text-sm font-normal text-ink-soft">
+                {` ${food.brand}`}
+              </span>
+            )}
+            {/* The ⓘ of a table food goes next to its name, always in
+                sight (spec §14 #51 (8)). */}
             {table !== null && (
-              <InfoTip text={REFERENCE_TABLE_TEXTS[table].info} />
+              <span className="ml-1.5 inline-flex align-text-bottom">
+                <InfoTip text={REFERENCE_TABLE_TEXTS[table].info} />
+              </span>
             )}
           </div>
-          {food.brand !== null && (
-            <span className="text-sm text-ink-soft">{food.brand}</span>
-          )}
-          {/* The carbs it gives open its calculation in a bubble (UX-60). */}
-          {carbsText !== null && (
-            <CalculationButton
-              label={carbsText}
-              foodName={food.name}
-              lines={lines}
-              className="-my-1 text-[15px] text-ink-soft"
+          {/* No confirmation: the meal offers "Deshacer" for 5 seconds. */}
+          <button
+            type="button"
+            className="-mr-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink-soft"
+            aria-label={`Quitar ${food.name}`}
+            onClick={onRemove}
+          >
+            <X aria-hidden="true" />
+          </button>
+        </div>
+
+        {/* Second row: the field and, at the other end, its carbs. The
+            carbs never break; if they do not fit (large letter), they go
+            down to their own line, still on the right. */}
+        <div className="flex flex-wrap items-start justify-between gap-x-3">
+          {/* Only for screen readers: the unit inside the field is not
+              enough ("Gramos cocidos de Arroz largo fino"). */}
+          <label htmlFor={inputId} className="sr-only">
+            {`${quantityLabel(item)} de ${food.name}`}
+          </label>
+          {/* Under the field, the notice of NumberInput. Wide enough for
+              "1.250,5 g cocidos" in the letter of the field. */}
+          <div className="flex w-46 shrink-0 flex-col gap-1">
+            <NumberInput
+              id={inputId}
+              name={inputId}
+              value={item.quantityText}
+              onValueChange={onQuantityChange}
+              onBlur={onQuantityBlur}
+              invalid={showError}
+              describedBy={describedBy === '' ? undefined : describedBy}
+              suffix={
+                unitPicker === undefined ? quantitySuffix(item) : undefined
+              }
+              suffixButton={unitPicker}
+              className="font-display text-xl font-semibold"
             />
+          </div>
+          {/* The carbs it gives open its calculation in a bubble (UX-60),
+              centered on the field (48 px). */}
+          {carbsText !== null && (
+            <div className="ml-auto flex h-12 items-center">
+              <CalculationButton
+                label={carbsText}
+                foodName={food.name}
+                lines={lines}
+                className="text-[15px] text-ink"
+              />
+            </div>
           )}
         </div>
-
-        {/* Only for screen readers: the unit inside the field is not enough
-            ("Gramos cocidos de Arroz largo fino"). */}
-        <label htmlFor={inputId} className="sr-only">
-          {`${quantityLabel(item)} de ${food.name}`}
-        </label>
-        {/* Under the field, the notice of NumberInput and the
-            "1 alfajor = 50 g" hint. */}
-        <div className="flex w-39 shrink-0 flex-col gap-1">
-          <NumberInput
-            id={inputId}
-            name={inputId}
-            value={item.quantityText}
-            onValueChange={onQuantityChange}
-            onBlur={onQuantityBlur}
-            invalid={showError}
-            describedBy={describedBy === '' ? undefined : describedBy}
-            suffix={quantitySuffix(item)}
-            className={`font-display font-semibold ${quantityLetter(item.quantityText)}`}
-          />
-          {canUseUnits(food) && food.unit_weight_g !== null && (
-            <p className="text-sm text-ink-soft">
-              {`1 ${food.unit_label ?? 'unidad'} = ${formatUserNumber(food.unit_weight_g)} g`}
-            </p>
-          )}
-        </div>
-
-        {/* No confirmation: the meal offers "Deshacer" for 5 seconds. */}
-        <button
-          type="button"
-          className="-mr-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink-soft"
-          aria-label={`Quitar ${food.name}`}
-          onClick={onRemove}
-        >
-          <X aria-hidden="true" />
-        </button>
       </div>
-
-      {canUseUnits(food) && (
-        <div className={segmented.group}>
-          {MODES.map(({ value, label }) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={item.quantityMode === value}
-              className={`${segmented.option} ${segmented.pressed}`}
-              onClick={() => {
-                if (item.quantityMode !== value) onModeChange(value)
-              }}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      )}
 
       {/* -mt-1: 4 px under the field, as before. */}
       <div className="-mt-1 flex flex-col gap-1">

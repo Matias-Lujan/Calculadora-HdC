@@ -24,6 +24,7 @@ import {
   savedDoseNoteLines,
   savedItemLines,
   savedItemQuantityText,
+  unbrokenCalculationLine,
 } from './breakdown.ts'
 import { toMealItemInput, toNewMealRecord } from './mealDraft.ts'
 import {
@@ -346,6 +347,60 @@ const cases: MealItemInput[] = [
   { ...alfajor, quantity: 7, unitWeightG: 12.75 },
   { ...alfajor, quantity: 2.5, unitWeightG: 0.1 },
 ]
+
+// The operation glued with no-break spaces, written with "~" to read it.
+const glued = (text: string) => text.replaceAll('~', '\u00a0')
+
+describe('unbrokenCalculationLine (UX-246)', () => {
+  it('a cooked food: breaks only in the words before and after', () => {
+    expect(
+      unbrokenCalculationLine(
+        'Cocido: 78,0 × 100 ÷ 260 = 30,0 g de HC cada 100 g',
+      ),
+    ).toBe(glued('Cocido: 78,0~×~100~÷~260~=~30,0~g de HC cada 100 g'))
+  })
+
+  it('the quantity with its unit word stays with the operation', () => {
+    expect(
+      unbrokenCalculationLine('250 g cocidos × 30,0 ÷ 100 = 75,0 g de HC'),
+    ).toBe(glued('250~g~cocidos~×~30,0~÷~100~=~75,0~g de HC'))
+  })
+
+  it('in units, the whole line ends with the grams', () => {
+    expect(unbrokenCalculationLine('0,5 unidad de 45 g = 22,5 g')).toBe(
+      glued('0,5~unidad~de~45~g~=~22,5~g'),
+    )
+  })
+
+  it('the dose: every "=" glued, the units word already glued', () => {
+    expect(unbrokenCalculationLine(doseLine(128.2, 15, 8.546666))).toBe(
+      glued('Dosis~=~128,2~÷~15~=~8,55~unidades'),
+    )
+  })
+
+  it('a line without "=" stays as it is', () => {
+    expect(unbrokenCalculationLine('20,2 g de HC cada 100 g')).toBe(
+      '20,2 g de HC cada 100 g',
+    )
+    expect(unbrokenCalculationLine('Cocido: 30,0 g de HC cada 100 g')).toBe(
+      'Cocido: 30,0 g de HC cada 100 g',
+    )
+  })
+
+  it('in the grid, only the spaces change, and none is left in the operation', () => {
+    for (const input of cases) {
+      for (const line of itemCalculationLines(input, success(input))) {
+        const out = unbrokenCalculationLine(line)
+        expect(out.replaceAll('\u00a0', ' ')).toBe(
+          line.replaceAll('\u00a0', ' '),
+        )
+        expect(out.slice(out.search(/\d/), out.lastIndexOf('='))).not.toContain(
+          ' ',
+        )
+      }
+    }
+  })
+})
 
 describe('the lines show the numbers of calculateMeal', () => {
   // Coherence: each line only formats what the calculation returns, so the

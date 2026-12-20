@@ -100,9 +100,7 @@ export function MealItemList({
   return (
     // Rows one under the other in a grouped list, like the insulin, each
     // with its line below except the last (M17, UX-132).
-    <ul
-      className={`${card} flex flex-col p-0 px-4 [&>li:last-child]:border-b-0`}
-    >
+    <ul className={`${card} flex flex-col py-0 [&>li:last-child]:border-b-0`}>
       {skippedRows(0)}
       {items.map((item, index) => (
         <Fragment key={item.key}>

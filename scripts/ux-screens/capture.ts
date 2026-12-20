@@ -1468,6 +1468,21 @@ function buildStates(baseUrl: string, backend: FakeSupabase): State[] {
         await toTop(page)
       },
     },
+
+    // --- Added in M14, tanda 2 (each food of "Anotar", UX-233, UX-236) ---
+    {
+      name: 'anotar-unidad-globo',
+      description:
+        'Anotar con tres alimentos y el globo de la unidad del alimento en unidades abierto: «Unidades» con su tilde y «1 … = … g» debajo, y «Gramos» (UX-233 y UX-236, la unidad pegada al número).',
+      run: async (page) => {
+        await buildMeal(page)
+        await toTop(page)
+        await page
+          .getByRole('button', { name: 'Cantidad en unidades. Cambiar' })
+          .click()
+        await page.locator('[popover]:popover-open').waitFor()
+      },
+    },
   ]
 }
 

@@ -316,3 +316,35 @@ Ninguno afecta la lectura de la dosis. **La tanda queda bien para mergear**; los
 - Con letra grande (§6, punto 2): que "12,83 unidades" baje debajo de los hidratos sin cortarse, y cuánto crece el visor.
 - El aviso nuevo del visor con VoiceOver: que se anuncie una sola vez al aparecer, no en cada tecla.
 - El azul del visor de noche y al sol (§6, puntos 4 y 6), también en el detalle de una comida.
+
+## 10. Verificación de la tanda 2
+
+Capturas: antes en `scripts/ux-screens/out/m14t2-antes-claro/` y, para "Editar" y el modo oscuro, `m14t1-despues-{claro,oscuro}/`; después en `m14t2-despues-{claro,oscuro}/`. Se miraron `05`, `06`, `07`, `08`, `09`, `13`, `30`, `42`, `43`, `45`, `74`, `75` y `76`. No entran acá UX-235 ni UX-237 (tanda 3).
+
+**Qué se ve bien (cumplido)**
+
+- **UX-233 y UX-236, cada alimento en dos renglones** (`05-inicio-items`): arriba el nombre con la marca en gris en el mismo renglón y la ✕; abajo el campo y, en la otra punta, los hidratos. Salieron el control "Unidades | Gramos" y la pista "1 alfajor = 50 g" debajo del campo: el alfajor pasó de ocupar casi un tercio de la pantalla a lo mismo que el arroz, y con tres alimentos ahora entran los tres enteros debajo del visor (antes, dos y medio). Los tres campos tienen el mismo ancho y los hidratos quedan en una misma columna a la derecha.
+- **La unidad dentro del campo**: "unidad ⌄" se distingue del resto de las unidades (en azul, con una línea que la separa del número), así que se entiende que se toca y que "g cocidos" o "g" no. El globo (`76-anotar-unidad-globo`) se abre encima, sin correr nada, con la tilde en la opción elegida y "1 alfajor = 50 g" debajo de "Unidades", que es donde sirve. La palabra concuerda con el número ("1 unidad"); con el campo vacío dice "unidades". En oscuro, el botón abierto y el globo se separan bien del fondo (`m14t2-despues-oscuro/76`).
+- **Errores y avisos** siguen pegados al campo: "Tiene que ser mayor que 0." (`07`), "Poné cuántos gramos comiste." (`42`) y el aviso de los 500 g (`08`, `43`, `75`). La cantidad larga "1.250,5 g cocidos" entra en el campo (`43`).
+- **UX-246**: en el globo de la cuenta ninguna operación se parte (`06-inicio-ver-la-cuenta`, `30-comida-ver-la-cuenta`); antes, "78,0 × 100 ÷" quedaba en un renglón y "260 = 30,0 g" en el siguiente. Ahora lo único que baja es "de HC cada 100 g", que es texto.
+- **"Editar"** (`45-detalle-editar`): mismo encabezado que "Anotar", con el título a la izquierda en el mismo tamaño y "Cancelar" a la derecha. Las dos hojas se leen como hermanas.
+
+**Los hidratos en gris y del tamaño de antes: ¿alcanza?**
+
+Para la columna, sí: lo que la arma es que todos estén alineados a la derecha en la misma vertical y a la altura del campo, y eso está. No hace falta agrandarlos ni ponerlos en negrita: el protagonista es el total del visor, y unos subtotales grandes competirían con él. Lo que no cierra es el gris: los hidratos de cada alimento son un dato que la persona controla (¿el arroz dio 75?), no una aclaración, y en el detalle de la misma comida se ven en negro y negrita (`30`). Recomiendo el color del texto normal, mismo tamaño y peso que hoy (ver punto 1).
+
+**Para corregir**
+
+1. *Menor.* **Los hidratos de cada alimento, en el color del texto y no en gris** (`05`, contra `30`). Así se leen como dato y la misma cifra se ve parecida en "Anotar" y en el detalle. Tamaño y peso, los de hoy; la flecha sigue en azul.
+2. *Menor, viene de antes.* **Más aire arriba del primer alimento que entre alimentos** (`05`, `45`): del borde de la tarjeta al primer nombre hay bastante más espacio que de una línea divisoria al nombre siguiente, y la tarjeta se ve "caída". Ya pasaba antes de esta tanda; ahora que los alimentos son más bajos se nota más. Que el primer alimento empiece a la misma distancia del borde que los demás de su línea.
+
+Ninguno afecta la lectura de la dosis. **La tanda queda bien para mergear**; los dos puntos son de pulido y pueden ir en la tanda 3.
+
+**Qué se hizo** (sesión principal, 2026-12-20): los dos puntos se corrigieron en esta tanda. Los hidratos de cada alimento van en el color del texto, con el mismo tamaño y peso. El aire de más arriba del primer alimento venía del relleno de la tarjeta, que la lista no llegaba a anular: ahora el primero empieza a la misma distancia que los demás, y lo mismo abajo del último (`m14t2-arreglos/05`, `45`).
+
+**A probar en el iPhone** (además de §6 y §9)
+
+- Tocar "unidad ⌄" con el teclado abierto en ese campo: el teclado no tiene que cerrarse solo, y el globo tiene que quedar a la vista (si el alimento está abajo, que no quede detrás del teclado).
+- Con letra grande: que el nombre largo con su marca baje a dos renglones sin pisar la ✕, y que los hidratos bajen a su propio renglón sin cortarse.
+- Con VoiceOver: que el botón de la unidad se anuncie como "Cantidad en unidades. Cambiar" y que al cerrar el globo el foco vuelva al botón.
+- El globo de la cuenta del último alimento de la lista: que no se salga por abajo de la pantalla.
