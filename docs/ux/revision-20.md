@@ -222,3 +222,34 @@ Lo que define esta sesión vale para toda la app. No hay piezas nuevas: el detal
 | UX-243 · "Hoy" y "Ayer" en todo el historial (los días) | Sí | — | «Sí» (2026-12-20). Cambia #186. |
 | UX-247 · El detalle con las piezas de "Anotar" | Sí | — | «Sí» (2026-12-20). |
 | UX-248 · La unidad al lado del número en la lista del día | Sí | — | «Sí» (2026-12-20). |
+
+## 9. Verificación (2026-12-20)
+
+Capturas de antes: `scripts/ux-screens/out/rev20-claro/` y `rev20-oscuro/`. Después: `m14s2-despues-claro/` y `m14s2-despues-oscuro/` (todas las pantallas, con el estado nuevo `82-comida-detalle-rapida-lenta`).
+
+| Propuesta | Resultado | Dónde se ve |
+|---|---|---|
+| UX-234 · En el detalle, primero lo que te pusiste | **Cumplida** | `80`: "Rápida **8** unidades" grande y, abajo, "La cuenta daba 8,08 unidades" y el ratio, sin ⌄. `81`: "No anotada" en gris, del tamaño del texto común. `27` (de antes de M18): igual que una nueva, sin "Te aplicaste". `29`: "Sin conteo" a la izquierda, la rápida a la derecha y sin renglón de abajo. `82`: la rápida en el visor y solo la lenta en "Insulina". `57`: el visor nuevo arriba del gráfico. En oscuro, el azul de la tanda 1. |
+| UX-243 · "Hoy" y "Ayer" (los días) | **Cumplida** | `25`: "Hoy 20/12", "Ayer 19/12", el resto con el día de la semana. `26` y `79`: título "Ayer" y "19/12" en gris en el mismo renglón. `80`, `81`, `29`, `28`: "‹ Ayer"; `27`: "‹ Hoy". El título del detalle no cambió. |
+| UX-247 · El detalle con las piezas de "Anotar" | **Cumplida, con un detalle pendiente** | Los alimentos (`80`, `81`) tienen la forma de los de "Editar" (`45`): nombre y marca en un renglón, cantidad y hidratos abajo. Cada insulina es su tarjeta de "Anotar" (`28`, `82`): la marca hueca o llena, "Rápida" o "Lenta", la lapicera debajo y "**18** unidades". Pendiente: los títulos "Comida" e "Insulina" siguen grandes y en negrita, y en "Anotar" y "Editar" van chicos en mayúsculas (ver abajo). |
+| UX-248 · La unidad al lado del número | **Cumplida** | `26` y `79`: "**8** unidades" en un renglón, alineado a la derecha; los nombres largos pasan a dos renglones y el día entra igual. |
+
+**"Anotar" y "Editar" no cambiaron**: `74`, `75` (con la advertencia dentro del visor) y `45` se ven igual que antes, con "La cuenta da", la ⌄ y el destello.
+
+**Lo que hay que corregir antes de mergear**: nada. La dosis se lee sin error en todos los casos que muestra el script, y la lista del día y el detalle muestran el mismo número para la misma comida (la regla es una sola, `joinedRapid`).
+
+**Pasada de detalle**
+
+- **Los títulos de sección del detalle** ("Comida", "Insulina", `80`, `28`) no son los de "Anotar" y "Editar" ("COMIDA", "INSULINA", chicos y en gris, `45`, `74`). Al tocar "Editar", el título cambia de cara justo sobre la misma lista. UX-247 lo dejó para UX-242 (sesión 3), así que no bloquea; lo anoto para que la sesión 3 lo resuelva en las dos pantallas a la vez.
+- **El detalle repite "Ayer"** en el link de volver y en el título ("‹ Ayer" sobre "Ayer, 21:00"). Era esperable (UX-243 no cambia el título) y se lee bien: el link es chico y azul, el título es el dato. No propongo cambiarlo.
+- **Las capturas "-full"** de las pantallas con barra de pestañas (`26-historial-dia-full`, `82-comida-detalle-rapida-lenta-full`) cortan el contenido debajo de la barra en lugar de mostrar la página entera: es del script, no de la app. Para ver "Borrar" con la lenta en `82` hay que mirarlo en el teléfono.
+- Nada empeoró en otras pantallas: Hoy, Alimentos, Configuración y las hojas se ven como en la revisión 20.
+
+**Para probar en el iPhone** (lo que no se ve desde acá; sigue valiendo §6)
+
+1. Letra grande en el detalle: la rápida baja debajo de los hidratos, "No anotada" y los dos renglones de abajo no se cortan entre el número y "unidades".
+2. Letra grande en la lista del día: "18 unidades" entero; si no entra, baja a su renglón alineado a la derecha.
+3. "‹ Hoy" desde el historial y desde el gráfico de Hoy: que vuelva adonde se estaba.
+4. VoiceOver en el visor del detalle: "Hidratos 81 g. Rápida, 8 unidades. La cuenta daba 8,08 unidades…", y "Rápida, no anotada." sin rápida.
+5. Una comida con su rápida y su lenta a la misma hora, con scroll hasta "Borrar".
+6. El azul del visor de noche, en cada detalle.

@@ -6,7 +6,7 @@ import { Notice } from '../../../components/Notice.tsx'
 import { backLink, button, pageTitle } from '../../../components/styles.ts'
 import { LOAD_ERROR_MESSAGE } from '../../../lib/errors.ts'
 import { MealListItem } from '../components/MealListItem.tsx'
-import { dayRange, formatDayName } from '../eatenAt.ts'
+import { dayRange, dayTitleParts } from '../eatenAt.ts'
 import {
   dayRows,
   isFromHistoryList,
@@ -17,9 +17,9 @@ import { useDayMeals } from '../queries.ts'
 
 /**
  * A day of the history (`/history/day/:day`, spec §6.7, UX-190): its title
- * ("Sábado 12/12") and what was noted that day, most recent first, in a
- * white card. Each row opens its detail, which goes back here. Keyed by the
- * entry of the browser history, like the detail.
+ * ("Ayer 19/12", "Viernes 18/12", UX-243) and what was noted that day, most
+ * recent first, in a white card. Each row opens its detail, which goes back
+ * here. Keyed by the entry of the browser history, like the detail.
  */
 export function DayPage() {
   const { key } = useLocation()
@@ -32,8 +32,9 @@ function DayScreen() {
   const navigate = useNavigate()
   const meals = useDayMeals(day)
   const valid = dayRange(day) !== null
-  // The current year is the one of when the day was opened.
+  // "Hoy", "Ayer" and the current year are those of when the day was opened.
   const [now] = useState(() => new Date())
+  const title = dayTitleParts(day, now)
   // Opened from the list, "‹ Historial" goes back in the browser history,
   // so the list recovers its scroll; only once, as in the detail.
   const fromList = isFromHistoryList(state)
@@ -63,7 +64,13 @@ function DayScreen() {
         <p>No encontramos este día.</p>
       ) : (
         <>
-          <h1 className={pageTitle}>{formatDayName(day, now)}</h1>
+          {/* The name as in its row of the list, and the date in gray. */}
+          <h1 className={pageTitle}>
+            {title.name}{' '}
+            <span className="font-normal whitespace-nowrap text-ink-soft">
+              {title.date}
+            </span>
+          </h1>
           {meals.data !== undefined ? (
             meals.data.length === 0 ? (
               <p className="text-ink-soft">No hay nada anotado este día.</p>

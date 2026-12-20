@@ -13,12 +13,14 @@ import {
   dayRowUnits,
   dayRows,
   detailBackFromState,
+  detailParts,
   entryDeleteQuestion,
   groupDaysForHistory,
   groupMealsByDay,
   inEntryOrder,
   isFromHistoryList,
   isPlainLeftClick,
+  joinedRapid,
   lastBasalText,
   mealFoodsText,
   mealRowLabel,
@@ -683,7 +685,7 @@ describe('mealRowSubtitle and mealRowTimeLine (UX-191)', () => {
 
 describe('mealRowLabel', () => {
   // 16:05 UTC is 13:05 in Buenos Aires.
-  it('a meal from before M18: its applied dose, without the calculated one', () => {
+  it('a meal from before M18: its applied dose, said as the rapid (UX-234), without the calculated one', () => {
     expect(
       mealRowLabel(
         meal(0, {
@@ -697,7 +699,7 @@ describe('mealRowLabel', () => {
         }),
       ),
     ).toBe(
-      '13:05. Arroz largo fino, Pan de campo. 81 g de HC. Te aplicaste 5,5 unidades.',
+      '13:05. Arroz largo fino, Pan de campo. 81 g de HC. Insulina rápida, 5,5 unidades.',
     )
   })
 
@@ -716,7 +718,7 @@ describe('mealRowLabel', () => {
           applied_dose_units: 1,
         }),
       ),
-    ).toContain('Te aplicaste 1 unidad.')
+    ).toContain('Insulina rápida, 1 unidad.')
   })
 })
 
@@ -994,7 +996,7 @@ describe('the three kinds of record in the list (M17)', () => {
       '13:05. Comida sin conteo. Sin conteo.',
     )
     expect(mealRowLabel(uncounted(0, 'Empanadas', 2.5))).toBe(
-      `13:05. Empanadas. Sin conteo. ${appliedDoseText(2.5)}.`,
+      `13:05. Empanadas. Sin conteo. Insulina rápida, ${appliedDoseText(2.5)}.`,
     )
   })
 
@@ -1229,13 +1231,49 @@ describe('groupDaysForHistory', () => {
     ])
   })
 
-  it('each day with its row', () => {
-    expect(groupDaysForHistory(['2026-12-12'], now)[0]?.days[0]).toEqual({
-      day: '2026-12-12',
-      weekday: 'Sábado',
-      date: '12/12',
-      label: 'Sábado 12 de diciembre',
-    })
+  it('each day with its row: today and yesterday are "Hoy" and "Ayer" (UX-243)', () => {
+    expect(
+      groupDaysForHistory(['2026-12-12', '2026-12-11', '2026-12-10'], now)[0]
+        ?.days,
+    ).toEqual([
+      {
+        day: '2026-12-12',
+        name: 'Hoy',
+        date: '12/12',
+        label: 'Hoy, sábado 12 de diciembre',
+      },
+      {
+        day: '2026-12-11',
+        name: 'Ayer',
+        date: '11/12',
+        label: 'Ayer, viernes 11 de diciembre',
+      },
+      {
+        day: '2026-12-10',
+        name: 'Jueves',
+        date: '10/12',
+        label: 'Jueves 10 de diciembre',
+      },
+    ])
+  })
+
+  it('on 1/1, yesterday is "Ayer" in the group of its week', () => {
+    // Friday 01/01/2027, 10:00 in Buenos Aires: 31/12/2026 is this week.
+    const newYear = new Date('2027-01-01T13:00:00Z')
+    expect(groupDaysForHistory(['2026-12-31'], newYear)).toEqual([
+      {
+        key: 'this-week',
+        title: 'Esta semana',
+        days: [
+          {
+            day: '2026-12-31',
+            name: 'Ayer',
+            date: '31/12',
+            label: 'Ayer, jueves 31 de diciembre de 2026',
+          },
+        ],
+      },
+    ])
   })
 
   it('the days of Buenos Aires: a meal of Sunday 23:30 is of that week', () => {
@@ -1474,5 +1512,124 @@ describe('dayRows (UX-195)', () => {
         insulin(4, 'rapid', 2.5),
       ),
     ).toBe('13:05. Empanadas. Sin conteo. Insulina rápida, 2,5 unidades.')
+  })
+  describe('the rapid of a meal, the same in its day and its detail (UX-234)', () => {
+    const ids = (records: readonly { id: string }[]) =>
+      records.map((record) => record.id.slice(-2))
+    const display = (records: ListedMeal[]) =>
+      detailParts(records).meals.map(({ meal, rapid }) => [
+        meal.id.slice(-2),
+        rapid,
+      ])
+    const old = (units: number) =>
+      meal(1, { eaten_at: AT, applied_dose_units: units })
+
+    it('a meal and its rapid: the rapid in the display, nothing in "Insulina"', () => {
+      const records = [counted(1), insulin(2, 'rapid')]
+      expect(joinedRapid(records)).toEqual({
+        meal: records[0],
+        rapid: records[1],
+      })
+      expect(display(records)).toEqual([['01', 8]])
+      expect(detailParts(records).insulins).toEqual([])
+    })
+
+    it('with the basal of the same time: only the basal in "Insulina"', () => {
+      const records = [counted(1), insulin(2, 'rapid'), insulin(3, 'basal', 20)]
+      expect(display(records)).toEqual([['01', 8]])
+      expect(ids(detailParts(records).insulins)).toEqual(['03'])
+    })
+
+    it('without a rapid at that time: "No anotada", also with a basal', () => {
+      expect(display([counted(1)])).toEqual([['01', 'none']])
+      const withBasal = [counted(1), insulin(2, 'basal', 20)]
+      expect(joinedRapid(withBasal)).toBeNull()
+      expect(display(withBasal)).toEqual([['01', 'none']])
+      expect(ids(detailParts(withBasal).insulins)).toEqual(['02'])
+    })
+
+    it('a meal not counted with its rapid, or without one', () => {
+      expect(display([uncounted(1), insulin(2, 'rapid', 2.5)])).toEqual([
+        ['01', 2.5],
+      ])
+      expect(display([uncounted(1)])).toEqual([['01', 'none']])
+    })
+
+    it('a meal from before M18: its own dose, and a rapid of that time apart', () => {
+      expect(display([old(7)])).toEqual([['01', 7]])
+      const records = [old(7), insulin(2, 'rapid')]
+      expect(joinedRapid(records)).toBeNull()
+      expect(display(records)).toEqual([['01', 7]])
+      expect(ids(detailParts(records).insulins)).toEqual(['02'])
+    })
+
+    it('an old entry with two rapids or two meals: no rapid in the display, nor "No anotada"', () => {
+      const twoRapids = [counted(1), insulin(2, 'rapid'), insulin(3, 'rapid')]
+      expect(joinedRapid(twoRapids)).toBeNull()
+      expect(display(twoRapids)).toEqual([['01', 'apart']])
+      expect(ids(detailParts(twoRapids).insulins)).toEqual(['02', '03'])
+      const twoMeals = [counted(1), uncounted(2), insulin(3, 'rapid')]
+      expect(display(twoMeals)).toEqual([
+        ['01', 'apart'],
+        ['02', 'apart'],
+      ])
+      expect(ids(detailParts(twoMeals).insulins)).toEqual(['03'])
+      expect(display([counted(1), uncounted(2)])).toEqual([
+        ['01', 'none'],
+        ['02', 'none'],
+      ])
+    })
+
+    it('insulin alone: no display, every insulin in "Insulina", in its order', () => {
+      const records = [insulin(1, 'rapid', 4), insulin(2, 'basal', 18)]
+      expect(joinedRapid(records)).toBeNull()
+      expect(detailParts(records).meals).toEqual([])
+      expect(ids(detailParts(records).insulins)).toEqual(['01', '02'])
+      expect(detailParts([])).toEqual({ meals: [], insulins: [] })
+    })
+
+    it('the row of the day and the detail always say the same', () => {
+      const entries: ListedMeal[][] = [
+        [counted(1), insulin(2, 'rapid')],
+        [counted(1), insulin(2, 'rapid', 3), insulin(3, 'basal', 20)],
+        [counted(1)],
+        [counted(1), insulin(2, 'basal', 20)],
+        [uncounted(1), insulin(2, 'rapid', 2.5)],
+        [uncounted(1, 'Empanadas')],
+        [old(7)],
+        [old(7), insulin(2, 'rapid')],
+        [counted(1), insulin(2, 'rapid'), insulin(3, 'rapid')],
+        [counted(1), uncounted(2), insulin(3, 'rapid')],
+        [insulin(1, 'rapid', 4), insulin(2, 'basal', 18)],
+      ]
+      for (const records of entries) {
+        const rows = dayRows(records)
+        const parts = detailParts(records)
+        // The units at the right of each meal: in its row, and in its display.
+        expect(
+          rows
+            .filter((row) => row.meal.kind !== 'insulin_only')
+            .map((row) => dayRowUnits(row)),
+        ).toEqual(
+          parts.meals.map(({ rapid }) =>
+            typeof rapid === 'number' ? rapid : null,
+          ),
+        )
+        // The insulins with a row of their own are the ones of "Insulina".
+        expect(
+          rows
+            .filter((row) => row.meal.kind === 'insulin_only')
+            .map((row) => row.meal),
+        ).toEqual(parts.insulins)
+      }
+    })
+
+    it('does not modify the input', () => {
+      const input = [counted(1), insulin(2, 'rapid'), insulin(3, 'basal')]
+      const before = structuredClone(input)
+      detailParts(input)
+      joinedRapid(input)
+      expect(input).toEqual(before)
+    })
   })
 })

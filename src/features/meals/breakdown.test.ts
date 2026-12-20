@@ -1010,13 +1010,13 @@ describe('savedItemQuantityText', () => {
 })
 
 describe('savedDoseNoteLines', () => {
-  it('the calculated dose without trailing zeros and the ratio exact, in two lines (UX-66, UX-245)', () => {
+  it('the calculated dose without trailing zeros, glued to its word, and the ratio exact, in two lines (UX-234, UX-245)', () => {
     expect(savedDoseNoteLines(80.84 / 15, 15)).toEqual([
-      'Calculada: 5,39 unidades',
+      'La cuenta daba 5,39 unidades',
       'Ratio: 1 unidad cada 15 g de HC',
     ])
     expect(savedDoseNoteLines(1, 12.5)).toEqual([
-      'Calculada: 1 unidad',
+      'La cuenta daba 1 unidad',
       'Ratio: 1 unidad cada 12,5 g de HC',
     ])
   })

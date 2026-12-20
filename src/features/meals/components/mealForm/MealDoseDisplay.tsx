@@ -34,8 +34,15 @@ export function MealDoseDisplay({ result, settings }: Props) {
   return (
     <DoseDisplay
       carbs={result.ok ? formatCarbsWhole(result.totalCarbsG) : null}
-      dose={result.ok ? formatDoseCompact(result.doseUnits) : null}
-      footer={<Footer result={result} ratio={settings.carb_ratio_g_per_unit} />}
+      dose={{
+        of: 'calculation',
+        units: result.ok ? formatDoseCompact(result.doseUnits) : null,
+      }}
+      footer={{
+        content: (
+          <Footer result={result} ratio={settings.carb_ratio_g_per_unit} />
+        ),
+      }}
       warning={warning === null ? null : mealLiveWarningMessage(warning)}
     />
   )

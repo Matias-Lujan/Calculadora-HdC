@@ -167,6 +167,25 @@ const WEEKDAYS = [
   'Sábado',
 ]
 
+/** The day of the week of `day` ("YYYY-MM-DD"), with a capital: "Sábado". */
+function weekdayOf(day: string): string {
+  const [year = NaN, month = NaN, dayOfMonth = NaN] = day.split('-').map(Number)
+  return (
+    WEEKDAYS[new Date(Date.UTC(year, month - 1, dayOfMonth)).getUTCDay()] ?? ''
+  )
+}
+
+/**
+ * "Hoy" or "Ayer" if `day` ("YYYY-MM-DD") is today or yesterday in Buenos
+ * Aires at `now`; null for any other day.
+ */
+function relativeDayName(day: string, now: Date): 'Hoy' | 'Ayer' | null {
+  const [today, yesterday] = todayAndYesterday(now)
+  if (day === today) return 'Hoy'
+  if (day === yesterday) return 'Ayer'
+  return null
+}
+
 /**
  * The day of the week and the date of a day ("Lunes 09/11"), with the year
  * if it is not the one of `today` ("Viernes 31/12/2027"). Both "YYYY-MM-DD".
@@ -174,8 +193,7 @@ const WEEKDAYS = [
 function weekdayAndDate(day: string, today: string): string {
   const [year = NaN, month = NaN, dayOfMonth = NaN] = day.split('-').map(Number)
   const todayYear = Number(today.slice(0, 4))
-  const weekday =
-    WEEKDAYS[new Date(Date.UTC(year, month - 1, dayOfMonth)).getUTCDay()] ?? ''
+  const weekday = weekdayOf(day)
   const date = `${pad(dayOfMonth, 2)}/${pad(month, 2)}`
   return year === todayYear
     ? `${weekday} ${date}`
@@ -189,10 +207,8 @@ function weekdayAndDate(day: string, today: string): string {
  * of Buenos Aires at `now`. A future day is shown with its date.
  */
 export function formatDayTitle(day: string, now: Date): string {
-  const [today, yesterday] = todayAndYesterday(now)
-  if (day === today) return 'Hoy'
-  if (day === yesterday) return 'Ayer'
-  return weekdayAndDate(day, today)
+  const [today] = todayAndYesterday(now)
+  return relativeDayName(day, now) ?? weekdayAndDate(day, today)
 }
 
 /** The day `count` days after `day` (before, if negative): "YYYY-MM-DD". */
@@ -222,14 +238,22 @@ export function formatShortDate(day: string, withYear: boolean): string {
 }
 
 /**
- * The title of the screen of a day (UX-190): the day of the week and the
- * date, "Sábado 12/12", with the year if it is not the current one, the one
- * of `now` in Buenos Aires ("Viernes 31/12/2027"); never "Hoy" or "Ayer".
- * Also the text of the link back to it from a detail. `day` is "YYYY-MM-DD".
+ * The title of the screen of a day (UX-190, UX-243), in two parts shown on
+ * the same line: the name, as in its row of the list ("Hoy", "Ayer" or the
+ * day of the week, "Viernes"), and the date ("18/12"), with the year if it
+ * is not the current one, the one of `now` in Buenos Aires (on 01/01/2027,
+ * "Ayer" and "31/12/2026"). A future day is named by its day of the week.
+ * `day` is "YYYY-MM-DD".
  */
-export function formatDayName(day: string, now: Date): string {
+export function dayTitleParts(
+  day: string,
+  now: Date,
+): { name: string; date: string } {
   const [today] = todayAndYesterday(now)
-  return weekdayAndDate(day, today)
+  return {
+    name: relativeDayName(day, now) ?? weekdayOf(day),
+    date: formatShortDate(day, day.slice(0, 4) !== today.slice(0, 4)),
+  }
 }
 
 const DAY_VALUE = /^\d{4}-\d{2}-\d{2}$/
@@ -248,24 +272,29 @@ export function dayRange(day: string): { from: string; to: string } | null {
 }
 
 /**
- * A day as a row of the history list (UX-189): the day of the week
- * ("Sábado"), the date ("12/12") and what VoiceOver reads ("Sábado 12 de
- * diciembre", with "de 2025" if it is not the current year, the one of
- * `now` in Buenos Aires). `day` is "YYYY-MM-DD".
+ * A day as a row of the history list (UX-189, UX-243): its name ("Hoy",
+ * "Ayer" or the day of the week, "Sábado"), the date ("12/12", never with
+ * the year) and what VoiceOver reads ("Sábado 12 de diciembre", "Ayer,
+ * sábado 12 de diciembre", with "de 2025" if it is not the current year,
+ * the one of `now` in Buenos Aires). `day` is "YYYY-MM-DD".
  */
 export function historyDayRow(
   day: string,
   now: Date,
-): { weekday: string; date: string; label: string } {
+): { name: string; date: string; label: string } {
   const [today] = todayAndYesterday(now)
   const [year = NaN, month = NaN, dayOfMonth = NaN] = day.split('-').map(Number)
-  const weekday =
-    WEEKDAYS[new Date(Date.UTC(year, month - 1, dayOfMonth)).getUTCDay()] ?? ''
-  const label = `${weekday} ${dayOfMonth} de ${MONTHS[month - 1] ?? ''}`
+  const weekday = weekdayOf(day)
+  const relative = relativeDayName(day, now)
+  const inYear = year === Number(today.slice(0, 4)) ? '' : ` de ${year}`
+  const date = `${dayOfMonth} de ${MONTHS[month - 1] ?? ''}${inYear}`
   return {
-    weekday,
+    name: relative ?? weekday,
     date: formatShortDate(day, false),
-    label: year === Number(today.slice(0, 4)) ? label : `${label} de ${year}`,
+    label:
+      relative === null
+        ? `${weekday} ${date}`
+        : `${relative}, ${weekday.toLowerCase()} ${date}`,
   }
 }
 

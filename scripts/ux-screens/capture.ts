@@ -720,7 +720,7 @@ function buildStates(baseUrl: string, backend: FakeSupabase): State[] {
     {
       name: 'sin-conteo-detalle',
       description:
-        'Detalle de una comida sin conteo (de ayer, M17): «Sin conteo», la dosis, «No se calculó la dosis.», la descripción en dos renglones y la glucosa.',
+        'Detalle de una comida sin conteo (de ayer, M17): el visor con «Sin conteo» y la rápida de antes de M18, sin renglón de abajo, la descripción en dos renglones y la glucosa.',
       run: async (page) => {
         await openDay(page, 1)
         await page
@@ -1539,7 +1539,7 @@ function buildStates(baseUrl: string, backend: FakeSupabase): State[] {
     {
       name: 'comida-detalle-rapida',
       description:
-        'Detalle de la cena de ayer guardada como desde M18: la comida con la dosis que daba la cuenta y su rápida aparte, a la misma hora (UX-234).',
+        'Detalle de la cena de ayer guardada como desde M18: la comida y su rápida aparte, a la misma hora: en el visor, la rápida en grande y abajo lo que daba la cuenta (UX-234).',
       run: async (page) => {
         const { withRapid } = separateRapid(backend.state)
         await openDay(page, 1)
@@ -1552,11 +1552,25 @@ function buildStates(baseUrl: string, backend: FakeSupabase): State[] {
     {
       name: 'comida-detalle-sin-rapida',
       description:
-        'Detalle del desayuno de ayer guardado como desde M18, sin rápida anotada: solo la dosis que daba la cuenta (UX-234).',
+        'Detalle del desayuno de ayer guardado como desde M18, sin rápida anotada: el visor dice «No anotada» y abajo lo que daba la cuenta (UX-234).',
       run: async (page) => {
         const { withoutRapid } = separateRapid(backend.state)
         await openDay(page, 1)
         await page.locator(`a[href="/history/${withoutRapid}"]`).click()
+        await page
+          .getByRole('heading', { level: 1, name: /^Comida de ayer, / })
+          .waitFor()
+      },
+    },
+    {
+      name: 'comida-detalle-rapida-lenta',
+      description:
+        'Detalle de la cena de ayer guardada como desde M18, con su rápida y una lenta a la misma hora: la rápida en el visor y la lenta sola en «Insulina» (UX-234).',
+      run: async (page) => {
+        const { withRapid } = separateRapid(backend.state)
+        addBasalWith(backend.state, withRapid)
+        await openDay(page, 1)
+        await page.locator(`a[href="/history/${withRapid}"]`).click()
         await page
           .getByRole('heading', { level: 1, name: /^Comida de ayer, / })
           .waitFor()
@@ -1704,6 +1718,32 @@ function separateRapid(state: FakeState): {
     deleted_at: null,
   })
   return { withRapid: dinner.id, withoutRapid: breakfast.id }
+}
+
+// A basal saved with yesterday's dinner, at the same time (addBasalWith).
+const SAME_TIME_BASAL_ID = '00000000-0000-4000-8000-00000000f102'
+const SAME_TIME_BASAL_UNITS = 18
+
+/** Adds a basal at the same time as the meal `mealId`, as "Anotar" saves it. */
+function addBasalWith(state: FakeState, mealId: string): void {
+  const meal = state.db.meals.find((row) => row.id === mealId)
+  if (meal === undefined) throw new Error('No está la comida.')
+  state.db.meals.push({
+    id: SAME_TIME_BASAL_ID,
+    user_id: DEMO_USER.id,
+    kind: 'insulin_only',
+    insulin_type: 'basal',
+    eaten_at: meal.eaten_at,
+    carb_ratio_g_per_unit: null,
+    total_carbs_g: null,
+    calculated_dose_units: null,
+    applied_dose_units: SAME_TIME_BASAL_UNITS,
+    calc_version: null,
+    notes: null,
+    client_key: null,
+    created_at: meal.eaten_at,
+    deleted_at: null,
+  })
 }
 
 /** Takes out the records that `remove` picks, with their items. */

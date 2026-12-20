@@ -6,7 +6,7 @@ import {
   formatDayTitle,
   addDays,
   dayRange,
-  formatDayName,
+  dayTitleParts,
   historyDayRow,
   mondayOf,
   monthTitle,
@@ -720,29 +720,68 @@ describe('historyDayRow', () => {
 
   it('the day of the week, the date with its zeros and what VoiceOver reads', () => {
     expect(historyDayRow('2026-12-12', now)).toEqual({
-      weekday: 'Sábado',
+      name: 'Sábado',
       date: '12/12',
       label: 'Sábado 12 de diciembre',
     })
     expect(historyDayRow('2026-01-01', now)).toEqual({
-      weekday: 'Jueves',
+      name: 'Jueves',
       date: '01/01',
       label: 'Jueves 1 de enero',
     })
   })
 
+  it('today and yesterday are "Hoy" and "Ayer", with the date (UX-243)', () => {
+    expect(historyDayRow('2026-11-16', now)).toEqual({
+      name: 'Hoy',
+      date: '16/11',
+      label: 'Hoy, lunes 16 de noviembre',
+    })
+    expect(historyDayRow('2026-11-15', now)).toEqual({
+      name: 'Ayer',
+      date: '15/11',
+      label: 'Ayer, domingo 15 de noviembre',
+    })
+    // The day before yesterday, and a future day, by their day of the week.
+    expect(historyDayRow('2026-11-14', now).name).toBe('Sábado')
+    expect(historyDayRow('2026-11-17', now).name).toBe('Martes')
+  })
+
+  it('yesterday in another month and in another year', () => {
+    // Tuesday 01/12/2026, 10:00 in Buenos Aires.
+    expect(
+      historyDayRow('2026-11-30', new Date('2026-12-01T13:00:00Z')),
+    ).toEqual({
+      name: 'Ayer',
+      date: '30/11',
+      label: 'Ayer, lunes 30 de noviembre',
+    })
+    // Friday 01/01/2027, 10:00 in Buenos Aires: the date without the year,
+    // VoiceOver with it.
+    expect(
+      historyDayRow('2026-12-31', new Date('2027-01-01T13:00:00Z')),
+    ).toEqual({
+      name: 'Ayer',
+      date: '31/12',
+      label: 'Ayer, jueves 31 de diciembre de 2026',
+    })
+  })
+
   it('another year: the date without it, VoiceOver with it', () => {
     expect(historyDayRow('2025-12-31', now)).toEqual({
-      weekday: 'Miércoles',
+      name: 'Miércoles',
       date: '31/12',
       label: 'Miércoles 31 de diciembre de 2025',
     })
   })
 
-  it('the year is the one of Buenos Aires: 1/1 at 01:00 UTC is still 31/12', () => {
+  it('the day and the year are those of Buenos Aires: 1/1 at 01:00 UTC is still 31/12', () => {
     const newYearUtc = new Date('2027-01-01T01:00:00Z')
     expect(historyDayRow('2026-12-31', newYearUtc).label).toBe(
-      'Jueves 31 de diciembre',
+      'Hoy, jueves 31 de diciembre',
+    )
+    expect(historyDayRow('2026-12-29', newYearUtc).label).toBe(
+      'Martes 29 de diciembre',
     )
   })
 })
@@ -762,22 +801,69 @@ describe('addDays and mondayOf', () => {
   })
 })
 
-describe('formatDayName (UX-190)', () => {
+describe('dayTitleParts (UX-190, UX-243)', () => {
   // Saturday 12/12/2026, 10:00 in Buenos Aires.
   const now = new Date('2026-12-12T13:00:00Z')
 
-  it('the day of the week and the date, also today and yesterday', () => {
-    expect(formatDayName('2026-12-12', now)).toBe('Sábado 12/12')
-    expect(formatDayName('2026-12-11', now)).toBe('Viernes 11/12')
-    expect(formatDayName('2026-01-05', now)).toBe('Lunes 05/01')
+  it('"Hoy" and "Ayer", and the day of the week for the others', () => {
+    expect(dayTitleParts('2026-12-12', now)).toEqual({
+      name: 'Hoy',
+      date: '12/12',
+    })
+    expect(dayTitleParts('2026-12-11', now)).toEqual({
+      name: 'Ayer',
+      date: '11/12',
+    })
+    expect(dayTitleParts('2026-12-10', now)).toEqual({
+      name: 'Jueves',
+      date: '10/12',
+    })
+    expect(dayTitleParts('2026-01-05', now)).toEqual({
+      name: 'Lunes',
+      date: '05/01',
+    })
+    // A future day, by its day of the week.
+    expect(dayTitleParts('2026-12-13', now)).toEqual({
+      name: 'Domingo',
+      date: '13/12',
+    })
   })
 
-  it('with the year if it is not the current one in Buenos Aires', () => {
-    expect(formatDayName('2025-12-31', now)).toBe('Miércoles 31/12/2025')
+  it('yesterday in another month', () => {
+    // Tuesday 01/12/2026, 10:00 in Buenos Aires.
+    expect(
+      dayTitleParts('2026-11-30', new Date('2026-12-01T13:00:00Z')),
+    ).toEqual({ name: 'Ayer', date: '30/11' })
+  })
+
+  it('with the year if it is not the current one, also for yesterday', () => {
+    expect(dayTitleParts('2025-12-31', now)).toEqual({
+      name: 'Miércoles',
+      date: '31/12/2025',
+    })
+    // Friday 01/01/2027, 10:00 in Buenos Aires.
+    const newYear = new Date('2027-01-01T13:00:00Z')
+    expect(dayTitleParts('2026-12-31', newYear)).toEqual({
+      name: 'Ayer',
+      date: '31/12/2026',
+    })
+    expect(dayTitleParts('2027-01-01', newYear)).toEqual({
+      name: 'Hoy',
+      date: '01/01',
+    })
+  })
+
+  it('today and the year are those of Buenos Aires', () => {
     // 31/12/2026 23:30 in Buenos Aires is already 2027 in UTC.
-    expect(formatDayName('2027-01-01', new Date('2027-01-01T02:30:00Z'))).toBe(
-      'Viernes 01/01/2027',
-    )
+    const late = new Date('2027-01-01T02:30:00Z')
+    expect(dayTitleParts('2026-12-31', late)).toEqual({
+      name: 'Hoy',
+      date: '31/12',
+    })
+    expect(dayTitleParts('2027-01-01', late)).toEqual({
+      name: 'Viernes',
+      date: '01/01/2027',
+    })
   })
 })
 

@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { figure } from '../../../components/styles.ts'
 import { useSettings } from '../../../lib/settings.ts'
 import {
   appliedDoseParts,
@@ -23,9 +24,11 @@ type Props = {
  * not counted or the name of the insulin, at most two lines) and, under it
  * in gray, the time and the carbs ("16:40 · 99 g de HC"); at the right, its
  * only number of insulin (the rapid saved with the meal, the insulin alone,
- * or the applied dose of a meal from before M18), with "unidades" under it;
- * nothing without one. VoiceOver reads the whole row at once (mealRowLabel).
- * It opens the detail of the record (of the meal, when the rapid is joined
+ * or the applied dose of a meal from before M18), with "unidades" after it
+ * on the same line (UX-248); nothing without one. With large letter, if the
+ * number does not fit next to the names, it goes down whole to its own
+ * line, still on the right. VoiceOver reads the whole row at once
+ * (mealRowLabel). It opens the detail of the record (of the meal, when the rapid is joined
  * to it), whose state tells the day it was opened from, to go back to it.
  */
 export function MealListItem({ row, dayBack }: Props) {
@@ -38,9 +41,10 @@ export function MealListItem({ row, dayBack }: Props) {
       to={`/history/${meal.id}`}
       state={dayBack}
       aria-label={mealRowLabel(meal, names, rapid)}
-      className="grid min-h-16 w-full grid-cols-[1fr_auto] items-center gap-x-4 py-3.5"
+      className="flex min-h-16 w-full flex-wrap items-center gap-x-4 gap-y-1 py-3.5"
     >
-      <span className="flex min-w-0 flex-col gap-0.5">
+      {/* At least 8 rem for the names before the number goes down. */}
+      <span className="flex min-w-0 grow basis-32 flex-col gap-0.5">
         {/* Many foods, or a long description: at most two lines, cut with "…". */}
         <span className="line-clamp-2 break-words">
           {mealRowTitle(meal, names)}
@@ -49,15 +53,11 @@ export function MealListItem({ row, dayBack }: Props) {
           {mealRowTimeLine(meal)}
         </span>
       </span>
-      {applied !== null ? (
-        <span className="flex flex-col items-end">
-          <span className="text-base font-semibold tabular-nums">
-            {applied.number}
-          </span>
-          <span className="text-xs text-ink-soft">{applied.word}</span>
+      {applied !== null && (
+        <span className="ml-auto whitespace-nowrap">
+          <span className={figure.row.number}>{applied.number}</span>{' '}
+          <span className={figure.row.word}>{applied.word}</span>
         </span>
-      ) : (
-        <span />
       )}
     </Link>
   )

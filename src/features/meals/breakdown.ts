@@ -207,16 +207,17 @@ export function savedItemQuantityText(
 }
 
 /**
- * The small lines of the summary of a saved meal (UX-12), one under the
- * other (UX-66): "Calculada: 5,39 unidades" and "Ratio: 1 unidad cada 15 g
- * de HC", with the ratio saved in the record.
+ * The lines under the numbers of the dose display of a saved meal (UX-234),
+ * one under the other: "La cuenta daba 5,39 unidades" (the number never
+ * apart from its word) and "Ratio: 1 unidad cada 15 g de HC", with the
+ * ratio saved in the record.
  */
 export function savedDoseNoteLines(
   calculatedDoseUnits: number,
   carbRatioGPerUnit: number,
 ): [string, string] {
   return [
-    `Calculada: ${withUnitsWord(formatDoseCompact(calculatedDoseUnits))}`,
+    `La cuenta daba ${withUnitsWord(formatDoseCompact(calculatedDoseUnits))}`,
     ratioText(carbRatioGPerUnit),
   ]
 }

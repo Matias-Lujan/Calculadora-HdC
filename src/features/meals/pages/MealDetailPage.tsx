@@ -7,7 +7,7 @@ import { backLink, button, press } from '../../../components/styles.ts'
 import { LOAD_ERROR_MESSAGE } from '../../../lib/errors.ts'
 import { rememberSheetOpener } from '../../../lib/mealSheetHistory.ts'
 import { MealDetail } from '../components/MealDetail.tsx'
-import { formatDayName, ofMealDateTime } from '../eatenAt.ts'
+import { formatDayTitle, ofMealDateTime } from '../eatenAt.ts'
 import {
   clearEditDeleteFailed,
   consumeEditReturn,
@@ -51,7 +51,8 @@ function backTarget(
   if (back?.back === 'day') {
     return {
       to: `/history/day/${back.fromDay}`,
-      label: formatDayName(back.fromDay, now),
+      // "Hoy", "Ayer" or "Sábado 12/12", as the day is named (UX-243).
+      label: formatDayTitle(back.fromDay, now),
     }
   }
   if (back?.back === 'meal') {
@@ -126,8 +127,8 @@ function MealDetailScreen({ behindSheet }: { behindSheet: boolean }) {
 
   return (
     <section className="flex flex-col gap-4">
-      {/* Opened from a day, "‹ Sábado 12/12" goes back to it (UX-190).
-          Opened from the list, "← Historial" goes back in the browser
+      {/* Opened from a day, "‹ Ayer" or "‹ Sábado 12/12" goes back to it
+          (UX-190, UX-243). Opened from the list, "← Historial" goes back in the browser
           history, so ScrollRestoration puts the list where it was (the
           installed app has no back button); opened from a mark of a glucose
           chart, "‹ Glucosa" or "‹ Comida de hoy, 13:05" too (UX-57).
@@ -180,7 +181,7 @@ function MealDetailScreen({ behindSheet }: { behindSheet: boolean }) {
 
       {replacedBy !== null ? (
         // Until the detail of the new entry takes this place.
-        <LoadingShapes shapes={['h-9 w-2/3', 'h-28', 'h-20', 'h-20']} />
+        <LoadingShapes shapes={['h-9 w-2/3', 'h-35', 'h-20', 'h-20']} />
       ) : entry.data === null ? (
         <div className="flex flex-col gap-3">
           <p>No encontramos esta comida.</p>
@@ -205,8 +206,9 @@ function MealDetailScreen({ behindSheet }: { behindSheet: boolean }) {
           </button>
         </div>
       ) : (
-        // The summary and the foods of the meal.
-        <LoadingShapes shapes={['h-9 w-2/3', 'h-28', 'h-20', 'h-20']} />
+        // The title, the dose display (about 140 px with the two lines under
+        // its numbers, UX-234) and the foods of the meal.
+        <LoadingShapes shapes={['h-9 w-2/3', 'h-35', 'h-20', 'h-20']} />
       )}
     </section>
   )

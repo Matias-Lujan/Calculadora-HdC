@@ -75,7 +75,7 @@ export function HistoryPage() {
                         aria-label={day.label}
                         className={valueRow.row}
                       >
-                        <span className={valueRow.label}>{day.weekday}</span>
+                        <span className={valueRow.label}>{day.name}</span>
                         <span className={`${valueRow.value} tabular-nums`}>
                           {day.date}
                         </span>

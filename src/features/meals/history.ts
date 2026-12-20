@@ -339,35 +339,120 @@ export type ListedInsulin = Extract<ListedMeal, { kind: 'insulin_only' }>
 export type DayRow = { meal: ListedMeal; rapid: ListedInsulin | null }
 
 /**
+ * What the rule of the rapid of a meal needs of a record: ListedMeal (the
+ * list) and SavedMeal (the detail) have it.
+ */
+type EntryRecord =
+  | { kind: 'counted' | 'unknown_carbs'; applied_dose_units: number | null }
+  | {
+      kind: 'insulin_only'
+      insulin_type: InsulinType
+      applied_dose_units: number
+    }
+
+/** The insulins of a kind of record (ListedInsulin, of ListedMeal). */
+type EntryInsulin<T> = Extract<T, { kind: 'insulin_only' }>
+/** The meals, counted or not, of a kind of record. */
+type EntryMeal<T> = Exclude<T, { kind: 'insulin_only' }>
+
+function isEntryMeal<T extends EntryRecord>(record: T): record is EntryMeal<T> {
+  const known: EntryRecord = record
+  return known.kind !== 'insulin_only'
+}
+
+function isEntryInsulin<T extends EntryRecord>(
+  record: T,
+): record is EntryInsulin<T> {
+  const known: EntryRecord = record
+  return known.kind === 'insulin_only'
+}
+
+function isEntryRapid<T extends EntryRecord>(
+  record: T,
+): record is EntryInsulin<T> {
+  const known: EntryRecord = record
+  return known.kind === 'insulin_only' && known.insulin_type === 'rapid'
+}
+
+/**
+ * The meal of an entry and the rapid that goes with it (UX-195, UX-234),
+ * from the records of the entry (the same eaten_at): the only meal (counted
+ * or not) and the only rapid of that instant, when the meal has no applied
+ * dose of its own (from before M18). The row of the meal in its day
+ * (dayRows) and the display of its detail (detailParts) show that rapid,
+ * so both always say the same. null otherwise: the basal never joins, and
+ * neither does an old entry with two meals or two rapids.
+ */
+export function joinedRapid<T extends EntryRecord>(
+  records: readonly T[],
+): { meal: EntryMeal<T>; rapid: EntryInsulin<T> } | null {
+  const meals = records.filter(isEntryMeal)
+  const rapids = records.filter(isEntryRapid)
+  const [meal] = meals
+  const [rapid] = rapids
+  if (meals.length !== 1 || rapids.length !== 1) return null
+  if (meal === undefined || rapid === undefined) return null
+  return meal.applied_dose_units === null ? { meal, rapid } : null
+}
+
+/**
+ * The rapid in the display of a meal of the detail (UX-234): its units
+ * (the rapid joined to it, joinedRapid, or the applied dose of a meal from
+ * before M18); "none" if no rapid was noted at that instant ("No
+ * anotada"); or "apart" if one was but it does not go with the meal (an old
+ * entry with two rapids or two meals): then it is only in "Insulina".
+ */
+export type DisplayRapid = number | 'none' | 'apart'
+
+/**
+ * How the detail of an entry shows its records (UX-234), with the same rule
+ * as the rows of a day (joinedRapid): each meal with the rapid of its
+ * display, and the insulins that are not in a display, for "Insulina"
+ * (without any, it does not show). Keeps the order of `records` and does
+ * not modify it.
+ */
+export function detailParts<T extends EntryRecord>(
+  records: readonly T[],
+): {
+  meals: { meal: EntryMeal<T>; rapid: DisplayRapid }[]
+  insulins: EntryInsulin<T>[]
+} {
+  const joined = joinedRapid(records)
+  const anyRapid = records.some(isEntryRapid)
+  return {
+    meals: records.filter(isEntryMeal).map((meal) => ({
+      meal,
+      rapid:
+        meal.applied_dose_units ??
+        (joined !== null && joined.meal === meal
+          ? joined.rapid.applied_dose_units
+          : anyRapid
+            ? 'apart'
+            : 'none'),
+    })),
+    insulins: records
+      .filter(isEntryInsulin)
+      .filter((insulin) => insulin !== joined?.rapid),
+  }
+}
+
+/**
  * The rows of the screen of a day (UX-195), from its records in the order
  * of the list (inEntryOrder). Among the records with the same eaten_at (the
- * same instant: the same entry), a meal (counted or not) and the rapid
- * insulin go in one row, in the place of the meal, when they are the only
- * meal and the only rapid of that instant and the meal has no applied dose
- * of its own (from before M18). The basal never joins, and neither does an
- * old entry with two meals or two rapids at the same instant: each record
- * keeps its own row. Does not modify `meals`.
+ * same instant: the same entry), the meal and the rapid of joinedRapid go
+ * in one row, in the place of the meal. Every other record keeps its own
+ * row. Does not modify `meals`.
  */
 export function dayRows(meals: readonly ListedMeal[]): DayRow[] {
   const rows: DayRow[] = []
   let group: ListedMeal[] = []
   const flush = () => {
-    const food = group.filter((record) => record.kind !== 'insulin_only')
-    const rapids = group.filter(
-      (record): record is ListedInsulin =>
-        record.kind === 'insulin_only' && record.insulin_type === 'rapid',
-    )
-    const [onlyFood] = food
-    const [onlyRapid] = rapids
-    const join =
-      food.length === 1 &&
-      rapids.length === 1 &&
-      onlyFood?.applied_dose_units === null
+    const joined = joinedRapid(group)
     for (const record of group) {
-      if (join && record === onlyRapid) continue
+      if (joined !== null && record === joined.rapid) continue
       rows.push({
         meal: record,
-        rapid: join && record === onlyFood ? (onlyRapid ?? null) : null,
+        rapid: joined !== null && record === joined.meal ? joined.rapid : null,
       })
     }
     group = []
@@ -397,13 +482,13 @@ export function dayRowUnits(row: DayRow): number | null {
 
 /**
  * Everything a row says, read at once by VoiceOver, starting with the time:
- * "17:26. Arroz, Banana. 128 g de HC." and, with the rapid joined to it
- * (UX-195), "Insulina rápida, 8 unidades." (the brand if chosen, #193). A
- * meal from before M18 with its applied dose: "Te aplicaste 5,5 unidades.".
- * The other kinds, without the first person (#150): "13:05. Insulina rápida.
- * 4 unidades." ("13:05. Fiasp. 4 unidades." with a brand) and "13:05.
- * Comida sin conteo. Sin conteo." (an old one with its applied dose, "… 4
- * unidades."). Never the calculated dose (UX-191).
+ * "17:26. Arroz, Banana. 128 g de HC." and, with its units (dayRowUnits:
+ * the rapid joined to it, UX-195, or the applied dose of a meal from before
+ * M18), "Insulina rápida, 8 unidades." (the brand if chosen, #193): one way
+ * of saying it, as the detail shows both under "Rápida" (UX-234). The
+ * other kinds, without the first person (#150): "13:05. Insulina rápida. 4
+ * unidades." ("13:05. Fiasp. 4 unidades." with a brand) and "13:05. Comida
+ * sin conteo. Sin conteo.". Never the calculated dose (UX-191).
  */
 export function mealRowLabel(
   meal: ListedMeal,
@@ -417,17 +502,9 @@ export function mealRowLabel(
   const parts = [time, mealRowTitle(meal, names)]
   const subtitle = mealRowSubtitle(meal)
   if (subtitle !== null) parts.push(subtitle)
-  if (meal.applied_dose_units !== null) {
-    parts.push(
-      meal.kind === 'counted'
-        ? `Te aplicaste ${appliedDoseText(meal.applied_dose_units)}`
-        : appliedDoseText(meal.applied_dose_units),
-    )
-  }
-  if (rapid !== null) {
-    parts.push(
-      `${insulinName('rapid', names)}, ${appliedDoseText(rapid.applied_dose_units)}`,
-    )
+  const units = dayRowUnits({ meal, rapid })
+  if (units !== null) {
+    parts.push(`${insulinName('rapid', names)}, ${appliedDoseText(units)}`)
   }
   return `${parts.join('. ')}.`
 }
@@ -542,8 +619,8 @@ export function afterDeleteTarget(
 export type HistoryDayRow = {
   /** "YYYY-MM-DD", the day of Buenos Aires (eatenDay). */
   day: string
-  /** "Sábado". */
-  weekday: string
+  /** "Hoy", "Ayer" or "Sábado" (UX-243). */
+  name: string
   /** "12/12". */
   date: string
   /** What VoiceOver reads: "Sábado 12 de diciembre". */
