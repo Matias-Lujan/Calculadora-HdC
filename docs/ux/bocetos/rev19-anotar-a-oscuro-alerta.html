@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Revisión 19 · Anotar · A: oscuro, insulina y alertas</title>
+<style>
+:root{--paper:#f5f4f1;--surface:#fff;--sunken:#eae9e5;--ink:#161a20;--ink-soft:#535862;--line:#e2e1dc;--line-strong:#82868e;--scrim:rgba(12,18,28,.4);--accent:#1d3d6e;--accent-soft:#e7edf6;--on-accent:#fff;--display:#14233a;--on-display:#fff8ec;--on-display-soft:#c3cad6;--on-display-warning:#ffd27a;--warning:#6b4200;--danger:#b3261e;--level-in:#d7ece6}
+.dark{--paper:#101317;--surface:#1a1e24;--sunken:#0b0d10;--ink:#eef1f5;--ink-soft:#aab1bb;--line:#2f343b;--line-strong:#858c96;--scrim:rgba(0,0,0,.55);--accent:#9dbbeb;--accent-soft:#1e2c42;--on-accent:#0f1a2b;--display:#274778;--warning:#ffd27a;--danger:#ffb3a8;--level-in:#183a34}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#cfccc6}
+body{font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;align-items:center;gap:14px;padding:20px 0 28px}
+.cap{width:390px;padding:0 6px;font-size:13px;line-height:18px;color:#2a2d33}
+.cap b{display:block;font-size:15px;line-height:20px;margin-bottom:2px}
+.phone{position:relative;width:390px;height:844px;overflow:hidden;background:var(--paper);color:var(--ink);border-radius:46px;box-shadow:0 0 0 9px #0d0f12,0 18px 40px rgba(0,0,0,.35);font-size:17px;line-height:24px}
+.parent{position:absolute;inset:0;background:var(--level-in)}
+.scrim{position:absolute;inset:0;background:var(--scrim)}
+.status{position:absolute;top:0;left:0;right:0;height:47px;display:flex;align-items:center;justify-content:space-between;padding:4px 30px 0 44px;font-size:16px;font-weight:600;z-index:9;color:var(--ink)}
+.bat{width:26px;height:12px;border:1.5px solid currentColor;border-radius:4px;padding:1.5px}.bat i{display:block;height:100%;background:currentColor;border-radius:1.5px}
+.home{position:absolute;bottom:8px;left:50%;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:var(--ink);z-index:9}
+.sheet{position:absolute;top:57px;left:0;right:0;bottom:0;background:var(--paper);border-radius:14px 14px 0 0;overflow:hidden}
+.head{display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 4px 0 16px}
+.head h1{font-size:20px;line-height:28px;font-weight:600}
+.x{width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--ink-soft)}
+.meta{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:0 16px;font-size:15px;line-height:20px;color:var(--ink-soft)}
+.meta b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.meta svg{vertical-align:-2px;color:var(--ink)}
+.body{padding:12px 16px 0;display:flex;flex-direction:column;gap:12px}
+.visor{position:relative;z-index:2;background:var(--display);color:var(--on-display);border-radius:14px;padding:12px 16px 0;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.vrow{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.vrow .r{text-align:right}
+.vl{font-size:13px;line-height:18px;color:var(--on-display-soft)}
+.vn{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.vn.l{font-size:36px;line-height:40px;letter-spacing:-.01em}
+.vn.m{font-size:24px;line-height:40px;position:relative;top:4px}
+.vn small{font-size:17px;font-weight:400;letter-spacing:0}
+.vratio{display:flex;justify-content:space-between;align-items:center;min-height:44px;margin-top:6px;border-top:1px solid rgba(255,248,236,.16);font-size:15px;color:var(--on-display-soft)}
+.vratio svg{color:var(--on-display)}
+.vwarn{display:flex;gap:8px;align-items:center;padding:0 0 12px;font-size:15px;line-height:20px;color:var(--on-display-warning);font-weight:500}
+.win{display:flex;flex-direction:column;gap:12px;margin-top:-12px;padding-top:12px;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 24px);mask-image:linear-gradient(to bottom,transparent 0,#000 24px)}
+.gt{font-size:13px;line-height:18px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft);margin-top:4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.item{padding:8px 4px 12px 16px}
+.ibot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-right:16px}
+.fld{display:flex;align-items:center;height:48px;width:186px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface);overflow:hidden;flex:none}
+.fld .n{flex:1;padding-left:12px;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.fld .u{padding-right:12px;font-size:15px;color:var(--ink-soft)}
+.hc{white-space:nowrap;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:4px;min-height:44px}
+.hc b{font-weight:600}
+.hc i{font-style:normal;color:var(--ink-soft);font-size:15px}
+.hc svg{color:var(--accent)}
+.soft{display:flex;align-items:center;justify-content:center;gap:8px;height:48px;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-weight:500}
+.ins{display:flex;align-items:center;gap:10px;min-height:68px;padding:0 16px}
+.mark{width:28px;height:28px;border-radius:6px;border:1px solid var(--accent);display:flex;align-items:center;justify-content:center;color:var(--accent);background:var(--surface);flex:none}
+.mark.fill{background:var(--accent);color:var(--on-accent)}
+.iname{flex:1;display:flex;flex-direction:column;line-height:22px}
+.iname b{font-weight:600}
+.iname span{font-size:13px;line-height:18px;color:var(--ink-soft)}
+.ifld{display:flex;align-items:center;height:48px;width:148px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface);flex:none}
+.ifld .n{flex:1;padding-left:12px;font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}
+.ifld .u{padding-right:12px;font-size:15px;color:var(--ink-soft)}
+.note{padding:0 16px 14px 54px;margin-top:-8px;font-size:15px;line-height:20px;color:var(--ink-soft)}
+.note b{color:var(--ink);font-weight:600}
+.warn{display:flex;gap:8px;align-items:center;padding:0 16px 14px 54px;margin-top:-8px;font-size:15px;line-height:20px;color:var(--warning)}
+.primary{display:flex;align-items:center;justify-content:center;height:52px;border-radius:10px;background:var(--accent);color:var(--on-accent);font-weight:600}
+</style>
+</head>
+<body>
+<div class="cap"><b>Concepto A en modo oscuro, ya en la insulina, con las alertas</b>El visor, en un azul propio que se separa de las tarjetas. La cuenta pasa la alerta de dosis: lo dice el visor (UX-244). La rápida escrita también: lo dice su renglón. La lenta, en su propio bloque, con su última dosis.</div>
+<div class="phone dark">
+  <div class="parent"></div><div class="scrim"></div>
+  <div class="status"><span>13:05</span><span class="bat"><i></i></span></div>
+  <div class="sheet">
+    <div class="head"><h1>Anotar</h1><div class="x"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></div></div>
+    <div class="meta"><span>Hoy, 13:05</span><span>Glucosa <b>135</b> mg/dL <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg> · hace 3 min</span></div>
+    <div class="body">
+      <div class="visor">
+        <div class="vrow">
+          <div><div class="vl">Hidratos</div><div class="vn m">204 <small>g</small></div></div>
+          <div class="r"><div class="vl">La cuenta da</div><div class="vn l">20,36 <small>unidades</small></div></div>
+        </div>
+        <div class="vratio"><span>Ratio: 1 unidad cada 10 g de HC</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div>
+        <div class="vwarn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></svg>Más que tu alerta de 15 unidades.</div>
+      </div>
+      <div class="win">
+        <div class="card" style="border-top-left-radius:0;border-top-right-radius:0;border-top:0">
+          <div class="item">
+            <div class="ibot"><div class="fld"><span class="n">300</span><span class="u">g</span></div><div class="hc"><b>63</b> <i>g de HC</i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div></div>
+          </div>
+        </div>
+        <div class="soft"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Agregar alimento</div>
+        <div class="gt">Insulina</div>
+        <div class="card">
+          <div class="ins"><span class="mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 2 4 4"/><path d="m17 7 3-3"/><path d="M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5"/><path d="m9 11 4 4"/><path d="m5 19-3 3"/><path d="m14 4 6 6"/></svg></span><div class="iname"><b>Rápida</b><span>Humalog</span></div><div class="ifld"><span class="n">20</span><span class="u">unidades</span></div></div>
+          <div class="warn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></svg>Más que tu alerta de 15 unidades.</div>
+        </div>
+        <div class="card" style="margin-top:8px">
+          <div class="ins"><span class="mark fill"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 2 4 4"/><path d="m17 7 3-3"/><path d="M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5"/><path d="m9 11 4 4"/><path d="m5 19-3 3"/><path d="m14 4 6 6"/></svg></span><div class="iname"><b>Lenta</b><span>Lantus</span></div><div class="ifld"><span class="n"></span><span class="u">unidades</span></div></div>
+          <p class="note">Última: <b>ayer, 22:00 · 18 unidades</b></p>
+        </div>
+        <div class="primary">Guardar</div>
+      </div>
+    </div>
+  </div>
+  <div class="home"></div>
+</div>
+</body>
+</html>

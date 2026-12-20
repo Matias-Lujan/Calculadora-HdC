@@ -234,16 +234,16 @@ Cada una dice el problema, por qué importa, hacia dónde va y qué recomiendo. 
 
 | Propuesta | ¿Se hace? | Sesión | Nota |
 |---|---|---|---|
-| Orden de las sesiones (§3) | | | |
+| Orden de las sesiones (§3) | Se arranca por la sesión 1 | 1 | «Sí, por Anotar» (2026-12-20). Las demás sesiones, después. |
 | Arreglos ya: ratio en la línea y sacar la manija | | | |
-| UX-233 · La cuenta, protagonista de "Anotar" | | | |
+| UX-233 · La cuenta, protagonista de "Anotar" | En diseño | 1 | Ideas y bocetos en [revision-19.md](revision-19.md); falta elegir. |
 | UX-234 · En el detalle, primero lo que te pusiste | | | |
-| UX-235 · Rápida y Lenta, bien distintas | | | |
-| UX-236 · "Anotar" con lugar para trabajar | | | |
-| UX-237 · La glucosa vuelve a la carga (o se corrige el spec) | | | |
+| UX-235 · Rápida y Lenta, bien distintas | En diseño | 1 | Ideas y bocetos en [revision-19.md](revision-19.md); falta elegir. |
+| UX-236 · "Anotar" con lugar para trabajar | En diseño | 1 | Ideas y bocetos en [revision-19.md](revision-19.md); falta elegir. |
+| UX-237 · La glucosa vuelve a la carga (o se corrige el spec) | En diseño | 1 | En [revision-19.md](revision-19.md); falta elegir. |
 | UX-238 · Hoy sin sensor muestra lo de hoy | | | |
 | UX-239 · La manija de las hojas | | | |
-| UX-240 · Un solo lenguaje para el número que importa | | | |
+| UX-240 · Un solo lenguaje para el número que importa | En diseño | 1 | Ideas y bocetos en [revision-19.md](revision-19.md); falta elegir. |
 | UX-241 · Una forma de salir y una de confirmar | | | |
 | UX-242 · Títulos y botones de texto parejos | | | |
 | UX-243 · El mismo dato, escrito igual | | | |

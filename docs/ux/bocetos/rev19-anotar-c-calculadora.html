@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Revisión 19 · Anotar · C: la calculadora</title>
+<style>
+:root{--paper:#f5f4f1;--surface:#fff;--sunken:#eae9e5;--ink:#161a20;--ink-soft:#535862;--line:#e2e1dc;--line-strong:#82868e;--scrim:rgba(12,18,28,.4);--accent:#1d3d6e;--accent-soft:#e7edf6;--on-accent:#fff;--display:#14233a;--on-display:#fff8ec;--on-display-soft:#c3cad6;--level-in:#d7ece6}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#cfccc6}
+body{font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;align-items:center;gap:14px;padding:20px 0 28px}
+.cap{width:390px;padding:0 6px;font-size:13px;line-height:18px;color:#2a2d33}
+.cap b{display:block;font-size:15px;line-height:20px;margin-bottom:2px}
+.phone{position:relative;width:390px;height:844px;overflow:hidden;background:var(--paper);color:var(--ink);border-radius:46px;box-shadow:0 0 0 9px #0d0f12,0 18px 40px rgba(0,0,0,.35);font-size:17px;line-height:24px}
+.parent{position:absolute;inset:0;background:var(--level-in)}
+.scrim{position:absolute;inset:0;background:var(--scrim)}
+.status{position:absolute;top:0;left:0;right:0;height:47px;display:flex;align-items:center;justify-content:space-between;padding:4px 30px 0 44px;font-size:16px;font-weight:600;z-index:9;color:var(--ink)}
+.bat{width:26px;height:12px;border:1.5px solid currentColor;border-radius:4px;padding:1.5px}.bat i{display:block;height:100%;background:currentColor;border-radius:1.5px}
+.home{position:absolute;bottom:8px;left:50%;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:var(--ink);z-index:9}
+.sheet{position:absolute;top:57px;left:0;right:0;bottom:0;background:var(--paper);border-radius:14px 14px 0 0;overflow:hidden}
+.head{display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 4px 0 16px}
+.head h1{font-size:20px;line-height:28px;font-weight:600}
+.x{width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--ink-soft)}
+.meta{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:0 16px;font-size:15px;line-height:20px;color:var(--ink-soft)}
+.meta b{color:var(--ink);font-weight:600}
+.meta svg{vertical-align:-2px;color:var(--ink)}
+.body{padding:12px 16px 0;display:flex;flex-direction:column;gap:12px}
+.visor{position:relative;z-index:2;background:var(--display);color:var(--on-display);border-radius:14px;padding:12px 16px 0}
+.vrow{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.vrow .r{text-align:right}
+.vl{font-size:13px;line-height:18px;color:var(--on-display-soft)}
+.vn{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.vn.l{font-size:36px;line-height:40px;letter-spacing:-.01em}
+.vn.m{font-size:24px;line-height:40px;position:relative;top:4px}
+.vn small{font-size:17px;font-weight:400;letter-spacing:0}
+.vratio{display:flex;justify-content:space-between;align-items:center;min-height:44px;margin-top:6px;border-top:1px solid rgba(255,248,236,.16);font-size:15px;color:var(--on-display-soft)}
+.vratio svg{color:var(--on-display)}
+.win{height:260px;overflow:hidden;margin-top:-12px;padding-top:12px;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 24px);mask-image:linear-gradient(to bottom,transparent 0,#000 24px)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.item{padding:8px 4px 12px 16px}
+.item+.item{border-top:1px solid var(--line)}
+.item.on{background:var(--accent-soft)}
+.itop{display:flex;justify-content:space-between;align-items:flex-start;gap:4px}
+.itop .x{margin:0 0 -10px}
+.nm{padding-top:10px;font-weight:600}
+.nm span{font-weight:400;color:var(--ink-soft);font-size:15px}
+.ibot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-right:16px;margin-top:2px}
+.fld{display:flex;align-items:center;height:48px;width:186px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface);overflow:hidden;flex:none}
+.fld.focus{border:2px solid var(--accent)}
+.fld .n{flex:1;padding-left:12px;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.caret{display:inline-block;width:2px;height:24px;background:var(--accent);vertical-align:-4px;margin-left:1px}
+.fld .u{padding-right:12px;font-size:15px;color:var(--ink-soft)}
+.fld .sel{display:flex;align-items:center;gap:2px;height:100%;padding:0 8px 0 12px;border-left:1px solid var(--line);font-size:15px;font-weight:500;color:var(--accent)}
+.hc{white-space:nowrap;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:4px;min-height:44px}
+.hc b{font-weight:600}
+.hc i{font-style:normal;color:var(--ink-soft);font-size:15px}
+.hc svg{color:var(--accent)}
+.pad{position:absolute;left:0;right:0;bottom:0;z-index:6;background:var(--sunken);border-top:1px solid var(--line);padding:0 8px 40px}
+.pbar{display:flex;align-items:center;justify-content:space-between;height:48px;padding:0 4px 0 8px;font-size:15px;color:var(--ink-soft)}
+.pbar b{color:var(--ink);font-weight:600}
+.pbar .ok{display:flex;align-items:center;height:40px;padding:0 16px;border-radius:10px;background:var(--accent);color:var(--on-accent);font-weight:600;font-size:17px}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.k{height:50px;border-radius:10px;background:var(--surface);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:500;font-variant-numeric:tabular-nums}
+.k.f{background:transparent;border-color:transparent;font-size:20px}
+</style>
+</head>
+<body>
+<div class="cap"><b>UX-233 y UX-236 · Concepto C: la calculadora (rompe la forma)</b>Como una calculadora: el visor arriba y teclas propias abajo, en lugar del teclado del iPhone. Nada salta ni queda tapado: la pantalla sabe siempre cuánto lugar tiene. Arriba de las teclas, qué se está escribiendo y “Listo”.</div>
+<div class="phone">
+  <div class="parent"></div><div class="scrim"></div>
+  <div class="status"><span>13:05</span><span class="bat"><i></i></span></div>
+  <div class="sheet">
+    <div class="head"><h1>Anotar</h1><div class="x"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></div></div>
+    <div class="meta"><span>Hoy, 13:05</span><span>Glucosa <b>135</b> mg/dL <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg> · hace 3 min</span></div>
+    <div class="body">
+      <div class="visor">
+        <div class="vrow">
+          <div><div class="vl">Hidratos</div><div class="vn m">113 <small>g</small></div></div>
+          <div class="r"><div class="vl">La cuenta da</div><div class="vn l">11,32 <small>unidades</small></div></div>
+        </div>
+        <div class="vratio"><span>Ratio: 1 unidad cada 10 g de HC</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div>
+      </div>
+      <div class="win">
+        <div class="card">
+          <div class="item">
+            <div class="itop"><div class="nm">Alfajor de chocolate <span>Dulcería Ejemplo</span></div><div class="x"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></div></div>
+            <div class="ibot"><div class="fld"><span class="n">1</span><span class="sel">unidad <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></div><div class="hc"><b>29</b> <i>g de HC</i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div></div>
+          </div>
+          <div class="item on">
+            <div class="itop"><div class="nm">Arroz largo fino <span>Molinos Ejemplo</span></div><div class="x"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></div></div>
+            <div class="ibot"><div class="fld focus"><span class="n">200<span class="caret"></span></span><span class="u">g cocidos</span></div><div class="hc"><b>60</b> <i>g de HC</i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div></div>
+          </div>
+          <div class="item">
+            <div class="itop"><div class="nm">Banana</div><div class="x"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></div></div>
+            <div class="ibot"><div class="fld"><span class="n">120</span><span class="u">g</span></div><div class="hc"><b>24</b> <i>g de HC</i></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pad">
+    <div class="pbar"><span><b>Arroz largo fino</b> · g cocidos</span><span class="ok">Listo</span></div>
+    <div class="keys">
+      <div class="k">1</div><div class="k">2</div><div class="k">3</div>
+      <div class="k">4</div><div class="k">5</div><div class="k">6</div>
+      <div class="k">7</div><div class="k">8</div><div class="k">9</div>
+      <div class="k f">,</div><div class="k">0</div><div class="k f">&#9003;</div>
+    </div>
+  </div>
+  <div class="home"></div>
+</div>
+</body>
+</html>
