@@ -39,9 +39,8 @@ type Props = {
    */
   tall?: boolean
   /**
-   * The title, in the band of the ✕ (the tall sheets): on the left, or in
-   * the middle when `closeText` is on the left. Without it, the title goes
-   * in `header` or in the content.
+   * The title, in the band of the ✕ (the tall sheets), on the left. Without
+   * it, the title goes in `header` or in the content.
    */
   title?: string
   /**
@@ -57,8 +56,8 @@ type Props = {
    */
   onClose?: () => void
   /**
-   * A text button up and to the left ("Cancelar", in "Editar") instead of
-   * the ✕.
+   * A text button in the place of the ✕, up and to the right ("Cancelar",
+   * in "Editar"; M14, the same band as "Anotar").
    */
   closeText?: string
   /**
@@ -144,7 +143,7 @@ export function Sheet({
         <div
           className={
             tall
-              ? `relative flex h-13 shrink-0 items-center px-4 ${closeText !== undefined ? 'justify-center' : ''}`
+              ? 'relative flex h-13 shrink-0 items-center px-4'
               : 'relative h-12 shrink-0'
           }
         >
@@ -163,7 +162,7 @@ export function Sheet({
           {onClose === undefined ? null : closeText !== undefined ? (
             <button
               type="button"
-              className={`absolute top-1 left-4 flex min-h-11 items-center text-base text-accent ${press}`}
+              className={`absolute top-1 right-4 flex min-h-11 items-center text-base text-accent ${press}`}
               onClick={onClose}
             >
               {closeText}

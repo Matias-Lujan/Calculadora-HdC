@@ -120,6 +120,30 @@ export function itemCalculationLines(
   return lines
 }
 
+const NO_BREAK_SPACE = '\u00a0'
+
+/**
+ * A line of a calculation as the bubble shows it (UX-246): the operation,
+ * from its first number to the result after the last "=" (and its "g"),
+ * never breaks in the middle, and every "=" is glued to what is on both
+ * sides (UX-73). "Cocido: 78,0 × 100 ÷ 260 = 30,0 g de HC cada 100 g"
+ * breaks only in "Cocido:" or "de HC cada 100 g". A line without "=" stays
+ * as it is.
+ */
+export function unbrokenCalculationLine(line: string): string {
+  const equals = line.lastIndexOf(' = ')
+  const start = line.search(/\d/)
+  if (equals === -1 || start === -1 || start > equals) return line
+  const after = equals + ' = '.length
+  const result = /^\S+(?: g\b)?/.exec(line.slice(after))
+  const end = after + (result === null ? 0 : result[0].length)
+  const operation = line.slice(start, end).replaceAll(' ', NO_BREAK_SPACE)
+  return `${line.slice(0, start)}${operation}${line.slice(end)}`.replaceAll(
+    ' = ',
+    `${NO_BREAK_SPACE}=${NO_BREAK_SPACE}`,
+  )
+}
+
 /**
  * A quantity in units, with the units exact and the word that agrees:
  * "1 unidad de 50 g", "0,5 unidad de 45 g", "2 unidades de 50 g".
