@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Revisión 20 · Detalle · A: cada caso</title>
+<style>
+:root{--paper:#f5f4f1;--surface:#fff;--ink:#161a20;--ink-soft:#535862;--line:#e2e1dc;--accent:#1d3d6e;--on-accent:#fff;--display:#14233a;--on-display:#fff8ec;--on-display-soft:#c3cad6}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#cfccc6}
+body{font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;align-items:center;gap:14px;padding:20px 0 28px}
+.cap{width:390px;padding:0 6px;font-size:13px;line-height:18px;color:#2a2d33}
+.cap b{display:block;font-size:15px;line-height:20px;margin-bottom:2px}
+.board{width:390px;background:var(--paper);color:var(--ink);border-radius:24px;padding:20px 16px 24px;display:flex;flex-direction:column;gap:12px;font-size:17px;line-height:24px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.h{font-size:13px;line-height:18px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft);margin-top:12px}
+.h:first-child{margin-top:0}
+.why{font-size:13px;line-height:18px;color:var(--ink-soft);margin-top:-4px}
+.visor{background:var(--display);color:var(--on-display);border-radius:14px;padding:12px 16px 0;box-shadow:0 8px 24px rgba(22,26,32,.16)}
+.visor.nofoot{padding-bottom:12px}
+.vrow{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.vrow .r{text-align:right;margin-left:auto}
+.vl{font-size:13px;line-height:18px;color:var(--on-display-soft)}
+.vn{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.vn.l{font-size:36px;line-height:40px;letter-spacing:-.01em}
+.vn.m{font-size:24px;line-height:40px;position:relative;top:4px}
+.vn small{font-size:17px;font-weight:400;letter-spacing:0}
+.vn .none{font-size:17px;font-weight:400;color:var(--on-display-soft)}
+.vfoot{display:flex;flex-direction:column;gap:2px;margin-top:6px;padding:10px 0 12px;border-top:1px solid rgba(255,248,236,.16);font-size:15px;line-height:20px;color:var(--on-display-soft);font-variant-numeric:tabular-nums}
+.vratio{display:flex;justify-content:space-between;align-items:center;min-height:44px;margin-top:6px;border-top:1px solid rgba(255,248,236,.16);font-size:15px;color:var(--on-display-soft)}
+.vratio svg{color:var(--on-display)}
+.big .vl{font-size:17px;line-height:22px}
+.big .vn.l{font-size:44px;line-height:50px}
+.big .vn.m{font-size:30px;line-height:50px}
+.big .vn small{font-size:22px}
+.big .vfoot{font-size:20px;line-height:26px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.ins{display:flex;align-items:center;gap:10px;min-height:64px;padding:0 16px}
+.mark{width:28px;height:28px;border-radius:6px;border:1px solid var(--accent);display:flex;align-items:center;justify-content:center;color:var(--accent);background:var(--surface);flex:none}
+.mark.fill{background:var(--accent);color:var(--on-accent)}
+.iname{flex:1;display:flex;flex-direction:column;line-height:22px}
+.iname b{font-weight:600}
+.iname span{font-size:13px;line-height:18px;color:var(--ink-soft)}
+.val{white-space:nowrap;font-variant-numeric:tabular-nums}
+.val b{font-weight:600}
+.val i{font-style:normal;font-size:15px;color:var(--ink-soft)}
+.gt{font-size:13px;line-height:18px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft)}
+.title{font-size:28px;line-height:34px;font-weight:700;letter-spacing:-.01em}
+</style>
+</head>
+<body>
+<div class="cap"><b>UX-234 · Concepto A: el visor del detalle en cada caso</b>Una sola regla: a la izquierda, los hidratos; a la derecha, la rápida que va con esa comida; abajo, cómo se calculó. El mismo lugar para cada cosa en todas las comidas, de antes y de ahora.</div>
+<div class="board">
+  <div class="h">En “Anotar” (no cambia): la cuenta, para decidir</div>
+  <div class="visor">
+    <div class="vrow">
+      <div><div class="vl">Hidratos</div><div class="vn m">81 <small>g</small></div></div>
+      <div class="r"><div class="vl">La cuenta da</div><div class="vn l">8,08 <small>unidades</small></div></div>
+    </div>
+    <div class="vratio"><span>Ratio: 1 unidad cada 10 g de HC</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div>
+  </div>
+  <div class="why">Antes de comer, lo grande es la cuenta: es lo que la persona mira para decidir cuánto ponerse.</div>
+
+  <div class="h">En el detalle: lo que pasó</div>
+  <div class="visor">
+    <div class="vrow">
+      <div><div class="vl">Hidratos</div><div class="vn m">81 <small>g</small></div></div>
+      <div class="r"><div class="vl">Rápida</div><div class="vn l">8 <small>unidades</small></div></div>
+    </div>
+    <div class="vfoot"><span>La cuenta daba 8,08 unidades</span><span>Ratio: 1 unidad cada 10 g de HC</span></div>
+  </div>
+  <div class="why">Mirando para atrás, lo grande es lo que te pusiste. La cuenta baja al renglón de abajo, donde en “Anotar” está el ratio, y dice “daba”. Sin la ⌄: la cuenta ya está escrita y el detalle no tiene flechas (UX-188).</div>
+
+  <div class="h">Sin rápida anotada</div>
+  <div class="visor">
+    <div class="vrow">
+      <div><div class="vl">Hidratos</div><div class="vn m">46 <small>g</small></div></div>
+      <div class="r"><div class="vl">Rápida</div><div class="vn"><span class="none">No anotada</span></div></div>
+    </div>
+    <div class="vfoot"><span>La cuenta daba 4,55 unidades</span><span>Ratio: 1 unidad cada 10 g de HC</span></div>
+  </div>
+  <div class="why">La falta se dice, en gris y sin el tamaño grande: nadie puede tomar el 4,55 de la cuenta por lo que se puso.</div>
+
+  <div class="h">Una comida de antes, con su dosis adentro</div>
+  <div class="visor">
+    <div class="vrow">
+      <div><div class="vl">Hidratos</div><div class="vn m">99 <small>g</small></div></div>
+      <div class="r"><div class="vl">Rápida</div><div class="vn l">7 <small>unidades</small></div></div>
+    </div>
+    <div class="vfoot"><span>La cuenta daba 9,93 unidades</span><span>Ratio: 1 unidad cada 10 g de HC</span></div>
+  </div>
+  <div class="why">Hoy dice “Te aplicaste 7” y “Calculada: 9,93”. Pasa a verse igual que una comida nueva.</div>
+
+  <div class="h">Sin conteo, con su rápida</div>
+  <div class="visor nofoot">
+    <div class="vrow">
+      <div><div class="vl">Hidratos</div><div class="vn m">Sin conteo</div></div>
+      <div class="r"><div class="vl">Rápida</div><div class="vn l">3 <small>unidades</small></div></div>
+    </div>
+  </div>
+  <div class="why">Sin renglón de abajo: no hubo cuenta. Sale “No se calculó la dosis.”, que repetía “Sin conteo”.</div>
+
+  <div class="h">Solo insulina (sin visor)</div>
+  <div class="title">Ayer, 10:30</div>
+  <div class="gt">Insulina</div>
+  <div class="card"><div class="ins"><span class="mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 2 4 4"/><path d="m17 7 3-3"/><path d="M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5"/><path d="m9 11 4 4"/><path d="m5 19-3 3"/><path d="m14 4 6 6"/></svg></span><div class="iname"><b>Rápida</b><span>Humalog</span></div><div class="val"><b>2</b> <i>unidades</i></div></div></div>
+  <div class="card"><div class="ins"><span class="mark fill"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 2 4 4"/><path d="m17 7 3-3"/><path d="M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5"/><path d="m9 11 4 4"/><path d="m5 19-3 3"/><path d="m14 4 6 6"/></svg></span><div class="iname"><b>Lenta</b><span>Lantus</span></div><div class="val"><b>18</b> <i>unidades</i></div></div></div>
+  <div class="why">El visor es de las comidas. Una insulina sola se ve como su tarjeta de “Anotar”, sin el campo: la marca hueca o llena, el tipo, la lapicera y el número con su unidad al lado (UX-247). Hoy dice “Humalog · 2 unidades”, sin el tipo.</div>
+
+  <div class="h">Con letra grande</div>
+  <div class="visor big">
+    <div class="vrow">
+      <div><div class="vl">Hidratos</div><div class="vn m">81 <small>g</small></div></div>
+      <div class="r"><div class="vl">Rápida</div><div class="vn l">8 <small>unidades</small></div></div>
+    </div>
+    <div class="vfoot"><span>La cuenta daba 8,08 unidades</span><span>Ratio: 1 unidad cada 10 g de HC</span></div>
+  </div>
+  <div class="why">Si no entran en un renglón, la rápida baja debajo de los hidratos, alineada a la derecha, como en “Anotar”. El renglón de abajo se parte en palabras, nunca entre el número y “unidades”.</div>
+</div>
+</body>
+</html>

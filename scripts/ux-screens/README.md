@@ -55,6 +55,8 @@ Desde la tanda 2 de M14 (UX-233, UX-236), el último es `anotar-unidad-globo`: t
 
 Desde la tanda 3 de M14 (UX-235, UX-237), los dos últimos son de la glucosa en el renglón de la hora de "Anotar", con un sensor de lecturas inventadas: `anotar-glucosa` (tres alimentos y una lectura de hace 3 minutos, junto al visor) y `anotar-glucosa-vieja` (sin alimentos, una lectura de hace 22 minutos y la lenta con un nombre de 24 letras, que baja a dos renglones). Ninguno guarda nada.
 
+Desde la sesión 2 de diseño de M14 (UX-234), los tres últimos muestran comidas guardadas como desde M18 (la comida sin la dosis adentro y su rápida aparte, a la misma hora): las comidas inventadas son de antes, con la dosis adentro, así que cada estado cambia la cena y el desayuno de ayer. `historial-dia-rapida` es la pantalla de ayer (la cena con su rápida de 8 unidades, en una fila; el desayuno sin rápida); `comida-detalle-rapida` y `comida-detalle-sin-rapida`, el detalle de cada una. Ninguno guarda nada.
+
 ## Lo que no puede imitar
 
 - **Es WebKit, no Safari de iOS**: cambian algunos detalles de dibujo y las fuentes pueden no ser las del iPhone.

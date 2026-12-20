@@ -1525,6 +1525,43 @@ function buildStates(baseUrl: string, backend: FakeSupabase): State[] {
           .waitFor()
       },
     },
+
+    // --- Historial and detail since M18 (M14, session 2; UX-234) ---
+    {
+      name: 'historial-dia-rapida',
+      description:
+        'La pantalla de ayer con las comidas guardadas como desde M18: la cena sin dosis adentro y su rápida aparte, a la misma hora (una fila), y el desayuno sin rápida anotada.',
+      run: async (page) => {
+        separateRapid(backend.state)
+        await openDay(page, 1)
+      },
+    },
+    {
+      name: 'comida-detalle-rapida',
+      description:
+        'Detalle de la cena de ayer guardada como desde M18: la comida con la dosis que daba la cuenta y su rápida aparte, a la misma hora (UX-234).',
+      run: async (page) => {
+        const { withRapid } = separateRapid(backend.state)
+        await openDay(page, 1)
+        await page.locator(`a[href="/history/${withRapid}"]`).click()
+        await page
+          .getByRole('heading', { level: 1, name: /^Comida de ayer, / })
+          .waitFor()
+      },
+    },
+    {
+      name: 'comida-detalle-sin-rapida',
+      description:
+        'Detalle del desayuno de ayer guardado como desde M18, sin rápida anotada: solo la dosis que daba la cuenta (UX-234).',
+      run: async (page) => {
+        const { withoutRapid } = separateRapid(backend.state)
+        await openDay(page, 1)
+        await page.locator(`a[href="/history/${withoutRapid}"]`).click()
+        await page
+          .getByRole('heading', { level: 1, name: /^Comida de ayer, / })
+          .waitFor()
+      },
+    },
   ]
 }
 
@@ -1617,6 +1654,56 @@ function addInventedMeal(
       carbs_g: calc.carbsG,
     })
   })
+}
+
+// The rapid of yesterday's dinner, saved apart (separateRapid).
+const SEPARATE_RAPID_ID = '00000000-0000-4000-8000-00000000f101'
+// What the user typed in "Rápida" for that dinner (the calculation gives
+// 8,08 with the demo ratio).
+const SEPARATE_RAPID_UNITS = 8
+
+/**
+ * Yesterday's dinner and breakfast of the demo data as "Anotar" saves them
+ * since M18 (create_entry, UX-123): the meal without applied dose and, for
+ * the dinner, its rapid as its own record with the same eaten_at; the
+ * breakfast without rapid. The demo meals are older, with the dose inside.
+ */
+function separateRapid(state: FakeState): {
+  withRapid: string
+  withoutRapid: string
+} {
+  const today = eatenDay(now.toISOString())
+  const counted = state.db.meals
+    .filter((meal) => meal.kind === 'counted')
+    .sort((a, b) => b.eaten_at.localeCompare(a.eaten_at))
+  const yesterday = counted.find((meal) => eatenDay(meal.eaten_at) !== today)
+  if (yesterday === undefined) throw new Error('No hay comidas de ayer.')
+  const day = eatenDay(yesterday.eaten_at)
+  const ofDay = counted.filter((meal) => eatenDay(meal.eaten_at) === day)
+  const dinner = ofDay[0]
+  const breakfast = ofDay[ofDay.length - 1]
+  if (dinner === undefined || breakfast === undefined || dinner === breakfast) {
+    throw new Error('Ayer no tiene dos comidas.')
+  }
+  dinner.applied_dose_units = null
+  breakfast.applied_dose_units = null
+  state.db.meals.push({
+    id: SEPARATE_RAPID_ID,
+    user_id: DEMO_USER.id,
+    kind: 'insulin_only',
+    insulin_type: 'rapid',
+    eaten_at: dinner.eaten_at,
+    carb_ratio_g_per_unit: null,
+    total_carbs_g: null,
+    calculated_dose_units: null,
+    applied_dose_units: SEPARATE_RAPID_UNITS,
+    calc_version: null,
+    notes: null,
+    client_key: null,
+    created_at: dinner.eaten_at,
+    deleted_at: null,
+  })
+  return { withRapid: dinner.id, withoutRapid: breakfast.id }
 }
 
 /** Takes out the records that `remove` picks, with their items. */
