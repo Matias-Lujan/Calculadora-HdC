@@ -5,7 +5,9 @@ import { useSettings } from '../../../lib/settings.ts'
 import { MEAL_TITLE, MealForm } from '../components/MealForm.tsx'
 import { MealSheet } from '../components/MealSheet.tsx'
 import { LoadingOrFailed } from '../components/mealForm/LoadingOrFailed.tsx'
+import { formatMealDateTime } from '../eatenAt.ts'
 import { useRecentMeals, useReferenceFoods } from '../queries.ts'
+import { useNow } from '../useNow.ts'
 import { GlucoseChartPage } from './GlucoseChartPage.tsx'
 
 /**
@@ -30,10 +32,26 @@ export function MealSheetPage() {
       <div inert>
         <GlucoseChartPage />
       </div>
-      <MealSheet onClose={close}>
-        <MealContent />
-      </MealSheet>
+      <MealNowSheet onClose={close} />
     </>
+  )
+}
+
+/**
+ * The sheet, with the time under the title following the clock, also while
+ * what it needs loads (so nothing moves when it arrives). Apart from the
+ * page, so the clock does not draw Hoy again behind the veil.
+ */
+function MealNowSheet({ onClose }: { onClose: () => void }) {
+  const clock = useNow()
+  return (
+    <MealSheet
+      title={MEAL_TITLE}
+      time={formatMealDateTime(new Date(clock).toISOString(), new Date(clock))}
+      onClose={onClose}
+    >
+      <MealContent />
+    </MealSheet>
   )
 }
 
@@ -45,7 +63,6 @@ function MealContent() {
   // Only for the recent foods of the search: the sheet does not wait for
   // it, and without it (loading or failed) they are not shown.
   const recentMeals = useRecentMeals()
-  // Loaded, MealForm writes the title.
   if (
     foods.data !== undefined &&
     referenceFoods.data !== undefined &&
@@ -63,7 +80,6 @@ function MealContent() {
 
   return (
     <LoadingOrFailed
-      title={MEAL_TITLE}
       queries={[foods, referenceFoods, settings]}
       // The search field of an empty sheet.
       shapes={['h-12']}

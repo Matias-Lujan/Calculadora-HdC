@@ -288,3 +288,31 @@ En "Editar" no va: lo que se edita es de otra hora y la glucosa de ahora no dice
 | UX-244 · La alerta de dosis también mira la cuenta | Sí | — | Lo recomendado (2026-12-20). |
 | UX-245 · La dosis sin ceros de más | Sí | — | Lo recomendado (2026-12-20). |
 | UX-246 · La cuenta de un alimento sin cortes en el medio | Sí | — | Lo recomendado (2026-12-20). |
+
+## 9. Verificación de la tanda 1
+
+Capturas: antes en `scripts/ux-screens/out/m14t1-antes-{claro,oscuro}/`, después en `m14t1-despues-{claro,oscuro}/` y, para el azul en otras pantallas, `m14t1-despues-oscuro-otras/`. No entran acá los alimentos en dos renglones, la unidad pegada al número, UX-246, UX-235 ni UX-237 (tandas 2 y 3).
+
+**Qué se ve bien (cumplido)**
+
+- **UX-233 y UX-236, la hoja**: alta, sin manija, "Anotar" con la ✕ en un renglón y la hora debajo (`11-anotar`). Sin alimentos o con "Sin contar hidratos" no hay visor (`02-inicio-vacio`, `13-hidratos-desconocidos`). Con alimentos, el visor queda fijo arriba al bajar (`09-inicio-rapida`), con los hidratos a la izquierda, la dosis grande a la derecha sobre la misma línea y el ratio debajo con su flecha. Con un alimento incompleto, "—" y "Se calcula al completar los alimentos." sin que el visor cambie de alto (`07`, `42`). Salió la línea "la cuenta da…" de debajo de "Rápida" (`09`). Al tocar "Rápida" queda justo debajo del visor, nunca tapada (`74-anotar-visor-foco-rapida`); al guardar con error, el campo con el problema también queda a la vista (`42`). El buscador también ocupa la hoja alta (`44`). La cantidad larga entra en el campo (`43`).
+- **UX-240**: el visor es la misma pieza en "Anotar" y "Editar" (`45-detalle-editar`). En oscuro el azul nuevo se separa claramente del fondo y de las tarjetas, y la letra se lee bien (`m14t1-despues-oscuro/75`, `74`). En el detalle de una comida también queda bien y ya no se confunde con una tarjeta (`m14t1-despues-oscuro-otras/27-comida-detalle`). Hoy y Configuración no usan ese color: no cambian (`10-hoy-comida-guardada`, `32-configuracion`).
+- **UX-244**: con la cuenta por encima de la alerta, el aviso aparece dentro del visor, en ámbar con su ícono (`75-anotar-visor-alerta`, `43`); con una rápida escrita que también pasa, se ven los dos, cada uno al lado de su número (`39-inicio-alerta-dosis`).
+- **UX-245**: la cuenta sin ceros de más: "10,4" (`41-inicio-deshacer`), "12,83" (`05`), y en el detalle "Calculada: 9,93" (`27`).
+
+**Para corregir en esta tanda**
+
+1. *Menor.* **Los dos "—" del visor no están a la misma altura** (`07-inicio-error-cantidad`, `42-inicio-guardar-con-error`): el de los hidratos queda abajo y corto, el de la dosis arriba y largo, y este último se lee como una raya de separación más que como "todavía no hay número". Que los dos se apoyen en la misma línea que usarían los números, con el mismo largo.
+2. *Menor.* **"Editar" tiene otro encabezado que "Anotar"** (`45-detalle-editar` contra `11-anotar`): "Cancelar" a la izquierda y el título centrado, cuando "Anotar" tiene el título a la izquierda y la ✕ a la derecha. Son dos hojas hermanas con el mismo formulario; recomiendo el mismo armado: "Editar" a la izquierda, en el mismo tamaño, y "Cancelar" a la derecha en el lugar de la ✕ (se conserva la palabra porque descarta cambios). Si no entra en esta tanda, que vaya en la 2.
+
+Ninguno afecta la lectura de la dosis. **La tanda queda bien para mergear**; los dos puntos son de pulido.
+
+**Qué se hizo** (sesión principal, 2026-12-20): el punto 1 se corrigió en esta tanda (el "—" de la dosis tiene el tamaño del de los hidratos y se apoya en la misma línea). El punto 2 pasa a la tanda 2: cambia dónde va "Cancelar", que hoy decide la hoja "Editar" (#209) y que el informe dejó para UX-241.
+
+**A probar en el iPhone** (además de §6)
+
+- §6, punto 1, primero: con tres alimentos, tocar la cantidad del tercero y después "Rápida", con la app instalada y el teclado abierto. El visor tiene que seguir arriba y el campo tocado, a la vista entre el visor y el teclado. Si el visor se va por arriba o el campo queda debajo del teclado, avisar: el ajuste a lo visible no alcanzó y hay que pasar a la página entera (§3, UX-233, "Para implementar").
+- Que la hoja alta no quede pegada al notch ni deje una franja rara arriba en la app instalada.
+- Con letra grande (§6, punto 2): que "12,83 unidades" baje debajo de los hidratos sin cortarse, y cuánto crece el visor.
+- El aviso nuevo del visor con VoiceOver: que se anuncie una sola vez al aparecer, no en cada tecla.
+- El azul del visor de noche y al sol (§6, puntos 4 y 6), también en el detalle de una comida.

@@ -326,8 +326,33 @@ export function appliedDoseWarning(
   if (units === null || threshold === null) return null
   if (!isDoseAboveThreshold(units, threshold)) return null
   return {
-    code: 'APPLIED_DOSE_ABOVE_THRESHOLD',
+    code: 'DOSE_ABOVE_THRESHOLD',
     dose: formatDoseCompact(units),
+    threshold: formatUserNumber(threshold),
+  }
+}
+
+/**
+ * The warning of the dose the calculation gives above the alert (spec §8.5,
+ * UX-244), in the dose display; null without a calculation, without an
+ * alert or under it. The comparison is calculateMeal's
+ * (DOSE_ABOVE_THRESHOLD): this only formats.
+ */
+export function calculatedDoseWarning(
+  result: MealResult,
+  settings: Settings,
+): MealSaveWarning | null {
+  const threshold = settings.max_dose_warning_units
+  if (
+    !result.ok ||
+    threshold === null ||
+    !result.warnings.includes('DOSE_ABOVE_THRESHOLD')
+  ) {
+    return null
+  }
+  return {
+    code: 'DOSE_ABOVE_THRESHOLD',
+    dose: formatDoseCompact(result.doseUnits),
     threshold: formatUserNumber(threshold),
   }
 }

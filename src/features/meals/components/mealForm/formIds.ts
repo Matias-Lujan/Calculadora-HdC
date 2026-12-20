@@ -6,9 +6,9 @@ export const INSULIN_ROW_IDS: Record<InsulinType, string> = {
   rapid: 'entry-rapid-units',
   basal: 'entry-basal-units',
 }
-// The line of the meal under "Rápida" (what the count gives, or why there
-// is none): where a problem of the meal itself (the total or the dose)
-// takes the user, without opening the keyboard.
+// Why there is no calculation, in the row under the numbers of the dose
+// display (UX-233): where a problem of the meal itself (the ratio, or a
+// total or a dose too big) takes the user, without opening the keyboard.
 export const MEAL_LINE_ID = 'entry-meal-line'
 // What opens the search: "+ Agregar alimento" (with items) and the search
 // field of a sheet without foods. The focus goes back to them when it

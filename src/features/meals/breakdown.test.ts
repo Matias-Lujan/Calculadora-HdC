@@ -4,7 +4,7 @@ import {
   cookedGramsPer100gRaw,
   formatCarbs,
   formatCarbsWhole,
-  formatDose,
+  formatDoseCompact,
   formatGrams,
   formatUserNumber,
   type DoseSettings,
@@ -14,9 +14,7 @@ import {
 import type { Food } from '../../lib/foods.ts'
 import type { Settings } from '../../lib/settings.ts'
 import {
-  displayCarbsText,
   doseLine,
-  doseText,
   foodCarbsLine,
   foodLines,
   foodYieldLine,
@@ -26,8 +24,6 @@ import {
   savedDoseNoteLines,
   savedItemLines,
   savedItemQuantityText,
-  totalCarbsText,
-  countedDoseLine,
 } from './breakdown.ts'
 import { toMealItemInput, toNewMealRecord } from './mealDraft.ts'
 import {
@@ -126,8 +122,9 @@ describe('the breakdown of spec §8.3, line by line', () => {
     const result = calculateMeal([rice, banana, alfajor], settings)
     expect(result.ok).toBe(true)
     if (!result.ok) return
-    expect(totalCarbsText(result.totalCarbsG)).toBe('HC total 128 g')
-    expect(doseText(result.doseUnits)).toBe('Dosis 8,55\u00a0unidades')
+    // What the dose display shows (UX-233).
+    expect(formatCarbsWhole(result.totalCarbsG)).toBe('128')
+    expect(formatDoseCompact(result.doseUnits)).toBe('8,55')
     expect(doseLine(result.totalCarbsG, 15, result.doseUnits)).toBe(
       'Dosis = 128,2 ÷ 15 = 8,55\u00a0unidades',
     )
@@ -301,38 +298,6 @@ describe('the texts in sight', () => {
   })
 
   it.each([
-    [128.24, 'HC total 128 g'],
-    [0, 'HC total 0 g'],
-    [15.05, 'HC total 15 g'],
-    [127.5, 'HC total 128 g'],
-  ])('totalCarbsText(%s) → %j', (total, text) => {
-    expect(totalCarbsText(total)).toBe(text)
-  })
-
-  it.each([
-    [8.546666666666667, 'Dosis 8,55\u00a0unidades'],
-    [0, 'Dosis 0,00\u00a0unidades'],
-    [1.005, 'Dosis 1,01\u00a0unidades'],
-    [2.675, 'Dosis 2,68\u00a0unidades'],
-  ])('doseText(%s) → %j', (dose, text) => {
-    expect(doseText(dose)).toBe(text)
-  })
-
-  it('a calculated dose of exactly 1 keeps its two decimals, in plural', () => {
-    expect(doseText(1)).toBe('Dosis 1,00\u00a0unidades')
-  })
-
-  it.each([
-    [128.24, '128 g'],
-    [0, '0 g'],
-    [-0, '0 g'],
-    [15.05, '15 g'],
-    [1234.56, '1235 g'],
-  ])('displayCarbsText(%s) → %j', (total, text) => {
-    expect(displayCarbsText(total)).toBe(text)
-  })
-
-  it.each([
     [15, 'Ratio: 1 unidad cada 15 g de HC'],
     [12.5, 'Ratio: 1 unidad cada 12,5 g de HC'],
     [7.125, 'Ratio: 1 unidad cada 7,125 g de HC'],
@@ -343,12 +308,7 @@ describe('the texts in sight', () => {
   })
 
   it('the dose texts never say "U"', () => {
-    for (const text of [
-      doseText(8.55),
-      doseText(1),
-      doseLine(128.2, 15, 128.2 / 15),
-      ratioText(15),
-    ]) {
+    for (const text of [doseLine(128.2, 15, 128.2 / 15), ratioText(15)]) {
       expect(text).not.toMatch(/\bU\b/)
     }
   })
@@ -356,9 +316,7 @@ describe('the texts in sight', () => {
 
 describe('doseLine', () => {
   it('a ratio with decimals is shown exact', () => {
-    expect(doseLine(25, 12.5, 2)).toBe(
-      'Dosis = 25,0 ÷ 12,5 = 2,00\u00a0unidades',
-    )
+    expect(doseLine(25, 12.5, 2)).toBe('Dosis = 25,0 ÷ 12,5 = 2\u00a0unidades')
   })
 
   it('the dose is rounded half up (1,005 → 1,01)', () => {
@@ -368,7 +326,7 @@ describe('doseLine', () => {
   })
 
   it('a total of 0', () => {
-    expect(doseLine(0, 15, 0)).toBe('Dosis = 0,0 ÷ 15 = 0,00\u00a0unidades')
+    expect(doseLine(0, 15, 0)).toBe('Dosis = 0,0 ÷ 15 = 0\u00a0unidades')
   })
 })
 
@@ -417,19 +375,13 @@ describe('the lines show the numbers of calculateMeal', () => {
     }
   })
 
-  it('the total and dose lines use the totals of the result', () => {
+  it('the dose line uses the totals of the result', () => {
     const items = cases.filter((input) => input.foodState === 'as_eaten')
     const result = calculateMeal(items, { ...settings, carbRatioGPerUnit: 7.5 })
     expect(result.ok).toBe(true)
     if (!result.ok) return
-    expect(totalCarbsText(result.totalCarbsG)).toBe(
-      `HC total ${formatCarbsWhole(result.totalCarbsG)} g`,
-    )
-    expect(doseText(result.doseUnits)).toBe(
-      `Dosis ${formatDose(result.doseUnits)}\u00a0unidades`,
-    )
     expect(doseLine(result.totalCarbsG, 7.5, result.doseUnits)).toBe(
-      `Dosis = ${formatCarbs(result.totalCarbsG)} ÷ 7,5 = ${formatDose(result.doseUnits)}\u00a0unidades`,
+      `Dosis = ${formatCarbs(result.totalCarbsG)} ÷ 7,5 = ${formatDoseCompact(result.doseUnits)}\u00a0unidades`,
     )
   })
 })
@@ -531,15 +483,13 @@ describe('doseLine: bordes', () => {
   })
 
   it('never shows "-0"', () => {
-    expect(doseLine(-0, 15, -0)).toBe('Dosis = 0,0 ÷ 15 = 0,00\u00a0unidades')
+    expect(doseLine(-0, 15, -0)).toBe('Dosis = 0,0 ÷ 15 = 0\u00a0unidades')
   })
 
   it('a ratio below 1 and one with three decimals are shown exact', () => {
-    expect(doseLine(10, 0.5, 20)).toBe(
-      'Dosis = 10,0 ÷ 0,5 = 20,00\u00a0unidades',
-    )
+    expect(doseLine(10, 0.5, 20)).toBe('Dosis = 10,0 ÷ 0,5 = 20\u00a0unidades')
     expect(doseLine(10, 7.125, 10 / 7.125)).toBe(
-      'Dosis = 10,0 ÷ 7,125 = 1,40\u00a0unidades',
+      'Dosis = 10,0 ÷ 7,125 = 1,4\u00a0unidades',
     )
   })
 
@@ -551,7 +501,7 @@ describe('doseLine: bordes', () => {
 
   it('tiny values round to zero, without "-" or exponent', () => {
     expect(doseLine(0.04, 15, 0.04 / 15)).toBe(
-      'Dosis = 0,0 ÷ 15 = 0,00\u00a0unidades',
+      'Dosis = 0,0 ÷ 15 = 0\u00a0unidades',
     )
   })
 
@@ -901,11 +851,11 @@ describe('savedItemLines: the same lines the meal screen showed', () => {
           ...itemCalculationLines(toMealItemInput(draft), calc),
         ])
       })
-      expect(totalCarbsText(saved.total_carbs_g)).toBe(
-        totalCarbsText(result.totalCarbsG),
+      expect(formatCarbsWhole(saved.total_carbs_g)).toBe(
+        formatCarbsWhole(result.totalCarbsG),
       )
-      expect(doseText(saved.calculated_dose_units)).toBe(
-        doseText(result.doseUnits),
+      expect(formatDoseCompact(saved.calculated_dose_units)).toBe(
+        formatDoseCompact(result.doseUnits),
       )
       saved.meal_items.forEach((item, index) => {
         expect(itemCarbsText(item.carbs_g)).toBe(
@@ -932,8 +882,6 @@ describe('savedItemLines: the same lines the meal screen showed', () => {
 describe('the texts in sight: -0', () => {
   it('never show "-0"', () => {
     expect(itemCarbsText(-0)).toBe('0 g de HC')
-    expect(totalCarbsText(-0)).toBe('HC total 0 g')
-    expect(doseText(-0)).toBe('Dosis 0,00\u00a0unidades')
   })
 })
 
@@ -1007,25 +955,14 @@ describe('savedItemQuantityText', () => {
 })
 
 describe('savedDoseNoteLines', () => {
-  it('the calculated dose with 2 decimals and the ratio exact, in two lines (UX-66)', () => {
+  it('the calculated dose without trailing zeros and the ratio exact, in two lines (UX-66, UX-245)', () => {
     expect(savedDoseNoteLines(80.84 / 15, 15)).toEqual([
       'Calculada: 5,39 unidades',
       'Ratio: 1 unidad cada 15 g de HC',
     ])
     expect(savedDoseNoteLines(1, 12.5)).toEqual([
-      'Calculada: 1,00 unidades',
+      'Calculada: 1 unidad',
       'Ratio: 1 unidad cada 12,5 g de HC',
     ])
-  })
-})
-
-describe('the line under "Rápida" (M18)', () => {
-  it.each([
-    // The space before the word does not break (U+00A0).
-    [104, 6.933333, '104 g de HC · la cuenta da ', '6,93', ' unidades'],
-    [15, 1, '15 g de HC · la cuenta da ', '1,00', ' unidades'],
-    [0, 0, '0 g de HC · la cuenta da ', '0,00', ' unidades'],
-  ])('countedDoseLine(%s, %s)', (total, dose, before, strong, after) => {
-    expect(countedDoseLine(total, dose)).toEqual({ before, strong, after })
   })
 })
