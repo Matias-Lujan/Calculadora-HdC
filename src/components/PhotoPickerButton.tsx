@@ -4,8 +4,8 @@ import { button } from './styles.ts'
 type Props = {
   label: string
   onFile: (file: File) => void
-  /** The main action (filled) or a secondary one (with a border). */
-  variant?: 'primary' | 'secondary'
+  /** The main action (filled), one with a border, or to add something. */
+  variant?: 'primary' | 'secondary' | 'soft'
   /** What VoiceOver says, if it is not the visible label. */
   accessibleName?: string
   /** Width and alignment where it is used (shrink-0, w-full). */

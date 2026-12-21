@@ -24,8 +24,11 @@ export const button = {
   secondary: `flex min-h-12 items-center justify-center gap-2 rounded-control border border-line-strong px-4 text-base font-medium text-ink disabled:opacity-60 ${press}`,
   /** To add something. */
   soft: `flex min-h-12 items-center justify-center gap-2 rounded-control bg-accent-soft px-4 text-base font-medium text-accent disabled:opacity-60 ${press}`,
-  /** Only underlined text, with a 44 px tap area. */
-  text: `inline-flex min-h-11 items-center gap-2 font-medium text-accent underline decoration-line-strong decoration-1 underline-offset-4 disabled:opacity-60 ${press}`,
+  /**
+   * Only text, in accent, with a 44 px tap area. Without underline: that is
+   * for a link inside a paragraph (UX-242).
+   */
+  text: `inline-flex min-h-11 items-center gap-2 font-medium text-accent disabled:opacity-60 ${press}`,
   /** Delete or archive, before the confirmation. */
   dangerText: `inline-flex min-h-11 items-center gap-2 font-medium text-danger underline decoration-danger/50 decoration-1 underline-offset-4 disabled:opacity-60 ${press}`,
   /** Delete or archive, inside the confirmation. */
@@ -33,8 +36,9 @@ export const button = {
 } as const
 
 /**
- * Configuración in zones (UX-158): the title of a group (13 px, in
- * capitals, gray), 16 px in from the edge of its list, like the foot.
+ * The title of a section, in every screen (UX-158, UX-242): 13 px, in
+ * capitals, gray, 16 px in from the edge of the box under it, where its
+ * text starts.
  */
 export const groupTitle =
   'px-4 text-xs font-semibold tracking-wide text-ink-soft uppercase'
@@ -141,8 +145,11 @@ export const fieldLabel = 'text-sm font-medium text-ink-soft'
 
 export const card = 'rounded-card border border-line bg-surface p-4'
 
-/** The title of a card or a section (§2.4). */
-export const cardTitle = 'font-display text-xl font-semibold'
+/** The title of a sheet, in the band of its ✕, or of a dialog (UX-242). */
+export const sheetTitle = 'font-display text-xl font-semibold'
+
+/** The title inside a card: the size of the text, in semibold (UX-242). */
+export const cardTitle = 'text-base font-semibold'
 
 /** The title of a screen. */
 export const pageTitle = 'font-display text-title font-bold tracking-tight'

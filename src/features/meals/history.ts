@@ -6,7 +6,11 @@ import {
   unitsWord,
   withUnitsWord,
 } from '../../domain/dose/index.ts'
-import { insulinDisplayName, type InsulinNames } from '../../lib/insulins.ts'
+import {
+  insulinDisplayName,
+  savedInsulinName,
+  type InsulinNames,
+} from '../../lib/insulins.ts'
 import {
   addDays,
   atMealMoment,
@@ -91,18 +95,16 @@ const detailBackSchema = z.union([
  * What a record is called before its date, in the title of its detail for
  * VoiceOver and in the link back to it (#150): "Comida", "Insulina" or
  * "Comida sin conteo"; with the type of insulin alone, when it is known
- * (M18), its name (insulinName: "Insulina rápida", "Insulina lenta" or the
- * brand chosen, #193).
+ * (M18), "Insulina rápida" or "Insulina lenta", without the brand (#243).
  */
 export function recordName(
   kind: RecordKind,
   insulinType?: InsulinType,
-  names?: InsulinNames,
 ): string {
   if (kind === 'insulin_only') {
     return insulinType === undefined
       ? INSULIN_ONLY_TITLE
-      : insulinName(insulinType, names)
+      : insulinDisplayName(insulinType)
   }
   if (kind === 'unknown_carbs') return UNCOUNTED_TITLE
   return 'Comida'
@@ -233,13 +235,32 @@ export function appliedDoseParts(
 export const INSULIN_ONLY_TITLE = 'Insulina'
 
 /**
- * The name of a record of insulin alone, by its type (M18, #152): the
- * brand chosen in Configuración, which replaces "Insulina rápida" or
- * "Insulina lenta" (#193); without one, or while the settings load, those.
- * The brand of today, also for the records saved before choosing it.
+ * The brand chosen in Configuración for a type of insulin, or null without
+ * one or while the settings load. The brand of today, also for the records
+ * saved before choosing it (#193).
  */
-export function insulinName(type: InsulinType, names?: InsulinNames): string {
-  return insulinDisplayName(type, names)
+function insulinBrandName(
+  type: InsulinType,
+  names: InsulinNames | undefined,
+): string | null {
+  return names === undefined ? null : savedInsulinName(type, names)
+}
+
+/**
+ * An insulin as VoiceOver reads it (#243): its type, the brand if chosen
+ * and the units, "Insulina lenta, Lantus, 18 unidades".
+ */
+function spokenInsulin(
+  type: InsulinType,
+  units: number,
+  names: InsulinNames | undefined,
+): string {
+  const brand = insulinBrandName(type, names)
+  return [
+    insulinDisplayName(type),
+    ...(brand === null ? [] : [brand]),
+    appliedDoseText(units),
+  ].join(', ')
 }
 
 /** A part of an entry, after "Se borran" (UX-188). */
@@ -292,13 +313,13 @@ export const UNCOUNTED_CARBS_TEXT = 'Sin conteo'
 
 /**
  * The main line of a row (#150): the names of the foods of a counted meal,
- * the name of the insulin (insulinName), or the description of a meal not
- * counted ("Comida sin conteo" without one).
+ * the type of the insulin ("Insulina lenta", #243), or the description of a
+ * meal not counted ("Comida sin conteo" without one).
  */
-export function mealRowTitle(meal: ListedMeal, names?: InsulinNames): string {
+export function mealRowTitle(meal: ListedMeal): string {
   if (meal.kind === 'counted') return mealFoodsText(meal)
   if (meal.kind === 'insulin_only') {
-    return insulinName(meal.insulin_type, names)
+    return insulinDisplayName(meal.insulin_type)
   }
   return meal.notes ?? UNCOUNTED_TITLE
 }
@@ -319,13 +340,19 @@ export function mealRowSubtitle(meal: ListedMeal): string | null {
 
 /**
  * The gray line under the title of a row (UX-191): the time and what
- * mealRowSubtitle says, "16:40 · 99 g de HC"; for insulin alone, only the
- * time.
+ * mealRowSubtitle says, "16:40 · 99 g de HC"; for insulin alone, the time
+ * and the brand if chosen, "22:00 · Lantus" (#243).
  */
-export function mealRowTimeLine(meal: ListedMeal): string {
+export function mealRowTimeLine(
+  meal: ListedMeal,
+  names?: InsulinNames,
+): string {
   const time = formatEatenTime(meal.eaten_at)
-  const subtitle = mealRowSubtitle(meal)
-  return subtitle === null ? time : `${time} · ${subtitle}`
+  const detail =
+    meal.kind === 'insulin_only'
+      ? insulinBrandName(meal.insulin_type, names)
+      : mealRowSubtitle(meal)
+  return detail === null ? time : `${time} · ${detail}`
 }
 
 /** A record of insulin alone, of the history list. */
@@ -484,11 +511,11 @@ export function dayRowUnits(row: DayRow): number | null {
  * Everything a row says, read at once by VoiceOver, starting with the time:
  * "17:26. Arroz, Banana. 128 g de HC." and, with its units (dayRowUnits:
  * the rapid joined to it, UX-195, or the applied dose of a meal from before
- * M18), "Insulina rápida, 8 unidades." (the brand if chosen, #193): one way
- * of saying it, as the detail shows both under "Rápida" (UX-234). The
- * other kinds, without the first person (#150): "13:05. Insulina rápida. 4
- * unidades." ("13:05. Fiasp. 4 unidades." with a brand) and "13:05. Comida
- * sin conteo. Sin conteo.". Never the calculated dose (UX-191).
+ * M18), "Insulina rápida, Humalog, 8 unidades." (without the brand if none
+ * is chosen, #243): one way of saying it, as the detail shows both under
+ * "Rápida" (UX-234). The other kinds, without the first person (#150):
+ * "22:00. Insulina lenta, Lantus, 18 unidades." and "13:05. Comida sin
+ * conteo. Sin conteo.". Never the calculated dose (UX-191).
  */
 export function mealRowLabel(
   meal: ListedMeal,
@@ -497,15 +524,13 @@ export function mealRowLabel(
 ): string {
   const time = formatEatenTime(meal.eaten_at)
   if (meal.kind === 'insulin_only') {
-    return `${time}. ${insulinName(meal.insulin_type, names)}. ${appliedDoseText(meal.applied_dose_units)}.`
+    return `${time}. ${spokenInsulin(meal.insulin_type, meal.applied_dose_units, names)}.`
   }
-  const parts = [time, mealRowTitle(meal, names)]
+  const parts = [time, mealRowTitle(meal)]
   const subtitle = mealRowSubtitle(meal)
   if (subtitle !== null) parts.push(subtitle)
   const units = dayRowUnits({ meal, rapid })
-  if (units !== null) {
-    parts.push(`${insulinName('rapid', names)}, ${appliedDoseText(units)}`)
-  }
+  if (units !== null) parts.push(spokenInsulin('rapid', units, names))
   return `${parts.join('. ')}.`
 }
 

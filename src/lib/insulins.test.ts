@@ -5,8 +5,6 @@ import {
   normalizeInsulinName,
 } from './insulins.ts'
 
-const none = { rapid_insulin_name: null, basal_insulin_name: null }
-
 describe('the lists of brands (UX-160)', () => {
   it('are in alphabetical order, with names that fit the column', () => {
     for (const brands of Object.values(INSULIN_BRANDS)) {
@@ -39,19 +37,9 @@ describe('normalizeInsulinName ("Otra")', () => {
   })
 })
 
-describe('insulinDisplayName (#193)', () => {
-  it('shows the brand saved in place of the type', () => {
-    const names = { rapid_insulin_name: 'Fiasp', basal_insulin_name: 'Tresiba' }
-    expect(insulinDisplayName('rapid', names)).toBe('Fiasp')
-    expect(insulinDisplayName('basal', names)).toBe('Tresiba')
-  })
-
-  it('without a brand, or while the settings load, shows the type', () => {
-    expect(insulinDisplayName('rapid', none)).toBe('Insulina rápida')
-    expect(insulinDisplayName('basal', none)).toBe('Insulina lenta')
-    expect(insulinDisplayName('rapid', undefined)).toBe('Insulina rápida')
-    expect(
-      insulinDisplayName('basal', { ...none, rapid_insulin_name: 'Fiasp' }),
-    ).toBe('Insulina lenta')
+describe('insulinDisplayName (#243)', () => {
+  it('shows the type', () => {
+    expect(insulinDisplayName('rapid')).toBe('Insulina rápida')
+    expect(insulinDisplayName('basal')).toBe('Insulina lenta')
   })
 })

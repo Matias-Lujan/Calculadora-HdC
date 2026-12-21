@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Notice } from '../../../components/Notice.tsx'
-import { button, card, cardTitle } from '../../../components/styles.ts'
+import { button, card, sheetTitle } from '../../../components/styles.ts'
 import { SAVE_ERROR_MESSAGE } from '../../../lib/errors.ts'
 import { useSettings } from '../../../lib/settings.ts'
 import { useAcceptUsageNotice } from '../queries.ts'
@@ -39,7 +39,7 @@ function UsageNoticeWindow({ userId }: { userId: string }) {
     >
       <div className="mx-auto flex h-full max-w-md flex-col justify-center px-4 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
         <div className={`${card} flex flex-col gap-4`}>
-          <h1 id="usage-notice-title" className={cardTitle}>
+          <h1 id="usage-notice-title" className={sheetTitle}>
             Antes de empezar
           </h1>
           <p id="usage-notice-text">

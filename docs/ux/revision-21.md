@@ -200,3 +200,27 @@ Tres tandas, en este orden, cada una en una sesión nueva, con su rama desde `ma
 | UX-239 · Las hojas: deslizar hacia abajo para cerrar | Sí | Como lo recomendado; se prueba en el iPhone antes de cerrar la tanda 3 (2026-12-21). |
 | UX-242 · Títulos y botones parejos | Sí | Como lo recomendado (2026-12-21). |
 | Tandas y orden (§4) | Sí | Tres tandas, en el orden de §4 (2026-12-21). |
+
+## 10. Verificación de la tanda 1
+
+2026-12-21. Antes, `rev21-claro` y `rev21-oscuro`; después, `tanda-m14-4-claro` y `tanda-m14-4-oscuro` (en `scripts/ux-screens/out/`). **Bien para mergear, sin correcciones.**
+
+| Propuesta | Resultado | Dónde se ve |
+|---|---|---|
+| UX-243 · La insulina con su tipo | Cumplida | `79`: "Insulina lenta" con "22:00 · Lantus" e "Insulina rápida" con "10:30 · Humalog", en claro y en oscuro. `28` y `82`: las tarjetas del detalle siguen iguales. El globo del gráfico y lo que lee VoiceOver se comprobaron en el código: el globo de `60` tiene solo comidas. |
+| UX-243 · Crear un alimento | Cumplida | "Con foto" y "A mano", iguales en Alimentos (`14`) y en el buscador (`03`, `04`); "Nuevo alimento" en las dos altas (`23`, `24`). "‹ Anotar" se comprobó en el código. |
+| UX-242 · Títulos | Cumplida | Los de sección, iguales en "Anotar" y "Editar" (`05`, `45`), el detalle (`57`, `82`), Ejercicio (`33`) y el buscador (`03`). En el detalle, el visor queda como lo principal. "Cuánto rinde al cocinarlo", del tamaño del texto (`22`). |
+| UX-242 · Botones de texto y "agregar" | Cumplida, sin los rojos (tanda 2) | "Deshacer" (`41`), "Cargar cuánto rinde" (`04`), "Editar" (`82`), "Cancelar" (`45`) y "Generar otra clave" (`35`), sin subrayado y del mismo peso; "+ Agregar alimento", celeste (`41`, `45`), también en oscuro. |
+
+**VoiceOver en las marcas del gráfico, sin la lapicera**: está bien. Lo que distingue una insulina de la otra es el tipo, y así se oye lo mismo que se ve; la lapicera está en la lista y en el detalle. Reemplaza el "en todos lados" de UX-243.
+
+**El resto**: en las pantallas que no tenían que cambiar y se miraron (`46`, `64`, `67`), las diferencias son la hora de la captura y hasta dónde quedó desplazada la página de atrás.
+
+**Para la tanda 2, sin frenar esta**: "Editar" en el detalle de un alimento (`17`) termina un poco antes del borde derecho que en el de una comida (`28`). Ya era así; se empareja cuando se toque esa pantalla.
+
+**A probar en el iPhone**:
+
+1. "Deshacer" y "Cargar cuánto rinde", al sol: se tienen que leer como botones (§7, punto 5).
+2. Con letra grande: "Insulina lenta" y "22:00 · Lantus" al lado de "18 unidades", y "Con foto" y "A mano" en un renglón.
+3. Tocar en el gráfico de Hoy la marca de una insulina sola: el globo dice "Insulina rápida, 2 unidades". Con VoiceOver, lo mismo; en la lista del día, también la lapicera.
+4. Desde "Anotar", buscar y tocar "A mano" y "Con foto": el link de arriba dice "‹ Anotar" y vuelve a la hoja con lo cargado.

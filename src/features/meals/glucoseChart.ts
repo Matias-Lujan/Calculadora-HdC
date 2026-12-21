@@ -7,10 +7,10 @@
 
 import { formatDoseCompact, withUnitsWord } from '../../domain/dose/index.ts'
 import type { ChartPeriod } from '../../lib/chartPeriod.ts'
-import type { InsulinNames } from '../../lib/insulins.ts'
+import { insulinDisplayName } from '../../lib/insulins.ts'
 import { startOfDayAt } from './eatenAt.ts'
 import { clockText } from './glucose.ts'
-import { insulinName, mealFoodsText } from './history.ts'
+import { mealFoodsText } from './history.ts'
 import type { MealMark } from './types.ts'
 
 const MINUTE_MS = 60 * 1000
@@ -493,16 +493,16 @@ export function chartMeals<T extends { eaten_at: string }>(
 /**
  * What names the mark of a record (UX-57), by its kind (M17): the foods of
  * a counted meal ("Milanesa, Puré"), "Insulina rápida, 4 unidades" (or
- * "Insulina lenta", M18; "Fiasp, 4 unidades" with a brand, #193) for
- * insulin alone, and the description of a meal not counted or, without
- * one, "Comida sin conteo". Never carbs (#102).
+ * "Insulina lenta", M18), never the brand (#243), for insulin alone, and
+ * the description of a meal not counted or, without one, "Comida sin
+ * conteo". Never carbs (#102).
  */
-export function mealMarkName(mark: MealMark, names?: InsulinNames): string {
+export function mealMarkName(mark: MealMark): string {
   switch (mark.kind) {
     case 'counted':
       return mealFoodsText(mark)
     case 'insulin_only':
-      return `${insulinName(mark.insulin_type, names)}, ${withUnitsWord(formatDoseCompact(mark.applied_dose_units))}`
+      return `${insulinDisplayName(mark.insulin_type)}, ${withUnitsWord(formatDoseCompact(mark.applied_dose_units))}`
     case 'unknown_carbs':
       return mark.notes ?? 'Comida sin conteo'
   }

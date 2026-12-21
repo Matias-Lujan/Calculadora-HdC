@@ -185,7 +185,7 @@ Sigue al del iPhone, sin un interruptor propio (Apple pide no agregar un ajuste 
 | **Botón principal** | Uno solo por pantalla. 52 px de alto, ancho completo, fondo `accent`, texto blanco de 17 px seminegrita. Al tocarlo se achica apenas (98 %) y oscurece. |
 | **Botón secundario** | 48 px, borde de 1,5 px `accent`, texto `accent`, sin fondo. |
 | **Botón suave** (para "agregar") | 48 px, fondo `accent-soft`, texto `accent`, sin borde. |
-| **Botón de texto** | Solo texto `accent` subrayado; área táctil de 44 px. |
+| **Botón de texto** | Solo texto `accent`, sin subrayado (desde M14, UX-242: el subrayado queda para un link dentro de un párrafo); área táctil de 44 px. |
 | **Destructivo** (borrar, archivar) | Como botón de texto, en `danger`. Recién dentro de la confirmación pasa a fondo `danger` con texto blanco. |
 | **Campo de texto o número** | 48 px, fondo `surface`, borde de 1,5 px `line-strong`, esquinas de 12 px. La unidad ("g", "unidades") va escrita dentro del campo, a la derecha. Al escribir en él: borde y contorno de 2 px `accent`. Con error: borde de 2 px `danger`, ícono y mensaje debajo. |
 | **Dos opciones** (Gramos/Unidades, Sí/No) | Un "control segmentado": una pastilla `sunken` con las dos opciones adentro; la elegida es blanca, con sombra y texto `ink` seminegrita. |

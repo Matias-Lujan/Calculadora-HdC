@@ -60,13 +60,13 @@ function uploadedPath(step: Step): string | null {
  * photo, resize it, upload it, read it, and confirm. Reading errors offer
  * loading the data by hand, with the photo in sight.
  *
- * The buttons that open it ("Con foto" in Comida, "Agregar con
- * una foto" in "Alimentos") open the camera or the gallery in the same tap, and the
- * screen starts with that photo (UX-16, src/lib/labelPhotoHandoff.ts).
+ * The buttons that open it ("Con foto", in the search of Anotar and in
+ * Alimentos) open the camera or the gallery in the same tap, and the screen
+ * starts with that photo (UX-16, src/lib/labelPhotoHandoff.ts).
  * Without one (a reload, a typed URL), it asks for the photo first.
  *
  * Opened for the meal (spec §6.6, §14 #61), going back and cancelling
- * return to Comida, and saving goes to Comida with the food, which Comida
+ * return to Anotar, and saving goes to Anotar with the food, which Anotar
  * adds to the meal. Opened from the search of "Editar" (M24), the same,
  * back to "Editar" ("‹ Editar").
  * Opened from the catalog, they return to the catalog and saving
@@ -221,7 +221,7 @@ export function NewLabelFoodPage() {
   const back = (
     <Link to={backTo} className={backLink}>
       <ChevronLeft aria-hidden="true" className="shrink-0" />
-      {fromMeal ? (returnTo === MEAL_PATH ? 'Comida' : 'Editar') : 'Alimentos'}
+      {fromMeal ? (returnTo === MEAL_PATH ? 'Anotar' : 'Editar') : 'Alimentos'}
     </Link>
   )
 
@@ -251,7 +251,7 @@ export function NewLabelFoodPage() {
   return (
     <section className="flex flex-col gap-4">
       {back}
-      <h1 className={pageTitle}>Agregar con una foto</h1>
+      <h1 className={pageTitle}>Nuevo alimento</h1>
 
       {step.kind === 'pick' && (
         <>

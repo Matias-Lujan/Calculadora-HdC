@@ -123,7 +123,7 @@ export function FoodForm(props: Props) {
       noValidate
     >
       <h1 className={pageTitle}>
-        {food === null ? 'Agregar alimento' : 'Editar alimento'}
+        {food === null ? 'Nuevo alimento' : 'Editar alimento'}
       </h1>
 
       <FoodFields

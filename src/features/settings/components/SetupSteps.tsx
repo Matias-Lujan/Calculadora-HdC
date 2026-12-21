@@ -1,6 +1,6 @@
 import { ArrowUpRight } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { button } from '../../../components/styles.ts'
+import { button, cardTitle } from '../../../components/styles.ts'
 
 // The numbered steps of the screens that set up a connection (Ejercicio,
 // Sensor de glucosa; revision 8, §2, and revision 14, UX-198).
@@ -30,7 +30,7 @@ export function Step({
         {number}
       </span>
       <div className="flex min-w-0 flex-col">
-        <h3 className="text-base font-semibold">{title}</h3>
+        <h3 className={cardTitle}>{title}</h3>
         <p className="mt-1 text-sm text-ink-soft">{text}</p>
         {children}
       </div>

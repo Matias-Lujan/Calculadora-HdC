@@ -156,7 +156,7 @@ function MealDetailScreen({ behindSheet }: { behindSheet: boolean }) {
           <button
             type="button"
             aria-label={editLabel(record)}
-            className={`flex min-h-11 shrink-0 items-center font-semibold text-accent ${press}`}
+            className={`flex min-h-11 shrink-0 items-center font-medium text-accent ${press}`}
             onClick={edit}
           >
             Editar

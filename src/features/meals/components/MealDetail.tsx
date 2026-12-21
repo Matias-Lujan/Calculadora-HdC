@@ -6,8 +6,8 @@ import { savedInsulinName, type InsulinNames } from '../../../lib/insulins.ts'
 import {
   basalCircle,
   card,
-  cardTitle,
   figure,
+  groupTitle,
   markCircle,
   pageTitle,
 } from '../../../components/styles.ts'
@@ -70,7 +70,7 @@ export function MealDetail({ entry }: Props) {
     first !== undefined
       ? recordName(first.meal.kind)
       : onlyInsulin !== undefined && otherInsulins.length === 0
-        ? recordName('insulin_only', onlyInsulin.insulin_type, names)
+        ? recordName('insulin_only', onlyInsulin.insulin_type)
         : recordName('insulin_only')
   return (
     <article className="flex flex-col gap-4">
@@ -95,7 +95,7 @@ export function MealDetail({ entry }: Props) {
           insulin without a meal. Without any, no section. */}
       {parts.insulins.length > 0 && (
         <section className="flex flex-col gap-3">
-          <h2 className={cardTitle}>Insulina</h2>
+          <h2 className={groupTitle}>Insulina</h2>
           <ul className="flex flex-col gap-3">
             {parts.insulins.map((insulin) => (
               <InsulinCard key={insulin.id} insulin={insulin} names={names} />
@@ -114,7 +114,7 @@ export function MealDetail({ entry }: Props) {
  * An insulin, as its card of "Anotar" without the field (UX-247): its mark
  * (light the rapid, filled the basal), "Rápida" or "Lenta" and, under it,
  * the brand chosen (#193), small; at the right, "**18** unidades" (UX-248).
- * VoiceOver reads it at once: "Insulina lenta, Lantus: 18 unidades".
+ * VoiceOver reads it at once: "Insulina lenta, Lantus, 18 unidades".
  */
 function InsulinCard({
   insulin,
@@ -127,7 +127,7 @@ function InsulinCard({
   const brand =
     names === undefined ? null : savedInsulinName(insulin.insulin_type, names)
   const applied = appliedDoseParts(insulin.applied_dose_units)
-  const spoken = `Insulina ${basal ? 'lenta' : 'rápida'}${brand === null ? '' : `, ${brand}`}: ${appliedDoseText(insulin.applied_dose_units)}`
+  const spoken = `Insulina ${basal ? 'lenta' : 'rápida'}${brand === null ? '' : `, ${brand}`}, ${appliedDoseText(insulin.applied_dose_units)}`
   return (
     <li className="rounded-card border border-line bg-surface px-4">
       <p className="sr-only">{spoken}</p>
@@ -174,7 +174,7 @@ function rapidSide(
 function MealSection({ children }: { children: ReactNode }) {
   return (
     <section className="flex flex-col gap-3">
-      <h2 className={cardTitle}>Comida</h2>
+      <h2 className={groupTitle}>Comida</h2>
       {children}
     </section>
   )

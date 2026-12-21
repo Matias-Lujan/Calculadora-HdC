@@ -1,9 +1,9 @@
-import { Search } from 'lucide-react'
+import { Plus, Search } from 'lucide-react'
 import { useId, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { MissingFactorBadge } from '../../../components/MissingFactorBadge.tsx'
 import { PhotoPickerButton } from '../../../components/PhotoPickerButton.tsx'
-import { button, field, fieldLabel, press } from '../../../components/styles.ts'
+import { button, field, groupTitle, press } from '../../../components/styles.ts'
 import { formatCarbs, needsCookingFactor } from '../../../domain/dose/index.ts'
 import type { Food } from '../../../lib/foods.ts'
 import { holdLabelPhoto } from '../../../lib/labelPhotoHandoff.ts'
@@ -41,16 +41,15 @@ type Props = {
  * right as in iOS (UX-64). While nothing is written, the foods of always,
  * with how much was eaten the last time. Written something, the results in
  * one list (the user's foods first, then the reference table, #51), with
- * the same search
- * as the catalog (spec §6.5). A food eaten cooked without how much it yields
- * is listed but cannot be picked (spec §6.4). Under the results, "Alimento
- * nuevo": with a photo of the label or by hand; saving, both go back to
- * the sheet (`returnTo`: Comida or "Editar") with the food added
- * (src/lib/mealHandoff.ts). The photo one opens the
- * camera or the gallery in the same tap (UX-16). Both replace the entry of
- * the open search in the browser history, so going back from them lands on
- * the screen that opened the search (Comida, like their "‹" and
- * "Cancelar").
+ * the same search as the catalog (spec §6.5). A food eaten cooked without
+ * how much it yields is listed but cannot be picked (spec §6.4). Under the
+ * results, "Nuevo alimento", "Con foto" or "A mano", as in Alimentos
+ * (UX-243); saving, both go back to the sheet (`returnTo`: "Anotar" or
+ * "Editar") with the food added (src/lib/mealHandoff.ts). The photo one
+ * opens the camera or the gallery in the same tap (UX-16). Both replace the
+ * entry of the open search in the browser history, so going back from them
+ * lands on the sheet that opened the search, like their "‹" and
+ * "Cancelar".
  */
 export function FoodSearchSheet({
   foods,
@@ -121,7 +120,7 @@ export function FoodSearchSheet({
           </div>
           <button
             type="button"
-            className={`flex min-h-11 shrink-0 items-center px-1 text-base text-accent ${press}`}
+            className={`flex min-h-11 shrink-0 items-center px-1 text-base font-medium text-accent ${press}`}
             onClick={onClose}
           >
             Cancelar
@@ -181,13 +180,14 @@ export function FoodSearchSheet({
                 aria-labelledby={newFoodId}
                 className="flex flex-col gap-2"
               >
-                <h3 id={newFoodId} className={fieldLabel}>
-                  Alimento nuevo
+                <h3 id={newFoodId} className={groupTitle}>
+                  Nuevo alimento
                 </h3>
                 <div className="flex gap-3">
                   <PhotoPickerButton
-                    label="Foto de la etiqueta"
-                    variant="secondary"
+                    label="Con foto"
+                    accessibleName="Nuevo alimento con foto"
+                    variant="soft"
                     className="min-w-0 flex-1"
                     onFile={(file) =>
                       void navigate('/foods/label', {
@@ -203,9 +203,10 @@ export function FoodSearchSheet({
                     to="/foods/new"
                     replace
                     state={fromMealState(trimmed, returnTo)}
-                    className={`${button.secondary} min-w-0 flex-1`}
+                    aria-label="Nuevo alimento a mano"
+                    className={`${button.soft} min-w-0 flex-1`}
                   >
-                    Cargar a mano
+                    <Plus aria-hidden="true" className="shrink-0" />A mano
                   </Link>
                 </div>
               </section>

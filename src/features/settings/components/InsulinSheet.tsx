@@ -69,7 +69,7 @@ export function InsulinSheet({ kind, saved, onSaved, onClose }: Props) {
   // Only after going back, not when the sheet opens.
   const wentBack = useRef(false)
   const busy = updateSettings.isPending
-  const kindName = insulinDisplayName(kind, undefined)
+  const kindName = insulinDisplayName(kind)
 
   // "Otra…" opens its field with the focus in it; "‹" goes back to "Otra…".
   useEffect(() => {

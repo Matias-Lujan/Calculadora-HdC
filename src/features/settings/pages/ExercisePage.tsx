@@ -9,6 +9,7 @@ import {
   button,
   card,
   enter,
+  groupTitle,
   pageTitle,
 } from '../../../components/styles.ts'
 import { LOAD_ERROR_MESSAGE, SAVE_ERROR_MESSAGE } from '../../../lib/errors.ts'
@@ -131,9 +132,7 @@ export function ExercisePage() {
       )}
 
       <section className="flex flex-col gap-2">
-        <h2 className="text-xs font-semibold tracking-wide text-ink-soft uppercase">
-          Cómo se configura
-        </h2>
+        <h2 className={groupTitle}>Cómo se configura</h2>
         <ol className="rounded-card border border-line bg-surface">
           <Step
             number={1}

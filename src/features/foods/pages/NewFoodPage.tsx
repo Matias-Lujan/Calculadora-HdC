@@ -12,10 +12,10 @@ import { FoodForm } from '../components/FoodForm.tsx'
 import { newFoodName } from '../newFoodName.ts'
 
 /**
- * A new food, by hand (spec §6.3). Opened from the search of Comida
- * ("Agregar a mano", spec §6.6), it starts with what was searched as the
- * name, "‹ Comida" and "Cancelar" go back there, and saving goes to
- * Comida with the food, which Comida adds to the meal (like the photo,
+ * A new food, by hand (spec §6.3). Opened from the search of Anotar
+ * ("A mano", spec §6.6), it starts with what was searched as the
+ * name, "‹ Anotar" and "Cancelar" go back there, and saving goes to
+ * Anotar with the food, which Anotar adds to the meal (like the photo,
  * src/lib/mealHandoff.ts). Opened from the search of "Editar" (M24), the
  * same, back to "Editar" ("‹ Editar"). Opened from the search of
  * Alimentos without matches, it starts with what was searched too
@@ -32,7 +32,7 @@ export function NewFoodPage() {
         <ChevronLeft aria-hidden="true" className="shrink-0" />
         {fromMeal
           ? returnTo === MEAL_PATH
-            ? 'Comida'
+            ? 'Anotar'
             : 'Editar'
           : 'Alimentos'}
       </Link>
