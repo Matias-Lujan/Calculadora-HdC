@@ -1,6 +1,6 @@
 // The brands of each insulin (M19, UX-160, #193): Configuración lists them
-// to choose from, and the screens of meals show the one chosen in place of
-// "Insulina rápida" or "Insulina lenta".
+// to choose from, and the screens of meals show the one chosen next to
+// "Insulina rápida" or "Insulina lenta", never in place of it (#243).
 
 /** Rapid (the one of the meals) or basal ("Lenta"), as in the records. */
 export type InsulinKind = 'rapid' | 'basal'
@@ -70,16 +70,7 @@ export function normalizeInsulinName(
   return insulinBrand(kind, name)?.name ?? name
 }
 
-/**
- * The name shown for an insulin (#193): the brand saved, which replaces
- * "Insulina rápida" or "Insulina lenta"; without one (or while the
- * settings load), those.
- */
-export function insulinDisplayName(
-  kind: InsulinKind,
-  names: InsulinNames | undefined,
-): string {
-  const saved = names === undefined ? null : savedInsulinName(kind, names)
-  if (saved !== null) return saved
+/** The name shown for an insulin: always its type, never the brand (#243). */
+export function insulinDisplayName(kind: InsulinKind): string {
   return kind === 'basal' ? 'Insulina lenta' : 'Insulina rápida'
 }

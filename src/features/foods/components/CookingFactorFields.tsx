@@ -1,6 +1,6 @@
 import { ArrowRight } from 'lucide-react'
 import { NumberInput } from '../../../components/NumberInput.tsx'
-import { card } from '../../../components/styles.ts'
+import { card, cardTitle } from '../../../components/styles.ts'
 import { cookedPer100gText } from '../../../lib/foodText.ts'
 import {
   yieldLine,
@@ -71,9 +71,7 @@ export function CookingFactorFields({
 
   return (
     <section className={`flex flex-col gap-3 ${card}`}>
-      <h2 className="font-display text-xl font-semibold">
-        Cuánto rinde al cocinarlo
-      </h2>
+      <h2 className={cardTitle}>Cuánto rinde al cocinarlo</h2>
       <p className="text-sm text-ink-soft">
         Pesalo crudo, cocinalo y volvé a pesarlo. Si ya sabés cuánto rinde, poné
         100 en el peso crudo.

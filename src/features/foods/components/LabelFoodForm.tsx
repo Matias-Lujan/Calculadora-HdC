@@ -5,7 +5,12 @@ import { FieldMessage } from '../../../components/FieldMessage.tsx'
 import { Notice } from '../../../components/Notice.tsx'
 import { NumberInput } from '../../../components/NumberInput.tsx'
 import { focusFirstInvalid } from '../../../components/focusProblem.ts'
-import { button, fieldLabel, pageTitle } from '../../../components/styles.ts'
+import {
+  button,
+  cardTitle,
+  fieldLabel,
+  pageTitle,
+} from '../../../components/styles.ts'
 import type { FoodFieldError, RequiredFoodField } from '../../../lib/errors.ts'
 import { SAVE_ERROR_MESSAGE } from '../../../lib/errors.ts'
 import type { Food } from '../../../lib/foods.ts'
@@ -270,9 +275,7 @@ export function LabelFoodForm({
         // them with the photo: the only real safeguard against a misread
         // (spec §6.1).
         <section className="flex flex-col gap-3 rounded-card border-2 border-ink bg-surface p-4">
-          <h2 className="font-display text-xl font-semibold">
-            Compará con la foto de la etiqueta
-          </h2>
+          <h2 className={cardTitle}>Compará con la foto de la etiqueta</h2>
           {texts.basis === 'per_portion' ? (
             <div className="grid grid-cols-2 items-start gap-3">
               {numberField(

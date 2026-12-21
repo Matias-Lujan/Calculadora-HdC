@@ -69,15 +69,15 @@ export function FoodsPage() {
       <div className="flex gap-3">
         <PhotoPickerButton
           label="Con foto"
-          accessibleName="Agregar con una foto"
-          variant="secondary"
+          accessibleName="Nuevo alimento con foto"
+          variant="soft"
           className="min-w-0 flex-1"
           onFile={openLabel}
         />
         <Link
           to="/foods/new"
           state={trimmed === '' ? undefined : newFoodNameState(trimmed)}
-          aria-label="Agregar a mano"
+          aria-label="Nuevo alimento a mano"
           className={`${button.soft} min-w-0 flex-1`}
         >
           <Plus aria-hidden="true" className="shrink-0" />A mano

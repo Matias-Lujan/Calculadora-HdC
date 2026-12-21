@@ -956,15 +956,16 @@ describe('the three kinds of record in the list (M17)', () => {
   it('the rows of insulin alone', () => {
     expect(mealRowTitle(insulin(0))).toBe('Insulina rápida')
     expect(mealRowSubtitle(insulin(0))).toBeNull()
+    expect(mealRowTimeLine(insulin(0))).toBe('13:05')
     expect(mealRowLabel(insulin(0, 4))).toBe(
-      `13:05. Insulina rápida. ${appliedDoseText(4)}.`,
+      `13:05. Insulina rápida, ${appliedDoseText(4)}.`,
     )
     expect(mealRowLabel(insulin(0, 1))).toBe(
-      `13:05. Insulina rápida. ${appliedDoseText(1)}.`,
+      `13:05. Insulina rápida, ${appliedDoseText(1)}.`,
     )
     expect(mealRowTitle(insulin(0, 20, 'basal'))).toBe('Insulina lenta')
     expect(mealRowLabel(insulin(0, 20, 'basal'))).toBe(
-      `13:05. Insulina lenta. ${appliedDoseText(20)}.`,
+      `13:05. Insulina lenta, ${appliedDoseText(20)}.`,
     )
   })
 
@@ -974,18 +975,18 @@ describe('the three kinds of record in the list (M17)', () => {
     expect(recordName('counted', undefined)).toBe('Comida')
   })
 
-  it('with a brand chosen, it replaces the type, also in old records (#193)', () => {
-    const names = { rapid_insulin_name: 'Fiasp', basal_insulin_name: 'Lantus' }
-    expect(mealRowTitle(insulin(0), names)).toBe('Fiasp')
-    expect(mealRowLabel(insulin(0, 4), names)).toBe(
-      `13:05. Fiasp. ${appliedDoseText(4)}.`,
+  it('with a brand chosen, it goes after the time, and VoiceOver reads it after the type (#243)', () => {
+    const names = { rapid_insulin_name: null, basal_insulin_name: 'Lantus' }
+    const basal = insulin(0, 18, 'basal')
+    expect(mealRowTimeLine(basal, names)).toBe('13:05 · Lantus')
+    expect(mealRowLabel(basal, names)).toBe(
+      `13:05. Insulina lenta, Lantus, ${appliedDoseText(18)}.`,
     )
-    expect(mealRowTitle(insulin(0, 20, 'basal'), names)).toBe('Lantus')
-    expect(recordName('insulin_only', 'basal', names)).toBe('Lantus')
-    expect(recordName('insulin_only', undefined, names)).toBe('Insulina')
-    expect(
-      mealRowTitle(insulin(0), { ...names, rapid_insulin_name: null }),
-    ).toBe('Insulina rápida')
+    // The other insulin has no brand.
+    expect(mealRowTimeLine(insulin(0), names)).toBe('13:05')
+    expect(mealRowLabel(insulin(0, 4), names)).toBe(
+      `13:05. Insulina rápida, ${appliedDoseText(4)}.`,
+    )
   })
 
   it('the rows of a meal not counted', () => {
@@ -1503,7 +1504,7 @@ describe('dayRows (UX-195)', () => {
         insulin(2, 'rapid', 1),
       ),
     ).toBe(
-      '13:05. Alfajor de chocolate, Arroz largo fino, Banana. 128 g de HC. Fiasp, 1 unidad.',
+      '13:05. Alfajor de chocolate, Arroz largo fino, Banana. 128 g de HC. Insulina rápida, Fiasp, 1 unidad.',
     )
     expect(
       mealRowLabel(

@@ -1,7 +1,7 @@
 import { useId } from 'react'
 import { InfoTip } from '../../../components/InfoTip.tsx'
 import { LoadingShapes } from '../../../components/LoadingShapes.tsx'
-import { button, card, cardTitle } from '../../../components/styles.ts'
+import { button, card, groupTitle } from '../../../components/styles.ts'
 import { GlucoseError } from '../../../lib/errors.ts'
 import { glucoseKeys, useLatestGlucose } from '../../../lib/glucose.ts'
 import { useSettings } from '../../../lib/settings.ts'
@@ -235,7 +235,7 @@ export function MealGlucose({ meal }: Props) {
   return (
     <section aria-labelledby={titleId} className="my-2 flex flex-col gap-3">
       <div className="flex items-center gap-2">
-        <h2 id={titleId} className={cardTitle}>
+        <h2 id={titleId} className={`${groupTitle} pr-0`}>
           {MEAL_GLUCOSE_TITLE}
         </h2>
         <InfoTip text={insulin ? INSULIN_GLUCOSE_INFO : MEAL_GLUCOSE_INFO} />

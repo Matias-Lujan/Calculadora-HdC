@@ -1,5 +1,5 @@
 import { Plus, Search } from 'lucide-react'
-import { field } from '../../../../components/styles.ts'
+import { button, field } from '../../../../components/styles.ts'
 import { ADD_FOOD_BUTTON_ID, SEARCH_FIELD_ID } from './formIds.ts'
 
 type Props = {
@@ -8,8 +8,8 @@ type Props = {
 }
 
 /**
- * "Agregar alimento", a button shaped as a field under the items, where the
- * next one goes (M17). Without items, the search field. Both open the
+ * "Agregar alimento", the button to add something, under the items (M17,
+ * UX-242). Without items, the search field. Both open the
  * search in the place of the sheet; a new food (with a photo or by hand) is
  * added from there.
  */
@@ -19,12 +19,11 @@ export function AddFoodSection({ hasItems, onOpenSearch }: Props) {
       id={ADD_FOOD_BUTTON_ID}
       type="button"
       aria-haspopup="dialog"
-      // Dashed, to read as a place to add one more (UX-132).
-      className={`${field} flex items-center gap-2 border-dashed text-left`}
+      className={button.soft}
       onClick={() => onOpenSearch(ADD_FOOD_BUTTON_ID)}
     >
-      <Plus aria-hidden="true" className="shrink-0 text-ink-soft" />
-      <span className="truncate text-ink-soft">Agregar alimento</span>
+      <Plus aria-hidden="true" className="shrink-0" />
+      Agregar alimento
     </button>
   ) : (
     // Without a label above (UX-65): the field already says

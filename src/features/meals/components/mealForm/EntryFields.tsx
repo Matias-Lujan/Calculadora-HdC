@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react'
+import { groupTitle } from '../../../../components/styles.ts'
 import { mealLiveWarningMessage } from '../../../../lib/errors.ts'
 import type { Food } from '../../../../lib/foods.ts'
 import { appliedDoseWarning, insulinUnits } from '../../mealDraft.ts'
@@ -42,10 +43,6 @@ type Props = {
   /** "Guardar": the caller checks its lock and calls fields.submit. */
   onSave: () => void
 }
-
-// The title of each group of the sheet: small, in capitals and gray, like
-// the Settings of the iPhone (UX-132).
-const groupTitle = 'text-xs font-semibold tracking-wide text-ink-soft uppercase'
 
 // The scroll margin of everything under the dose display, set while it is
 // there: its height and 20 px more (UX-233).

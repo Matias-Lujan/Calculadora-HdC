@@ -34,7 +34,6 @@ import {
 } from '../../src/domain/dose/index.ts'
 import { eatenDay } from '../../src/features/meals/eatenAt.ts'
 import type { Tables } from '../../src/lib/database.types.ts'
-import { insulinDisplayName } from '../../src/lib/insulins.ts'
 import {
   DEMO_FOODS,
   DEMO_SETTINGS,
@@ -441,12 +440,12 @@ function buildStates(baseUrl: string, backend: FakeSupabase): State[] {
     },
     {
       name: 'inicio-buscador',
-      description: `Inicio con el buscador en el lugar de la hoja, escribiendo «${breadQuery}»: los resultados en una sola lista (propios y de la tabla) y, debajo, «Alimento nuevo».`,
+      description: `Inicio con el buscador en el lugar de la hoja, escribiendo «${breadQuery}»: los resultados en una sola lista (propios y de la tabla) y, debajo, «Nuevo alimento».`,
       run: async (page) => {
         await emptyMeal(page)
         await openSearch(page)
         await page.locator('#meal-food-search').fill(breadQuery)
-        await page.getByRole('heading', { name: 'Alimento nuevo' }).waitFor()
+        await page.getByRole('heading', { name: 'Nuevo alimento' }).waitFor()
       },
     },
     {
@@ -670,7 +669,7 @@ function buildStates(baseUrl: string, backend: FakeSupabase): State[] {
     {
       name: 'alimento-foto',
       description:
-        'Agregar con una foto sin una foto elegida: lo que queda de la pantalla intermedia, que solo se ve si se abre por URL o se recarga (desde «Foto de la etiqueta» del buscador se abre directo la cámara o la galería, UX-16; el script no elige fotos).',
+        'Nuevo alimento con foto, sin una foto elegida: lo que queda de la pantalla intermedia, que solo se ve si se abre por URL o se recarga (desde «Con foto» del buscador se abre directo la cámara o la galería, UX-16; el script no elige fotos).',
       run: async (page) => {
         await go(page, '/foods/label')
         await page.getByText('Sacar o elegir la foto').waitFor()
@@ -704,16 +703,17 @@ function buildStates(baseUrl: string, backend: FakeSupabase): State[] {
       description:
         'Detalle de un registro de solo insulina rápida (de ayer, M17): «Insulina» con su renglón, la glucosa y «Borrar»; arriba, «Editar».',
       run: async (page) => {
-        // The brand chosen in the settings, if any, replaces "Insulina
-        // rápida" in the row and the title (#193).
-        const rapid = insulinDisplayName('rapid', settings)
+        // Right after the time: a meal with its rapid says it at the end.
         await openDay(page, 1)
         await page
-          .locator(`a[href^="/history/"][aria-label*=". ${rapid}. "]`)
+          .getByRole('link', { name: /^\d\d:\d\d\. Insulina rápida, / })
           .first()
           .click()
         await page
-          .getByRole('heading', { level: 1, name: `${rapid} de ayer, ` })
+          .getByRole('heading', {
+            level: 1,
+            name: /^Insulina rápida de ayer, /,
+          })
           .waitFor()
       },
     },

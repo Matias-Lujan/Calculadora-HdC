@@ -1,7 +1,7 @@
 import { X } from 'lucide-react'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { APP_NAV_ID } from './AppLayout.tsx'
-import { press } from './styles.ts'
+import { press, sheetTitle } from './styles.ts'
 import { useVisualViewportFit } from './useVisualViewportFit.ts'
 
 /** Where a short sheet is drawn (Configuración), without its z-index. */
@@ -149,7 +149,7 @@ export function Sheet({
         >
           {!tall && <SheetHandle />}
           {title !== undefined && (
-            <h1 id={labelledBy} className="font-display text-xl font-semibold">
+            <h1 id={labelledBy} className={sheetTitle}>
               {title}
             </h1>
           )}
@@ -162,7 +162,7 @@ export function Sheet({
           {onClose === undefined ? null : closeText !== undefined ? (
             <button
               type="button"
-              className={`absolute top-1 right-4 flex min-h-11 items-center text-base text-accent ${press}`}
+              className={`absolute top-1 right-4 flex min-h-11 items-center text-base font-medium text-accent ${press}`}
               onClick={onClose}
             >
               {closeText}
