@@ -99,6 +99,17 @@ export function initialFoodFormTexts(food?: Food): FoodFormTexts {
   }
 }
 
+/**
+ * Whether a form differs from the texts it started with: what leaving it
+ * would lose (UX-241). A field put back as it was does not count, nor does
+ * the name a new food brings from the search.
+ */
+export function textsChanged<T extends object>(start: T, current: T): boolean {
+  return (Object.keys(current) as (keyof T)[]).some(
+    (field) => current[field] !== start[field],
+  )
+}
+
 /** Trimmed text, or null when it is empty. */
 function optionalText(text: string): string | null {
   const trimmed = text.trim()

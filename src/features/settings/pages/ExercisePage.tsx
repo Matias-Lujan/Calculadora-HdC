@@ -1,7 +1,7 @@
 import { Check, ChevronLeft, Clock } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { Confirmation } from '../../../components/Confirmation.tsx'
+import { ConfirmSheet } from '../../../components/ConfirmSheet.tsx'
 import { LoadingShapes } from '../../../components/LoadingShapes.tsx'
 import { Notice } from '../../../components/Notice.tsx'
 import {
@@ -60,7 +60,6 @@ export function ExercisePage() {
     setNoneAtOpen(lastWorkout.data === null)
   const [confirming, setConfirming] = useState(false)
   const [copied, setCopied] = useState(false)
-  const cancelButtonRef = useRef<HTMLButtonElement>(null)
   const anotherButtonRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
@@ -78,17 +77,15 @@ export function ExercisePage() {
     )
   }
 
-  function closeConfirmation() {
-    setConfirming(false)
-    // The box takes the place of the button: once it is back, the focus
-    // returns to "Generar otra clave".
-    setTimeout(() => anotherButtonRef.current?.focus())
-  }
-
   function generateAnother() {
-    closeConfirmation()
     setCopied(false)
-    regenerate.mutate()
+    regenerate.mutate(undefined, {
+      onSuccess: () => {
+        setConfirming(false)
+        // Once the sheet is gone: the button behind it can take the focus.
+        setTimeout(() => anotherButtonRef.current?.focus())
+      },
+    })
   }
 
   const key = workoutKey.data
@@ -96,11 +93,6 @@ export function ExercisePage() {
   const lastText = last
     ? workoutSpanText(last, lastWorkout.dataUpdatedAt)
     : null
-  const saveError = regenerate.isError && (
-    <Notice tone="error" role="alert">
-      <p>{SAVE_ERROR_MESSAGE}</p>
-    </Notice>
-  )
 
   return (
     <section className="flex flex-col gap-6">
@@ -174,7 +166,13 @@ export function ExercisePage() {
                 <p className="mt-3 text-sm text-ink-soft">
                   Primero creá tu clave.
                 </p>
-                {saveError && <div className="mt-3">{saveError}</div>}
+                {regenerate.isError && (
+                  <div className="mt-3">
+                    <Notice tone="error" role="alert">
+                      <p>{SAVE_ERROR_MESSAGE}</p>
+                    </Notice>
+                  </div>
+                )}
                 <button
                   type="button"
                   className={`${button.secondary} mt-3 w-full`}
@@ -259,48 +257,37 @@ export function ExercisePage() {
 
         {/* With a key, at the end, outside the card of the steps (UX-156). */}
         {typeof key === 'string' && (
-          <div className="flex flex-col gap-3">
-            {saveError}
-            {confirming ? (
-              <Confirmation focusRef={cancelButtonRef}>
-                <p className="font-semibold">¿Generar otra clave?</p>
-                <p>
-                  El atajo deja de mandar tus entrenamientos hasta que le pongas
-                  la nueva: en Atajos, mantené apretado “Ejercicio a Calculadora
-                  HdC”, tocá “Editar” y cambiá la clave vieja por la nueva.
-                </p>
-                <div className="flex flex-col gap-3">
-                  <button
-                    type="button"
-                    className={`${button.secondary} w-full`}
-                    onClick={generateAnother}
-                  >
-                    Generar otra
-                  </button>
-                  <button
-                    ref={cancelButtonRef}
-                    type="button"
-                    className={`${button.secondary} w-full`}
-                    onClick={closeConfirmation}
-                  >
-                    Cancelar
-                  </button>
-                </div>
-              </Confirmation>
-            ) : (
-              <button
-                ref={anotherButtonRef}
-                type="button"
-                className={`${button.text} mt-2 self-start`}
-                disabled={regenerate.isPending}
-                onClick={() => setConfirming(true)}
-              >
-                {regenerate.isPending ? 'Generando…' : 'Generar otra clave'}
-              </button>
-            )}
-          </div>
+          <button
+            ref={anotherButtonRef}
+            type="button"
+            className={`${button.text} mt-2 self-start`}
+            onClick={(event) => {
+              // A tap does not focus a button on the iPhone: with it,
+              // "Cancelar" gives the focus back here.
+              event.currentTarget.focus()
+              setConfirming(true)
+            }}
+          >
+            Generar otra clave
+          </button>
         )}
       </section>
+
+      {confirming && (
+        <ConfirmSheet
+          title="¿Generar otra clave?"
+          message="El atajo deja de mandar tus entrenamientos hasta que le pongas la nueva: en Atajos, mantené apretado “Ejercicio a Calculadora HdC”, tocá “Editar” y cambiá la clave vieja por la nueva."
+          actionText="Generar otra clave"
+          pendingText="Generando…"
+          error={regenerate.isError ? SAVE_ERROR_MESSAGE : undefined}
+          pending={regenerate.isPending}
+          onConfirm={generateAnother}
+          onKeep={() => {
+            setConfirming(false)
+            regenerate.reset()
+          }}
+        />
+      )}
     </section>
   )
 }

@@ -1066,24 +1066,29 @@ describe('entryDeleteQuestion (UX-188)', () => {
       applied_dose_units: 6,
     }) as SavedMeal
 
-  it('one record alone: the sentence of always', () => {
-    expect(entryDeleteQuestion([meal], now)).toBe(
-      '¿Borrar la comida de ayer a las 21:00? Deja de aparecer en el historial y no se puede deshacer.',
-    )
-    expect(entryDeleteQuestion([insulin('basal')], now)).toBe(
-      '¿Borrar la insulina de ayer a las 21:00? Deja de aparecer en el historial y no se puede deshacer.',
-    )
+  it('one record alone: what is lost in general', () => {
+    expect(entryDeleteQuestion([meal], now)).toEqual({
+      question: '¿Borrar la comida de ayer a las 21:00?',
+      detail: 'Deja de aparecer en el historial y no se puede deshacer.',
+    })
+    expect(entryDeleteQuestion([insulin('basal')], now)).toEqual({
+      question: '¿Borrar la insulina de ayer a las 21:00?',
+      detail: 'Deja de aparecer en el historial y no se puede deshacer.',
+    })
   })
 
   it('several: what goes, in order', () => {
-    expect(entryDeleteQuestion([meal, insulin('rapid')], now)).toBe(
-      '¿Borrar lo anotado ayer a las 21:00? Se borran la comida y la insulina rápida. No se puede deshacer.',
-    )
+    expect(entryDeleteQuestion([meal, insulin('rapid')], now)).toEqual({
+      question: '¿Borrar lo anotado ayer a las 21:00?',
+      detail: 'Se borran la comida y la insulina rápida. No se puede deshacer.',
+    })
     expect(
       entryDeleteQuestion([meal, insulin('rapid'), insulin('basal')], now),
-    ).toBe(
-      '¿Borrar lo anotado ayer a las 21:00? Se borran la comida, la insulina rápida y la insulina lenta. No se puede deshacer.',
-    )
+    ).toEqual({
+      question: '¿Borrar lo anotado ayer a las 21:00?',
+      detail:
+        'Se borran la comida, la insulina rápida y la insulina lenta. No se puede deshacer.',
+    })
   })
 
   it('"a la" at one, and another day with its name', () => {
@@ -1092,10 +1097,14 @@ describe('entryDeleteQuestion (UX-188)', () => {
         [insulin('rapid'), insulin('basal')].map((r) => ({ ...r, eaten_at })),
         now,
       )
-    expect(at('2026-12-03T04:30:00Z')).toBe(
-      '¿Borrar lo anotado hoy a la 01:30? Se borran la insulina rápida y la insulina lenta. No se puede deshacer.',
+    expect(at('2026-12-03T04:30:00Z')).toEqual({
+      question: '¿Borrar lo anotado hoy a la 01:30?',
+      detail:
+        'Se borran la insulina rápida y la insulina lenta. No se puede deshacer.',
+    })
+    expect(at('2026-11-30T11:10:00Z').question).toContain(
+      'el lunes 30/11 a las 08:10',
     )
-    expect(at('2026-11-30T11:10:00Z')).toContain('el lunes 30/11 a las 08:10')
   })
 })
 

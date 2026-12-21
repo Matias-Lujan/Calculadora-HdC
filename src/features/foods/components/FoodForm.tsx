@@ -1,6 +1,7 @@
 import { useRef, type FormEvent } from 'react'
 import { flushSync } from 'react-dom'
-import { Link, useNavigate } from 'react-router'
+import { useNavigate } from 'react-router'
+import { DiscardChangesSheet } from '../../../components/DiscardChangesSheet.tsx'
 import { InfoTip } from '../../../components/InfoTip.tsx'
 import { Notice } from '../../../components/Notice.tsx'
 import { NumberInput } from '../../../components/NumberInput.tsx'
@@ -20,6 +21,7 @@ import {
 import type { Food } from '../../../lib/foods.ts'
 import { useCreateFood, useUpdateFood } from '../queries.ts'
 import type { FoodFormValues } from '../types.ts'
+import { useDiscardChanges } from '../useDiscardChanges.ts'
 import { useFoodFormState } from '../useFoodFormState.ts'
 import { FoodFields } from './FoodFields.tsx'
 import { FieldError } from './FormControls.tsx'
@@ -30,8 +32,6 @@ type Props =
       mode: 'create'
       /** The name the form starts with (what was searched in Inicio). */
       initialName?: string
-      /** Where "Cancelar" goes; by default, Alimentos. */
-      cancelTo?: string
       /** What happens after saving; by default, the food's detail. */
       onSaved?: (food: Food) => void
     }
@@ -42,7 +42,8 @@ const CARBS_INFO =
 
 /**
  * Create and edit form of a food (spec §6.3–§6.5). Validation and the values
- * to save come from foodForm.ts; this component only holds the state.
+ * to save come from foodForm.ts; this component only holds the state. It is
+ * left with the "‹" of the page; with changes, it asks first (UX-241).
  */
 export function FoodForm(props: Props) {
   const navigate = useNavigate()
@@ -64,12 +65,17 @@ export function FoodForm(props: Props) {
       validateFoodForm(texts, savedCookingFactor, food ?? undefined),
   })
   const { texts, update, result, shownErrors, showErrorsOf } = form
+  const leaving = useDiscardChanges({
+    changed: form.changed,
+    saving: mutation.isPending,
+  })
   const saveButtonRef = useRef<HTMLButtonElement>(null)
   const formRef = useRef<HTMLFormElement>(null)
 
   function save(values: FoodFormValues) {
     form.setConfirmingFactor(false)
     const onSuccess = (saved: Food) => {
+      leaving.letGo()
       if (createOptions?.onSaved !== undefined) {
         createOptions.onSaved(saved)
       } else {
@@ -168,8 +174,8 @@ export function FoodForm(props: Props) {
         }
       />
 
-      {/* The confirmation takes the place of "Guardar" and "Cancelar" (spec
-          §6.4). Without a submit button, the form is not sent with Enter;
+      {/* The confirmation takes the place of "Guardar" (spec §6.4). Without a
+          submit button, the form is not sent with Enter;
           any change closes it and brings "Guardar" back. */}
       {confirmationText !== null ? (
         <UnusualYieldConfirmation
@@ -188,27 +194,22 @@ export function FoodForm(props: Props) {
             </Notice>
           )}
 
-          <div className="flex flex-col gap-3">
-            <button
-              ref={saveButtonRef}
-              type="submit"
-              className={button.primary}
-              disabled={mutation.isPending}
-            >
-              {mutation.isPending ? 'Guardando…' : 'Guardar'}
-            </button>
-            <Link
-              to={
-                food === null
-                  ? (createOptions?.cancelTo ?? '/foods')
-                  : `/foods/${food.id}`
-              }
-              className={button.secondary}
-            >
-              Cancelar
-            </Link>
-          </div>
+          <button
+            ref={saveButtonRef}
+            type="submit"
+            className={button.primary}
+            disabled={mutation.isPending}
+          >
+            {mutation.isPending ? 'Guardando…' : 'Guardar'}
+          </button>
         </>
+      )}
+
+      {leaving.asking && (
+        <DiscardChangesSheet
+          onDiscard={leaving.discard}
+          onKeep={leaving.keepEditing}
+        />
       )}
     </form>
   )

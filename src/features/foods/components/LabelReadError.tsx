@@ -12,12 +12,12 @@ type Props = {
   onRetry?: () => void
   /** "Sacar otra foto". */
   onRetake?: (file: File) => void
-  onCancel: () => void
 }
 
 /**
  * A failed step of the photo (upload, reading, not a label): the message
- * and the actions that apply (spec §9.4). The photo stays in sight above.
+ * and the actions that apply (spec §9.4). The photo stays in sight above;
+ * the screen is left with its "‹".
  */
 export function LabelReadError({
   message,
@@ -25,7 +25,6 @@ export function LabelReadError({
   onManual,
   onRetry,
   onRetake,
-  onCancel,
 }: Props) {
   return (
     <div className="flex flex-col gap-3">
@@ -52,9 +51,6 @@ export function LabelReadError({
           variant="secondary"
         />
       )}
-      <button type="button" className={button.secondary} onClick={onCancel}>
-        Cancelar
-      </button>
     </div>
   )
 }

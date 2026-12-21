@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { FoodFieldError } from '../../lib/errors.ts'
+import { textsChanged } from './foodForm.ts'
 
 type FormResult<F extends string, V> = {
   values: V | null
@@ -25,7 +26,8 @@ export function useFoodFormState<T extends object, F extends string, V>({
   validate,
 }: Options<T, F, V>) {
   // Initialized once: a refetch does not overwrite what the user is editing.
-  const [texts, setTexts] = useState(initialTexts)
+  const [startTexts] = useState(initialTexts)
+  const [texts, setTexts] = useState(startTexts)
   // "Más opciones" opens by itself (choosing "Sí", or saving with an error
   // inside) but never closes by itself. Folding it keeps and still
   // validates what is inside.
@@ -70,6 +72,8 @@ export function useFoodFormState<T extends object, F extends string, V>({
 
   return {
     texts,
+    /** Something differs from what the form started with. */
+    changed: textsChanged(startTexts, texts),
     update,
     result,
     shownErrors,

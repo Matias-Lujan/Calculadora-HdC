@@ -14,7 +14,7 @@ import { newFoodName } from '../newFoodName.ts'
 /**
  * A new food, by hand (spec §6.3). Opened from the search of Anotar
  * ("A mano", spec §6.6), it starts with what was searched as the
- * name, "‹ Anotar" and "Cancelar" go back there, and saving goes to
+ * name, "‹ Anotar" goes back there, and saving goes to
  * Anotar with the food, which Anotar adds to the meal (like the photo,
  * src/lib/mealHandoff.ts). Opened from the search of "Editar" (M24), the
  * same, back to "Editar" ("‹ Editar"). Opened from the search of
@@ -40,7 +40,6 @@ export function NewFoodPage() {
         <FoodForm
           mode="create"
           initialName={nameFromMeal(state)}
-          cancelTo={returnTo}
           onSaved={(food) =>
             void navigate(returnTo, {
               replace: true,

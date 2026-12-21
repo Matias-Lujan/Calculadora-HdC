@@ -1,8 +1,7 @@
-import { Archive } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { FieldMessage } from '../../../components/FieldMessage.tsx'
-import { button } from '../../../components/styles.ts'
+import { ConfirmSheet } from '../../../components/ConfirmSheet.tsx'
+import { group, groupRowDanger } from '../../../components/styles.ts'
 import { ARCHIVE_ERROR_MESSAGE } from '../../../lib/errors.ts'
 import type { Food } from '../../../lib/foods.ts'
 import { useArchiveFood } from '../queries.ts'
@@ -11,25 +10,12 @@ type Props = {
   food: Food
 }
 
-// "Archivar alimento" in the food detail (spec §6.5, §14 #40). Asks for confirmation
-// in an inline box; there is no way to unarchive.
+// "Archivar alimento" in the food detail (spec §6.5, §14 #40),
+// confirmed in ConfirmSheet (UX-241); there is no way to unarchive.
 export function ArchiveFoodSection({ food }: Props) {
   const archive = useArchiveFood()
   const navigate = useNavigate()
   const [confirming, setConfirming] = useState(false)
-
-  if (!confirming) {
-    return (
-      <button
-        type="button"
-        onClick={() => setConfirming(true)}
-        className={`${button.dangerText} self-start`}
-      >
-        <Archive aria-hidden="true" />
-        Archivar alimento
-      </button>
-    )
-  }
 
   // mutateAsync instead of mutate's onSuccess: the hook's onSuccess loads the
   // archived row into the detail cache, which unmounts this section, and
@@ -48,38 +34,33 @@ export function ArchiveFoodSection({ food }: Props) {
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-card border border-danger bg-danger-soft p-4">
-      <p>
-        ¿Archivar {food.name}? Deja de aparecer en “Alimentos” y no vas a poder
-        volver a usarlo. Las comidas ya registradas no cambian.
-      </p>
-      {archive.isError && (
-        <div role="alert">
-          <FieldMessage>{ARCHIVE_ERROR_MESSAGE}</FieldMessage>
-        </div>
-      )}
-      {/* One under the other, full width (UX-70). */}
-      <div className="flex flex-col gap-3">
+    <>
+      <div className={group}>
         <button
           type="button"
-          onClick={handleConfirm}
-          disabled={archive.isPending}
-          className={`${button.danger} w-full`}
+          className={groupRowDanger}
+          onClick={(event) => {
+            // A tap does not focus a button on the iPhone: with it,
+            // "Cancelar" gives the focus back here.
+            event.currentTarget.focus()
+            setConfirming(true)
+          }}
         >
-          <Archive aria-hidden="true" />
-          {archive.isPending ? 'Archivando…' : 'Archivar alimento'}
-        </button>
-        {/* Disabled while archiving: the request is already sent and can't be
-            undone, so "No archivar" would only hide it before the navigation. */}
-        <button
-          type="button"
-          onClick={handleCancel}
-          disabled={archive.isPending}
-          className={`${button.secondary} w-full`}
-        >
-          No archivar
+          Archivar alimento
         </button>
       </div>
-    </div>
+      {confirming && (
+        <ConfirmSheet
+          title={`¿Archivar ${food.name}?`}
+          message="Deja de aparecer en “Alimentos” y no vas a poder volver a usarlo. Las comidas ya registradas no cambian."
+          actionText="Archivar alimento"
+          pendingText="Archivando…"
+          error={archive.isError ? ARCHIVE_ERROR_MESSAGE : undefined}
+          pending={archive.isPending}
+          onConfirm={handleConfirm}
+          onKeep={handleCancel}
+        />
+      )}
+    </>
   )
 }

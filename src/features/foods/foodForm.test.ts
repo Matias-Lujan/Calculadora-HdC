@@ -5,6 +5,7 @@ import {
   initialFoodFormTexts,
   needsFactorConfirmation,
   startsWithMoreOptionsOpen,
+  textsChanged,
   toNewFood,
   unitLine,
   unusualYieldText,
@@ -209,6 +210,30 @@ describe('initialFoodFormTexts', () => {
       ].sort(),
     )
     expect(initial.notes).toBe('Nota inventada')
+  })
+})
+
+describe('textsChanged', () => {
+  const searched = { ...initialFoodFormTexts(), name: 'Arroz' }
+
+  it('is false with what the form started with', () => {
+    expect(textsChanged(searched, { ...searched })).toBe(false)
+    const start = initialFoodFormTexts(savedFood)
+    expect(textsChanged(start, initialFoodFormTexts(savedFood))).toBe(false)
+  })
+
+  it.each([
+    ['a text', { brand: 'Marca' }],
+    ['the name from the search, erased', { name: '' }],
+    ['whether it is cooked', { state: 'raw_cooked' }],
+    ['a weight', { rawWeight: '100' }],
+  ] as const)('is true after changing %s', (_, patch) => {
+    expect(textsChanged(searched, { ...searched, ...patch })).toBe(true)
+  })
+
+  it('is false again when the field is put back as it was', () => {
+    const changed = { ...searched, notes: 'x' }
+    expect(textsChanged(searched, { ...changed, notes: '' })).toBe(false)
   })
 })
 
