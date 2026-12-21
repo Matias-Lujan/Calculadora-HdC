@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Revisión 21 · UX-243 y UX-242 · El buscador de "Anotar" con "Nuevo alimento"</title>
+<style>
+:root{--paper:#f5f4f1;--surface:#fff;--ink:#161a20;--ink-soft:#535862;--line:#e2e1dc;--line-strong:#82868e;--scrim:rgba(12,18,28,.4);--accent:#1d3d6e;--accent-soft:#e7edf6}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#cfccc6}
+body{font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;align-items:center;gap:14px;padding:20px 0 28px}
+.cap{width:390px;padding:0 6px;font-size:13px;line-height:18px;color:#2a2d33}
+.cap b{display:block;font-size:15px;line-height:20px;margin-bottom:2px}
+.phone{position:relative;width:390px;height:844px;overflow:hidden;background:#d9e8e4;color:var(--ink);border-radius:46px;box-shadow:0 0 0 9px #0d0f12,0 18px 40px rgba(0,0,0,.35);font-size:17px;line-height:24px}
+.status{position:relative;z-index:5;height:47px;display:flex;align-items:center;justify-content:space-between;padding:4px 30px 0 44px;font-size:16px;font-weight:600}
+.bat{width:26px;height:12px;border:1.5px solid currentColor;border-radius:4px;padding:1.5px}.bat i{display:block;height:100%;background:currentColor;border-radius:1.5px}
+.veil{position:absolute;inset:0;background:var(--scrim);z-index:3}
+.sheet{position:absolute;left:0;right:0;top:55px;bottom:0;background:var(--paper);border-radius:14px 14px 0 0;z-index:4;overflow:hidden}
+.top{display:flex;align-items:center;gap:8px;padding:12px 16px 8px}
+.search{flex:1;min-height:48px;border:2px solid var(--accent);border-radius:10px;background:var(--surface);display:flex;align-items:center;gap:8px;padding:0 11px;outline:2px solid var(--accent);outline-offset:2px}
+.search svg{color:var(--ink-soft)}
+.cancel{color:var(--accent);font-weight:500;min-height:44px;display:flex;align-items:center;padding:0 4px}
+.list{padding:4px 16px 0}
+.r{padding:8px 0;border-bottom:1px solid var(--line)}
+.r b{font-weight:600}
+.r b span{font-weight:400;color:var(--ink-soft)}
+.r small{display:block;font-size:13px;line-height:18px;color:var(--ink-soft)}
+.new{padding:20px 16px 0;display:flex;flex-direction:column;gap:8px}
+.gt{padding:0 16px;font-size:13px;line-height:18px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft)}
+.pair{display:flex;gap:12px}
+.soft{flex:1;min-height:48px;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-weight:500;display:flex;align-items:center;justify-content:center;gap:8px}
+.home{position:absolute;bottom:8px;left:50%;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:var(--ink);z-index:6}
+</style>
+</head>
+<body>
+<div class="cap"><b>UX-243 y UX-242 · El buscador: "Nuevo alimento", con el mismo par que Alimentos</b>"Foto de la etiqueta" se partía en dos renglones y "Cargar a mano" era otro nombre para lo mismo: ahora "Con foto" y "A mano", como en Alimentos, bajo un título de sección como los del resto de la app. "Nuevo alimento" es crear uno; "Agregar alimento" queda solo para sumarlo a la comida. "Cancelar", del peso de los demás botones de texto. Con el teclado abierto (no dibujado), el par queda arriba de él.</div>
+<div class="phone">
+  <div class="status"><span>21:00</span><span class="bat"><i></i></span></div>
+  <div class="veil"></div>
+  <div class="sheet">
+    <div class="top">
+      <div class="search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>pan</div>
+      <span class="cancel">Cancelar</span>
+    </div>
+    <div class="list">
+      <div class="r"><b>Pan de campo</b><small>Propio</small></div>
+      <div class="r"><b>Pan lactal integral <span>· Panificadora Ejemplo</span></b><small>Propio</small></div>
+      <div class="r"><b>Pan de campo</b><small>Tabla de Francia · 50,0 g de HC cada 100 g</small></div>
+      <div class="r"><b>Pan de masa madre</b><small>Tabla de Francia · 53,1 g de HC cada 100 g</small></div>
+      <div class="r"><b>Pan francés</b><small>Tabla de EE. UU. · 49,7 g de HC cada 100 g</small></div>
+    </div>
+    <div class="new">
+      <div class="gt">Nuevo alimento</div>
+      <div class="pair">
+        <div class="soft"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>Con foto</div>
+        <div class="soft"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5v14"/></svg>A mano</div>
+      </div>
+    </div>
+  </div>
+  <div class="home"></div>
+</div>
+</body>
+</html>
