@@ -125,6 +125,15 @@ export const figure = {
       'font-display text-4xl font-semibold whitespace-nowrap tabular-nums',
     word: 'text-base font-normal',
   },
+  /**
+   * At the right of a row of a list (UX-248), "8 unidades": the number of
+   * the size of the text, the word smaller and in gray. The whole goes in
+   * one `whitespace-nowrap` line.
+   */
+  row: {
+    number: 'text-base font-semibold tabular-nums',
+    word: 'text-sm font-normal text-ink-soft tabular-nums',
+  },
 } as const
 
 /** The label above a field. */
