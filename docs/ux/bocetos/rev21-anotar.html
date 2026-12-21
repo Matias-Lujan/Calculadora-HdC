@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Revisión 21 · UX-242 · "Anotar" con los títulos y el "agregar" de toda la app</title>
+<style>
+:root{--paper:#f5f4f1;--surface:#fff;--sunken:#eae9e5;--ink:#161a20;--ink-soft:#535862;--line:#e2e1dc;--line-strong:#82868e;--scrim:rgba(12,18,28,.4);--accent:#1d3d6e;--accent-soft:#e7edf6;--on-accent:#fff;--display:#14233a;--on-display:#fff8ec;--on-display-soft:#c3cad6}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#cfccc6}
+body{font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;align-items:center;gap:14px;padding:20px 0 28px}
+.cap{width:390px;padding:0 6px;font-size:13px;line-height:18px;color:#2a2d33}
+.cap b{display:block;font-size:15px;line-height:20px;margin-bottom:2px}
+.phone{position:relative;width:390px;height:844px;overflow:hidden;background:#d9e8e4;color:var(--ink);border-radius:46px;box-shadow:0 0 0 9px #0d0f12,0 18px 40px rgba(0,0,0,.35);font-size:17px;line-height:24px}
+.status{position:relative;z-index:5;height:47px;display:flex;align-items:center;justify-content:space-between;padding:4px 30px 0 44px;font-size:16px;font-weight:600}
+.bat{width:26px;height:12px;border:1.5px solid currentColor;border-radius:4px;padding:1.5px}.bat i{display:block;height:100%;background:currentColor;border-radius:1.5px}
+.veil{position:absolute;inset:0;background:var(--scrim);z-index:3}
+.sheet{position:absolute;left:0;right:0;top:55px;bottom:0;background:var(--paper);border-radius:14px 14px 0 0;z-index:4;overflow:hidden}
+.band{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 16px}
+.band h2{font-size:20px;line-height:28px;font-weight:600}
+.x{width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--ink-soft)}
+.hd{padding:0 16px 12px;font-size:15px;line-height:20px;color:var(--ink-soft)}
+.body{padding:0 16px;display:flex;flex-direction:column;gap:24px}
+.visor{background:var(--display);color:var(--on-display);border-radius:14px;padding:12px 16px 0;box-shadow:0 8px 24px rgba(22,26,32,.16)}
+.vrow{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.vrow .r{text-align:right}
+.vl{font-size:13px;line-height:18px;color:var(--on-display-soft)}
+.vn{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.vn.l{font-size:36px;line-height:40px}
+.vn.m{font-size:24px;line-height:40px;position:relative;top:4px}
+.vn small{font-size:17px;font-weight:400}
+.vfoot{display:flex;justify-content:space-between;margin-top:6px;padding:10px 0 12px;border-top:1px solid rgba(255,248,236,.16);font-size:15px;line-height:20px;color:var(--on-display-soft)}
+.sec{display:flex;flex-direction:column;gap:12px}
+.gt{padding:0 16px;font-size:13px;line-height:18px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft)}
+.group{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.item{padding:12px 16px}
+.item+.item{border-top:1px solid var(--line)}
+.in{display:flex;justify-content:space-between;align-items:center}
+.in b{font-weight:600}
+.in b span{font-weight:400;color:var(--ink-soft);font-size:15px}
+.in i{color:var(--ink-soft);font-style:normal;display:flex}
+.qr{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.q{width:184px;height:48px;border:1px solid var(--line-strong);border-radius:10px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.q small{font-size:15px;font-weight:400;color:var(--ink-soft)}
+.hc{font-size:15px;display:flex;align-items:center;gap:2px}
+.hc svg{color:var(--accent)}
+.soft{min-height:48px;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-weight:500;display:flex;align-items:center;justify-content:center;gap:8px}
+.ins{display:flex;align-items:center;gap:10px;min-height:64px;padding:8px 16px}
+.mk{width:28px;height:28px;border-radius:6px;border:1px solid var(--accent);display:flex;align-items:center;justify-content:center;color:var(--accent);background:var(--surface)}
+.it{flex:1;display:flex;flex-direction:column;line-height:20px}
+.it b{font-weight:600}
+.it small{font-size:13px;color:var(--ink-soft)}
+.u{width:148px;height:48px;border:1px solid var(--line-strong);border-radius:10px;display:flex;align-items:center;justify-content:flex-end;padding:0 12px;color:var(--ink-soft)}
+.home{position:absolute;bottom:8px;left:50%;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:var(--ink);z-index:6}
+</style>
+</head>
+<body>
+<div class="cap"><b>UX-242 · "Anotar" con los títulos y el "agregar" de toda la app</b>"COMIDA" e "INSULINA" corridos hasta donde empieza el texto de las tarjetas, como en Configuración y el detalle. "+ Agregar alimento" deja el borde punteado (el único de la app, con letra gris que parecía apagada) y toma el estilo de agregar de la app: fondo celeste y letra azul, el mismo de "+ A mano" en Alimentos. Lo demás de la hoja no cambia.</div>
+<div class="phone">
+  <div class="status"><span>21:00</span><span class="bat"><i></i></span></div>
+  <div class="veil"></div>
+  <div class="sheet">
+    <div class="band">
+      <h2>Anotar</h2>
+      <span class="x"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></span>
+    </div>
+    <div class="hd">Hoy, 21:00</div>
+    <div class="body">
+      <div class="visor">
+        <div class="vrow">
+          <div><div class="vl">Hidratos</div><div class="vn m">81 <small>g</small></div></div>
+          <div class="r"><div class="vl">La cuenta da</div><div class="vn l">8,1 <small>unidades</small></div></div>
+        </div>
+        <div class="vfoot"><span>Ratio: 1 unidad cada 10 g de HC</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></div>
+      </div>
+      <div class="sec">
+        <div class="gt">Comida</div>
+        <div class="group">
+          <div class="item">
+            <div class="in"><b>Arroz largo fino <span>Molinos Ejemplo</span></b><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></i></div>
+            <div class="qr"><span class="q">200 <small>g cocidos</small></span><span class="hc">60 g de HC <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></span></div>
+          </div>
+          <div class="item">
+            <div class="in"><b>Pan de campo</b><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></i></div>
+            <div class="qr"><span class="q">40 <small>g</small></span><span class="hc">21 g de HC <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></span></div>
+          </div>
+        </div>
+        <div class="soft"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5v14"/></svg>Agregar alimento</div>
+      </div>
+      <div class="sec">
+        <div class="gt">Insulina</div>
+        <div class="group">
+          <div class="ins">
+            <span class="mk"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 2 4 4"/><path d="m17 7 3-3"/><path d="M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5"/><path d="m9 11 4 4"/><path d="m5 19-3 3"/><path d="m14 4 6 6"/></svg></span>
+            <span class="it"><b>Rápida</b><small>Humalog</small></span>
+            <span class="u">unidades</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="home"></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Revisión 21 · UX-239 · Una hoja corta con el encabezado de "Anotar"</title>
+<style>
+:root{--paper:#f5f4f1;--surface:#fff;--sunken:#eae9e5;--ink:#161a20;--ink-soft:#535862;--line:#e2e1dc;--line-strong:#82868e;--scrim:rgba(12,18,28,.4);--accent:#1d3d6e;--accent-soft:#e7edf6;--on-accent:#fff;--danger:#b3261e}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#cfccc6}
+body{font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;align-items:center;gap:14px;padding:20px 0 28px}
+.cap{width:390px;padding:0 6px;font-size:13px;line-height:18px;color:#2a2d33}
+.cap b{display:block;font-size:15px;line-height:20px;margin-bottom:2px}
+.phone{position:relative;width:390px;height:844px;overflow:hidden;background:var(--paper);color:var(--ink);border-radius:46px;box-shadow:0 0 0 9px #0d0f12,0 18px 40px rgba(0,0,0,.35);font-size:17px;line-height:24px}
+.status{position:relative;z-index:5;height:47px;display:flex;align-items:center;justify-content:space-between;padding:4px 30px 0 44px;font-size:16px;font-weight:600}
+.bat{width:26px;height:12px;border:1.5px solid currentColor;border-radius:4px;padding:1.5px}.bat i{display:block;height:100%;background:currentColor;border-radius:1.5px}
+.page{padding:4px 16px 0;display:flex;flex-direction:column;gap:16px}
+.lk{display:flex;align-items:center;gap:4px;color:var(--accent);font-weight:500;min-height:44px}
+h1{font-size:28px;line-height:34px;font-weight:700;letter-spacing:-.01em}
+.sec{display:flex;flex-direction:column;gap:8px}
+.gt{padding:0 16px;font-size:13px;line-height:18px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft)}
+.group{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.row{min-height:52px;display:flex;align-items:center;gap:12px;padding:0 16px}
+.row+.row{border-top:1px solid var(--line)}
+.row .v{flex:1;text-align:right;color:var(--ink-soft)}
+.row .ch{color:var(--line-strong)}
+.veil{position:absolute;inset:0;background:var(--scrim);z-index:3}
+.sheet{position:absolute;left:0;right:0;top:197px;bottom:0;background:var(--paper);border-radius:14px 14px 0 0;box-shadow:0 8px 24px rgba(22,26,32,.16);z-index:4}
+.band{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 16px}
+.band h2{font-size:20px;line-height:28px;font-weight:600}
+.x{width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--ink-soft)}
+.body{padding:0 16px;display:flex;flex-direction:column;gap:16px}
+.frow{min-height:56px;display:flex;align-items:center;gap:12px;padding:8px 16px}
+.frow label{flex:1}
+.field{width:96px;height:48px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface);display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.field small{font-size:15px;font-weight:400;color:var(--ink-soft)}
+.note{padding:0 16px;font-size:13px;line-height:18px;color:var(--ink-soft);margin-top:-8px}
+.btn{min-height:52px;border-radius:10px;background:var(--accent);color:var(--on-accent);font-weight:600;display:flex;align-items:center;justify-content:center}
+.home{position:absolute;bottom:8px;left:50%;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:var(--ink);z-index:6}
+</style>
+</head>
+<body>
+<div class="cap"><b>UX-239 · Las hojas cortas, con el encabezado de "Anotar" (recomendado)</b>Sin la rayita de arriba, que prometía arrastrar y no arrastraba. El título sube al renglón de la ✕, como en "Anotar" y "Editar": las tres clases de hoja tienen el mismo arriba. Se cierra con la ✕, tocando afuera o deslizando hacia abajo desde este renglón (el gesto no se dibuja: es el de cualquier hoja del iPhone).</div>
+<div class="phone">
+  <div class="status"><span>21:04</span><span class="bat"><i></i></span></div>
+  <div class="page">
+    <span class="lk"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Hoy</span>
+    <h1>Configuración</h1>
+    <div class="sec">
+      <div class="gt">Dosis</div>
+      <div class="group">
+        <div class="row"><span>Ratio</span><span class="v">1 unidad cada 10 g de HC</span><span class="ch">›</span></div>
+        <div class="row"><span>Alerta de dosis</span><span class="v">más de 15 unidades</span><span class="ch">›</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="veil"></div>
+  <div class="sheet">
+    <div class="band">
+      <h2>Ratio</h2>
+      <span class="x" aria-label="Cerrar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></span>
+    </div>
+    <div class="body">
+      <div class="group">
+        <div class="frow"><label>Gramos de HC por unidad</label><span class="field">10 <small>g</small></span></div>
+      </div>
+      <p class="note">1 unidad cada 10 g de HC: 60 g de HC dan 6 unidades.</p>
+      <div class="btn">Guardar</div>
+    </div>
+  </div>
+  <div class="home"></div>
+</div>
+</body>
+</html>
