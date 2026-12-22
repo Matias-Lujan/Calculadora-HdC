@@ -272,26 +272,33 @@ function deletedPartName(record: SavedMeal): string {
 }
 
 /**
- * The question before deleting an entry (UX-188). One record alone keeps
- * the sentence of always ("¿Borrar la comida de ayer a las 21:00? Deja de
- * aparecer en el historial y no se puede deshacer."); several say what goes:
- * "¿Borrar lo anotado ayer a las 21:00? Se borran la comida y la insulina
- * rápida. No se puede deshacer." `records` is never empty.
+ * The question before deleting an entry (UX-188) and, under it, what is
+ * lost (UX-241). One record alone: "¿Borrar la comida de ayer a las 21:00?"
+ * and "Deja de aparecer en el historial y no se puede deshacer."; several
+ * say what goes: "¿Borrar lo anotado ayer a las 21:00?" and "Se borran la
+ * comida y la insulina rápida. No se puede deshacer." `records` is never
+ * empty.
  */
 export function entryDeleteQuestion(
   records: readonly SavedMeal[],
   now: Date,
-): string {
+): { question: string; detail: string } {
   const [first] = records
-  if (first === undefined) return ''
+  if (first === undefined) return { question: '', detail: '' }
   if (records.length === 1) {
     const noun = first.kind === 'insulin_only' ? 'insulina' : 'comida'
-    return `¿Borrar la ${noun} ${ofMealMoment(first.eaten_at, now)}? Deja de aparecer en el historial y no se puede deshacer.`
+    return {
+      question: `¿Borrar la ${noun} ${ofMealMoment(first.eaten_at, now)}?`,
+      detail: 'Deja de aparecer en el historial y no se puede deshacer.',
+    }
   }
   const parts = new Intl.ListFormat('es', { type: 'conjunction' }).format(
     records.map(deletedPartName),
   )
-  return `¿Borrar lo anotado ${atMealMoment(first.eaten_at, now)}? Se borran ${parts}. No se puede deshacer.`
+  return {
+    question: `¿Borrar lo anotado ${atMealMoment(first.eaten_at, now)}?`,
+    detail: `Se borran ${parts}. No se puede deshacer.`,
+  }
 }
 
 /** The sheet of only insulin, with "Lenta" chosen and none saved (UX-109). */

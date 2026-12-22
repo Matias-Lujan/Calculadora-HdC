@@ -1,9 +1,8 @@
 import { Check, TriangleAlert } from 'lucide-react'
-import { useRef, useState } from 'react'
-import { Confirmation } from '../../../components/Confirmation.tsx'
+import { useState } from 'react'
+import { ConfirmSheet } from '../../../components/ConfirmSheet.tsx'
 import { Notice } from '../../../components/Notice.tsx'
 import {
-  button,
   group,
   groupNote,
   groupRow,
@@ -96,8 +95,8 @@ function disconnectTexts(sensor: GlucoseSource): {
  * "Cuenta"; the notice of something to fix, of a sensor that stopped
  * sending readings or of Dexcom without any reading (with the steps to
  * share); and the rows "Volver a conectar" (only after a refused key or
- * password), "Cambiar de sensor…" and "Desconectar" (with a confirmation in
- * its place).
+ * password), "Cambiar de sensor…" and "Desconectar" (confirmed in
+ * ConfirmSheet, UX-241).
  */
 export function SensorConnected({
   source,
@@ -113,8 +112,6 @@ export function SensorConnected({
 }: Props) {
   const disconnect = useDisconnectLibre()
   const [confirming, setConfirming] = useState(false)
-  const disconnectButtonRef = useRef<HTMLButtonElement>(null)
-  const cancelButtonRef = useRef<HTMLButtonElement>(null)
 
   const sensor: GlucoseSource = source ?? 'librelink'
   const nightscout = sensor === 'nightscout'
@@ -151,13 +148,6 @@ export function SensorConnected({
   }
   const reconnectStart: SensorSheetStart | null =
     review === 'GLUCOSE_LOGIN_FAILED' ? reconnectFrom() : null
-
-  function cancelConfirm() {
-    setConfirming(false)
-    // The box takes the place of the button: once it is back, the focus
-    // returns to it.
-    setTimeout(() => disconnectButtonRef.current?.focus())
-  }
 
   return (
     <>
@@ -252,84 +242,64 @@ export function SensorConnected({
       )}
 
       <div className="flex flex-col gap-4">
-        {/* Not next to the question of disconnecting (UX-201). */}
-        {!confirming && (
-          <>
-            {reconnectStart !== null && (
-              <div className={group}>
-                <button
-                  type="button"
-                  className={groupRow}
-                  onClick={() => onOpen(reconnectStart)}
-                >
-                  Volver a conectar
-                </button>
-              </div>
-            )}
-            <div className={group}>
-              <button
-                type="button"
-                className={groupRow}
-                onClick={() => onOpen({ step: 'source', current: sensor })}
-              >
-                {nightscout
-                  ? 'Cambiar de sensor o de sitio'
-                  : 'Cambiar de sensor o de cuenta'}
-              </button>
-            </div>
-          </>
-        )}
-        {confirming ? (
-          <>
-            {disconnect.isError && (
-              <Notice tone="error" role="alert">
-                <p>{LIBRE_DISCONNECT_ERROR_MESSAGE}</p>
-              </Notice>
-            )}
-            <Confirmation focusRef={cancelButtonRef}>
-              <p className="font-semibold">{disconnectText.question}</p>
-              <p>{disconnectText.warning}</p>
-              <div className="flex flex-col gap-3">
-                <button
-                  type="button"
-                  className={`${button.danger} w-full`}
-                  disabled={disconnect.isPending}
-                  onClick={() =>
-                    disconnect.mutate(undefined, {
-                      onSuccess: () => onDisconnected(sensor),
-                    })
-                  }
-                >
-                  {disconnect.isPending ? 'Desconectando…' : 'Desconectar'}
-                </button>
-                <button
-                  ref={cancelButtonRef}
-                  type="button"
-                  className={`${button.secondary} w-full`}
-                  disabled={disconnect.isPending}
-                  onClick={cancelConfirm}
-                >
-                  Cancelar
-                </button>
-              </div>
-            </Confirmation>
-          </>
-        ) : (
+        {reconnectStart !== null && (
           <div className={group}>
             <button
-              ref={disconnectButtonRef}
               type="button"
-              className={groupRowDanger}
-              onClick={() => {
-                disconnect.reset()
-                setConfirming(true)
-              }}
+              className={groupRow}
+              onClick={() => onOpen(reconnectStart)}
             >
-              Desconectar
+              Volver a conectar
             </button>
           </div>
         )}
+        <div className={group}>
+          <button
+            type="button"
+            className={groupRow}
+            onClick={() => onOpen({ step: 'source', current: sensor })}
+          >
+            {nightscout
+              ? 'Cambiar de sensor o de sitio'
+              : 'Cambiar de sensor o de cuenta'}
+          </button>
+        </div>
+        <div className={group}>
+          <button
+            type="button"
+            className={groupRowDanger}
+            onClick={(event) => {
+              // A tap does not focus a button on the iPhone: with it,
+              // "Cancelar" gives the focus back here.
+              event.currentTarget.focus()
+              setConfirming(true)
+            }}
+          >
+            Desconectar
+          </button>
+        </div>
       </div>
+      {confirming && (
+        <ConfirmSheet
+          title={disconnectText.question}
+          message={disconnectText.warning}
+          actionText="Desconectar"
+          pendingText="Desconectando…"
+          error={
+            disconnect.isError ? LIBRE_DISCONNECT_ERROR_MESSAGE : undefined
+          }
+          pending={disconnect.isPending}
+          onConfirm={() =>
+            disconnect.mutate(undefined, {
+              onSuccess: () => onDisconnected(sensor),
+            })
+          }
+          onKeep={() => {
+            setConfirming(false)
+            disconnect.reset()
+          }}
+        />
+      )}
     </>
   )
 }

@@ -889,7 +889,7 @@ function buildStates(baseUrl: string, backend: FakeSupabase): State[] {
     {
       name: 'alimento-rinde-raro',
       description:
-        'Editar un alimento que se cocina con un rinde fuera de lo habitual (100 g crudo, 600 g cocido) y tocar «Guardar»: el recuadro en lugar de «Guardar» y «Cancelar», con «Revisar» (principal) y «Guardar igual», sin confirmar (no se guarda nada).',
+        'Editar un alimento que se cocina con un rinde fuera de lo habitual (100 g crudo, 600 g cocido) y tocar «Guardar»: el recuadro en lugar de «Guardar», con «Revisar» (principal) y «Guardar igual», sin confirmar (no se guarda nada).',
       run: async (page) => {
         const food = foods.cooked
         await go(page, `/foods/${food.id}/edit`)
@@ -1573,6 +1573,49 @@ function buildStates(baseUrl: string, backend: FakeSupabase): State[] {
         await page.locator(`a[href="/history/${withRapid}"]`).click()
         await page
           .getByRole('heading', { level: 1, name: /^Comida de ayer, / })
+          .waitFor()
+      },
+    },
+
+    // --- Added in M14, session 3, tanda 2 (confirm and leave, UX-241) ---
+    {
+      name: 'sensor-desconectar',
+      description:
+        'Sensor de glucosa con LibreLink conectado y la pregunta de «Desconectar» abierta (sin confirmar; UX-241).',
+      run: async (page) => {
+        fakeGlucose(backend.state)
+        await go(page, '/settings/sensor')
+        await page
+          .getByRole('button', { name: 'Desconectar', exact: true })
+          .click()
+        await page.getByText('¿Desconectar LibreLink?').waitFor()
+      },
+    },
+    {
+      name: 'ejercicio-otra-clave',
+      description:
+        'Ejercicio con una clave inventada y la pregunta de «Generar otra clave» abierta (sin confirmar; UX-241).',
+      run: async (page) => {
+        fakeWorkoutKey(backend.state)
+        await go(page, '/settings/exercise')
+        await page
+          .getByRole('button', { name: 'Generar otra clave', exact: true })
+          .click()
+        await page.getByText('¿Generar otra clave?').waitFor()
+      },
+    },
+    {
+      name: 'alimento-editar-descartar',
+      description:
+        'Editar un alimento con el nombre cambiado y «‹» tocado: «Descartar cambios» o «Seguir editando», sobre el formulario (UX-241).',
+      run: async (page) => {
+        const food = foods.cooked
+        await foodDetail(page, food)
+        await page.getByRole('link', { name: 'Editar' }).click()
+        await page.locator('form input').first().fill(`${food.name} casero`)
+        await page.getByRole('link', { name: food.name }).click()
+        await page
+          .getByRole('button', { name: 'Descartar cambios', exact: true })
           .waitFor()
       },
     },

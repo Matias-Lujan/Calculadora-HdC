@@ -29,10 +29,6 @@ export const button = {
    * for a link inside a paragraph (UX-242).
    */
   text: `inline-flex min-h-11 items-center gap-2 font-medium text-accent disabled:opacity-60 ${press}`,
-  /** Delete or archive, before the confirmation. */
-  dangerText: `inline-flex min-h-11 items-center gap-2 font-medium text-danger underline decoration-danger/50 decoration-1 underline-offset-4 disabled:opacity-60 ${press}`,
-  /** Delete or archive, inside the confirmation. */
-  danger: `flex min-h-12 items-center justify-center gap-2 rounded-control bg-danger px-4 text-base font-semibold text-on-danger disabled:opacity-60 ${press}`,
 } as const
 
 /**
@@ -51,7 +47,10 @@ export const group =
 const groupRowBase = `flex min-h-13 w-full items-center px-4 text-left text-base disabled:opacity-60 ${press}`
 export const groupRow = `${groupRowBase} text-accent`
 
-/** A row of a group that deletes or disconnects: like `groupRow`, in red. */
+/**
+ * A row of a group that deletes, archives or disconnects: like `groupRow`,
+ * in red. What it does is confirmed first (ConfirmSheet).
+ */
 export const groupRowDanger = `${groupRowBase} text-danger`
 
 /**

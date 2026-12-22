@@ -224,3 +224,36 @@ Tres tandas, en este orden, cada una en una sesión nueva, con su rama desde `ma
 2. Con letra grande: "Insulina lenta" y "22:00 · Lantus" al lado de "18 unidades", y "Con foto" y "A mano" en un renglón.
 3. Tocar en el gráfico de Hoy la marca de una insulina sola: el globo dice "Insulina rápida, 2 unidades". Con VoiceOver, lo mismo; en la lista del día, también la lapicera.
 4. Desde "Anotar", buscar y tocar "A mano" y "Con foto": el link de arriba dice "‹ Anotar" y vuelve a la hoja con lo cargado.
+
+## 11. Verificación de la tanda 2
+
+2026-12-21. Antes, `m14s3t2-antes-claro` y `m14s3t2-antes-oscuro`; después, `m14s3t2-despues-claro` y `m14s3t2-despues-oscuro` (en `scripts/ux-screens/out/`). **Bien para mergear, con una corrección chica.**
+
+| Propuesta | Resultado | Dónde se ve |
+|---|---|---|
+| UX-241 · Una forma de confirmar | Cumplida | Borrar (`31`), archivar (`21`), desconectar (`83`) y generar otra clave (`84`): la misma hoja abajo, con la pregunta, qué se pierde, la acción en rojo y "Cancelar" aparte, en claro y en oscuro. La página de atrás ya no crece ni se corre. Que un doble toque no confirme y que quede abierta si falla se comprobaron en el código. |
+| UX-241 · Una forma de salir | Cumplida | "Cancelar" ya no está debajo de "Guardar" (`22`, `23`); con cambios, "Descartar cambios" y "Seguir editando" (`85`). La confirmación y los errores de la foto, las pestañas y el gesto de volver se comprobaron en el código, igual que la pregunta en "Editar" una comida. |
+| UX-241 · Revisar un número raro | Sin cambios, como se pidió | `40`: el recuadro ámbar sigue pegado al formulario, con "Revisar" como principal. |
+| UX-242 · Los botones rojos | Cumplida | "Borrar" (`27`, `28`) y "Archivar alimento" (`17`): un renglón rojo en su caja, sin ícono ni subrayado, igual que "Desconectar". |
+
+**Lo resuelto en la implementación**:
+
+- **"Cancelar" mientras la foto se prepara, se sube o se lee**: está bien. Ahí corta algo que está en marcha, no compite con "Guardar" y hace lo mismo que "‹". Es la excepción a "solo ‹" de §2.
+- **La hoja sin animación de entrada**: está bien. Es igual en todos los casos, y la protección contra el doble toque no depende de ella.
+- **"Descartar cambios" en letra normal**: está bien. Las acciones rojas quedan iguales y la respuesta segura es la única en negrita.
+- **Si falla "Generar otra clave", la hoja queda abierta con el error**: está bien, y es lo que pedía UX-241. Se reintenta en el mismo lugar.
+
+**A corregir**:
+
+1. "Editar" en el detalle de un alimento (`17`, `21`) sigue terminando un poco antes del borde derecho que en el de una comida (`27`). Quedó anotado en §10 para esta tanda. En `FoodDetailPage.tsx:26`, sacar `px-1`. **Corregido** (2026-12-21).
+
+**El resto**: "Editar" una comida (`45`) y Ejercicio (`34`) no cambiaron.
+
+**A probar en el iPhone**:
+
+1. **El borde azul alrededor de "Cancelar" y "Seguir editando"** (`31`, `85`). Es la marca de foco, que en los bocetos no estaba; en las capturas se ve aunque se llegó tocando, y "Revisar" (`40`) no la muestra. Si aparece también en el iPhone, conviene que se vea solo con teclado: parece un campo elegido y casi toca la caja de arriba. El foco se queda ahí igual.
+2. La hoja con una mano: arriba de la barrita de inicio, y que un doble toque en "Borrar" no confirme. Con VoiceOver, que lea la pregunta y quede en "Cancelar".
+3. Dejar a medias "Nuevo alimento" y "Editar alimento" con "‹", con una pestaña y con el gesto de volver: pregunta, y "Seguir editando" conserva lo cargado. Sin cambios, sale directo.
+4. En la foto ya leída, "‹" pregunta siempre. En un error de la foto, "‹" sale sin preguntar.
+5. Con letra grande: la pregunta más larga ("Generar otra clave") entra o se puede desplazar hasta "Cancelar".
+6. Sin conexión, tocar "Borrar": el error aparece dentro de la hoja y se puede reintentar (no hay captura de ese caso).

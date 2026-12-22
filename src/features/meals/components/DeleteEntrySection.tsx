@@ -1,8 +1,7 @@
-import { Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
-import { FieldMessage } from '../../../components/FieldMessage.tsx'
-import { button } from '../../../components/styles.ts'
+import { ConfirmSheet } from '../../../components/ConfirmSheet.tsx'
+import { group, groupRowDanger } from '../../../components/styles.ts'
 import { DELETE_ERROR_MESSAGE } from '../../../lib/errors.ts'
 import {
   afterDeleteTarget,
@@ -18,9 +17,9 @@ type Props = {
 }
 
 // "Borrar" in the detail (spec §6.7, §14 #47, UX-188): a soft delete of
-// everything noted at that time, in a single request, asked for in an
-// inline box (like ArchiveFoodSection). There is no way to recover it. No
-// lock against a double tap: deleting again only overwrites the date.
+// everything noted at that time, in a single request, confirmed in
+// ConfirmSheet (UX-241). There is no way to recover it. No lock against a
+// double tap on the action: deleting again only overwrites the date.
 export function DeleteEntrySection({ records }: Props) {
   const del = useDeleteEntry()
   const navigate = useNavigate()
@@ -29,19 +28,6 @@ export function DeleteEntrySection({ records }: Props) {
   const [confirming, setConfirming] = useState(false)
   // "Hoy" and "Ayer" are relative to when the detail was opened.
   const [now] = useState(() => new Date())
-
-  if (!confirming) {
-    return (
-      <button
-        type="button"
-        onClick={() => setConfirming(true)}
-        className={`${button.dangerText} self-start`}
-      >
-        <Trash2 aria-hidden="true" />
-        Borrar
-      </button>
-    )
-  }
 
   // mutateAsync instead of mutate's onSuccess, like ArchiveFoodSection: the
   // navigation does not depend on the section still being mounted (mutate's
@@ -71,36 +57,35 @@ export function DeleteEntrySection({ records }: Props) {
     del.reset()
   }
 
+  const { question, detail } = entryDeleteQuestion(records, now)
   return (
-    <div className="flex flex-col gap-3 rounded-card border border-danger bg-danger-soft p-4">
-      <p>{entryDeleteQuestion(records, now)}</p>
-      {del.isError && (
-        <div role="alert">
-          <FieldMessage>{DELETE_ERROR_MESSAGE}</FieldMessage>
-        </div>
-      )}
-      {/* One under the other, full width (UX-70). */}
-      <div className="flex flex-col gap-3">
+    <>
+      <div className={group}>
         <button
           type="button"
-          onClick={handleConfirm}
-          disabled={del.isPending}
-          className={`${button.danger} w-full`}
+          className={groupRowDanger}
+          onClick={(event) => {
+            // A tap does not focus a button on the iPhone: with it,
+            // "Cancelar" gives the focus back here.
+            event.currentTarget.focus()
+            setConfirming(true)
+          }}
         >
-          <Trash2 aria-hidden="true" />
-          {del.isPending ? 'Borrando…' : 'Borrar'}
-        </button>
-        {/* Disabled while deleting: the request is already sent and can't be
-            undone, so "No borrar" would only hide it before the navigation. */}
-        <button
-          type="button"
-          onClick={handleCancel}
-          disabled={del.isPending}
-          className={`${button.secondary} w-full`}
-        >
-          No borrar
+          Borrar
         </button>
       </div>
-    </div>
+      {confirming && (
+        <ConfirmSheet
+          title={question}
+          message={detail}
+          actionText="Borrar"
+          pendingText="Borrando…"
+          error={del.isError ? DELETE_ERROR_MESSAGE : undefined}
+          pending={del.isPending}
+          onConfirm={handleConfirm}
+          onKeep={handleCancel}
+        />
+      )}
+    </>
   )
 }

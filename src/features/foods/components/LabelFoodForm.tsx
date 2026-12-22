@@ -1,6 +1,7 @@
 import { Plus } from 'lucide-react'
 import { useRef, type FormEvent } from 'react'
 import { flushSync } from 'react-dom'
+import { DiscardChangesSheet } from '../../../components/DiscardChangesSheet.tsx'
 import { FieldMessage } from '../../../components/FieldMessage.tsx'
 import { Notice } from '../../../components/Notice.tsx'
 import { NumberInput } from '../../../components/NumberInput.tsx'
@@ -43,6 +44,7 @@ import {
 import { useCreateFood } from '../queries.ts'
 import type { TranscribedField, Transcription } from '../transcription.ts'
 import type { FoodFormValues } from '../types.ts'
+import { useDiscardChanges } from '../useDiscardChanges.ts'
 import { useFoodFormState } from '../useFoodFormState.ts'
 import { FoodFields } from './FoodFields.tsx'
 import { FieldError, RadioGroup } from './FormControls.tsx'
@@ -55,7 +57,8 @@ type Props = {
   photoPath: string
   /** null when loaded by hand (the reading failed, spec §9.4). */
   transcription: Transcription | null
-  onCancel: () => void
+  /** The user leaves without saving, after "Descartar cambios". */
+  onDiscard: () => void
   /** Where to go once the food is saved (it depends on where the screen was opened from). */
   onSaved: (food: Food) => void
 }
@@ -70,13 +73,14 @@ const BASIS_OPTIONS = [
 /**
  * The confirmation of a food from the photo of its label (spec §6.1),
  * always before saving. Validation and the values to save come from
- * labelForm.ts; this component only holds the state.
+ * labelForm.ts; this component only holds the state. Leaving always asks
+ * first, even with nothing typed: the photo that was read is lost (UX-241).
  */
 export function LabelFoodForm({
   photoUrl,
   photoPath,
   transcription,
-  onCancel,
+  onDiscard,
   onSaved,
 }: Props) {
   const createFood = useCreateFood()
@@ -88,6 +92,11 @@ export function LabelFoodForm({
   })
   const { texts, update, result, shownErrors, showErrorsOf, hideErrorsOf } =
     form
+  const leaving = useDiscardChanges({
+    changed: true,
+    saving: createFood.isPending,
+    onDiscard,
+  })
   const saveButtonRef = useRef<HTMLButtonElement>(null)
   const formRef = useRef<HTMLFormElement>(null)
 
@@ -102,7 +111,10 @@ export function LabelFoodForm({
   function save(values: FoodFormValues) {
     form.setConfirmingFactor(false)
     createFood.mutate(toNewLabelFood(values, photoPath, transcription), {
-      onSuccess: onSaved,
+      onSuccess: (food) => {
+        leaving.letGo()
+        onSaved(food)
+      },
     })
   }
 
@@ -353,8 +365,8 @@ export function LabelFoodForm({
         carbsField={null}
       />
 
-      {/* The confirmation takes the place of "Guardar" and "Cancelar" (spec
-          §6.1). Without a submit button, the form is not sent with Enter;
+      {/* The confirmation takes the place of "Guardar" (spec §6.1). Without a
+          submit button, the form is not sent with Enter;
           any change closes it and brings "Guardar" back. */}
       {confirmationText !== null ? (
         <UnusualYieldConfirmation
@@ -373,25 +385,22 @@ export function LabelFoodForm({
             </Notice>
           )}
 
-          <div className="flex flex-col gap-3">
-            <button
-              ref={saveButtonRef}
-              type="submit"
-              className={button.primary}
-              disabled={createFood.isPending}
-            >
-              {createFood.isPending ? 'Guardando…' : 'Guardar'}
-            </button>
-            <button
-              type="button"
-              className={button.secondary}
-              disabled={createFood.isPending}
-              onClick={onCancel}
-            >
-              Cancelar
-            </button>
-          </div>
+          <button
+            ref={saveButtonRef}
+            type="submit"
+            className={button.primary}
+            disabled={createFood.isPending}
+          >
+            {createFood.isPending ? 'Guardando…' : 'Guardar'}
+          </button>
         </>
+      )}
+
+      {leaving.asking && (
+        <DiscardChangesSheet
+          onDiscard={leaving.discard}
+          onKeep={leaving.keepEditing}
+        />
       )}
     </form>
   )

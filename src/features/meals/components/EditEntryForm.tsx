@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useBlocker, useLocation, useNavigate } from 'react-router'
+import { DiscardChangesSheet } from '../../../components/DiscardChangesSheet.tsx'
 import type { Food } from '../../../lib/foods.ts'
 import {
   clearEditDraft,
@@ -19,7 +20,6 @@ import {
   withAddedFood,
 } from '../storedDraft.ts'
 import type { EntryToSave, RecentMeal, ReferenceFood } from '../types.ts'
-import { DiscardChangesSheet } from './DiscardChangesSheet.tsx'
 import { MealSheet } from './MealSheet.tsx'
 import { EntryFields } from './mealForm/EntryFields.tsx'
 import { useEntryFields } from './mealForm/useEntryFields.ts'
@@ -113,10 +113,8 @@ export function EditEntryForm({
   // Leaving on purpose (saved, discarded, or nothing changed): the blocker
   // lets it go.
   const leavingRef = useRef(false)
-  // The action sheet opened with "Cancelar", the veil or Escape, and what
-  // had the focus then.
+  // The action sheet opened with "Cancelar", the veil or Escape.
   const [discardOpen, setDiscardOpen] = useState(false)
-  const focusBackRef = useRef<Element | null>(null)
 
   const fields = useEntryFields({
     initial,
@@ -184,7 +182,6 @@ export function EditEntryForm({
       leave()
       return
     }
-    focusBackRef.current = document.activeElement
     setDiscardOpen(true)
   }
 
@@ -199,9 +196,6 @@ export function EditEntryForm({
   function keepEditing() {
     if (blocker.state === 'blocked') blocker.reset()
     setDiscardOpen(false)
-    const back = focusBackRef.current
-    focusBackRef.current = null
-    if (back instanceof HTMLElement && back.isConnected) back.focus()
   }
 
   function save(entry: EntryToSave) {
@@ -242,28 +236,26 @@ export function EditEntryForm({
 
   return (
     <>
-      <div inert={discardShown}>
-        <MealSheet
-          title={EDIT_TITLE}
-          time={formatMealDateTime(editable.eatenAt, now)}
-          onClose={requestClose}
-          closeText={EDIT_CANCEL_TEXT}
-        >
-          <EntryFields
-            fields={fields}
-            foods={foods}
-            referenceFoods={referenceFoods}
-            recentMeals={recentMeals}
-            saving={saving}
-            saveFailed={saveEdit.isError}
-            notUsableFood={notUsableFood}
-            skipped={start.skipped}
-            showLastBasal={false}
-            returnTo={path}
-            onSave={handleSave}
-          />
-        </MealSheet>
-      </div>
+      <MealSheet
+        title={EDIT_TITLE}
+        time={formatMealDateTime(editable.eatenAt, now)}
+        onClose={requestClose}
+        closeText={EDIT_CANCEL_TEXT}
+      >
+        <EntryFields
+          fields={fields}
+          foods={foods}
+          referenceFoods={referenceFoods}
+          recentMeals={recentMeals}
+          saving={saving}
+          saveFailed={saveEdit.isError}
+          notUsableFood={notUsableFood}
+          skipped={start.skipped}
+          showLastBasal={false}
+          returnTo={path}
+          onSave={handleSave}
+        />
+      </MealSheet>
       {discardShown && (
         <DiscardChangesSheet onDiscard={discard} onKeep={keepEditing} />
       )}

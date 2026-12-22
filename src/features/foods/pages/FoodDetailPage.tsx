@@ -23,7 +23,7 @@ export function FoodDetailPage() {
         {food.data !== null && food.data !== undefined && (
           <Link
             to={`/foods/${food.data.id}/edit`}
-            className="flex min-h-11 items-center px-1 text-base font-medium text-accent"
+            className="flex min-h-11 items-center text-base font-medium text-accent"
           >
             Editar
           </Link>

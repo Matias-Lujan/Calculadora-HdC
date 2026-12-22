@@ -50,7 +50,7 @@ type Step =
   | { kind: 'not-a-label'; path: string; observation: string | null }
   | { kind: 'confirm'; path: string; transcription: Transcription | null }
 
-/** The uploaded photo of a step, if any (to delete it on cancel). */
+/** The uploaded photo of a step, if any (to delete it on leaving). */
 function uploadedPath(step: Step): string | null {
   return 'path' in step ? step.path : null
 }
@@ -64,6 +64,10 @@ function uploadedPath(step: Step): string | null {
  * Alimentos) open the camera or the gallery in the same tap, and the screen
  * starts with that photo (UX-16, src/lib/labelPhotoHandoff.ts).
  * Without one (a reload, a typed URL), it asks for the photo first.
+ *
+ * "‹" deletes the uploaded photo at any step; in the confirmation, only
+ * after "Descartar cambios" (UX-241). "Cancelar" is only for the steps in
+ * progress.
  *
  * Opened for the meal (spec §6.6, §14 #61), going back and cancelling
  * return to Anotar, and saving goes to Anotar with the food, which Anotar
@@ -202,11 +206,16 @@ export function NewLabelFoodPage() {
     startCleanUp()
   }, [])
 
-  // Cancel deletes the uploaded photo without waiting (spec §6.1).
-  function cancel() {
+  // Leaving without saving ends the attempt and deletes the uploaded photo,
+  // without waiting (spec §6.1).
+  function dropPhoto() {
     const path = uploadedPath(step)
     if (path !== null) deletePhoto.mutate(path)
     attemptRef.current += 1
+  }
+
+  function cancel() {
+    dropPhoto()
     void navigate(backTo)
   }
 
@@ -219,7 +228,12 @@ export function NewLabelFoodPage() {
   }
 
   const back = (
-    <Link to={backTo} className={backLink}>
+    <Link
+      to={backTo}
+      className={backLink}
+      // The confirmation asks first, and drops the photo if it is discarded.
+      onClick={step.kind === 'confirm' ? undefined : dropPhoto}
+    >
       <ChevronLeft aria-hidden="true" className="shrink-0" />
       {fromMeal ? (returnTo === MEAL_PATH ? 'Anotar' : 'Editar') : 'Alimentos'}
     </Link>
@@ -233,7 +247,7 @@ export function NewLabelFoodPage() {
           photoUrl={photo.url}
           photoPath={step.path}
           transcription={step.transcription}
-          onCancel={cancel}
+          onDiscard={dropPhoto}
           onSaved={saved}
         />
       </section>
@@ -282,7 +296,6 @@ export function NewLabelFoodPage() {
             label="Sacar o elegir otra foto"
             onFile={(file) => void start(file)}
           />
-          <CancelButton onClick={cancel} />
         </>
       )}
 
@@ -309,7 +322,6 @@ export function NewLabelFoodPage() {
               Reintentar
             </button>
           )}
-          <CancelButton onClick={cancel} />
         </>
       )}
 
@@ -339,7 +351,6 @@ export function NewLabelFoodPage() {
             }
             onRetry={() => void read(step.path, attemptRef.current)}
             onRetake={(file) => void start(file)}
-            onCancel={cancel}
           />
         </>
       )}
@@ -354,7 +365,6 @@ export function NewLabelFoodPage() {
             onManual={() =>
               setStep({ kind: 'confirm', path: step.path, transcription: null })
             }
-            onCancel={cancel}
           />
         </>
       )}
@@ -367,7 +377,6 @@ type ReadFailureProps = {
   onManual: () => void
   onRetry: () => void
   onRetake: (file: File) => void
-  onCancel: () => void
 }
 
 /**
@@ -376,13 +385,7 @@ type ReadFailureProps = {
  * with the generic message and "Reintentar". A photo that could not be read
  * (INVALID_REQUEST) offers taking another one.
  */
-function ReadFailure({
-  error,
-  onManual,
-  onRetry,
-  onRetake,
-  onCancel,
-}: ReadFailureProps) {
+function ReadFailure({ error, onManual, onRetry, onRetake }: ReadFailureProps) {
   const expected = error instanceof VisionError ? error : null
   const retryable = expected === null || expected.retryable
   return (
@@ -395,7 +398,6 @@ function ReadFailure({
       onManual={onManual}
       onRetry={retryable ? onRetry : undefined}
       onRetake={expected?.code === 'INVALID_REQUEST' ? onRetake : undefined}
-      onCancel={onCancel}
     />
   )
 }
