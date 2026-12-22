@@ -193,6 +193,16 @@
     scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom));
   }
 
+  /* Hoy as a list (UX-238): the bar of "Anotar" is fixed over the tabs, so
+     its 77 px are added. Not for its own button: focusing it would move
+     the list. */
+  html:has([data-note-bar]) {
+    scroll-padding-bottom: calc(157px + env(safe-area-inset-bottom));
+  }
+  html:has([data-note-bar] :focus) {
+    scroll-padding-bottom: calc(64px + env(safe-area-inset-bottom));
+  }
+
   /* The glucose chart fits the screen (UX-37): without the bounce of iOS,
      a drag over it does not move the whole page. It still scrolls when it
      does not fit (the biggest letter). */

@@ -1,5 +1,5 @@
 import { FunctionsHttpError } from '@supabase/supabase-js'
-import { useQuery } from '@tanstack/react-query'
+import { skipToken, useQuery, type QueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
 import {
   accountEmailSchema,
@@ -147,11 +147,52 @@ export const glucoseKeys = {
   all: glucoseAll,
   // The last reading of the sensor (spec §6.9).
   latest: [...glucoseAll, 'latest'] as const,
+  // How its last read failed (useLastGlucoseError). Under `latest`, so a
+  // sensor connected or disconnected resets both.
+  latestError: [...glucoseAll, 'latest', 'error'] as const,
   // The saved readings of the last 24 hours, for the chart and the small
   // chart of the card of Hoy (spec §6.9 and §6.10).
   day: [...glucoseAll, 'day'] as const,
   // The saved readings of the window of a meal (UX-56), by its time.
   meal: (eatenAt: string) => [...glucoseAll, 'meal', eatenAt] as const,
+}
+
+/**
+ * fetchLatestGlucose, keeping how it failed for useLastGlucoseError. A read
+ * dropped on the way (the sensor changed, the session closed) keeps nothing.
+ * `signal` is only looked at after the read: react-query cancels the reads
+ * that take it from the start when the screen is left.
+ */
+export async function readLatestGlucose(context: {
+  client: QueryClient
+  signal: AbortSignal
+}): Promise<LatestGlucose> {
+  const keep = (error: unknown) => {
+    if (!context.signal.aborted)
+      context.client.setQueryData(glucoseKeys.latestError, error)
+  }
+  try {
+    const latest = await fetchLatestGlucose()
+    keep(null)
+    return latest
+  } catch (error) {
+    keep(error)
+    throw error
+  }
+}
+
+/**
+ * How the last read of the sensor failed, or null. react-query forgets the
+ * error of a read without data as soon as it reads again; this one stays
+ * until that read answers, so what Hoy says of the sensor does not go away
+ * and come back every minute, nor when going back to Hoy (UX-238).
+ */
+export function useLastGlucoseError(): Error | null {
+  const { data } = useQuery<Error | null>({
+    queryKey: glucoseKeys.latestError,
+    queryFn: skipToken,
+  })
+  return data ?? null
 }
 
 /** How often the glucose is read again while Hoy or Comida is in sight. */
@@ -179,7 +220,7 @@ export function glucoseRefetchInterval(error: unknown): number | false {
 export function useLatestGlucose({ live = true }: { live?: boolean } = {}) {
   return useQuery({
     queryKey: glucoseKeys.latest,
-    queryFn: fetchLatestGlucose,
+    queryFn: readLatestGlucose,
     // `live: false` (the detail of a complete meal, #127): read only to know
     // whether the glucose is set up, without the call every minute.
     refetchInterval: (query) =>
@@ -202,7 +243,7 @@ function readingOf(data: LatestGlucose): GlucoseReading | null {
 export function useGlucoseOrigin(): GlucoseOrigin {
   const query = useQuery({
     queryKey: glucoseKeys.latest,
-    queryFn: fetchLatestGlucose,
+    queryFn: readLatestGlucose,
     refetchInterval: false,
     refetchIntervalInBackground: false,
     retry: false,

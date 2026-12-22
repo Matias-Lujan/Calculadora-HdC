@@ -155,3 +155,46 @@ Ninguna nueva. "La última rápida, como la última lenta" en "Anotar" (revisió
 |---|---|---|---|
 | UX-238 · Hoy muestra lo anotado hoy | Sí | A, la lista del día | «Sí» (2026-12-22): como lo recomendado. |
 | UX-249 · Con sensor pero sin lecturas, decir qué pasa | Sí | — | «Sí» (2026-12-22): como lo recomendado, en la misma tanda. |
+
+## 10. Verificación (2026-12-22)
+
+**Está bien para mergear, con un arreglo de una línea antes** (la raya entre "Anotar" y las pestañas, abajo).
+
+Capturas de después: `scripts/ux-screens/out/rev22-despues-claro/` y `rev22-despues-oscuro/`; Configuración, en `rev22-despues-claro-conf/` y `rev22-despues-oscuro-conf/`. Se compararon con las de antes y con los bocetos `rev22-hoy-a-*`.
+
+| Qué | Resultado | Dónde se ve |
+|---|---|---|
+| **UX-238** · La lista de hoy, igual a la del Historial | Cumplida | `88`, `52` |
+| UX-238 · Lo recién guardado, arriba de todo; "Guardado" no tapa filas con el día corto | Cumplida | `10` |
+| UX-238 · Sin nada anotado | Cumplida | `89` |
+| UX-238 · Un día largo: el sensor se ve entero al final y "Anotar" queda en su lugar | Cumplida | `91` |
+| UX-238 · "Hoy" como "Historial" y "Alimentos" | Cumplida: mismo tamaño y altura | `88`, `25` |
+| UX-238 · "Anotar" en el mismo lugar que con el gráfico | Parcial: el botón sí, pero falta la raya de abajo | `88`, `46` |
+| **UX-249** · Sin lecturas en 24 horas | Cumplida | `90` |
+| UX-249 · Un valor de hace 30 horas no se muestra | Cumplida: queda igual que sin lecturas | `92` |
+| UX-249 · Un problema con la cuenta, en lugar de esa línea | Cumplida en el código; ningún estado de las capturas lo muestra | `LatestGlucose.tsx` |
+| Hoy con sensor, con la lectura al día y con una vieja | Sin cambios de diseño (solo cambian la hora y las comidas inventadas) | `46`, `50`, `61` |
+| Un día del Historial | Sin cambios; el día vacío, dentro de la caja, se leyó en el código | `79` |
+| El renglón del sensor en Configuración | Sin cambios con "No conectado"; "Conectado" y "Revisar" se leyeron en el código | `62` |
+
+### A corregir en esta tanda
+
+**Falta la raya entre "Anotar" y las pestañas.** Con la lista, la barra de "Anotar" tapa el borde de arriba de la de pestañas: en `88` los dos bloques se ven pegados y en `46` no. Está en los bocetos y es la misma barra en toda la app.
+
+Para implementar: en `GlucoseChartPage.tsx`, sacar `z-10` de la barra de "Anotar". La de pestañas viene después en el documento, así que queda por encima y su borde se vuelve a ver; las filas de la lista siguen pasando por debajo. El botón no se mueve. Volver a sacar `88` y `91`.
+
+**Corregido** (2026-12-22): sin `z-10`, la raya se ve en `88` y `91`, sacadas de nuevo en `rev22-raya/`.
+
+### El fondo que salta al abrir "Anotar"
+
+**Se deja como está.** La hoja ocupa casi toda la pantalla: del fondo se ve solo una franja angosta arriba, detrás del velo, y ahí queda el margen vacío de la página (`11`). Al cerrar, la lista vuelve a su lugar, que es lo que importa. "Editar", sobre el detalle, abre de la misma forma. Al guardar, además, conviene que Hoy quede arriba de todo, donde aparece lo nuevo, y así funciona hoy.
+
+El salto se podría notar solo al bajar la hoja con el dedo, porque ahí se descubre más fondo. Si en el iPhone molesta, se abre la hoja sin mover la página (`preventScrollReset` en el `navigate('/meal')` de Hoy, y lo mismo en "Editar"). No se hace ahora porque deja la página desplazada debajo de la hoja con el teclado abierto, y eso solo se puede probar en el teléfono.
+
+### A probar en el iPhone
+
+Sigue valiendo la lista del §7. Se suman:
+
+1. **Con la lista desplazada, abrir "Anotar" y cerrarla bajándola con el dedo**: si el fondo que salta llama la atención, el cambio de arriba.
+2. **Sin sensor, abrir la app cerrada del todo**: mientras cargan los datos se ve un momento la forma del gráfico (la franja gris y los períodos) y después la lista. Con buena señal debería ser un instante; si se nota, se corrige aparte.
+3. **Un problema con la cuenta del sensor**, si llega a pasar: el mensaje y su link van debajo de "Hoy", y la lista sigue abajo.

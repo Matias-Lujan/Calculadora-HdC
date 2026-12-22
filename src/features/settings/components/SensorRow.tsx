@@ -1,6 +1,4 @@
-import { ChevronRight } from 'lucide-react'
-import { Link } from 'react-router'
-import { valueRow } from '../../../components/styles.ts'
+import { SensorLink } from '../../../components/SensorLink.tsx'
 import { useGlucoseOrigin, useLatestGlucose } from '../../../lib/glucose.ts'
 import { sensorStatus, sourceName } from '../sensor.ts'
 
@@ -16,36 +14,5 @@ export function SensorRow() {
   const status = sensorStatus(glucose.data, glucose.error)
   const name = sourceName(useGlucoseOrigin().source)
 
-  const label =
-    status === 'disconnected'
-      ? 'Sensor de glucosa, no conectado'
-      : status === 'connected'
-        ? `Sensor de glucosa, ${name}, conectado`
-        : status === 'review'
-          ? `Sensor de glucosa, ${name}, revisar`
-          : 'Sensor de glucosa'
-
-  return (
-    <Link
-      to="/settings/sensor"
-      aria-label={label}
-      className={`${valueRow.row} min-h-14`}
-    >
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="text-base text-ink">Sensor de glucosa</span>
-        {status === 'disconnected' && (
-          <span className="text-xs text-ink-soft">No conectado</span>
-        )}
-        {status === 'connected' && (
-          <span className="text-xs text-ink-soft">{name} · Conectado</span>
-        )}
-        {status === 'review' && (
-          <span className="text-xs text-ink-soft">
-            {name} · <span className="font-semibold text-warning">Revisar</span>
-          </span>
-        )}
-      </span>
-      <ChevronRight aria-hidden="true" className={valueRow.chevron} />
-    </Link>
-  )
+  return <SensorLink to="/settings/sensor" status={status} sourceName={name} />
 }

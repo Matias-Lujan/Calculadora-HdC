@@ -1,5 +1,5 @@
 import { FunctionsFetchError, FunctionsHttpError } from '@supabase/supabase-js'
-import { useQuery } from '@tanstack/react-query'
+import { QueryClient, useQuery } from '@tanstack/react-query'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { GlucoseError, UnauthorizedError } from './errors.ts'
 import {
@@ -8,6 +8,7 @@ import {
   glucoseKeys,
   glucoseRefetchInterval,
   glucoseOrigin,
+  readLatestGlucose,
   useLatestGlucose,
   useGlucoseOrigin,
 } from './glucose.ts'
@@ -228,11 +229,55 @@ describe('useLatestGlucose', () => {
     const options = vi.mocked(useQuery).mock.calls[0]?.[0]
     expect(options).toMatchObject({
       queryKey: glucoseKeys.latest,
-      queryFn: fetchLatestGlucose,
+      queryFn: readLatestGlucose,
       refetchIntervalInBackground: false,
       retry: false,
     })
     expect(typeof options?.refetchInterval).toBe('function')
+  })
+})
+
+describe('readLatestGlucose', () => {
+  const read = (client: QueryClient) =>
+    client.fetchQuery({
+      queryKey: glucoseKeys.latest,
+      queryFn: readLatestGlucose,
+      retry: false,
+    })
+
+  it('keeps nothing of a read dropped on the way', async () => {
+    const client = new QueryClient()
+    fake.state.invokeResult = {
+      data: null,
+      error: httpError(503, errorBody('GLUCOSE_NOT_CONFIGURED', false)),
+    }
+    const dropped = read(client).catch(() => undefined)
+    client.clear()
+    await dropped
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(client.getQueryData(glucoseKeys.latestError)).toBeUndefined()
+  })
+
+  it('keeps how the last read failed until one answers', async () => {
+    const client = new QueryClient()
+    const kept = () => client.getQueryData(glucoseKeys.latestError)
+    fake.state.invokeResult = {
+      data: null,
+      error: httpError(503, errorBody('GLUCOSE_NOT_CONFIGURED', false)),
+    }
+    await expect(read(client)).rejects.toBeInstanceOf(GlucoseError)
+    expect(kept()).toMatchObject({ code: 'GLUCOSE_NOT_CONFIGURED' })
+
+    fake.state.invokeResult = { data: { ok: true, reading: null }, error: null }
+    await expect(read(client)).resolves.toMatchObject({ reading: null })
+    expect(kept()).toBeNull()
+  })
+
+  it('is reset with the last reading, when the sensor changes', async () => {
+    const client = new QueryClient()
+    client.setQueryData(glucoseKeys.latestError, new Error('x'))
+    await client.resetQueries({ queryKey: glucoseKeys.latest })
+    expect(client.getQueryData(glucoseKeys.latestError)).toBeUndefined()
   })
 })
 
@@ -711,7 +756,7 @@ describe('where the read came from (UX-205, M27)', () => {
     const options = vi.mocked(useQuery).mock.calls[1]?.[0]
     expect(options).toMatchObject({
       queryKey: glucoseKeys.latest,
-      queryFn: fetchLatestGlucose,
+      queryFn: readLatestGlucose,
       refetchInterval: false,
       retry: false,
     })
