@@ -1277,7 +1277,7 @@ function buildStates(baseUrl: string, backend: FakeSupabase): State[] {
     {
       name: 'configuracion-insulinas',
       description:
-        'La hoja «Otra insulina» (UX-177), abierta desde «Otra…» de «Insulina rápida»: «‹ Insulina rápida», «Nombre» con un nombre escrito y «Hasta 24 letras.» (sin tocar «Guardar»: no se guarda nada).',
+        'La hoja «Otra insulina» (UX-177), abierta desde «Otra…» de «Insulina rápida»: «‹ Atrás», «Nombre» con un nombre escrito y «Hasta 24 letras.» (sin tocar «Guardar»: no se guarda nada).',
       run: async (page) => {
         await go(page, '/settings')
         await page.getByRole('button', { name: /^Rápida/ }).click()
@@ -1617,6 +1617,36 @@ function buildStates(baseUrl: string, backend: FakeSupabase): State[] {
         await page
           .getByRole('button', { name: 'Descartar cambios', exact: true })
           .waitFor()
+      },
+    },
+
+    // --- Added in M14, session 3, tanda 3 (the sheets, UX-239) ---
+    {
+      name: 'sensor-conectar',
+      description:
+        'La hoja de conectar un sensor en el primer paso, sin sensor conectado: «Paso 1 de 4», la pregunta y las tres opciones (UX-239).',
+      run: async (page) => {
+        await go(page, '/settings/sensor')
+        await page
+          .getByRole('button', { name: 'Conectar sensor', exact: true })
+          .click()
+        await page
+          .getByRole('dialog', { name: '¿De dónde se lee tu glucosa?' })
+          .waitFor()
+      },
+    },
+    {
+      name: 'sensor-conectar-paso-2',
+      description:
+        'La hoja de conectar un sensor en el segundo paso de LibreLink: «‹ Atrás», «Paso 2 de 3» y los dos pasos para compartir (UX-239).',
+      run: async (page) => {
+        await go(page, '/settings/sensor')
+        await page
+          .getByRole('button', { name: 'Conectar sensor', exact: true })
+          .click()
+        await page.getByRole('radio', { name: /^LibreLink/ }).click()
+        await page.getByRole('button', { name: 'Seguir', exact: true }).click()
+        await page.getByRole('button', { name: 'Atrás', exact: true }).waitFor()
       },
     },
   ]

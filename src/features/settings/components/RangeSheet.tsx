@@ -105,10 +105,7 @@ export function RangeSheet({ saved, Sample, onSaved, onClose }: Props) {
   }
 
   return (
-    <Sheet labelledBy={titleId} onClose={onClose}>
-      <h2 id={titleId} className="font-display text-xl font-semibold">
-        Rango objetivo
-      </h2>
+    <Sheet labelledBy={titleId} title="Rango objetivo" onClose={onClose}>
       <Sample range={sample} />
       <form
         ref={formRef}
