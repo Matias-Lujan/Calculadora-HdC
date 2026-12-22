@@ -27,10 +27,10 @@ import {
 } from './features/meals/breakdown.ts'
 import { foodDetailRows, foodKeyFigure } from './features/foods/foodDetail.ts'
 import {
-  carbsLine,
-  columnOptionText,
+  columnOptions,
   ENERGY_CONFIRMATION_TEXT,
   energyWarning,
+  fiberNote,
   fieldNote,
   initialLabelFormTexts,
   nameNote,
@@ -324,19 +324,16 @@ describe('plain words on the screen', () => {
       fiber: '3',
     }
     expectPlain([
-      fieldNote(legible('50 g')),
       fieldNote(legible('<0,5')),
       fieldNote(illegible),
       fieldNote(absent),
       nameNote(transcription),
-      columnOptionText(column, 0),
-      columnOptionText({ ...column, header_text: null, state_text: null }, 1),
-      carbsLine(texts, transcription),
-      carbsLine({ ...texts, state: 'raw_cooked' }, transcription),
-      carbsLine(
-        { ...texts, basis: 'per_100g', labelCarbs: '78' },
-        transcription,
-      ),
+      fiberNote(transcription),
+      ...columnOptions([
+        column,
+        { ...column, portion_size_g: illegible, state_text: null },
+        { ...column, basis: 'unknown', header_text: null },
+      ]).flatMap(({ title, detail, value }) => [title, detail, value]),
     ])
 
     // 38 g of carbs in 107 kcal: the calories warning shows.

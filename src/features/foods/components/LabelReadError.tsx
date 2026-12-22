@@ -16,8 +16,9 @@ type Props = {
 
 /**
  * A failed step of the photo (upload, reading, not a label): the message
- * and the actions that apply (spec §9.4). The photo stays in sight above;
- * the screen is left with its "‹".
+ * and the actions that apply (spec §9.4), first the one that solves it
+ * (UX-254): another photo, trying again and, if there is nothing else, by
+ * hand. The photo stays in sight above; the screen is left with its "‹".
  */
 export function LabelReadError({
   message,
@@ -34,22 +35,30 @@ export function LabelReadError({
       {observation !== null && (
         <p className="text-sm text-ink">{`Al leer la foto: ${observation}`}</p>
       )}
-      {onManual !== undefined && (
-        <button type="button" className={button.primary} onClick={onManual}>
-          Cargar a mano
-        </button>
+      {onRetake !== undefined && (
+        <PhotoPickerButton label="Sacar otra foto" onFile={onRetake} />
       )}
       {onRetry !== undefined && (
-        <button type="button" className={button.secondary} onClick={onRetry}>
+        <button
+          type="button"
+          className={onRetake === undefined ? button.primary : button.secondary}
+          onClick={onRetry}
+        >
           Reintentar
         </button>
       )}
-      {onRetake !== undefined && (
-        <PhotoPickerButton
-          label="Sacar otra foto"
-          onFile={onRetake}
-          variant="secondary"
-        />
+      {onManual !== undefined && (
+        <button
+          type="button"
+          className={
+            onRetake === undefined && onRetry === undefined
+              ? button.primary
+              : button.secondary
+          }
+          onClick={onManual}
+        >
+          Cargar a mano
+        </button>
       )}
     </div>
   )

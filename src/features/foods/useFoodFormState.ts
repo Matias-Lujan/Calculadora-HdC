@@ -17,8 +17,8 @@ type Options<T, F extends string, V> = {
 /**
  * The state of a food form, shared by the manual form (FoodForm) and the
  * label confirmation (LabelFoodForm): the texts, the result of validating
- * them, the errors on screen, "Más opciones" and the confirmation on save
- * (unusual yield, and the calories warning of a label).
+ * them, the errors on screen, "Más opciones" and the confirmation (unusual
+ * yield, and the calories warning of a label).
  */
 export function useFoodFormState<T extends object, F extends string, V>({
   initialTexts,
@@ -37,8 +37,8 @@ export function useFoodFormState<T extends object, F extends string, V>({
   const [shownErrors, setShownErrors] = useState<
     Partial<Record<F, FoodFieldError>>
   >({})
-  // The confirmation on save is open: an unusual factor (spec §6.4) or,
-  // from a label, carbs that do not agree with the calories (spec §6.1).
+  // The confirmation is open: on save, an unusual factor (spec §6.4); from a
+  // label, on "Continuar", carbs that do not agree with the calories (§6.1).
   const [confirmingFactor, setConfirmingFactor] = useState(false)
 
   const result = validate(texts)

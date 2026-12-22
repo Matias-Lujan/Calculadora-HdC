@@ -3,6 +3,7 @@ import { InfoTip } from '../../../components/InfoTip.tsx'
 import {
   field,
   fieldLabel,
+  press,
   segmented as segmentedStyles,
 } from '../../../components/styles.ts'
 import {
@@ -101,21 +102,36 @@ export function TextField({
   )
 }
 
+type RadioOption<T extends string> = {
+  value: T
+  label: string
+  /** Smaller, under the label. Only one per line. */
+  detail?: string | null
+  /** A number to compare between the options, on the right. Only one per line. */
+  amount?: string
+}
+
 type RadioGroupProps<T extends string> = {
   name: string
   legend: string
   /** Explanation behind an ⓘ next to the legend, if any. */
   info?: string
-  options: readonly { value: T; label: string }[]
+  options: readonly RadioOption<T>[]
   value: T | null
   onChange: (value: T) => void
   error?: FoodFieldError | undefined
   /**
-   * Two short options side by side (Sí/No), instead of one per line. Like
-   * the radios, none is chosen until the user picks one.
+   * Two short options side by side (Sí/No), instead of a box with one per
+   * line (UX-252). In both, none is chosen until the user picks one.
    */
   segmented?: boolean
 }
+
+/** A box with an option per row: the whole row is tapped. */
+const optionRows = {
+  group: 'divide-y divide-line rounded-card border border-line bg-surface',
+  option: `flex min-h-14 cursor-pointer items-center gap-3 px-4 py-1.5 text-base has-checked:font-semibold ${press}`,
+} as const
 
 export function RadioGroup<T extends string>({
   name,
@@ -145,16 +161,14 @@ export function RadioGroup<T extends string>({
         </span>
         {info !== undefined && <InfoTip text={info} />}
       </div>
-      <div
-        className={segmented ? segmentedStyles.group : 'flex flex-col gap-1'}
-      >
+      <div className={segmented ? segmentedStyles.group : optionRows.group}>
         {options.map((option) => (
           <label
             key={option.value}
             className={
               segmented
                 ? `${segmentedStyles.option} ${segmentedStyles.checked}`
-                : 'flex min-h-11 items-center gap-3 text-base'
+                : optionRows.option
             }
           >
             <input
@@ -163,9 +177,31 @@ export function RadioGroup<T extends string>({
               value={option.value}
               checked={value === option.value}
               onChange={() => onChange(option.value)}
-              className={segmented ? 'sr-only' : 'size-5 accent-accent'}
+              className={
+                segmented ? 'sr-only' : 'size-5 shrink-0 accent-accent'
+              }
             />
-            {option.label}
+            {segmented ? (
+              option.label
+            ) : (
+              // The amount never breaks in two lines: with large text, it
+              // goes whole below the label.
+              <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3">
+                <span className="min-w-0 flex-1 basis-32">
+                  {option.label}
+                  {option.detail != null && (
+                    <span className="block text-xs font-normal text-ink-soft">
+                      {option.detail}
+                    </span>
+                  )}
+                </span>{' '}
+                {option.amount !== undefined && (
+                  <span className="ml-auto max-w-full shrink-0 text-right tabular-nums">
+                    {option.amount}
+                  </span>
+                )}
+              </span>
+            )}
           </label>
         ))}
       </div>

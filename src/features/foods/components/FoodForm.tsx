@@ -141,7 +141,7 @@ export function FoodForm(props: Props) {
         moreOptionsOpen={form.moreOptionsOpen}
         setMoreOptionsOpen={form.setMoreOptionsOpen}
         savedCookingFactor={savedCookingFactor}
-        carbsField={
+        underCooked={
           <div className="flex flex-col gap-1">
             <div className="flex flex-wrap items-center gap-x-1">
               <label htmlFor="food-carbs" className={fieldLabel}>

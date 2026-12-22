@@ -36,15 +36,18 @@ type Props = {
   savedCookingFactor: number | null
   /** Shown under the name, if any (the label: the name was not read). */
   nameNote?: string | null
-  /** The carbs field (or fields), between the question and how much it yields. */
-  carbsField: ReactNode
+  /**
+   * Right under "¿Se cocina antes de comer?": the carbs field or, from a
+   * label (its carbs are already checked), the offer to save the unit.
+   */
+  underCooked: ReactNode
 }
 
 /**
  * The fields every food form shows (spec §6.3): the name, "¿Se cocina antes
- * de comer?", the carbs (given by the form), how much it yields (if it is
- * cooked) and "Más opciones". Only
- * presentation: the state and the validation are the form's.
+ * de comer?", what the form puts under it (the carbs), how much it yields
+ * (if it is cooked) and "Más opciones". Only presentation: the state and the
+ * validation are the form's.
  */
 export function FoodFields({
   texts,
@@ -56,7 +59,7 @@ export function FoodFields({
   setMoreOptionsOpen,
   savedCookingFactor,
   nameNote = null,
-  carbsField,
+  underCooked,
 }: Props) {
   const unitText = unitLine(texts)
   const nameField = (
@@ -77,7 +80,10 @@ export function FoodFields({
       ) : (
         <div className="flex flex-col gap-1 rounded-control bg-warning-soft p-3">
           {nameField}
-          <FieldMessage tone="warning">{nameNote}</FieldMessage>
+          {/* The error takes its place (UX-251). */}
+          {shownErrors.name === undefined && (
+            <FieldMessage tone="warning">{nameNote}</FieldMessage>
+          )}
         </div>
       )}
 
@@ -95,7 +101,7 @@ export function FoodFields({
         error={shownErrors.state}
       />
 
-      {carbsField}
+      {underCooked}
 
       {/* Without it, the food cannot be used in a meal: always at sight,
           outside "Más opciones" (UX-69). */}

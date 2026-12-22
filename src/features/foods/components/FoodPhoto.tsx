@@ -1,5 +1,6 @@
 import { PHOTO_LOAD_ERROR_MESSAGE } from '../../../lib/errors.ts'
 import { useLabelPhotoUrl } from '../queries.ts'
+import { LabelPhoto } from './LabelPhoto.tsx'
 
 type Props = {
   path: string
@@ -9,22 +10,8 @@ type Props = {
 export function FoodPhoto({ path }: Props) {
   const url = useLabelPhotoUrl(path)
 
-  if (url.data !== undefined) {
-    return (
-      <img
-        src={url.data}
-        alt="Foto de la etiqueta"
-        className="max-h-[45vh] w-full rounded-control object-contain"
-      />
-    )
-  }
-  if (url.isError) {
+  if (url.data === undefined && url.isError) {
     return <p className="text-sm text-ink-soft">{PHOTO_LOAD_ERROR_MESSAGE}</p>
   }
-  return (
-    <div
-      aria-hidden="true"
-      className="h-48 w-full motion-safe:animate-pulse rounded-control bg-sunken"
-    />
-  )
+  return <LabelPhoto url={url.data ?? null} scrollsWithPage />
 }

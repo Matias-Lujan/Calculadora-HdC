@@ -71,25 +71,18 @@ export function labelNumberText(field: TranscribedField): string {
   return value === null ? '' : formatUserNumber(value)
 }
 
-/** Whether a field starts empty because of the photo (marked in amber). */
-export function startsEmpty(field: TranscribedField): boolean {
-  return labelNumberText(field) === ''
-}
-
 /**
- * The note under a number field (spec §9.7): the original text, or why
- * the field is empty.
+ * The note under a number field (spec §9.7): why it starts empty. null when
+ * a number was read: the app does not say that the label says it, because
+ * it only knows what it read (UX-251).
  */
-export function fieldNote(field: TranscribedField): string {
-  if (field.status === 'illegible')
-    return 'No se lee en la foto. Completalo vos.'
+export function fieldNote(field: TranscribedField): string | null {
+  if (field.status === 'illegible') return 'No se lee en la foto. Completalo.'
   if (field.status === 'not_present') {
-    return 'La etiqueta no lo trae. Completalo vos.'
+    return 'No aparece en la foto. Completalo.'
   }
-  const text = (field.text ?? '').trim()
-  return startsEmpty(field)
-    ? `En la etiqueta dice “${text}”. Completalo vos.`
-    : `En la etiqueta: “${text}”`
+  if (labelNumberText(field) !== '') return null
+  return `Se leyó “${(field.text ?? '').trim()}”. Completalo.`
 }
 
 /** The note under the name when it was not read from the photo. */
@@ -178,33 +171,94 @@ export function asksBasis(
   return chosenColumn(texts, transcription)?.basis === 'unknown'
 }
 
-/** The original text of a field, for the column options. */
-function originalText(field: TranscribedField): string {
-  if (field.status === 'illegible') return 'no se lee'
-  if (field.status === 'not_present') return 'no figura'
-  return (field.text ?? '').trim()
+/** A column to choose (UX-252): what it is, what tells it apart, its carbs. */
+export type ColumnOption = {
+  title: string
+  detail: string | null
+  value: string
+}
+
+/** A printed weight, to read it: "30 g", or as printed if not a number. */
+function gramsText(printed: string): string {
+  const value = parseLabelNumber(printed)
+  if (value !== null) return `${formatUserNumber(value)} g`
+  return /\d$/.test(printed) ? `${printed} g` : printed
+}
+
+function columnValue(carbs: TranscribedField): string {
+  if (carbs.status === 'illegible') return 'No se lee'
+  const printed = legibleText(carbs)?.trim() ?? ''
+  return printed === '' ? 'No aparece' : `${gramsText(printed)} de HC`
+}
+
+function columnOption(
+  column: TranscriptionColumn,
+  index: number,
+): ColumnOption {
+  const printed = legibleText(column.portion_size_g)?.trim() ?? ''
+  const portion = printed === '' ? null : `Porción de ${gramsText(printed)}`
+  const description = legibleText(column.portion_description)?.trim() ?? ''
+
+  let title: string
+  const details: string[] = []
+  switch (column.basis) {
+    case 'per_100g':
+      title = 'Cada 100 g'
+      break
+    case 'per_portion':
+      title = portion ?? 'Una porción'
+      if (column.portion_size_g.status === 'illegible') {
+        details.push('No se leen los gramos')
+      }
+      details.push(description)
+      break
+    case 'unknown':
+      title = column.header_text?.trim() || `Columna ${index + 1}`
+      details.push(portion ?? '', description)
+      break
+  }
+  details.push(
+    column.state_text?.trim() ||
+      (column.state === 'prepared' ? 'preparado' : ''),
+  )
+
+  // Without what the title already says ("30 g", "Preparado").
+  const said = title.toLowerCase()
+  const detail = details
+    .filter((text) => text !== '' && !said.includes(text.toLowerCase()))
+    .join(' · ')
+  return {
+    title,
+    detail: detail === '' ? null : detail,
+    value: columnValue(column.carbohydrates_g),
+  }
 }
 
 /**
- * The option of a column (spec §6.1): its header ("Columna 2" if none),
- * the state text in parentheses and the original portion and carbs.
+ * The columns to choose from (spec §6.1). Two that would read the same
+ * ("Porción de 30 g" for adults and for children) also say their printed
+ * header, or their number when it does not tell them apart either.
  */
-export function columnOptionText(
-  column: TranscriptionColumn,
-  index: number,
-): string {
-  const header = column.header_text?.trim() || `Columna ${index + 1}`
-  const state = column.state_text?.trim()
-  const parts = [state ? `${header} (${state})` : header]
-  if (column.portion_size_g.status !== 'not_present') {
-    const description = legibleText(column.portion_description)?.trim()
-    const portion = originalText(column.portion_size_g)
-    parts.push(
-      `porción: ${description ? `${portion} (${description})` : portion}`,
+export function columnOptions(
+  columns: readonly TranscriptionColumn[],
+): ColumnOption[] {
+  const headers = columns.map((column) => column.header_text?.trim() ?? '')
+  return columns.map(columnOption).map((option, index, all) => {
+    const repeated = all.some(
+      (other, otherIndex) =>
+        otherIndex !== index &&
+        other.title === option.title &&
+        other.detail === option.detail,
     )
-  }
-  parts.push(`HC: ${originalText(column.carbohydrates_g)}`)
-  return parts.join(' · ')
+    if (!repeated) return option
+    const header = headers[index] ?? ''
+    const own =
+      header !== '' && headers.filter((other) => other === header).length === 1
+        ? header
+        : `Columna ${index + 1}`
+    const detail = option.detail === null ? own : `${own} · ${option.detail}`
+    return { ...option, detail }
+  })
 }
 
 /**
@@ -219,10 +273,14 @@ export function needsFiberWarning(
   return label !== null && !isMercosurCarbsLabel(label)
 }
 
-/** The printed name of the carbohydrate row, for the fiber warning. */
-export function carbsRowText(transcription: Transcription | null): string {
-  if (transcription === null) return ''
-  return legibleText(transcription.carbohydrate_row_label)?.trim() ?? ''
+/**
+ * Why the fiber is asked, under its field (UX-253); null when it is not
+ * (needsFiberWarning).
+ */
+export function fiberNote(transcription: Transcription | null): string | null {
+  if (transcription === null || !needsFiberWarning(transcription)) return null
+  const row = legibleText(transcription.carbohydrate_row_label)?.trim() ?? ''
+  return `“${row}” puede incluir la fibra. Si está en la etiqueta, ponela y se resta.`
 }
 
 type ParsedNumbers = {
@@ -304,17 +362,17 @@ function carbsPer100g(
 }
 
 /**
- * The live line of the carbs per 100 g (spec §6.1: the code does the math
- * and shows it): "38 × 100 ÷ 50 = 76,0 g de HC cada 100 g", with the fiber
- * "(38 − 3) × 100 ÷ 50 = …", per 100 g with fiber "78 − 3 = 75,0 g de HC
- * cada 100 g", and " crudos" for a food that is cooked. The typed numbers
- * as typed, the result with 1 decimal. null while a number is missing or
- * not valid, and per 100 g without fiber (there is nothing to compute).
+ * The carbs per 100 g, live, and the math that gives them (spec §6.1: the
+ * code does the math and shows it): "38 × 100 ÷ 50" and "76,0 g", with the
+ * fiber "(38 − 3) × 100 ÷ 50", per 100 g with fiber "78 − 3". The typed
+ * numbers as typed, the result with 1 decimal. Per 100 g without fiber
+ * there is nothing to compute: `math` is null. null while a number is
+ * missing or not valid.
  */
 export function carbsLine(
   texts: LabelFormTexts,
   transcription: Transcription | null,
-): string | null {
+): { math: string | null; result: string } | null {
   const numbers = parseNumbers(texts, needsFiberWarning(transcription), {})
   if (numbers === null) return null
   const result = carbsPer100g(numbers, {})
@@ -325,26 +383,24 @@ export function carbsLine(
     numbers.fiber === null
       ? carbs
       : `${carbs} − ${formatUserNumber(numbers.fiber)}`
-  let math: string
+  let math: string | null = null
   if (numbers.basis === 'per_portion' && numbers.portion !== null) {
     const portion = formatUserNumber(numbers.portion)
     const top = numbers.fiber === null ? withFiber : `(${withFiber})`
     math = `${top} × 100 ÷ ${portion}`
   } else if (numbers.fiber !== null) {
     math = withFiber
-  } else {
-    return null
   }
-  const raw = texts.state === 'raw_cooked' ? ' crudos' : ''
-  return `${math} = ${formatCarbs(result)} g de HC cada 100 g${raw}`
+  return { math, result: `${formatCarbs(result)} g` }
 }
 
-/** The confirmation asked on save while the calories warning is shown. */
+/** The confirmation asked on "Continuar" while the calories warning is shown. */
 export const ENERGY_CONFIRMATION_TEXT =
-  'Los HC no cierran con las calorías de la etiqueta. Revisalos contra el paquete antes de guardar.'
+  'Los HC no cierran con las calorías de la etiqueta.'
 
 /**
- * The calories warning of the chosen column (spec §6.1, §9.7): the typed
+ * The calories warning of the chosen column, under its carbs (spec §6.1,
+ * §9.7): the typed
  * carbs (minus the typed fiber, only with the fiber warning) give more
  * calories than the energy printed in the same column
  * (carbsExceedLabelEnergy). null when loaded by hand, with no column
@@ -380,7 +436,32 @@ export function energyWarning(
   ) {
     return null
   }
-  return `Revisá los HC contra el paquete: la etiqueta dice “${energyText.trim()}”, y ${texts.labelCarbs.trim()} g de HC ya dan más calorías que eso. Puede ser un número mal leído, por ejemplo una coma que no se vio.`
+  return `Es mucho para “${energyText.trim()}”, lo que dice la etiqueta. Puede faltar una coma.`
+}
+
+/** The fields of "Revisá los números", the first screen (UX-250). */
+export const NUMBERS_FIELDS = [
+  'column',
+  'basis',
+  'portion',
+  'labelCarbs',
+  'fiber',
+] as const satisfies readonly (keyof LabelFormErrors)[]
+
+/**
+ * What "Continuar" does in "Revisá los números": it stays with an error in
+ * its own fields (the name and the rest are of the next screen), asks first
+ * while the calories warning is shown, or goes on.
+ */
+export function continueFromNumbers(
+  texts: LabelFormTexts,
+  transcription: Transcription | null,
+): 'errors' | 'confirm' | 'continue' {
+  const { errors } = validateLabelForm(texts, transcription)
+  if (NUMBERS_FIELDS.some((field) => errors[field] !== undefined)) {
+    return 'errors'
+  }
+  return energyWarning(texts, transcription) === null ? 'continue' : 'confirm'
 }
 
 /**
