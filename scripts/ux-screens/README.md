@@ -7,7 +7,7 @@
 Qué hace, en orden:
 
 1. Levanta la app con Vite en `http://127.0.0.1:5180` (o usa la de `--url`) con `VITE_SUPABASE_URL=http://localhost:54321` y una key inventada. Lo que digan el entorno o `.env.local` no cuenta: el script pone esos dos valores siempre.
-2. Abre Playwright WebKit emulando un iPhone 15 y responde en el navegador **todos** los pedidos a esa dirección con `fakeSupabase.ts`: el inicio de sesión, las tablas, las funciones de la base (`create_entry`, `regenerate_workout_key`), la Edge Function `glucose-latest` y Storage, con los datos de `demoData.ts` en memoria. Si llega un pedido que no tiene respuesta inventada (una tabla, columna, filtro, función o acción nueva), ese estado falla y el error dice cuál; un pedido a otro servidor se bloquea y también lo hace fallar; uno al proyecto de prod se bloquea y la corrida termina con error.
+2. Abre Playwright WebKit emulando un iPhone 15 y responde en el navegador **todos** los pedidos a esa dirección con `fakeSupabase.ts`: el inicio de sesión, las tablas, las funciones de la base (`create_entry`, `regenerate_workout_key`), las Edge Functions `glucose-latest` y `transcribe-label` y Storage, con los datos de `demoData.ts` en memoria. Si llega un pedido que no tiene respuesta inventada (una tabla, columna, filtro, función o acción nueva), ese estado falla y el error dice cuál; un pedido a otro servidor se bloquea y también lo hace fallar; uno al proyecto de prod se bloquea y la corrida termina con error.
 3. Los datos inventados vuelven a empezar antes de cada estado: cada estado se puede sacar solo (`--solo`) y lo que guarda uno (la comida de «Guardado», un cambio de la configuración) no llega a los siguientes. Son:
    - 8 alimentos: manuales con y sin marca, uno con peso por unidad, uno que se cocina con cuánto rinde, otro sin cuánto rinde y dos copias de la tabla de alimentos, más unas filas de la tabla de alimentos para el buscador;
    - comidas de hoy, de ayer y de otros 3 días (hora de Buenos Aires), con las cuentas del módulo de cálculo (`src/domain/dose/`); ayer, también insulina rápida sola, lenta y una comida sin conteo;
@@ -58,6 +58,13 @@ Desde la tanda 3 de M14 (UX-235, UX-237), los dos últimos son de la glucosa en 
 Desde la sesión 2 de diseño de M14 (UX-234), los tres últimos muestran comidas guardadas como desde M18 (la comida sin la dosis adentro y su rápida aparte, a la misma hora): las comidas inventadas son de antes, con la dosis adentro, así que cada estado cambia la cena y el desayuno de ayer. `historial-dia-rapida` es la pantalla de ayer (la cena con su rápida de 8 unidades, en una fila; el desayuno sin rápida); `comida-detalle-rapida` y `comida-detalle-sin-rapida`, el detalle de cada una. Ninguno guarda nada.
 
 Desde la sesión 4 de diseño de M14 (UX-238, UX-249), los cinco últimos son de Hoy sin lecturas, que es la lista de lo anotado hoy: `hoy-sin-sensor` (sin sensor conectado, con el día anotado como desde M18: una comida sin rápida, otra con su rápida y una lenta), `hoy-sin-sensor-vacio` (sin sensor y sin nada anotado hoy), `hoy-sin-lecturas` (con el sensor conectado, sin ninguna lectura en 24 horas, y el mismo día anotado), `hoy-sin-sensor-largo` (sin sensor y con 14 comidas inventadas, desplazado hasta el final) y `hoy-lectura-vieja` (el último valor del sensor, de hace 30 horas, que no se muestra). Ninguno guarda nada.
+
+Desde M30, los últimos son de la foto de la etiqueta (`foto-*`), con las etiquetas inventadas de `demoLabels.ts`: una imagen dibujada, que el script elige como si fuera una foto, y lo que contesta la lectura. Ninguno guarda nada:
+- la espera: `foto-leyendo`;
+- "Revisá los datos": `foto-porcion` (todo leído), `foto-porcion-unidad` (ofrece guardar el peso de una unidad), `foto-porcion-desplazada` (hasta "Guardar", con "Más opciones" abierto), `foto-columnas` y `foto-columnas-elegida`, `foto-no-se-lee` (la porción tapada y sin nombre), `foto-fibra`, `foto-calorias` y `foto-calorias-confirmar` (una coma mal leída: la foto dice 12,5 g y se leyó 125 g), `foto-sin-base` (no dice si es por porción o cada 100 g), `foto-100g-se-cocina`, `foto-errores`, `foto-entera`, `foto-salir` y `foto-a-mano`;
+- lo que falla: `foto-limite`, `foto-no-responde`, `foto-no-es-etiqueta` y `foto-no-sube`.
+
+`alimento-con-foto` es el detalle de un alimento guardado con su foto.
 
 ## Lo que no puede imitar
 

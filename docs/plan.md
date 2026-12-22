@@ -4,7 +4,7 @@ Este documento lleva las **mejoras** de la app, después del MVP descrito en [sp
 
 Lo ya hecho (los criterios y las etapas del MVP, y las subsecciones de las mejoras terminadas) está en [historia.md](historia.md), que se lee solo cuando hace falta ese detalle. Este archivo se lee en cada sesión: tiene que quedar corto.
 
-**Estado: MVP terminado y publicado sobre `prod`; se trabaja por mejoras (tabla de abajo). Las mejoras hasta M29, salvo M27, están terminadas y probadas en el iPhone (2026-12-17); sus subsecciones están en `historia.md`. El diseño y la UX quedan en pausa: el foco pasa a funcionalidades (2026-12-14). Desde el 2026-12-17 no se usan `dev` ni la versión de prueba (#229). M27 en curso (`mejora-otros-sensores`): Nightscout (PR #100) y Dexcom (PR #101 y #103) hechos, revisados y en `prod`; falta probar en el iPhone, y Dexcom con una cuenta real (el usuario no tiene). M14, el rediseño de la app, terminada (2026-12-22, PR #107 a #117; decisiones #237 a #248); la sesión de alimentos y la foto de la etiqueta no se hizo.** Última actualización: 2026-12-22.
+**Estado: MVP terminado y publicado sobre `prod`; se trabaja por mejoras (tabla de abajo). Las mejoras hasta M29, salvo M27, están terminadas y probadas en el iPhone (2026-12-17); sus subsecciones están en `historia.md`. El diseño y la UX quedan en pausa: el foco pasa a funcionalidades (2026-12-14). Desde el 2026-12-17 no se usan `dev` ni la versión de prueba (#229). M27 en curso (`mejora-otros-sensores`): Nightscout (PR #100) y Dexcom (PR #101 y #103) hechos, revisados y en `prod`; falta probar en el iPhone, y Dexcom con una cuenta real (el usuario no tiene). M14, el rediseño de la app, terminada (2026-12-22, PR #107 a #117; decisiones #237 a #248); la sesión de alimentos y la foto de la etiqueta sigue en M30: diseño elegido, falta implementar.** Última actualización: 2026-12-22.
 
 ---
 
@@ -50,6 +50,26 @@ Desde el cierre de la etapa 7 la app está publicada sobre `prod`. Lo que sigue 
 | M27 | Otros sensores: cada usuario conecta el suyo, de otras marcas y versiones (por ejemplo, Dexcom, y los que se leen por Nightscout) | Pedido del usuario (2026-12-14), a continuación de M9 | En curso (`mejora-otros-sensores`) |
 | M28 | Más tablas para elegir: las de Alemania (BLS), Reino Unido (CoFID), Canadá (CNF) y los platos de Estados Unidos (FNDDS), cada una con su ajuste para que los HC queden sin fibra y en gramos | Pedido del usuario al cerrar M26 (2026-12-15); relevamiento en `analisis-m26.md` §11 | ✅ PR #92 |
 | M29 | Textos del sensor: la pantalla "Sensor de glucosa" con textos comunes y los datos en renglones, como Ajustes del iPhone (hora de la última lectura y email de la cuenta) | Pedido del usuario con captura del iPhone (2026-12-15); revisión 15 de UX | ✅ PR #95 |
+| M30 | Alimentos y la foto de la etiqueta: la parte del rediseño que faltaba, con foco en la pantalla donde se confirman los números que leyó la foto | La sesión 5 de M14 (`docs/ux/revision-18.md` §3), pedida por el usuario al cerrarla (2026-12-22) | Próxima: diseño elegido, falta implementar |
+
+### M30 — Alimentos y la foto de la etiqueta
+
+**Objetivo**: que en Alimentos, y sobre todo al confirmar lo que leyó la foto de una etiqueta, los números se puedan comparar con el paquete sin dudar.
+
+Incluye:
+1. **Diseño** (esta sesión): los estados de la foto en el script de capturas, la revisión del `ux-designer` con bocetos y la elección del usuario.
+2. **Implementación** de lo elegido, en una sesión nueva.
+
+No incluye: cambiar cómo se lee la foto (la Edge Function y el modelo) ni el cálculo. Sigue vigente lo elegido en M14 (decisiones #237 a #248).
+
+**Terminada cuando**:
+- [x] El script de capturas muestra la espera, la confirmación y los errores de la foto.
+- [x] El informe con los bocetos está en `docs/ux/` y la elección del usuario, anotada (2026-12-22).
+- [ ] Lo elegido está implementado, verificado con capturas y probado en el iPhone.
+
+**Diseño (2026-12-22, [revision-23.md](ux/revision-23.md))**: el usuario eligió la idea B (UX-250), primero una pantalla solo para comparar los números con la foto grande y después el resto del alimento, y las otras cuatro propuestas (UX-251 a UX-254). La lista, el alta a mano y la edición no cambian (decisiones #249).
+
+**Sigue la implementación**, en una sesión nueva y en la rama `mejora-alimentos-foto-pantallas`, con los **tres pedidos de §4 del informe**, cada uno a un implementer y en ese orden (pegando el texto de sus propuestas): (1) la foto, la espera, los errores y el detalle del alimento; (2) las dos pantallas; (3) los textos, las columnas y los avisos. Al final, el reviewer sobre el conjunto; sin planner ni tester y sin nada para llevar a `prod`. Después, ajustar los estados `foto-*` de las capturas a las dos pantallas y verificar con el `ux-designer`; para comparar, sacar antes las capturas de cómo está hoy. Docs: spec §6.1 y §9.7 y una decisión nueva (cambian #56 y #80).
 
 ### M27 — Otros sensores
 
