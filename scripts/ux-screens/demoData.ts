@@ -599,5 +599,6 @@ export function demoSeed(now: Date): FakeState {
       workout_keys: [],
     },
     sensor: null,
+    label: null,
   }
 }

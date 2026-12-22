@@ -42,8 +42,10 @@ import {
   demoSeed,
   type DemoFood,
 } from './demoData.ts'
+import { DEMO_LABELS, type DemoLabel } from './demoLabels.ts'
 import {
   createFakeSupabase,
+  type FakeLabel,
   type FakeState,
   type FakeSupabase,
 } from './fakeSupabase.ts'
@@ -407,6 +409,67 @@ function buildStates(baseUrl: string, backend: FakeSupabase): State[] {
       .waitFor()
   }
 
+  // The picture of a label as a JPEG, drawn once in a page of its own: the
+  // app gets a photo, as from the camera.
+  const labelJpegs = new Map<DemoLabel, Buffer>()
+  const labelJpeg = async (page: Page, label: DemoLabel): Promise<Buffer> => {
+    const drawn = labelJpegs.get(label)
+    if (drawn !== undefined) return drawn
+    const canvas = await page.context().newPage()
+    try {
+      await canvas.setViewportSize({ width: 1200, height: 1600 })
+      await canvas.setContent(
+        `<meta name="viewport" content="width=1200"><style>body{margin:0}svg{display:block}</style>${label.photo}`,
+      )
+      const jpeg = await canvas
+        .locator('svg')
+        .screenshot({ type: 'jpeg', quality: 90, scale: 'css' })
+      labelJpegs.set(label, jpeg)
+      return jpeg
+    } finally {
+      await canvas.close()
+    }
+  }
+
+  // The photo of a label (spec §6.1): picked in its own screen, which goes on
+  // as if it had been opened from "Con foto". What Storage and the reading
+  // answer is of the state, the transcription of the label by default.
+  const pickPhoto = async (
+    page: Page,
+    label: DemoLabel,
+    answer: Partial<NonNullable<FakeLabel>> = {},
+  ) => {
+    backend.state.label = {
+      photo: label.photo,
+      reading: label.transcription,
+      ...answer,
+    }
+    const photo = await labelJpeg(page, label)
+    await go(page, '/foods/label')
+    // In development React runs the effects of a new screen twice, and the
+    // second run ends the attempt of a photo picked before it.
+    await settle(page)
+    await page.locator('input[type="file"]').setInputFiles({
+      name: 'etiqueta.jpg',
+      mimeType: 'image/jpeg',
+      buffer: photo,
+    })
+  }
+
+  // "Revisá los datos", with the label read.
+  const openReview = async (page: Page, label: DemoLabel) => {
+    await pickPhoto(page, label)
+    await page.getByRole('heading', { name: 'Revisá los datos' }).waitFor()
+    await toTop(page)
+  }
+
+  // "¿Se cocina antes de comer?" The radio itself is not seen (segmented).
+  const answerCooked = (page: Page, answer: 'Sí' | 'No') =>
+    page
+      .getByRole('group', { name: '¿Se cocina antes de comer?' })
+      .getByRole('radio', { name: answer, exact: true })
+      .check({ force: true })
+
   const breadQuery = firstWord(foods.bread.name).toLowerCase()
 
   // Cooked grams of a food that, alone, give more than the dose alert with
@@ -669,7 +732,7 @@ function buildStates(baseUrl: string, backend: FakeSupabase): State[] {
     {
       name: 'alimento-foto',
       description:
-        'Nuevo alimento con foto, sin una foto elegida: lo que queda de la pantalla intermedia, que solo se ve si se abre por URL o se recarga (desde «Con foto» del buscador se abre directo la cámara o la galería, UX-16; el script no elige fotos).',
+        'Nuevo alimento con foto, sin una foto elegida: lo que queda de la pantalla intermedia, que solo se ve si se abre por URL o se recarga (desde «Con foto» del buscador se abre directo la cámara o la galería, UX-16). Con una foto elegida, los estados `foto-*`.',
       run: async (page) => {
         await go(page, '/foods/label')
         await page.getByText('Sacar o elegir la foto').waitFor()
@@ -1716,6 +1779,214 @@ function buildStates(baseUrl: string, backend: FakeSupabase): State[] {
         )
         await go(page, '/')
         await page.getByText(NO_READINGS_TEXT).waitFor()
+      },
+    },
+
+    // --- La foto de la etiqueta (spec §6.1, §9.4) ---
+    {
+      name: 'foto-leyendo',
+      description: 'La espera: la foto ya subida, mientras se lee.',
+      run: async (page) => {
+        await pickPhoto(page, DEMO_LABELS.portion, { reading: 'waiting' })
+        await page.getByText('Puede tardar unos segundos').waitFor()
+      },
+    },
+    {
+      name: 'foto-porcion',
+      description:
+        '«Revisá los datos» como abre, con todo leído: una columna, por porción.',
+      run: (page) => openReview(page, DEMO_LABELS.portion),
+    },
+    {
+      name: 'foto-porcion-unidad',
+      description:
+        'La misma, con «¿Se cocina antes de comer?» en «No»: ofrece guardar también el peso de una unidad.',
+      run: async (page) => {
+        await openReview(page, DEMO_LABELS.portion)
+        await answerCooked(page, 'No')
+        await page.getByRole('button', { name: 'Guardar también' }).waitFor()
+        await toTop(page)
+      },
+    },
+    {
+      name: 'foto-porcion-desplazada',
+      description:
+        'La misma, desplazada hasta «Guardar», con la foto fija arriba y «Más opciones» abierto (la marca leída y el peso de la unidad).',
+      run: async (page) => {
+        await openReview(page, DEMO_LABELS.portion)
+        await answerCooked(page, 'No')
+        await page.getByRole('button', { name: 'Guardar también' }).click()
+        await page.locator('#food-brand').waitFor()
+        await center(saveButton(page))
+      },
+    },
+    {
+      name: 'foto-columnas',
+      description:
+        'Una etiqueta con dos columnas (100 g y porción), sin elegir ninguna: los números no se ven.',
+      run: (page) => openReview(page, DEMO_LABELS.twoColumns),
+    },
+    {
+      name: 'foto-columnas-elegida',
+      description: 'La misma, con la columna de la porción elegida.',
+      run: async (page) => {
+        await openReview(page, DEMO_LABELS.twoColumns)
+        await page.getByRole('radio', { name: /^Porción/ }).check()
+        await page.locator('#label-portion').waitFor()
+        await toTop(page)
+      },
+    },
+    {
+      name: 'foto-no-se-lee',
+      description:
+        'Un reflejo tapa la porción y la foto no muestra el nombre: los dos campos vacíos y marcados, y lo que dijo la lectura.',
+      run: (page) => openReview(page, DEMO_LABELS.hardToRead),
+    },
+    {
+      name: 'foto-fibra',
+      description:
+        'Una etiqueta importada («Total Carbohydrate»), con la fibra cargada: el aviso y la cuenta que la resta.',
+      run: async (page) => {
+        await openReview(page, DEMO_LABELS.withFiber)
+        await page.locator('#label-fiber').fill('4')
+        await page.locator('#label-fiber').blur()
+        await toTop(page)
+      },
+    },
+    {
+      name: 'foto-calorias',
+      description:
+        'Una coma que no se vio (la foto dice 12,5 g y se leyó 125 g): el aviso de las calorías.',
+      run: (page) => openReview(page, DEMO_LABELS.misread),
+    },
+    {
+      name: 'foto-calorias-confirmar',
+      description:
+        'La misma, después de tocar «Guardar»: pide confirmar antes de guardar.',
+      run: async (page) => {
+        await openReview(page, DEMO_LABELS.misread)
+        await answerCooked(page, 'No')
+        await saveButton(page).click()
+        const confirm = page.getByRole('button', { name: 'Guardar igual' })
+        await confirm.waitFor()
+        await center(confirm)
+      },
+    },
+    {
+      name: 'foto-sin-base',
+      description:
+        'La etiqueta no dice si los HC son de una porción o cada 100 g: la app lo pregunta y los números no se ven.',
+      run: (page) => openReview(page, DEMO_LABELS.noBasis),
+    },
+    {
+      name: 'foto-100g-se-cocina',
+      description:
+        'Una etiqueta cada 100 g de un alimento que se cocina («Sí»), con cuánto rinde para cargar.',
+      run: async (page) => {
+        await openReview(page, DEMO_LABELS.per100g)
+        await answerCooked(page, 'Sí')
+        await toTop(page)
+      },
+    },
+    {
+      name: 'foto-errores',
+      description:
+        '«Guardar» con campos sin completar: los errores, y la pantalla en el primero.',
+      run: async (page) => {
+        await openReview(page, DEMO_LABELS.hardToRead)
+        await saveButton(page).click()
+        await page.locator('#label-portion-error').waitFor()
+      },
+    },
+    {
+      name: 'foto-entera',
+      description: 'La foto sobre toda la pantalla, después de tocarla.',
+      run: async (page) => {
+        await openReview(page, DEMO_LABELS.portion)
+        await page.getByRole('button', { name: 'Ver la foto entera' }).click()
+        await page.getByRole('button', { name: 'Cerrar' }).waitFor()
+      },
+    },
+    {
+      name: 'foto-salir',
+      description: 'Salir de «Revisá los datos» sin guardar: pregunta siempre.',
+      run: async (page) => {
+        await openReview(page, DEMO_LABELS.portion)
+        await page.getByRole('link', { name: 'Alimentos' }).first().click()
+        await page.getByRole('button', { name: 'Descartar cambios' }).waitFor()
+      },
+    },
+    {
+      name: 'foto-limite',
+      description:
+        'No se pudo leer: se llegó al máximo de lecturas del día (solo a mano).',
+      run: async (page) => {
+        await pickPhoto(page, DEMO_LABELS.portion, {
+          reading: 'DAILY_CAP_REACHED',
+        })
+        await page.getByRole('button', { name: 'Cargar a mano' }).waitFor()
+      },
+    },
+    {
+      name: 'foto-no-responde',
+      description:
+        'No se pudo leer: el servicio no responde (a mano o reintentar).',
+      run: async (page) => {
+        await pickPhoto(page, DEMO_LABELS.portion, {
+          reading: 'VISION_UNAVAILABLE',
+        })
+        await page.getByRole('button', { name: 'Reintentar' }).waitFor()
+      },
+    },
+    {
+      name: 'foto-no-es-etiqueta',
+      description:
+        'La foto no es de una tabla nutricional: lo que se vio, otra foto o a mano.',
+      run: async (page) => {
+        await pickPhoto(page, DEMO_LABELS.notALabel)
+        await page.getByText('no parece una tabla nutricional').waitFor()
+      },
+    },
+    {
+      name: 'foto-a-mano',
+      description:
+        '«Cargar a mano» después de una lectura que falló: la confirmación vacía, con la foto.',
+      run: async (page) => {
+        await pickPhoto(page, DEMO_LABELS.portion, {
+          reading: 'DAILY_CAP_REACHED',
+        })
+        await page.getByRole('button', { name: 'Cargar a mano' }).click()
+        await page.getByRole('heading', { name: 'Revisá los datos' }).waitFor()
+        await toTop(page)
+      },
+    },
+    {
+      name: 'foto-no-sube',
+      description: 'La foto no se pudo subir (sin conexión): reintentar.',
+      run: async (page) => {
+        await pickPhoto(page, DEMO_LABELS.portion, { uploadFails: true })
+        await page.getByRole('button', { name: 'Reintentar' }).waitFor()
+      },
+    },
+    {
+      name: 'alimento-con-foto',
+      description:
+        'El detalle de un alimento cargado con la foto de la etiqueta.',
+      run: async (page) => {
+        const label = DEMO_LABELS.portion
+        backend.state.label = {
+          photo: label.photo,
+          reading: label.transcription,
+        }
+        const food = backend.state.db.foods.find(
+          (row) => row.id === foods.units.id,
+        )
+        if (food === undefined) throw new Error('Falta el alimento inventado.')
+        food.source = 'label'
+        food.photo_path = `${DEMO_USER.id}/foto-inventada.jpg`
+        food.label_transcription = label.transcription
+        await foodDetail(page, foods.units)
+        await page.getByRole('img', { name: 'Foto de la etiqueta' }).waitFor()
       },
     },
   ]

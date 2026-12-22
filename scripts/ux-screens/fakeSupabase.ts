@@ -2,7 +2,8 @@
 // Not part of the app. Since dev is gone (decisiones #229) and prod gets no
 // test data, capture.ts runs the app against this: it answers every request
 // the app makes to Supabase (Auth, PostgREST, the Edge Function
-// glucose-latest and Storage) with the data of an object in memory.
+// glucose-latest, transcribe-label and Storage) with the data of an object in
+// memory.
 //
 // The core (handle) is plain: a request in, a response out, so it can be
 // tried with supabase-js in Node. install() hooks it into a Playwright
@@ -16,8 +17,19 @@ import { createHash, randomUUID } from 'node:crypto'
 import type { BrowserContext } from 'playwright'
 import type { Tables } from '../../src/lib/database.types.ts'
 import type { GlucoseReading } from '../../supabase/functions/glucose-latest/contract.ts'
+import type { Transcription } from '../../supabase/functions/transcribe-label/schema.ts'
 
 // --- Types ---------------------------------------------------------------------
+
+/** How transcribe-label answers each expected error (its index.ts). */
+const VISION_ANSWERS = {
+  VISION_QUOTA_EXCEEDED: { status: 429, retryable: true },
+  DAILY_CAP_REACHED: { status: 429, retryable: false },
+  VISION_UNAVAILABLE: { status: 503, retryable: true },
+  VISION_BAD_RESPONSE: { status: 502, retryable: true },
+  INVALID_REQUEST: { status: 400, retryable: false },
+}
+type VisionErrorCode = keyof typeof VISION_ANSWERS
 
 /** The rows of each table the app reads, all of them of the demo user. */
 export type FakeDb = {
@@ -38,7 +50,19 @@ export type FakeDb = {
  */
 export type FakeSensor = { reading: GlucoseReading | null } | null
 
-export type FakeState = { db: FakeDb; sensor: FakeSensor }
+/**
+ * The photo of a label (spec §6.1): what Storage gives back for any photo,
+ * whether the upload fails, and what transcribe-label answers ('waiting'
+ * never does, for the screen of the wait). null: no state asked for one.
+ */
+export type FakeLabel = {
+  /** An SVG. */
+  photo: string
+  uploadFails?: boolean
+  reading: Transcription | VisionErrorCode | 'waiting'
+} | null
+
+export type FakeState = { db: FakeDb; sensor: FakeSensor; label: FakeLabel }
 
 export type FakeUser = { id: string; email: string }
 
@@ -54,6 +78,8 @@ export type FakeResponse = {
   status: number
   headers: Record<string, string>
   body: string | null
+  /** The answer never comes: the request stays open. */
+  waiting?: boolean
 }
 
 export type InstallOptions = {
@@ -957,9 +983,8 @@ export function createFakeSupabase({
     if (path.startsWith('/functions/v1/')) {
       return invoke(method, path.slice('/functions/v1/'.length), body)
     }
-    if (method === 'POST' && path === '/storage/v1/object/list/food-photos') {
-      // No label photos: the cleanup of loose photos finds nothing.
-      return json(200, [])
+    if (path.startsWith('/storage/v1/object/')) {
+      return storage(method, path.slice('/storage/v1/object/'.length))
     }
     throw new Unsupported('')
   }
@@ -1368,7 +1393,48 @@ export function createFakeSupabase({
     return key
   }
 
+  // --- Storage (the bucket food-photos) ---
+
+  /** The label photos: nothing is stored, every photo is the one of the state. */
+  function storage(method: string, path: string): FakeResponse {
+    // No label photos: the cleanup of loose photos finds nothing.
+    if (method === 'POST' && path === 'list/food-photos') return json(200, [])
+    if (method === 'DELETE' && path === 'food-photos') return json(200, [])
+    const label = state.label
+    if (label === null) throw new Unsupported('sin una foto inventada')
+    if (path.startsWith('sign/food-photos/')) {
+      if (method === 'POST') {
+        return json(200, { signedURL: `/object/${path}?token=invented` })
+      }
+      if (method === 'GET') {
+        return {
+          status: 200,
+          headers: { ...CORS, 'content-type': 'image/svg+xml' },
+          body: label.photo,
+        }
+      }
+    }
+    if (method === 'POST' && path.startsWith('food-photos/')) {
+      return label.uploadFails === true
+        ? json(500, { statusCode: '500', error: 'Internal', message: 'Fake' })
+        : json(200, { Id: randomUUID(), Key: path })
+    }
+    throw new Unsupported('')
+  }
+
   // --- Edge Functions ---
+
+  /** transcribe-label (spec §9.3): the reading of the state. */
+  function transcribeLabel(): FakeResponse {
+    if (state.label === null) throw new Unsupported('sin una foto inventada')
+    const { reading } = state.label
+    if (reading === 'waiting') return { ...empty(204), waiting: true }
+    if (typeof reading === 'string') {
+      const { status, retryable } = VISION_ANSWERS[reading]
+      return json(status, { ok: false, error: { code: reading, retryable } })
+    }
+    return json(200, { ok: true, transcription: reading })
+  }
 
   /** glucose-latest, only the read of the last reading (no action). */
   function invoke(
@@ -1376,6 +1442,9 @@ export function createFakeSupabase({
     name: string,
     body: string | null,
   ): FakeResponse {
+    if (method === 'POST' && name === 'transcribe-label') {
+      return transcribeLabel()
+    }
     if (method !== 'POST' || name !== 'glucose-latest') {
       throw new Unsupported('')
     }
@@ -1425,6 +1494,7 @@ export function createFakeSupabase({
           headers: await request.allHeaders(),
           body: request.postData(),
         })
+        if (response.waiting === true) return
         await route
           .fulfill({
             status: response.status,
