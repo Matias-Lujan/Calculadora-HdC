@@ -4,6 +4,8 @@ import { button } from '../../../components/styles.ts'
 
 type Props = {
   text: string
+  /** The button that goes on without correcting. */
+  confirmLabel?: string
   disabled: boolean
   onConfirm: () => void
   onReview: () => void
@@ -11,14 +13,15 @@ type Props = {
 
 /**
  * The confirmation asked before saving a cooking factor outside 1–4 (spec
- * §6.4) and, from a label, when the carbs do not agree with the calories
- * (spec §6.1). One confirmation for both, with the text of each one that
- * applies. It takes the place of "Guardar" while it is open;
- * "Revisar" is the main button, goes first and gets the focus; "Guardar
- * igual", the risky one, is secondary (docs/ux/revision-1.md UX-03).
+ * §6.4) and, from a label, before going on from its numbers when the carbs
+ * do not agree with the calories (spec §6.1). It takes the place of
+ * "Guardar" (or "Continuar") while it is open; "Revisar" is the main button,
+ * goes first and gets the focus; the other one, the risky one, is secondary
+ * (docs/ux/revision-1.md UX-03).
  */
 export function UnusualYieldConfirmation({
   text,
+  confirmLabel = 'Guardar igual',
   disabled,
   onConfirm,
   onReview,
@@ -42,7 +45,7 @@ export function UnusualYieldConfirmation({
           disabled={disabled}
           onClick={onConfirm}
         >
-          Guardar igual
+          {confirmLabel}
         </button>
       </div>
     </Confirmation>

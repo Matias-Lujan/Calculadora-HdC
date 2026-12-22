@@ -61,7 +61,8 @@ Desde la sesión 4 de diseño de M14 (UX-238, UX-249), los cinco últimos son de
 
 Desde M30, los últimos son de la foto de la etiqueta (`foto-*`), con las etiquetas inventadas de `demoLabels.ts`: una imagen dibujada, que el script elige como si fuera una foto, y lo que contesta la lectura. Ninguno guarda nada:
 - la espera: `foto-leyendo`;
-- "Revisá los datos": `foto-porcion` (todo leído), `foto-porcion-unidad` (ofrece guardar el peso de una unidad), `foto-porcion-desplazada` (hasta "Guardar", con "Más opciones" abierto), `foto-columnas` y `foto-columnas-elegida`, `foto-no-se-lee` (la porción tapada y sin nombre), `foto-fibra`, `foto-calorias` y `foto-calorias-confirmar` (una coma mal leída: la foto dice 12,5 g y se leyó 125 g), `foto-sin-base` (no dice si es por porción o cada 100 g), `foto-100g-se-cocina`, `foto-errores`, `foto-entera`, `foto-salir` y `foto-a-mano`;
+- "Revisá los números", la primera pantalla: `foto-porcion` (todo leído), `foto-columnas` y `foto-columnas-elegida`, `foto-no-se-lee` (la porción tapada), `foto-fibra`, `foto-calorias` y `foto-calorias-confirmar` (una coma mal leída: la foto dice 12,5 g y se leyó 125 g), `foto-sin-base` (no dice si es por porción o cada 100 g), `foto-errores`, `foto-entera` (la foto agrandada), `foto-salir` y `foto-a-mano`;
+- "Nuevo alimento", la segunda: `foto-porcion-unidad` (ofrece guardar el peso de una unidad), `foto-porcion-desplazada` (hasta "Guardar", con "Más opciones" abierto), `foto-100g-se-cocina` y, al final de todo, `foto-alimento` (como abre) y `foto-alimento-errores` (sin el nombre);
 - lo que falla: `foto-limite`, `foto-no-responde`, `foto-no-es-etiqueta` y `foto-no-sube`.
 
 `alimento-con-foto` es el detalle de un alimento guardado con su foto.

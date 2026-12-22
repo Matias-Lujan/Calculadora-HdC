@@ -456,10 +456,21 @@ function buildStates(baseUrl: string, backend: FakeSupabase): State[] {
     })
   }
 
-  // "Revisá los datos", with the label read.
+  // "Revisá los números", with the label read (UX-250).
   const openReview = async (page: Page, label: DemoLabel) => {
     await pickPhoto(page, label)
-    await page.getByRole('heading', { name: 'Revisá los datos' }).waitFor()
+    await page.getByRole('heading', { name: 'Revisá los números' }).waitFor()
+    await toTop(page)
+  }
+
+  const continueButton = (page: Page) =>
+    page.getByRole('button', { name: 'Continuar', exact: true })
+
+  // The second screen, "Nuevo alimento", with the numbers as they were read.
+  const openFoodStep = async (page: Page, label: DemoLabel) => {
+    await openReview(page, label)
+    await continueButton(page).click()
+    await page.getByRole('heading', { name: 'Nuevo alimento' }).waitFor()
     await toTop(page)
   }
 
@@ -1794,15 +1805,15 @@ function buildStates(baseUrl: string, backend: FakeSupabase): State[] {
     {
       name: 'foto-porcion',
       description:
-        '«Revisá los datos» como abre, con todo leído: una columna, por porción.',
+        '«Revisá los números» como abre, con todo leído: una columna, por porción.',
       run: (page) => openReview(page, DEMO_LABELS.portion),
     },
     {
       name: 'foto-porcion-unidad',
       description:
-        'La misma, con «¿Se cocina antes de comer?» en «No»: ofrece guardar también el peso de una unidad.',
+        '«Nuevo alimento», con «¿Se cocina antes de comer?» en «No»: debajo, ofrece guardar también el peso de una unidad.',
       run: async (page) => {
-        await openReview(page, DEMO_LABELS.portion)
+        await openFoodStep(page, DEMO_LABELS.portion)
         await answerCooked(page, 'No')
         await page.getByRole('button', { name: 'Guardar también' }).waitFor()
         await toTop(page)
@@ -1811,9 +1822,9 @@ function buildStates(baseUrl: string, backend: FakeSupabase): State[] {
     {
       name: 'foto-porcion-desplazada',
       description:
-        'La misma, desplazada hasta «Guardar», con la foto fija arriba y «Más opciones» abierto (la marca leída y el peso de la unidad).',
+        'La misma, desplazada hasta «Guardar», con «Más opciones» abierto (la marca leída y el peso de la unidad).',
       run: async (page) => {
-        await openReview(page, DEMO_LABELS.portion)
+        await openFoodStep(page, DEMO_LABELS.portion)
         await answerCooked(page, 'No')
         await page.getByRole('button', { name: 'Guardar también' }).click()
         await page.locator('#food-brand').waitFor()
@@ -1839,7 +1850,7 @@ function buildStates(baseUrl: string, backend: FakeSupabase): State[] {
     {
       name: 'foto-no-se-lee',
       description:
-        'Un reflejo tapa la porción y la foto no muestra el nombre: los dos campos vacíos y marcados, y lo que dijo la lectura.',
+        'Un reflejo tapa la porción: el campo vacío y marcado, y lo que dijo la lectura.',
       run: (page) => openReview(page, DEMO_LABELS.hardToRead),
     },
     {
@@ -1862,14 +1873,11 @@ function buildStates(baseUrl: string, backend: FakeSupabase): State[] {
     {
       name: 'foto-calorias-confirmar',
       description:
-        'La misma, después de tocar «Guardar»: pide confirmar antes de guardar.',
+        'La misma, después de tocar «Continuar»: pide confirmar antes de seguir, como queda la pantalla al tocar.',
       run: async (page) => {
         await openReview(page, DEMO_LABELS.misread)
-        await answerCooked(page, 'No')
-        await saveButton(page).click()
-        const confirm = page.getByRole('button', { name: 'Guardar igual' })
-        await confirm.waitFor()
-        await center(confirm)
+        await continueButton(page).click()
+        await page.getByRole('button', { name: 'Continuar igual' }).waitFor()
       },
     },
     {
@@ -1883,7 +1891,7 @@ function buildStates(baseUrl: string, backend: FakeSupabase): State[] {
       description:
         'Una etiqueta cada 100 g de un alimento que se cocina («Sí»), con cuánto rinde para cargar.',
       run: async (page) => {
-        await openReview(page, DEMO_LABELS.per100g)
+        await openFoodStep(page, DEMO_LABELS.per100g)
         await answerCooked(page, 'Sí')
         await toTop(page)
       },
@@ -1891,25 +1899,26 @@ function buildStates(baseUrl: string, backend: FakeSupabase): State[] {
     {
       name: 'foto-errores',
       description:
-        '«Guardar» con campos sin completar: los errores, y la pantalla en el primero.',
+        '«Continuar» con la porción sin completar: el error, y la pantalla en el campo.',
       run: async (page) => {
         await openReview(page, DEMO_LABELS.hardToRead)
-        await saveButton(page).click()
+        await continueButton(page).click()
         await page.locator('#label-portion-error').waitFor()
       },
     },
     {
       name: 'foto-entera',
-      description: 'La foto sobre toda la pantalla, después de tocarla.',
+      description: 'La foto agrandada en su lugar, con la lupa.',
       run: async (page) => {
         await openReview(page, DEMO_LABELS.portion)
-        await page.getByRole('button', { name: 'Ver la foto entera' }).click()
-        await page.getByRole('button', { name: 'Cerrar' }).waitFor()
+        await page.getByRole('button', { name: 'Agrandar la foto' }).click()
+        await page.getByRole('button', { name: 'Achicar la foto' }).waitFor()
       },
     },
     {
       name: 'foto-salir',
-      description: 'Salir de «Revisá los datos» sin guardar: pregunta siempre.',
+      description:
+        'Salir de «Revisá los números» sin guardar: pregunta siempre.',
       run: async (page) => {
         await openReview(page, DEMO_LABELS.portion)
         await page.getByRole('link', { name: 'Alimentos' }).first().click()
@@ -1956,7 +1965,9 @@ function buildStates(baseUrl: string, backend: FakeSupabase): State[] {
           reading: 'DAILY_CAP_REACHED',
         })
         await page.getByRole('button', { name: 'Cargar a mano' }).click()
-        await page.getByRole('heading', { name: 'Revisá los datos' }).waitFor()
+        await page
+          .getByRole('heading', { name: 'Revisá los números' })
+          .waitFor()
         await toTop(page)
       },
     },
@@ -1987,6 +1998,25 @@ function buildStates(baseUrl: string, backend: FakeSupabase): State[] {
         food.label_transcription = label.transcription
         await foodDetail(page, foods.units)
         await page.getByRole('img', { name: 'Foto de la etiqueta' }).waitFor()
+      },
+    },
+    {
+      name: 'foto-alimento',
+      description:
+        '«Nuevo alimento», la segunda pantalla, como abre: los HC ya revisados, el nombre leído y «Más opciones» abierto por la marca.',
+      run: (page) => openFoodStep(page, DEMO_LABELS.portion),
+    },
+    {
+      name: 'foto-alimento-errores',
+      description:
+        '«Guardar» en la segunda pantalla sin el nombre, que la foto no muestra: los errores.',
+      run: async (page) => {
+        await openReview(page, DEMO_LABELS.hardToRead)
+        await page.locator('#label-portion').fill('40')
+        await continueButton(page).click()
+        await page.getByRole('heading', { name: 'Nuevo alimento' }).waitFor()
+        await saveButton(page).click()
+        await page.locator('#food-name-error').waitFor()
       },
     },
   ]

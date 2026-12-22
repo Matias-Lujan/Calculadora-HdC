@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest'
 import {
   carbsLine,
   chooseColumn,
+  columnOptions,
+  continueFromNumbers,
   energyWarning,
+  fiberNote,
   fieldNote,
   initialLabelFormTexts,
   labelNumberText,
@@ -198,13 +201,114 @@ describe('labelNumberText y fieldNote', () => {
     expect(labelNumberText(field)).toBe(expected)
   })
 
-  it('la nota dice el texto original o por qué quedó vacío', () => {
-    expect(fieldNote(legible('50 g'))).toBe('En la etiqueta: “50 g”')
-    expect(fieldNote(legible('<0,5'))).toBe(
-      'En la etiqueta dice “<0,5”. Completalo vos.',
+  it('un número leído va sin nota; si falta, dice por qué', () => {
+    expect(fieldNote(legible('50 g'))).toBeNull()
+    expect(fieldNote(legible('0'))).toBeNull()
+    expect(fieldNote(legible('menos de 1 g'))).toBe(
+      'Se leyó “menos de 1 g”. Completalo.',
     )
-    expect(fieldNote(illegible)).toBe('No se lee en la foto. Completalo vos.')
-    expect(fieldNote(absent)).toBe('La etiqueta no lo trae. Completalo vos.')
+    expect(fieldNote(illegible)).toBe('No se lee en la foto. Completalo.')
+    expect(fieldNote(absent)).toBe('No aparece en la foto. Completalo.')
+  })
+})
+
+describe('columnOptions', () => {
+  it('cada 100 g y por porción: qué es, el detalle y los HC', () => {
+    expect(columnOptions([per100g, perPortion])).toEqual([
+      { title: 'Cada 100 g', detail: null, value: '78,3 g de HC' },
+      { title: 'Porción de 50 g', detail: '1 alfajor', value: '38 g de HC' },
+    ])
+  })
+
+  it('en polvo y preparado se distinguen, con el texto impreso o sin él', () => {
+    const powder = { ...per100g, state_text: 'en polvo' }
+    const prepared: TranscriptionColumn = {
+      ...perPortion,
+      state: 'prepared',
+    }
+    expect(
+      columnOptions([
+        powder,
+        prepared,
+        { ...prepared, state_text: 'con leche' },
+      ]).map(({ detail }) => detail),
+    ).toEqual(['en polvo', '1 alfajor · preparado', '1 alfajor · con leche'])
+  })
+
+  it('lo que no se lee o no es un número', () => {
+    const column = {
+      ...perPortion,
+      portion_size_g: illegible,
+      portion_description: absent,
+      carbohydrates_g: illegible,
+    }
+    expect(
+      columnOptions([
+        column,
+        { ...column, portion_size_g: absent, carbohydrates_g: absent },
+        {
+          ...column,
+          portion_size_g: legible('200 ml'),
+          carbohydrates_g: legible('<0,5'),
+        },
+      ]),
+    ).toEqual([
+      {
+        title: 'Una porción',
+        detail: 'No se leen los gramos',
+        value: 'No se lee',
+      },
+      { title: 'Una porción', detail: null, value: 'No aparece' },
+      { title: 'Porción de 200 ml', detail: null, value: '<0,5 g de HC' },
+    ])
+  })
+
+  it('sin saber de qué es, el encabezado impreso o su número', () => {
+    const column: TranscriptionColumn = {
+      ...per100g,
+      basis: 'unknown',
+      header_text: 'Preparado',
+      state: 'prepared',
+      state_text: 'preparado',
+    }
+    expect(
+      columnOptions([
+        column,
+        { ...column, header_text: null, portion_size_g: legible('30 g') },
+      ]),
+    ).toEqual([
+      { title: 'Preparado', detail: null, value: '78,3 g de HC' },
+      {
+        title: 'Columna 2',
+        detail: 'Porción de 30 g · preparado',
+        value: '78,3 g de HC',
+      },
+    ])
+  })
+
+  it('dos que dirían lo mismo suman su encabezado, o su número', () => {
+    const adults = { ...perPortion, header_text: 'Adultos' }
+    const children = { ...perPortion, header_text: 'Niños' }
+    expect(
+      columnOptions([adults, children]).map(({ detail }) => detail),
+    ).toEqual(['Adultos · 1 alfajor', 'Niños · 1 alfajor'])
+    expect(
+      columnOptions([per100g, per100g]).map(({ detail }) => detail),
+    ).toEqual(['Columna 1', 'Columna 2'])
+  })
+})
+
+describe('fiberNote', () => {
+  it('nombra el renglón impreso, solo cuando se pide la fibra', () => {
+    expect(
+      fiberNote(
+        label({ carbohydrate_row_label: legible('Total Carbohydrate') }),
+      ),
+    ).toBe(
+      '“Total Carbohydrate” puede incluir la fibra. Si está en la etiqueta, ponela y se resta.',
+    )
+    expect(fiberNote(label())).toBeNull()
+    expect(fiberNote(null)).toBeNull()
   })
 })
 
@@ -393,38 +497,102 @@ describe('carbsLine', () => {
     carbohydrate_row_label: legible('Total Carbohydrate'),
   })
 
-  it('por porción muestra la cuenta', () => {
-    expect(carbsLine(filled(label()), label())).toBe(
-      '38 × 100 ÷ 50 = 76,0 g de HC cada 100 g',
-    )
+  it('por porción, la cuenta y el resultado', () => {
+    expect(carbsLine(filled(label()), label())).toEqual({
+      math: '38 × 100 ÷ 50',
+      result: '76,0 g',
+    })
   })
 
-  it('con fibra, la resta entre paréntesis; crudos, lo dice', () => {
+  it('con fibra, la resta entre paréntesis', () => {
     const texts = { ...filled(fiberLabel), fiber: '3' }
-    expect(carbsLine(texts, fiberLabel)).toBe(
-      '(38 − 3) × 100 ÷ 50 = 70,0 g de HC cada 100 g',
-    )
-    expect(carbsLine({ ...texts, state: 'raw_cooked' }, fiberLabel)).toBe(
-      '(38 − 3) × 100 ÷ 50 = 70,0 g de HC cada 100 g crudos',
-    )
+    expect(carbsLine(texts, fiberLabel)).toEqual({
+      math: '(38 − 3) × 100 ÷ 50',
+      result: '70,0 g',
+    })
   })
 
-  it('cada 100 g: solo con fibra', () => {
+  it('cada 100 g: la cuenta, solo con fibra', () => {
     const texts: LabelFormTexts = {
       ...filled(fiberLabel),
       basis: 'per_100g',
       labelCarbs: '78',
     }
-    expect(carbsLine(texts, fiberLabel)).toBeNull()
-    expect(carbsLine({ ...texts, fiber: '3' }, fiberLabel)).toBe(
-      '78 − 3 = 75,0 g de HC cada 100 g',
+    expect(carbsLine(texts, fiberLabel)).toEqual({
+      math: null,
+      result: '78,0 g',
+    })
+    expect(carbsLine({ ...texts, fiber: '3' }, fiberLabel)).toEqual({
+      math: '78 − 3',
+      result: '75,0 g',
+    })
+  })
+
+  it('sin números válidos no hay nada', () => {
+    expect(carbsLine({ ...filled(label()), portion: '' }, label())).toBeNull()
+    expect(
+      carbsLine({ ...filled(label()), labelCarbs: '51' }, label()),
+    ).toBeNull()
+  })
+})
+
+describe('continueFromNumbers', () => {
+  it('con los números bien sigue, aunque falte lo de la otra pantalla', () => {
+    const transcription = label({ product_name: illegible })
+    const texts = initialLabelFormTexts(transcription)
+    expect(texts.name).toBe('')
+    expect(texts.state).toBeNull()
+    expect(continueFromNumbers(texts, transcription)).toBe('continue')
+  })
+
+  it.each([
+    ['la porción vacía', { portion: '' }],
+    ['los HC vacíos', { labelCarbs: '' }],
+    ['más HC que porción', { labelCarbs: '51' }],
+    ['la base sin elegir', { basis: null }],
+  ])('con %s no sigue', (_, patch) => {
+    const texts = { ...filled(label()), ...patch }
+    expect(continueFromNumbers(texts, label())).toBe('errors')
+  })
+
+  it('sin elegir la columna no sigue', () => {
+    const transcription = label({ columns: [per100g, perPortion] })
+    expect(continueFromNumbers(filled(transcription), transcription)).toBe(
+      'errors',
     )
   })
 
-  it('sin números válidos no hay línea', () => {
-    expect(carbsLine({ ...filled(label()), portion: '' }, label())).toBeNull()
-    expect(carbsLine({ ...filled(label()), labelCarbs: '51' }, label())).toBe(
-      null,
+  it('con más fibra que HC no sigue', () => {
+    const transcription = label({
+      carbohydrate_row_label: legible('Total Carbohydrate'),
+    })
+    const texts = { ...filled(transcription), fiber: '39' }
+    expect(continueFromNumbers(texts, transcription)).toBe('errors')
+  })
+
+  it('cargado a mano, vacío no sigue y completo sí', () => {
+    const texts = initialLabelFormTexts(null)
+    expect(continueFromNumbers(texts, null)).toBe('errors')
+    expect(
+      continueFromNumbers(
+        { ...texts, basis: 'per_100g', labelCarbs: '58' },
+        null,
+      ),
+    ).toBe('continue')
+  })
+
+  it('si no cierra con las calorías, pregunta; corregido, sigue', () => {
+    const transcription = label({
+      columns: [{ ...perPortion, energy: legible('107 kcal') }],
+    })
+    const texts = filled(transcription)
+    expect(continueFromNumbers(texts, transcription)).toBe('confirm')
+    expect(
+      continueFromNumbers({ ...texts, labelCarbs: '3,8' }, transcription),
+    ).toBe('continue')
+    // An error goes first: there is nothing to confirm yet.
+    expect(continueFromNumbers({ ...texts, portion: '' }, transcription)).toBe(
+      'errors',
     )
   })
 })
@@ -440,11 +608,11 @@ describe('energyWarning', () => {
   const withEnergy = (energy: TranscribedField) =>
     label({ columns: [{ ...lostComma, energy }] })
 
-  it('avisa con la energía como está impresa y los HC como están en el campo', () => {
+  it('avisa con la energía como está impresa', () => {
     const transcription = label({ columns: [lostComma] })
-    const warning = energyWarning(filled(transcription), transcription)
-    expect(warning).toContain('“107 kcal = 449 kJ”')
-    expect(warning).toContain('30 g de HC')
+    expect(energyWarning(filled(transcription), transcription)).toBe(
+      'Es mucho para “107 kcal = 449 kJ”, lo que dice la etiqueta. Puede faltar una coma.',
+    )
   })
 
   it('con los HC bien leídos no avisa', () => {
@@ -499,7 +667,6 @@ describe('energyWarning', () => {
         transcription,
       )
       expect(warning).toContain('“178 kcal”')
-      expect(warning).toContain('50 g de HC')
     })
   })
 

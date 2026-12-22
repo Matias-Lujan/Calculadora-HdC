@@ -232,3 +232,30 @@ Ninguna es parte de las propuestas.
 | UX-252 · Las columnas | Sí | Sí (2026-12-22) |
 | UX-253 · El aviso pegado al número | Sí | Sí (2026-12-22) |
 | UX-254 · La espera y los errores | Sí | Sí (2026-12-22) |
+
+---
+
+## 10. Verificación
+
+Antes: `rev23-claro/` y `rev23-oscuro/`. Después: `m30-claro/` y `m30-oscuro/`. Las capturas tienen 659 px de alto (Safari con sus barras); lo que se dice de la app instalada es una cuenta, no una captura.
+
+| Propuesta | Resultado | Dónde se ve |
+|---|---|---|
+| UX-250 · Primero los números | **Cumplida.** Los números de la foto se leen sin agrandarla, la lupa la agranda sin tapar los campos y la segunda pantalla es el formulario de "A mano", con la marca a la vista y "Guardar también…" debajo de la pregunta. | `94`, `106`, `95`, `104`, `114` |
+| UX-251 · Sin falsa confirmación | **Cumplida.** Un número leído va solo; en un campo vacío hay un solo mensaje. | `94`, `99`, `105`, `115` |
+| UX-252 · Las columnas | **Cumplida.** Los dos valores quedan en columna y ninguna viene elegida. | `97`, `98` |
+| UX-253 · El aviso pegado al número | **Cumplida.** El número, su aviso, el renglón de la foto y la pregunta se ven juntos. | `101`, `102`, `100` |
+| UX-254 · La espera y los errores | **Cumplida.** La foto no cambia de lugar ni de tamaño, y el botón principal es el que lo resuelve. | `93`, `108` a `110`, `112`, `113` |
+
+**Para arreglar antes de publicar**: nada.
+
+**Los botones tapados por la barra en Safari**: no frenan la publicación.
+- *La pregunta de las calorías* (`102`): "Revisar", el botón seguro, se ve entero, y "Continuar igual" asoma. En la app instalada, en un iPhone de 852 px de alto, entran los dos.
+- *Con la fibra además* (sin captura): en Safari quedan los dos debajo de la barra y se llega desplazando. En la app instalada se ve "Revisar". No se puede seguir sin contestar, así que no se escapa ningún número.
+- *Foto que no es etiqueta* (`110`): "Sacar otra foto" se ve entero y "Cargar a mano" asoma. En la app instalada entran los dos.
+
+**Puede quedar para después**
+1. *El detalle de un alimento* (`113`): deslizar con el dedo sobre la foto mueve la foto, no la página, y la foto va de borde a borde. Con la foto sin agrandar, ahí convendría que se mueva la página (`touch-pan-y` en lugar de `touch-none` en `LabelPhoto`, solo en el detalle). Hecho después de esta verificación (lo marcó también el reviewer); falta probarlo en el iPhone.
+2. *"No se lee en la foto. Completalo."* sigue en ámbar después de completar el campo (leído en el código; antes pasaba lo mismo). Convendría sacar el aviso al salir del campo con un número válido.
+
+**No se pudo ver**: los gestos con los dedos, el teclado de iOS, "Preparando la foto…" y "Subiendo la foto…" (leídos en el código) y la app instalada. Siguen en §7.

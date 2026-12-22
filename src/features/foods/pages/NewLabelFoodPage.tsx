@@ -1,7 +1,6 @@
 import { ChevronLeft } from 'lucide-react'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
-import { Notice } from '../../../components/Notice.tsx'
 import { PhotoPickerButton } from '../../../components/PhotoPickerButton.tsx'
 import { backLink, button, pageTitle } from '../../../components/styles.ts'
 import {
@@ -25,6 +24,7 @@ import {
   mealReturnPath,
 } from '../../../lib/mealHandoff.ts'
 import { LabelFoodForm } from '../components/LabelFoodForm.tsx'
+import { LabelPhoto } from '../components/LabelPhoto.tsx'
 import { LabelProgress } from '../components/LabelProgress.tsx'
 import { LabelReadError } from '../components/LabelReadError.tsx'
 import { toResizedJpeg } from '../photo.ts'
@@ -58,7 +58,8 @@ function uploadedPath(step: Step): string | null {
 /**
  * New food from the photo of its label (spec §6.1, §9.4): take or pick the
  * photo, resize it, upload it, read it, and confirm. Reading errors offer
- * loading the data by hand, with the photo in sight.
+ * loading the data by hand, with the photo in sight. The photo stays in the
+ * same place from the wait to the errors (UX-254).
  *
  * The buttons that open it ("Con foto", in the search of Anotar and in
  * Alimentos) open the camera or the gallery in the same tap, and the screen
@@ -219,6 +220,15 @@ export function NewLabelFoodPage() {
     void navigate(backTo)
   }
 
+  // A photo that could not be opened was not uploaded: by hand is then the
+  // form without a photo, still for the meal.
+  function loadWithoutPhoto() {
+    void navigate('/foods/new', {
+      replace: true,
+      state: fromMeal ? fromMealState(undefined, returnTo) : null,
+    })
+  }
+
   function saved(food: Food) {
     if (fromMeal) {
       void navigate(returnTo, { replace: true, state: addToMealState(food) })
@@ -242,8 +252,8 @@ export function NewLabelFoodPage() {
   if (step.kind === 'confirm' && photo !== null) {
     return (
       <section className="flex flex-col gap-4">
-        {back}
         <LabelFoodForm
+          back={back}
           photoUrl={photo.url}
           photoPath={step.path}
           transcription={step.transcription}
@@ -254,13 +264,12 @@ export function NewLabelFoodPage() {
     )
   }
 
-  const photoView = photo !== null && (
-    <img
-      src={photo.url}
-      alt="Foto de la etiqueta"
-      className="max-h-[45vh] w-full rounded-control object-contain"
-    />
-  )
+  const waiting =
+    step.kind === 'preparing' ||
+    step.kind === 'uploading' ||
+    step.kind === 'reading'
+      ? step.kind
+      : null
 
   return (
     <section className="flex flex-col gap-4">
@@ -280,93 +289,58 @@ export function NewLabelFoodPage() {
         </>
       )}
 
-      {step.kind === 'preparing' && (
-        <>
-          <LabelProgress current="preparing" />
-          <CancelButton onClick={cancel} />
-        </>
-      )}
-
       {step.kind === 'open-failed' && (
+        <LabelReadError
+          message={PHOTO_OPEN_ERROR_MESSAGE}
+          onRetake={(file) => void start(file)}
+          onManual={loadWithoutPhoto}
+        />
+      )}
+
+      {step.kind !== 'pick' && step.kind !== 'open-failed' && (
+        <LabelPhoto
+          url={photo?.url ?? null}
+          zoomable={false}
+          scanning={step.kind === 'reading'}
+        />
+      )}
+
+      {waiting !== null && (
         <>
-          <Notice tone="error" role="alert">
-            <p>{PHOTO_OPEN_ERROR_MESSAGE}</p>
-          </Notice>
-          <PhotoPickerButton
-            label="Sacar o elegir otra foto"
-            onFile={(file) => void start(file)}
-          />
+          <LabelProgress current={waiting} />
+          <button type="button" className={button.secondary} onClick={cancel}>
+            Cancelar
+          </button>
         </>
       )}
 
-      {step.kind === 'uploading' && (
-        <>
-          <LabelProgress current="uploading" />
-          {photoView}
-          <CancelButton onClick={cancel} />
-        </>
-      )}
-
-      {step.kind === 'upload-failed' && (
-        <>
-          {photoView}
-          <Notice tone="error" role="alert">
-            <p>{PHOTO_UPLOAD_ERROR_MESSAGE}</p>
-          </Notice>
-          {photo !== null && (
-            <button
-              type="button"
-              className={button.primary}
-              onClick={() => void upload(photo.blob, attemptRef.current)}
-            >
-              Reintentar
-            </button>
-          )}
-        </>
-      )}
-
-      {step.kind === 'reading' && (
-        <>
-          <LabelProgress current="reading" />
-          {/* A band of light goes over the photo while it is read (UX-22),
-              only without "Reducir movimiento". */}
-          <div className="relative overflow-hidden rounded-control">
-            {photoView}
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-0 hidden h-1/4 bg-linear-to-b from-transparent via-on-display/45 to-transparent motion-safe:block motion-safe:animate-scan"
-            />
-          </div>
-          <CancelButton onClick={cancel} />
-        </>
+      {step.kind === 'upload-failed' && photo !== null && (
+        <LabelReadError
+          message={PHOTO_UPLOAD_ERROR_MESSAGE}
+          onRetry={() => void upload(photo.blob, attemptRef.current)}
+        />
       )}
 
       {step.kind === 'read-failed' && (
-        <>
-          {photoView}
-          <ReadFailure
-            error={step.error}
-            onManual={() =>
-              setStep({ kind: 'confirm', path: step.path, transcription: null })
-            }
-            onRetry={() => void read(step.path, attemptRef.current)}
-            onRetake={(file) => void start(file)}
-          />
-        </>
+        <ReadFailure
+          error={step.error}
+          onManual={() =>
+            setStep({ kind: 'confirm', path: step.path, transcription: null })
+          }
+          onRetry={() => void read(step.path, attemptRef.current)}
+          onRetake={(file) => void start(file)}
+        />
       )}
 
       {step.kind === 'not-a-label' && (
-        <>
-          {photoView}
-          <LabelReadError
-            message={NOT_A_LABEL_MESSAGE}
-            observation={step.observation}
-            onRetake={(file) => void start(file)}
-            onManual={() =>
-              setStep({ kind: 'confirm', path: step.path, transcription: null })
-            }
-          />
-        </>
+        <LabelReadError
+          message={NOT_A_LABEL_MESSAGE}
+          observation={step.observation}
+          onRetake={(file) => void start(file)}
+          onManual={() =>
+            setStep({ kind: 'confirm', path: step.path, transcription: null })
+          }
+        />
       )}
     </section>
   )
@@ -399,13 +373,5 @@ function ReadFailure({ error, onManual, onRetry, onRetake }: ReadFailureProps) {
       onRetry={retryable ? onRetry : undefined}
       onRetake={expected?.code === 'INVALID_REQUEST' ? onRetake : undefined}
     />
-  )
-}
-
-function CancelButton({ onClick }: { onClick: () => void }) {
-  return (
-    <button type="button" className={button.secondary} onClick={onClick}>
-      Cancelar
-    </button>
   )
 }

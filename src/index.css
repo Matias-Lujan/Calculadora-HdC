@@ -31,6 +31,10 @@
   /* The veil over the screen under a sheet (M17): it also hides the band
      of the glucose next to the dose (UX-80). */
   --color-scrim: rgb(12 18 28 / 0.4);
+  /* The magnifier over the photo of a label (UX-250): the same in dark
+     mode, because what is behind it is the photo. */
+  --color-photo-control: rgb(12 18 28 / 0.75);
+  --color-on-photo-control: #ffffff;
   --color-accent: #1d3d6e;
   --color-accent-soft: #e7edf6;
   --color-on-accent: #ffffff;
