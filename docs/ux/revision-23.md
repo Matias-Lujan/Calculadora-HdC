@@ -159,7 +159,7 @@ De dónde salen:
 
 ## 4. Cómo se implementa
 
-Dos tandas en una sesión, con el reviewer al final de todo. Sin planner (está decidido) ni tester (no cambia `src/domain/` ni la base). Nada para llevar a `prod`.
+Tres pedidos seguidos, en una sesión, con el reviewer al final de todo. Sin planner (está decidido) ni tester (no cambia `src/domain/` ni la base). Nada para llevar a `prod`.
 
 | Pedido | Qué | Archivos |
 |---|---|---|
@@ -227,8 +227,8 @@ Ninguna es parte de las propuestas.
 
 | Propuesta | Recomendado | Decisión |
 |---|---|---|
-| UX-250 · Primero los números, con la foto grande | Idea B | |
-| UX-251 · Sin falsa confirmación | Sí | |
-| UX-252 · Las columnas | Sí | |
-| UX-253 · El aviso pegado al número | Sí | |
-| UX-254 · La espera y los errores | Sí | |
+| UX-250 · Primero los números, con la foto grande | Idea B | Sí, la idea B (2026-12-22) |
+| UX-251 · Sin falsa confirmación | Sí | Sí (2026-12-22) |
+| UX-252 · Las columnas | Sí | Sí (2026-12-22) |
+| UX-253 · El aviso pegado al número | Sí | Sí (2026-12-22) |
+| UX-254 · La espera y los errores | Sí | Sí (2026-12-22) |
