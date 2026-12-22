@@ -241,7 +241,7 @@ Cada una dice el problema, por qué importa, hacia dónde va y qué recomiendo. 
 | UX-235 · Rápida y Lenta, bien distintas | Sí | 1 | Idea B de [revision-19.md](revision-19.md), dos bloques con su lapicera (2026-12-20). |
 | UX-236 · "Anotar" con lugar para trabajar | Sí | 1 | Idea A de [revision-19.md](revision-19.md), junto con UX-233 (2026-12-20). |
 | UX-237 · La glucosa vuelve a la carga (o se corrige el spec) | Sí, vuelve | 1 | Como dice [revision-19.md](revision-19.md) (2026-12-20). |
-| UX-238 · Hoy sin sensor muestra lo de hoy | | | |
+| UX-238 · Hoy sin sensor muestra lo de hoy | Sí | 4 | Idea A de [revision-22.md](revision-22.md), la lista del día (2026-12-22). |
 | UX-239 · La manija de las hojas | Sí | 3 | Sin la rayita, el mismo encabezado en todas las hojas y deslizar para cerrar, como dice [revision-21.md](revision-21.md) (2026-12-21). |
 | UX-240 · Un solo lenguaje para el número que importa | Sí | 1 | Idea A de [revision-19.md](revision-19.md), el visor como firma (2026-12-20); se aplica en las sesiones 2 y 3. |
 | UX-241 · Una forma de salir y una de confirmar | Sí | 3 | Como dice [revision-21.md](revision-21.md) (2026-12-21). |
