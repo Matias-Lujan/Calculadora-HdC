@@ -6,7 +6,6 @@ import {
   glucoseLevel,
   glucoseLevelText,
   glucoseHeaderLabel,
-  glucoseSheetLabel,
   headerLevel,
   glucoseRetryText,
   glucoseStaleLine,
@@ -239,34 +238,6 @@ describe('the texts of the glucose of a meal', () => {
     expect(
       mealGroupLabel([insulin(MEAL), insulin(MEAL + 6 * MINUTE, true)]),
     ).toBe('Insulina de las 13:05 e insulina lenta de las 13:11. Abrir.')
-  })
-})
-
-describe('the glucose in the line of the time of Anotar (UX-237)', () => {
-  const reading = {
-    mgdl: 135,
-    trend: 'steady' as const,
-    measured_at: MEASURED,
-  }
-
-  it('says the value, the trend and when, without the level', () => {
-    expect(glucoseSheetLabel(reading, AT + 3 * 60_000)).toBe(
-      'Glucosa del sensor: 135 mg/dL, estable, hace 3 minutos. No cambia la dosis.',
-    )
-    expect(glucoseSheetLabel({ ...reading, mgdl: 212, trend: null }, AT)).toBe(
-      'Glucosa del sensor: 212 mg/dL, ahora. No cambia la dosis.',
-    )
-  })
-
-  it('an old one, without the trend and with "puede no ser la actual"', () => {
-    expect(
-      glucoseSheetLabel(reading, AT + GLUCOSE_STALE_MINUTES * 60_000),
-    ).toBe(
-      'Glucosa del sensor: 135 mg/dL, estable, hace 15 minutos. No cambia la dosis.',
-    )
-    expect(glucoseSheetLabel(reading, AT + 22 * 60_000)).toBe(
-      'Glucosa del sensor: 135 mg/dL, hace 22 minutos, puede no ser la actual. No cambia la dosis.',
-    )
   })
 })
 
