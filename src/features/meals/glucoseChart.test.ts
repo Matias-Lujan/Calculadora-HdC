@@ -35,6 +35,7 @@ import {
   periodWindowMs,
   pickAt,
   savedReachLatest,
+  showsDayList,
   withLatest,
   DEFAULT_GLUCOSE_RANGE,
   glucoseRange,
@@ -200,6 +201,58 @@ describe('withLatest', () => {
     const past = NOW - 15 * MINUTE + CHART_GAP_MS + 1
     const justPast = { measured_at: iso(past), mgdl: 120 }
     expect(withLatest(saved, justPast, past)).toEqual(saved)
+  })
+})
+
+describe('showsDayList (UX-238, UX-249)', () => {
+  const recent = { measured_at: iso(NOW - 10 * MINUTE), mgdl: 110 }
+  const old = { measured_at: iso(NOW - CHART_WINDOW_MS - 1), mgdl: 110 }
+  const base = {
+    saved: [],
+    savedFailed: false,
+    latest: null,
+    notConfigured: false,
+  }
+
+  it.each([
+    ['without readings', {}, true],
+    ['with a saved reading', { saved: [recent] }, false],
+    ['with only the one of the sensor', { latest: recent }, false],
+    ['with one of the sensor of more than 24 hours', { latest: old }, true],
+    ['with saved ones of more than 24 hours', { saved: [old] }, true],
+    [
+      'without readings, while the sensor has not answered',
+      { latest: undefined },
+      true,
+    ],
+    [
+      'with a saved reading, while the sensor has not answered',
+      { saved: [recent], latest: undefined },
+      false,
+    ],
+    [
+      'with saved readings and the sensor disconnected',
+      { saved: [recent], latest: undefined, notConfigured: true },
+      false,
+    ],
+    ['while the saved ones load', { saved: undefined }, false],
+    [
+      'while the saved ones load, without a sensor',
+      { saved: undefined, notConfigured: true },
+      false,
+    ],
+    [
+      'when the saved ones failed, without a sensor',
+      { saved: undefined, savedFailed: true, notConfigured: true },
+      true,
+    ],
+    [
+      'when the saved ones failed, with a sensor',
+      { saved: undefined, savedFailed: true },
+      false,
+    ],
+  ])('%s', (_name, readings, expected) => {
+    expect(showsDayList({ ...base, ...readings }, NOW)).toBe(expected)
   })
 })
 

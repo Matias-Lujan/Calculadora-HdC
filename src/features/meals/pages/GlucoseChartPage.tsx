@@ -1,11 +1,16 @@
 import { Pencil } from 'lucide-react'
-import { useCallback, useEffect, useState, type ReactNode } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router'
+import { useCallback, useEffect, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router'
 import { LoadingShapes } from '../../../components/LoadingShapes.tsx'
 import { Notice } from '../../../components/Notice.tsx'
-import { button } from '../../../components/styles.ts'
+import { SensorLink } from '../../../components/SensorLink.tsx'
+import { button, group } from '../../../components/styles.ts'
 import { GlucoseError, LOAD_ERROR_MESSAGE } from '../../../lib/errors.ts'
-import { glucoseKeys, useLatestGlucose } from '../../../lib/glucose.ts'
+import {
+  glucoseKeys,
+  useLastGlucoseError,
+  useLatestGlucose,
+} from '../../../lib/glucose.ts'
 import { useFoods } from '../../../lib/foods.ts'
 import { hasMealDraft } from '../../../lib/mealDraftStorage.ts'
 import { rememberSheetOpener } from '../../../lib/mealSheetHistory.ts'
@@ -15,26 +20,22 @@ import {
   type ChartPeriod,
 } from '../../../lib/chartPeriod.ts'
 import { useSettings } from '../../../lib/settings.ts'
+import { DayEntries } from '../components/DayEntries.tsx'
 import { GlucoseChart } from '../components/GlucoseChart.tsx'
 import { LatestGlucose } from '../components/LatestGlucose.tsx'
 import { SavedMealNotice } from '../components/SavedMealNotice.tsx'
+import { eatenDay } from '../eatenAt.ts'
 import {
-  GLUCOSE_CHART_EMPTY_HINT,
-  GLUCOSE_CHART_EMPTY_TEXT,
   GLUCOSE_CHART_PERIOD_EMPTY_HINT,
-  GLUCOSE_CONNECT_ACTION,
-  GLUCOSE_CONNECT_HINT,
-  GLUCOSE_NOT_CONNECTED_TEXT,
   SENSOR_FROM_TODAY,
   SENSOR_SETTINGS_PATH,
   chartPeriodEmptyText,
-  isGlucoseAccountError,
 } from '../glucose.ts'
 import {
-  CHART_WINDOW_MS,
   chartPoints,
   glucoseRange,
   periodWindowMs,
+  showsDayList,
   withLatest,
 } from '../glucoseChart.ts'
 import {
@@ -63,6 +64,8 @@ import { useNow } from '../useNow.ts'
  * saved readings, plus the live one when it is newer and they reach it, and
  * a mark for each meal saved in those hours. When they do not reach it, they
  * are read again a few times (M20).
+ * Without a reading in the 24 hours, with a sensor or not, it is the list
+ * of what was noted today instead (UX-238, UX-249).
  */
 /** The row of the value on Hoy: the focus goes there when the notice is tapped. */
 const TOP_ROW_ID = 'glucose-top-row'
@@ -73,6 +76,13 @@ export function GlucoseChartPage() {
   // Not waited for: without them (or if they fail) the chart goes on.
   const workouts = useDayWorkouts()
   const latest = useLatestGlucose()
+  // While the sensor is asked again, what it said last.
+  const lastError = useLastGlucoseError()
+  const glucoseError =
+    latest.error ?? (latest.data === undefined ? lastError : null)
+  const notConfigured =
+    glucoseError instanceof GlucoseError &&
+    glucoseError.code === 'GLUCOSE_NOT_CONFIGURED'
   const now = useNow()
   useSavedCatchUp(glucoseKeys.day, day.data, latest.data, now)
   const location = useLocation()
@@ -139,45 +149,43 @@ export function GlucoseChartPage() {
     (query) => query.data === undefined && query.isError,
   )
 
+  // The list does not wait for the sensor nor the marks. isFetched without
+  // data: it failed, also while it is read again.
+  const withList = showsDayList(
+    {
+      saved: day.data,
+      savedFailed: day.isFetched,
+      latest: latest.data,
+      notConfigured,
+    },
+    now,
+  )
+
   let body
-  // Without a reading in the 24 hours, the period would change nothing: it
-  // is not shown (UX-74). While loading or after an error, it stays.
-  let periodsShown = true
-  if (day.data !== undefined && marks.data !== undefined) {
+  if (withList) {
+    body = (
+      <>
+        {/* "Hoy" follows the clock: at midnight the list starts again. */}
+        <DayEntries
+          day={eatenDay(new Date(now).toISOString())}
+          back={{ back: 'glucose' }}
+          emptyText="Todavía no hay nada anotado hoy."
+        />
+        {/* The same row as in Configuración, always at the end. */}
+        {notConfigured && (
+          <div className={group}>
+            <SensorLink
+              to={SENSOR_SETTINGS_PATH}
+              state={SENSOR_FROM_TODAY}
+              status="disconnected"
+            />
+          </div>
+        )}
+      </>
+    )
+  } else if (day.data !== undefined && marks.data !== undefined) {
     const readings = withLatest(day.data, latest.data, now)
-    if (chartPoints(readings, now, CHART_WINDOW_MS).length === 0) {
-      periodsShown = false
-      // Without a sensor set up, what it gives and the button to connect
-      // it (UX-202). With a problem of the account, the readings are not
-      // saved until it is fixed: without the hint (UX-203).
-      const code =
-        latest.error instanceof GlucoseError ? latest.error.code : null
-      body =
-        code === 'GLUCOSE_NOT_CONFIGURED' ? (
-          <EmptyChart
-            text={GLUCOSE_NOT_CONNECTED_TEXT}
-            hint={GLUCOSE_CONNECT_HINT}
-            action={
-              <Link
-                to={SENSOR_SETTINGS_PATH}
-                state={SENSOR_FROM_TODAY}
-                className={`${button.secondary} mt-2 self-center`}
-              >
-                {GLUCOSE_CONNECT_ACTION}
-              </Link>
-            }
-          />
-        ) : (
-          <EmptyChart
-            text={GLUCOSE_CHART_EMPTY_TEXT}
-            hint={
-              code !== null && isGlucoseAccountError(code)
-                ? undefined
-                : GLUCOSE_CHART_EMPTY_HINT
-            }
-          />
-        )
-    } else if (chartPoints(readings, now, windowMs).length === 0) {
+    if (chartPoints(readings, now, windowMs).length === 0) {
       body = (
         <EmptyChart
           text={chartPeriodEmptyText(period)}
@@ -238,21 +246,23 @@ export function GlucoseChartPage() {
     // hides or shows its bars. The 24 px on top stay (UX-75 undone, #141):
     // right under the safe area, iOS blurs the top of the page. The header
     // goes up into them with a negative margin, so the height stays.
+    // With the list, at least that height, so "Anotar" is in the same place;
+    // a long one scrolls.
     <section
-      data-fixed-screen
-      className="-mb-8 flex min-h-[calc(100svh-88px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex-col"
+      data-fixed-screen={withList ? undefined : ''}
+      className={`-mb-8 flex min-h-[calc(100svh-88px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex-col ${withList ? 'gap-4' : ''}`}
     >
       {/* The value, Configuración and the period, in the band on top (UX-79). The current value never
           changes while a reading is picked. */}
       <LatestGlucose
         reading={latest.data}
-        error={latest.error}
+        error={glucoseError}
         updating={latest.isFetching}
         now={now}
         focusId={TOP_ROW_ID}
         period={period}
         onPeriodChange={setPeriod}
-        periodsShown={periodsShown}
+        withList={withList}
         range={range}
       />
       {/* Floating 12 px over the bar to note (72 px) and the tab bar, in
@@ -272,8 +282,12 @@ export function GlucoseChartPage() {
       {body}
       {/* The bar to note (M17): from edge to edge, on surface like the
           panel of the chart, right over the tab bar. One button, "Anotar"
-          (M18, UX-125), for a meal, insulin or both. */}
-      <div className="-mx-4 flex items-center bg-surface px-4 py-3">
+          (M18, UX-125), for a meal, insulin or both. Over the list, it
+          stays there while the list scrolls under it (UX-238). */}
+      <div
+        data-note-bar={withList ? '' : undefined}
+        className={`-mx-4 flex items-center bg-surface px-4 py-3 ${withList ? 'sticky bottom-[calc(64px+env(safe-area-inset-bottom))] mt-auto border-t border-line' : ''}`}
+      >
         <button
           type="button"
           aria-haspopup="dialog"
@@ -309,22 +323,19 @@ export function GlucoseChartPage() {
  */
 const panel = '-mx-4 flex flex-1 flex-col bg-surface pt-3 pb-2'
 
-type EmptyChartProps = { text: string; hint?: string; action?: ReactNode }
+type EmptyChartProps = { text: string; hint: string }
 
 /**
- * Without readings (UX-36): what happens and what to do, inside the panel
+ * Without readings in the period (UX-36): what happens and what to do, inside the panel
  * of the chart and as high as it, so the screen keeps its shape.
  */
-function EmptyChart({ text, hint, action }: EmptyChartProps) {
+function EmptyChart({ text, hint }: EmptyChartProps) {
   return (
     <div
       className={`${panel} min-h-70 items-center justify-center gap-2 px-4 text-center`}
     >
       <p className="text-base text-ink">{text}</p>
-      {hint !== undefined ? (
-        <p className="text-sm text-balance text-ink-soft">{hint}</p>
-      ) : null}
-      {action}
+      <p className="text-sm text-balance text-ink-soft">{hint}</p>
     </div>
   )
 }

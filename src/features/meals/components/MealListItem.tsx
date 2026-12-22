@@ -7,15 +7,15 @@ import {
   mealRowLabel,
   mealRowTimeLine,
   mealRowTitle,
-  type DayBack,
   type DayRow,
+  type DetailBack,
 } from '../history.ts'
 
 type Props = {
   /** The record, and the rapid joined to it (UX-195, dayRows). */
   row: DayRow
-  /** The day it is shown in: the detail goes back to it (UX-190). */
-  dayBack: DayBack
+  /** The screen it is shown in: the detail goes back to it (UX-190). */
+  back: DetailBack
 }
 
 /**
@@ -30,9 +30,9 @@ type Props = {
  * number does not fit next to the names, it goes down whole to its own
  * line, still on the right. VoiceOver reads the whole row at once
  * (mealRowLabel). It opens the detail of the record (of the meal, when the rapid is joined
- * to it), whose state tells the day it was opened from, to go back to it.
+ * to it), whose state tells the screen it was opened from, to go back to it.
  */
-export function MealListItem({ row, dayBack }: Props) {
+export function MealListItem({ row, back }: Props) {
   const { meal, rapid } = row
   const applied = appliedDoseParts(dayRowUnits(row))
   // The brand of each insulin, if chosen (#243); while it loads, without it.
@@ -40,7 +40,7 @@ export function MealListItem({ row, dayBack }: Props) {
   return (
     <Link
       to={`/history/${meal.id}`}
-      state={dayBack}
+      state={back}
       aria-label={mealRowLabel(meal, names, rapid)}
       className="flex min-h-16 w-full flex-wrap items-center gap-x-4 gap-y-1 py-3.5"
     >

@@ -54,8 +54,8 @@ export function isFromHistoryList(state: unknown): boolean {
 }
 
 /**
- * Where a detail opened from a mark of a glucose chart goes back to: the
- * 24-hour chart (`/glucose`, UX-57), or the detail of the meal whose chart it was
+ * Where a detail opened from Hoy or from a chart goes back to: Hoy (the
+ * marks of its 24-hour chart, UX-57, or its list of the day, UX-238), or the detail of the meal whose chart it was
  * opened from (UX-56), with its time for the text of the link. It travels
  * as the location state of the detail.
  */

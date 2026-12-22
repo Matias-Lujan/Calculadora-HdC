@@ -35,7 +35,7 @@ node scripts/ux-screens/capture.ts [--device "<nombre>"] [--url <url>] [--out <c
 
 Los números de las capturas no cambian entre corridas (un estado omitido o que falló no corre a los demás), así que se pueden comparar carpeta contra carpeta. Los estados nuevos se suman al final, después de los de `--sin-alerta`, para no correr los números de los que ya estaban. Desde la tanda 2 de M1 son tres, y ninguno guarda nada: Configuración con la confirmación de un ratio nuevo, Inicio con la dosis por encima de la alerta (el aviso en el visor) y un alimento que se cocina con un rinde fuera de lo habitual, con su confirmación abierta.
 
-Desde M10, los cuatro últimos son de la glucosa: `inicio-glucosa` (el recuadro de Inicio), `glucosa` (el gráfico de 24 horas) y `glucosa-toque` (el gráfico en 6 horas después de tocar la línea, revisión 2) cargan un sensor con lecturas inventadas; `glucosa-sin-lecturas` queda sin sensor, como los estados que no cargan uno.
+Desde M10, los cuatro últimos son de la glucosa: `inicio-glucosa` (el recuadro de Inicio), `glucosa` (el gráfico de 24 horas) y `glucosa-toque` (el gráfico en 6 horas después de tocar la línea, revisión 2) cargan un sensor con lecturas inventadas; `glucosa-sin-lecturas` queda sin sensor, como los estados que no cargan uno (desde UX-238, es la lista de hoy).
 
 Desde la tanda 3 de M11 (UX-56 y UX-57), los cinco últimos son de "Glucosa antes y después" y de las marcas de comida: `comida-glucosa-reciente`, `comida-glucosa-completa`, `comida-glucosa-hueco` y `comida-glucosa-sin-lecturas` abren la comida más reciente de hoy con la hora cambiada (hace 1 h 40 min o hace 6 horas) y lecturas inventadas en su ventana; `glucosa-comidas-juntas` cambia las comidas de las últimas 24 horas por tres (dos a 20 minutos, agrupadas) y abre el globo de las agrupadas.
 
@@ -57,7 +57,7 @@ Desde la tanda 3 de M14 (UX-235, UX-237), los dos últimos son de la glucosa en 
 
 Desde la sesión 2 de diseño de M14 (UX-234), los tres últimos muestran comidas guardadas como desde M18 (la comida sin la dosis adentro y su rápida aparte, a la misma hora): las comidas inventadas son de antes, con la dosis adentro, así que cada estado cambia la cena y el desayuno de ayer. `historial-dia-rapida` es la pantalla de ayer (la cena con su rápida de 8 unidades, en una fila; el desayuno sin rápida); `comida-detalle-rapida` y `comida-detalle-sin-rapida`, el detalle de cada una. Ninguno guarda nada.
 
-Desde la sesión 4 de diseño de M14 (UX-238), los tres últimos son de Hoy sin lecturas: `hoy-sin-sensor` (sin sensor conectado, con el día anotado como desde M18: una comida sin rápida, otra con su rápida y una lenta), `hoy-sin-sensor-vacio` (sin sensor y sin nada anotado hoy) y `hoy-sin-lecturas` (con el sensor conectado, sin ninguna lectura en 24 horas, y el mismo día anotado). Ninguno guarda nada.
+Desde la sesión 4 de diseño de M14 (UX-238, UX-249), los cinco últimos son de Hoy sin lecturas, que es la lista de lo anotado hoy: `hoy-sin-sensor` (sin sensor conectado, con el día anotado como desde M18: una comida sin rápida, otra con su rápida y una lenta), `hoy-sin-sensor-vacio` (sin sensor y sin nada anotado hoy), `hoy-sin-lecturas` (con el sensor conectado, sin ninguna lectura en 24 horas, y el mismo día anotado), `hoy-sin-sensor-largo` (sin sensor y con 14 comidas inventadas, desplazado hasta el final) y `hoy-lectura-vieja` (el último valor del sensor, de hace 30 horas, que no se muestra). Ninguno guarda nada.
 
 ## Lo que no puede imitar
 

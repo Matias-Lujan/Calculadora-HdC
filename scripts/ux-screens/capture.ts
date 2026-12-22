@@ -1085,10 +1085,10 @@ function buildStates(baseUrl: string, backend: FakeSupabase): State[] {
     {
       name: 'glucosa-sin-lecturas',
       description:
-        'Hoy sin sensor configurado: la franja neutra con «Hoy» y, en el panel, «Todavía no conectaste tu sensor.» (UX-81, UX-84).',
+        'Hoy sin sensor configurado: el título «Hoy», la lista de lo anotado hoy y, al final, «Sensor de glucosa · No conectado» (UX-238).',
       run: async (page) => {
         await go(page, '/')
-        await page.getByText('Todavía no conectaste tu sensor.').waitFor()
+        await page.getByText('No conectado').waitFor()
       },
     },
     // Added in the design batch of revision 2 (UX-29).
@@ -1658,7 +1658,7 @@ function buildStates(baseUrl: string, backend: FakeSupabase): State[] {
       run: async (page) => {
         noteToday(backend.state)
         await go(page, '/')
-        await page.getByText('Todavía no conectaste tu sensor.').waitFor()
+        await page.getByText('No conectado').waitFor()
       },
     },
     {
@@ -1669,7 +1669,7 @@ function buildStates(baseUrl: string, backend: FakeSupabase): State[] {
         const today = eatenDay(now.toISOString())
         removeMeals(backend.state, (meal) => eatenDay(meal.eaten_at) === today)
         await go(page, '/')
-        await page.getByText('Todavía no conectaste tu sensor.').waitFor()
+        await page.getByText('No conectado').waitFor()
       },
     },
     {
@@ -1680,7 +1680,42 @@ function buildStates(baseUrl: string, backend: FakeSupabase): State[] {
         noteToday(backend.state)
         setReadings(backend.state, [], 'steady')
         await go(page, '/')
-        await page.getByText('Todavía no hay lecturas guardadas.').waitFor()
+        await page.getByText(NO_READINGS_TEXT).waitFor()
+      },
+    },
+    {
+      name: 'hoy-sin-sensor-largo',
+      description:
+        'Hoy sin sensor conectado y con un día largo (14 comidas inventadas), desplazado hasta el final: el renglón del sensor se ve entero, arriba de «Anotar», que sigue fijo (UX-238).',
+      run: async (page) => {
+        noteLongDay(backend.state)
+        await go(page, '/')
+        await page.getByText('No conectado').waitFor()
+        await page.evaluate(
+          'window.scrollTo(0, document.documentElement.scrollHeight)',
+        )
+      },
+    },
+    {
+      name: 'hoy-lectura-vieja',
+      description:
+        'Hoy con el sensor conectado y su último valor de hace más de 24 horas: no se muestra, y queda como `hoy-sin-lecturas` (UX-249).',
+      run: async (page) => {
+        noteToday(backend.state)
+        setReadings(
+          backend.state,
+          [
+            {
+              measured_at: new Date(
+                Date.now() - 30 * 60 * 60_000,
+              ).toISOString(),
+              mgdl: 143,
+            },
+          ],
+          'steady',
+        )
+        await go(page, '/')
+        await page.getByText(NO_READINGS_TEXT).waitFor()
       },
     },
   ]
@@ -1696,6 +1731,9 @@ async function openInfo(page: Page): Promise<void> {
 // --- Invented data of the states -------------------------------------------------
 // Each one changes the data of the state now (backend.state), before its
 // screen opens or in the middle; the next state starts from the seed again.
+
+/** Under "Hoy", with a sensor that gave nothing in 24 hours (UX-249). */
+const NO_READINGS_TEXT = 'Glucosa: sin lecturas en las últimas 24 horas.'
 
 // Fixed ids of the invented meals of the glucose charts.
 const FAKE_MEAL_IDS = [
@@ -1898,6 +1936,21 @@ function noteToday(state: FakeState): void {
     insulin(TODAY_RAPID_ID, 'rapid', last.eaten_at, SEPARATE_RAPID_UNITS),
     insulin(TODAY_BASAL_ID, 'basal', first.eaten_at, SAME_TIME_BASAL_UNITS),
   )
+}
+
+/** Fourteen invented meals from 00:00 of today on, so Hoy has to scroll. */
+function noteLongDay(state: FakeState): void {
+  const today = eatenDay(now.toISOString())
+  removeMeals(state, (meal) => eatenDay(meal.eaten_at) === today)
+  const start = Date.parse(`${today}T00:00:00-03:00`)
+  for (let index = 0; index < 14; index++) {
+    addInventedMeal(
+      state,
+      `00000000-0000-4000-8000-00000000f2${String(index).padStart(2, '0')}`,
+      new Date(start + index * 60_000).toISOString(),
+      [{ name: 'Yogur con granola', grams: 150 + index, carbsPer100g: 18 }],
+    )
+  }
 }
 
 /** Takes out the records that `remove` picks, with their items. */

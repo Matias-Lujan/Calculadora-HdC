@@ -195,17 +195,12 @@ export function glucoseRetryText(retryAt: string): string | null {
 
 export const GLUCOSE_CHART_TITLE = 'Hoy'
 
-export const GLUCOSE_CHART_EMPTY_TEXT = 'Todavía no hay lecturas guardadas.'
-
-/** In the panel of the chart, while no sensor is set up (UX-84). */
-export const GLUCOSE_NOT_CONNECTED_TEXT = 'Todavía no conectaste tu sensor.'
-
-/** Under GLUCOSE_NOT_CONNECTED_TEXT: what connecting it gives (UX-202). */
-export const GLUCOSE_CONNECT_HINT =
-  'Conectalo para ver tu glucosa y tus comidas en un mismo gráfico.'
-
-/** The button under GLUCOSE_CONNECT_HINT (UX-202). */
-export const GLUCOSE_CONNECT_ACTION = 'Conectar sensor'
+/**
+ * Under the title, over the list of the day: the sensor is connected but
+ * gave nothing in the 24 hours (UX-249).
+ */
+export const GLUCOSE_DAY_EMPTY_TEXT =
+  'Glucosa: sin lecturas en las últimas 24 horas.'
 
 /**
  * "Sensor de glucosa", in Configuración (M9): opened from Hoy with the state
@@ -223,25 +218,6 @@ export function glucoseFixText(code: GlucoseErrorCode): string | null {
   if (code === 'GLUCOSE_NOT_SHARED') return 'Cómo se arregla'
   return null
 }
-
-/**
- * A problem of the LibreLink account: the readings are not saved until the
- * user fixes it (UX-203).
- */
-export function isGlucoseAccountError(code: GlucoseErrorCode): boolean {
-  return (
-    code === 'GLUCOSE_LOGIN_FAILED' ||
-    code === 'GLUCOSE_ACTION_NEEDED' ||
-    code === 'GLUCOSE_NOT_SHARED'
-  )
-}
-
-/**
- * Under the empty text, without readings in the 24 hours (UX-36); not with
- * a problem of the account, when it is not true (UX-203).
- */
-export const GLUCOSE_CHART_EMPTY_HINT =
-  'Se guardan solas, aunque la app esté cerrada. Volvé en un rato.'
 
 /** When the 24 hours have readings but the chosen period does not. */
 export function chartPeriodEmptyText(period: ChartPeriod): string {

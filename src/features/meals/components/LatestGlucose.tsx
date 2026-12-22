@@ -1,6 +1,6 @@
 import { ChevronRight, Settings } from 'lucide-react'
 import { Link } from 'react-router'
-import { button, segmented } from '../../../components/styles.ts'
+import { button, pageTitle, segmented } from '../../../components/styles.ts'
 import {
   GLUCOSE_READ_ERROR_MESSAGE,
   GLUCOSE_UPDATE_ERROR_MESSAGE,
@@ -10,6 +10,7 @@ import {
 import {
   GLUCOSE_CHART_PERIODS_LABEL,
   GLUCOSE_CHART_TITLE,
+  GLUCOSE_DAY_EMPTY_TEXT,
   SENSOR_FROM_TODAY,
   SENSOR_SETTINGS_PATH,
   glucoseFixText,
@@ -39,8 +40,11 @@ type Props = {
   focusId?: string
   period: ChartPeriod
   onPeriodChange: (period: ChartPeriod) => void
-  /** Without readings in the 24 hours the period changes nothing (UX-74). */
-  periodsShown: boolean
+  /**
+   * The list of the day is under it, not the chart (UX-238): only the
+   * title and what there is to say of the sensor, on the page.
+   */
+  withList: boolean
   /** The user's range: the color of the level follows it (UX-164). */
   range: GlucoseRange
 }
@@ -56,10 +60,12 @@ const LEVEL_BACKGROUNDS: Record<GlucoseLevel, string> = {
  * The header of Hoy and /glucose (spec §6.10, UX-79): a band from the top
  * of the screen, behind the status bar, in the color of the level of the
  * last reading, with the value, Configuración and the period of the
- * chart. Neutral (sunken) while loading, with an old reading, without
- * readings or when the sensor is not set up (UX-81, UX-84); then, the
- * title "Hoy" (UX-178) and, if the sensor fails, its message, with a link
- * to "Sensor de glucosa" when that is where it gets fixed (UX-203). With a reading,
+ * chart. Neutral (sunken) while loading, with an old reading or without
+ * one (UX-81); then, the title "Hoy" (UX-178) and, if the sensor fails, its
+ * message, with a link to "Sensor de glucosa" when that is where it gets
+ * fixed (UX-203). Over the list of the day (UX-238), without the band, the
+ * value nor the period: the title as in Historial, and the message or
+ * that there are no readings in the 24 hours (UX-249). With a reading,
  * "No se pudo actualizar." under it when the sensor fails, and when it
  * tries again; not while an old one is being updated (M20), which says
  * "Actualizando…". Only a reference: it never goes into the calculation.
@@ -72,13 +78,15 @@ export function LatestGlucose({
   focusId,
   period,
   onPeriodChange,
-  periodsShown,
+  withList,
   range,
 }: Props) {
   const notConfigured =
     error instanceof GlucoseError && error.code === 'GLUCOSE_NOT_CONFIGURED'
-  const value = notConfigured || reading === undefined ? null : reading
-  const loading = reading === undefined && error === null
+  // Over the list, a value is of more than 24 hours ago: not shown (UX-249).
+  const value =
+    withList || notConfigured || reading === undefined ? null : reading
+  const loading = !withList && reading === undefined && error === null
   const level = value === null ? null : headerLevel(value, now, range)
   // An old reading while a new one is asked for (M20): "Actualizando…",
   // without the error of the last try.
@@ -129,7 +137,8 @@ export function LatestGlucose({
     )
   } else if (value === null) {
     // Without readings, or the sensor not set up or failing without any
-    // reading: the title, low.
+    // reading: the title, as high as in Historial and Alimentos (the 44 px
+    // of the gear do not count).
     const message =
       error === null || notConfigured
         ? null
@@ -142,14 +151,15 @@ export function LatestGlucose({
       error instanceof GlucoseError ? glucoseFixText(error.code) : null
     content = (
       <>
-        <div className="flex min-h-11 items-center justify-between gap-2">
-          <h1 className="font-display text-2xl font-semibold">
-            {GLUCOSE_CHART_TITLE}
-          </h1>
-          {icons}
+        <div className="flex items-center justify-between gap-2">
+          <h1 className={pageTitle}>{GLUCOSE_CHART_TITLE}</h1>
+          <div className="-my-[5px]">{icons}</div>
         </div>
         {message !== null ? (
-          <p className="text-sm text-ink-soft">{message}</p>
+          <p className="mt-1 text-sm text-ink-soft">{message}</p>
+        ) : null}
+        {withList && error === null && reading !== undefined ? (
+          <p className="mt-1 text-sm text-ink-soft">{GLUCOSE_DAY_EMPTY_TEXT}</p>
         ) : null}
         {message !== null && retryText !== null ? (
           <p className="text-sm text-ink-soft">{retryText}</p>
@@ -196,10 +206,14 @@ export function LatestGlucose({
     <header
       id={focusId}
       tabIndex={focusId === undefined ? undefined : -1}
-      className={`-mx-4 -mt-[calc(24px+env(safe-area-inset-top))] px-4 pt-[calc(24px+env(safe-area-inset-top))] pb-3 outline-none motion-safe:transition-colors motion-safe:duration-[600ms] ease-out ${level === null ? 'bg-sunken' : LEVEL_BACKGROUNDS[level]} ${text}`}
+      className={
+        withList
+          ? 'outline-none'
+          : `-mx-4 -mt-[calc(24px+env(safe-area-inset-top))] px-4 pt-[calc(24px+env(safe-area-inset-top))] pb-3 outline-none motion-safe:transition-colors motion-safe:duration-[600ms] ease-out ${level === null ? 'bg-sunken' : LEVEL_BACKGROUNDS[level]} ${text}`
+      }
     >
       {content}
-      {periodsShown ? (
+      {!withList ? (
         <div
           role="group"
           aria-label={GLUCOSE_CHART_PERIODS_LABEL}

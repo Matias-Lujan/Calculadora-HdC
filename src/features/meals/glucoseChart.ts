@@ -139,6 +139,30 @@ export function withLatest(
 }
 
 /**
+ * Whether Hoy is the list of what was noted today instead of the chart
+ * (UX-238, UX-249): without a reading in the 24 hours, neither saved nor
+ * the live one. It does not wait for the sensor (`latest` undefined): the
+ * chart comes if it brings a reading. While the saved ones load, false; if
+ * they failed, only when there is no sensor set up.
+ */
+export function showsDayList(
+  readings: {
+    saved: readonly ChartReading[] | undefined
+    savedFailed: boolean
+    latest: ChartReading | null | undefined
+    notConfigured: boolean
+  },
+  now: number,
+): boolean {
+  const { saved, savedFailed, latest, notConfigured } = readings
+  if (saved === undefined) return savedFailed && notConfigured
+  return (
+    chartPoints(withLatest(saved, latest, now), now, CHART_WINDOW_MS).length ===
+    0
+  )
+}
+
+/**
  * The pieces of the line: a new one starts when more than CHART_GAP_MS
  * passed since the reading before (exactly CHART_GAP_MS does not cut).
  */
