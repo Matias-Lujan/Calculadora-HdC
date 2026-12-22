@@ -155,10 +155,7 @@ export function DoseSheet({ field, saved, onSaved, onClose }: Props) {
   ].join(' ')
 
   return (
-    <Sheet labelledBy={titleId} onClose={onClose}>
-      <h2 id={titleId} className="font-display text-xl font-semibold">
-        {label}
-      </h2>
+    <Sheet labelledBy={titleId} title={label} onClose={onClose}>
       <form
         ref={formRef}
         className="flex flex-col gap-4"
@@ -167,41 +164,43 @@ export function DoseSheet({ field, saved, onSaved, onClose }: Props) {
       >
         <div className="flex flex-col gap-2">
           <div className={group}>
-            <div className="flex min-h-14 items-center gap-3 px-4 py-2">
-              <label
-                htmlFor={inputId}
-                className="min-w-0 flex-1 text-pretty text-ink"
-              >
-                {fieldLabel}
-                {accessibleNameRest !== null && (
-                  <span className="sr-only"> {accessibleNameRest}</span>
-                )}
-              </label>
-              <div className="flex flex-col">
-                <NumberInput
-                  id={inputId}
-                  name={name}
-                  value={text}
-                  onValueChange={edit}
-                  onBlur={() => setShownError(error)}
-                  invalid={shownError !== null}
-                  describedBy={describedBy === '' ? undefined : describedBy}
-                  suffix={suffix}
-                  boxClassName={FIELD_WIDTH[name]}
-                  className={FIELD_TEXT}
-                />
+            <div className="flex flex-col">
+              <div className="flex min-h-14 items-center gap-3 px-4 py-2">
+                <label
+                  htmlFor={inputId}
+                  className="min-w-0 flex-1 text-pretty text-ink"
+                >
+                  {fieldLabel}
+                  {accessibleNameRest !== null && (
+                    <span className="sr-only"> {accessibleNameRest}</span>
+                  )}
+                </label>
+                <div className="flex flex-col">
+                  <NumberInput
+                    id={inputId}
+                    name={name}
+                    value={text}
+                    onValueChange={edit}
+                    onBlur={() => setShownError(error)}
+                    invalid={shownError !== null}
+                    describedBy={describedBy === '' ? undefined : describedBy}
+                    suffix={suffix}
+                    boxClassName={FIELD_WIDTH[name]}
+                    className={FIELD_TEXT}
+                  />
+                </div>
               </div>
+              {/* Inside the card, under the field, as in the range sheets. */}
+              {shownError !== null && (
+                <div className="px-4 pb-3">
+                  <FieldMessage id={errorId}>
+                    {isRatio
+                      ? ratioErrorMessage(shownError)
+                      : positiveNumberErrorMessage(shownError)}
+                  </FieldMessage>
+                </div>
+              )}
             </div>
-            {/* Inside the card, under the field, as in the range sheets. */}
-            {shownError !== null && (
-              <div className="px-4 pb-3">
-                <FieldMessage id={errorId}>
-                  {isRatio
-                    ? ratioErrorMessage(shownError)
-                    : positiveNumberErrorMessage(shownError)}
-                </FieldMessage>
-              </div>
-            )}
           </div>
           {noteText !== null && (
             <p id={noteId} className={groupNote}>

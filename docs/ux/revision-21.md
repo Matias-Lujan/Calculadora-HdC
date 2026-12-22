@@ -257,3 +257,37 @@ Tres tandas, en este orden, cada una en una sesión nueva, con su rama desde `ma
 4. En la foto ya leída, "‹" pregunta siempre. En un error de la foto, "‹" sale sin preguntar.
 5. Con letra grande: la pregunta más larga ("Generar otra clave") entra o se puede desplazar hasta "Cancelar".
 6. Sin conexión, tocar "Borrar": el error aparece dentro de la hoja y se puede reintentar (no hay captura de ese caso).
+
+## 12. Verificación de la tanda 3
+
+2026-12-21. Antes, `m14s3t3-antes-claro`, `m14s3t3-antes-oscuro` y `m14s3t3-antes-sensor` (el sensor, solo en claro); después, `m14s3t3-despues-claro` y `m14s3t3-despues-oscuro` (en `scripts/ux-screens/out/`). **Bien para mergear, con una corrección chica que viene de antes.** El gesto se leyó en el código, no se probó: se confirma en el iPhone.
+
+| Propuesta | Resultado | Dónde se ve |
+|---|---|---|
+| UX-239 · Sin rayita | Cumplida | No está en ninguna hoja: Ratio (`38`, `69`), las dos alertas (`67`, `68`), Rango objetivo (`63`, `64`), Insulina rápida (`66`), "Otra insulina" (`65`) y el sensor (`86`, `87`). |
+| UX-239 · El mismo encabezado | Cumplida | El título a la izquierda y la ✕ a la derecha, en un solo renglón y del tamaño del de "Anotar" (`11`). El contenido de las hojas cortas sube y "Guardar" queda más cerca del campo. "Otra insulina" (`65`) lleva "‹ Atrás" en el renglón de la ✕, igual que el sensor (`87`). |
+| UX-239 · Deslizar para cerrar | Cumplida en el código; falta el iPhone | Se arrastra solo desde el encabezado (en "Anotar" y "Editar", también desde la hora), nunca desde la lista ni desde un botón. La hoja sigue al dedo y, al cerrarse, hace lo mismo que la ✕. Mientras se conecta el sensor no hace nada. Con "Reducir movimiento", vuelve sin animación. |
+
+**Lo resuelto en la implementación**:
+
+- **Los pasos del sensor, también el primero, como estaban**: está bien. La contradicción era del informe, y vale esta versión: todos los pasos se ven iguales y "Paso 1 de 4" dice cuánto falta. Una pregunta entera no entra bien al lado de la ✕.
+- **El movimiento rápido cierra desde 30 px**: está bien. Además tiene que ser rápido al soltar, así que un toque que tiembla o un arrastre lento y corto no cierran. Si en el iPhone se cierran hojas sin querer, este es el primer número a subir.
+- **Al soltar, la hoja se queda donde está hasta cerrarse**: está bien; volver a subir parecería que no se cerró. En "Editar" con cambios, la pregunta aparece encima y la hoja vuelve a su lugar por detrás. La pregunta no se mueve con ella: es un diálogo aparte.
+- **Un título largo, en dos renglones con letra grande**: está bien, y es lo que pedía §7, punto 6. No hay captura.
+
+**A corregir**:
+
+1. En Ratio con error (`69`), una línea separa el campo de su mensaje, que queda pegado a ella; en Rango objetivo (`64`) el mensaje va en el mismo renglón que su campo, sin línea. Ya era así antes de esta tanda, y pasa lo mismo en las dos alertas. En `DoseSheet.tsx`, envolver el renglón del campo y el del error en un solo `<div className="flex flex-col">` dentro de `group`, como hace `RangeSheet.tsx`. **Corregido** (2026-12-21).
+
+**El resto**: "Anotar" (`11`, `77`) y "Editar" (`45`) no cambiaron, salvo la hora de la captura. En el sensor, el contenido baja 4 px por el renglón nuevo: en el paso 2 (`87`), el borde de abajo de "Ya lo hice" queda justo cortado con las barras de Safari a la vista; se llega desplazando y no hace falta corregirlo.
+
+**No se vio**: "Volver a conectar", "Conectando…" y "Listo" del sensor (no hay capturas; en el código, los tres siguen con su título en el contenido), y en oscuro se miraron solo `38`, `63`, `65` y `87`.
+
+**A probar en el iPhone** (en la app instalada):
+
+1. Deslizar hacia abajo desde el título de "Anotar", de Ratio y de Insulina rápida: la hoja sigue al dedo y se cierra. Un arrastre corto y lento vuelve a su lugar.
+2. En "Anotar" con alimentos: recorrer la lista, también empezando cerca del visor, nunca cierra la hoja. Después de cerrarla deslizando, lo anotado sigue ahí.
+3. En "Editar" con cambios: deslizar pregunta, "Seguir editando" deja la hoja en su lugar con lo cargado. Sin cambios, sale directo.
+4. **Con el teclado abierto** (Ratio, que lo abre solo, y una cantidad de "Anotar"): la hoja sigue al dedo sin saltos y el teclado se va al cerrarse.
+5. Que deslizar no mueva la página de atrás ni, en Safari, la recargue.
+6. Con letra grande, "Alerta por alimento" baja a dos renglones sin tocar la ✕. Con "Reducir movimiento", la hoja vuelve sin animación.

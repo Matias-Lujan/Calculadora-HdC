@@ -17,6 +17,7 @@ import {
   group,
   groupNote,
   press,
+  sheetTitle,
   valueRow,
 } from '../../../components/styles.ts'
 import { SAVE_ERROR_MESSAGE } from '../../../lib/errors.ts'
@@ -118,18 +119,22 @@ export function InsulinSheet({ kind, saved, onSaved, onClose }: Props) {
       <Sheet
         labelledBy={titleId}
         onClose={onClose}
-        header={
-          <div className="flex flex-col gap-1">
-            <button type="button" className={backLink} onClick={goBack}>
-              <ChevronLeft aria-hidden="true" className="size-5" />
-              {kindName}
-            </button>
-            <h2 id={titleId} className="font-display text-xl font-semibold">
-              Otra insulina
-            </h2>
-          </div>
-        }
+        bar={[
+          <button
+            key="back"
+            type="button"
+            className={`${backLink} min-w-11 ${press}`}
+            onClick={goBack}
+          >
+            <ChevronLeft aria-hidden="true" className="size-5" />
+            Atrás
+          </button>,
+          null,
+        ]}
       >
+        <h2 id={titleId} className={sheetTitle}>
+          Otra insulina
+        </h2>
         <form className="flex flex-col gap-4" onSubmit={handleOther} noValidate>
           <div className="flex flex-col gap-2">
             {/* Labelled, without a text of example (UX-174). */}
@@ -166,15 +171,7 @@ export function InsulinSheet({ kind, saved, onSaved, onClose }: Props) {
   }
 
   return (
-    <Sheet
-      labelledBy={titleId}
-      onClose={onClose}
-      header={
-        <h2 id={titleId} className="font-display text-xl font-semibold">
-          {kindName}
-        </h2>
-      }
-    >
+    <Sheet labelledBy={titleId} title={kindName} onClose={onClose}>
       <div className="flex flex-col gap-2">
         <div role="radiogroup" aria-labelledby={titleId} className={group}>
           <Option
