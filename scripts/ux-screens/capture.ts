@@ -1649,6 +1649,40 @@ function buildStates(baseUrl: string, backend: FakeSupabase): State[] {
         await page.getByRole('button', { name: 'Atrás', exact: true }).waitFor()
       },
     },
+
+    // --- Hoy without readings (M14, session 4; UX-238) ---
+    {
+      name: 'hoy-sin-sensor',
+      description:
+        'Hoy sin sensor conectado y con el día anotado como desde M18: una comida sin rápida, otra con su rápida a la misma hora y una lenta (UX-238).',
+      run: async (page) => {
+        noteToday(backend.state)
+        await go(page, '/')
+        await page.getByText('Todavía no conectaste tu sensor.').waitFor()
+      },
+    },
+    {
+      name: 'hoy-sin-sensor-vacio',
+      description:
+        'Hoy sin sensor conectado y sin nada anotado hoy: la primera vez que se abre la app en el día (UX-238).',
+      run: async (page) => {
+        const today = eatenDay(now.toISOString())
+        removeMeals(backend.state, (meal) => eatenDay(meal.eaten_at) === today)
+        await go(page, '/')
+        await page.getByText('Todavía no conectaste tu sensor.').waitFor()
+      },
+    },
+    {
+      name: 'hoy-sin-lecturas',
+      description:
+        'Hoy con el sensor conectado pero sin ninguna lectura en 24 horas (por ejemplo, mientras se cambia el sensor), con el mismo día anotado que `hoy-sin-sensor` (UX-238).',
+      run: async (page) => {
+        noteToday(backend.state)
+        setReadings(backend.state, [], 'steady')
+        await go(page, '/')
+        await page.getByText('Todavía no hay lecturas guardadas.').waitFor()
+      },
+    },
   ]
 }
 
@@ -1817,6 +1851,53 @@ function addBasalWith(state: FakeState, mealId: string): void {
     created_at: meal.eaten_at,
     deleted_at: null,
   })
+}
+
+// The rapid of today's last meal and a basal, saved apart (noteToday).
+const TODAY_RAPID_ID = '00000000-0000-4000-8000-00000000f103'
+const TODAY_BASAL_ID = '00000000-0000-4000-8000-00000000f104'
+
+/**
+ * Today's meals of the demo data as "Anotar" saves them since M18: without
+ * the dose inside, the last one with its rapid as its own record at the
+ * same time, and a basal at the time of the first one.
+ */
+function noteToday(state: FakeState): void {
+  const today = eatenDay(now.toISOString())
+  const meals = state.db.meals
+    .filter((meal) => eatenDay(meal.eaten_at) === today)
+    .sort((a, b) => a.eaten_at.localeCompare(b.eaten_at))
+  const first = meals[0]
+  const last = meals.at(-1)
+  if (first === undefined || last === undefined || first === last) {
+    throw new Error('Hoy no tiene dos comidas.')
+  }
+  for (const meal of meals) meal.applied_dose_units = null
+  const insulin = (
+    id: string,
+    type: 'rapid' | 'basal',
+    eatenAt: string,
+    units: number,
+  ): Tables<'meals'> => ({
+    id,
+    user_id: DEMO_USER.id,
+    kind: 'insulin_only',
+    insulin_type: type,
+    eaten_at: eatenAt,
+    carb_ratio_g_per_unit: null,
+    total_carbs_g: null,
+    calculated_dose_units: null,
+    applied_dose_units: units,
+    calc_version: null,
+    notes: null,
+    client_key: null,
+    created_at: eatenAt,
+    deleted_at: null,
+  })
+  state.db.meals.push(
+    insulin(TODAY_RAPID_ID, 'rapid', last.eaten_at, SEPARATE_RAPID_UNITS),
+    insulin(TODAY_BASAL_ID, 'basal', first.eaten_at, SAME_TIME_BASAL_UNITS),
+  )
 }
 
 /** Takes out the records that `remove` picks, with their items. */

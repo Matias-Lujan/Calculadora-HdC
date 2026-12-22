@@ -57,6 +57,8 @@ Desde la tanda 3 de M14 (UX-235, UX-237), los dos últimos son de la glucosa en 
 
 Desde la sesión 2 de diseño de M14 (UX-234), los tres últimos muestran comidas guardadas como desde M18 (la comida sin la dosis adentro y su rápida aparte, a la misma hora): las comidas inventadas son de antes, con la dosis adentro, así que cada estado cambia la cena y el desayuno de ayer. `historial-dia-rapida` es la pantalla de ayer (la cena con su rápida de 8 unidades, en una fila; el desayuno sin rápida); `comida-detalle-rapida` y `comida-detalle-sin-rapida`, el detalle de cada una. Ninguno guarda nada.
 
+Desde la sesión 4 de diseño de M14 (UX-238), los tres últimos son de Hoy sin lecturas: `hoy-sin-sensor` (sin sensor conectado, con el día anotado como desde M18: una comida sin rápida, otra con su rápida y una lenta), `hoy-sin-sensor-vacio` (sin sensor y sin nada anotado hoy) y `hoy-sin-lecturas` (con el sensor conectado, sin ninguna lectura en 24 horas, y el mismo día anotado). Ninguno guarda nada.
+
 ## Lo que no puede imitar
 
 - **Es WebKit, no Safari de iOS**: cambian algunos detalles de dibujo y las fuentes pueden no ser las del iPhone.
