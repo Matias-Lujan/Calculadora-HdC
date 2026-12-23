@@ -3,7 +3,12 @@ import { useId, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { MissingFactorBadge } from '../../../components/MissingFactorBadge.tsx'
 import { PhotoPickerButton } from '../../../components/PhotoPickerButton.tsx'
-import { button, field, groupTitle, press } from '../../../components/styles.ts'
+import {
+  button,
+  field,
+  sheetGroupTitle,
+  press,
+} from '../../../components/styles.ts'
 import { formatCarbs, needsCookingFactor } from '../../../domain/dose/index.ts'
 import type { Food } from '../../../lib/foods.ts'
 import { holdLabelPhoto } from '../../../lib/labelPhotoHandoff.ts'
@@ -180,7 +185,7 @@ export function FoodSearchSheet({
                 aria-labelledby={newFoodId}
                 className="flex flex-col gap-2"
               >
-                <h3 id={newFoodId} className={groupTitle}>
+                <h3 id={newFoodId} className={sheetGroupTitle}>
                   Nuevo alimento
                 </h3>
                 <div className="flex gap-3">
