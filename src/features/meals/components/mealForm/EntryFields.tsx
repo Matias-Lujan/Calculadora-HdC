@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { groupTitle } from '../../../../components/styles.ts'
+import { sheetGroupTitle } from '../../../../components/styles.ts'
 import { mealLiveWarningMessage } from '../../../../lib/errors.ts'
 import type { Food } from '../../../../lib/foods.ts'
 import { appliedDoseWarning, insulinUnits } from '../../mealDraft.ts'
@@ -160,7 +160,7 @@ export function EntryFields({
             aria-labelledby="entry-meal-title"
             className="flex flex-col gap-3"
           >
-            <h2 id="entry-meal-title" className={groupTitle}>
+            <h2 id="entry-meal-title" className={sheetGroupTitle}>
               Comida
             </h2>
             {uncounted === null && (
@@ -205,7 +205,7 @@ export function EntryFields({
             aria-labelledby="entry-insulin-title"
             className="flex flex-col gap-3"
           >
-            <h2 id="entry-insulin-title" className={groupTitle}>
+            <h2 id="entry-insulin-title" className={sheetGroupTitle}>
               Insulina
             </h2>
             <InsulinRows

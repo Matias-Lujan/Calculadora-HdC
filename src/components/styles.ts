@@ -32,12 +32,19 @@ export const button = {
 } as const
 
 /**
- * The title of a section, in every screen (UX-158, UX-242): 13 px, in
- * capitals, gray, 16 px in from the edge of the box under it, where its
- * text starts.
+ * The title of a section, in every screen but the sheets of a meal
+ * (UX-158, UX-242): 13 px, in capitals, gray, 16 px in from the edge of the
+ * box under it, where its text starts.
  */
 export const groupTitle =
   'px-4 text-xs font-semibold tracking-wide text-ink-soft uppercase'
+
+/**
+ * The same title in the sheets "Anotar" and "Editar" and their search: on
+ * the edge of the boxes, in line with the title of the sheet and the fields.
+ */
+export const sheetGroupTitle =
+  'text-xs font-semibold tracking-wide text-ink-soft uppercase'
 
 /** The white list of a group, with its rows (`groupRow`). */
 export const group =
