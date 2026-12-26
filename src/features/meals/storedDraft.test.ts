@@ -73,9 +73,27 @@ const tableApple = tableFoodAsMealFood({
 
 const draft: StoredEntryDraft = {
   items: [
-    { key: 0, food: alfajor, quantityMode: 'units', quantityText: '0,5' },
-    { key: 3, food: rice, quantityMode: 'grams', quantityText: '250' },
-    { key: 4, food: tableApple, quantityMode: 'grams', quantityText: '1,' },
+    {
+      key: 0,
+      food: alfajor,
+      quantityMode: 'units',
+      weighedAs: 'cooked',
+      quantityText: '0,5',
+    },
+    {
+      key: 3,
+      food: rice,
+      quantityMode: 'grams',
+      weighedAs: 'raw',
+      quantityText: '250',
+    },
+    {
+      key: 4,
+      food: tableApple,
+      quantityMode: 'grams',
+      weighedAs: 'cooked',
+      quantityText: '1,',
+    },
   ],
   clientKey: '00000000-0000-4000-8000-0000000000dd',
   uncounted: null,
@@ -105,7 +123,6 @@ describe('initialEntryForm', () => {
       basalText: '',
       nextKey: 0,
       focusKey: null,
-      notUsableFood: null,
     })
   })
 
@@ -114,7 +131,6 @@ describe('initialEntryForm', () => {
       ...draft,
       nextKey: 5,
       focusKey: null,
-      notUsableFood: null,
     })
   })
 
@@ -125,18 +141,24 @@ describe('initialEntryForm', () => {
       key: 5,
       food: alfajor,
       quantityMode: 'units',
+      weighedAs: 'cooked',
       quantityText: '',
     })
     expect(form.focusKey).toBe(5)
     expect(form.nextKey).toBe(6)
     expect(form.rapidText).toBe('8')
-    expect(form.notUsableFood).toBeNull()
   })
 
   it('adds the food from the photo to an empty meal', () => {
     const form = initialEntryForm(null, banana)
     expect(form.items).toEqual([
-      { key: 0, food: banana, quantityMode: 'grams', quantityText: '' },
+      {
+        key: 0,
+        food: banana,
+        quantityMode: 'grams',
+        weighedAs: 'cooked',
+        quantityText: '',
+      },
     ])
     expect(form.focusKey).toBe(0)
     expect(form.nextKey).toBe(1)
@@ -149,14 +171,17 @@ describe('initialEntryForm', () => {
     )
   })
 
-  it('does not add a cooked food without how much it yields', () => {
-    const noFactor = { ...rice, cooking_factor: null }
-    expect(initialEntryForm(draft, noFactor)).toEqual({
-      ...draft,
-      nextKey: 5,
-      focusKey: null,
-      notUsableFood: { id: rice.id, name: rice.name },
+  it('adds a food without how much it yields, weighed raw', () => {
+    const noYield = { ...rice, cooking_factor: null }
+    const form = initialEntryForm(draft, noYield)
+    expect(form.items[3]).toEqual({
+      key: 5,
+      food: noYield,
+      quantityMode: 'grams',
+      weighedAs: 'raw',
+      quantityText: '',
     })
+    expect(form.focusKey).toBe(5)
   })
 
   // "Usar en una comida" in the food detail (UX-17) sends the food with the
@@ -169,6 +194,7 @@ describe('initialEntryForm', () => {
       key: 5,
       food: alfajor,
       quantityMode: 'units',
+      weighedAs: 'cooked',
       quantityText: '',
     })
     expect(form.focusKey).toBe(5)
@@ -191,9 +217,16 @@ describe('the key of the meal in progress', () => {
     expect(key).not.toBe(draft.clientKey)
   })
 
-  it('a food from the photo that is not added keeps the key', () => {
-    const noFactor = { ...rice, cooking_factor: null }
-    expect(initialEntryForm(draft, noFactor).clientKey).toBe(draft.clientKey)
+  it('a draft kept before choosing cooked or raw is read as cooked', () => {
+    const items = draft.items.map((item) => {
+      const old: Record<string, unknown> = { ...item }
+      delete old.weighedAs
+      return old
+    })
+    expect(parseStoredEntryDraft(roundTrip({ ...draft, items }))).toEqual({
+      ...draft,
+      items: draft.items.map((item) => ({ ...item, weighedAs: 'cooked' })),
+    })
   })
 
   it('a meal kept before the key existed gets a new one', () => {
@@ -227,6 +260,7 @@ describe('the draft of "Anotar" (M18)', () => {
     key: 0,
     food: banana,
     quantityMode: 'grams' as const,
+    weighedAs: 'cooked' as const,
     quantityText: '120',
   }
   const full: StoredEntryDraft = {
@@ -392,7 +426,13 @@ describe('the draft of "Editar" (M24)', () => {
       {
         ...editDraft,
         items: [
-          { key: 0, food: banana, quantityMode: 'units', quantityText: '1' },
+          {
+            key: 0,
+            food: banana,
+            quantityMode: 'units',
+            weighedAs: 'cooked',
+            quantityText: '1',
+          },
         ],
       },
     ]) {
@@ -411,12 +451,14 @@ describe('editUnchanged', () => {
         key: 0,
         food: alfajor,
         quantityMode: 'units' as const,
+        weighedAs: 'cooked' as const,
         quantityText: '0,5',
       },
       {
         key: 1,
         food: rice,
         quantityMode: 'grams' as const,
+        weighedAs: 'cooked' as const,
         quantityText: '250',
       },
     ],
@@ -454,6 +496,10 @@ describe('editUnchanged', () => {
       {
         ...loaded,
         items: [{ ...first, quantityMode: 'grams' as const }, second],
+      },
+      {
+        ...loaded,
+        items: [first, { ...second, weighedAs: 'raw' as const }],
       },
       { ...loaded, rapidText: '8,5' },
       { ...loaded, basalText: '' },

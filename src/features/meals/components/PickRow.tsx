@@ -26,7 +26,7 @@ export function PickRow({ food, detail, onPick }: Props) {
 }
 
 /** The name of a food, with its brand after it if it has one. */
-export function FoodName({ food }: { food: Pick<MealFood, 'name' | 'brand'> }) {
+function FoodName({ food }: { food: Pick<MealFood, 'name' | 'brand'> }) {
   return (
     <span className="font-medium text-ink">
       {food.name}

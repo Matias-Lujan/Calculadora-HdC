@@ -95,7 +95,7 @@ export function foodDetailRows(
 /**
  * The main button of the detail: "Usar en una comida" (`use`); "Cargar
  * cuánto rinde" (`load-yield`) for a food eaten cooked that still needs it,
- * which cannot go in a meal (spec §6.4); none for an archived food, which
+ * which until then is only noted raw (spec §6.4); none for an archived food, which
  * cannot be used any more.
  */
 export function foodDetailMainAction(

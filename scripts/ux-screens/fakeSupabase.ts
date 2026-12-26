@@ -226,6 +226,7 @@ const TABLES: { readonly [T in TableName]: TableSpec<T> } = {
     unit_weight_g: NULL_NUMBER,
     grams: NUMBER,
     carbs_per_100g: NUMBER,
+    weighed_as: column('text', false, { value: 'cooked' }),
     cooking_factor: NULL_NUMBER,
     effective_carbs_per_100g: NUMBER,
     carbs_g: NUMBER,
@@ -255,7 +256,7 @@ const RELATIONS: Partial<
 > = { meals: { meal_items: { table: 'meal_items', foreignKey: 'meal_id' } } }
 
 // The columns create_meal copies from its payload (migration
-// 20261201151415_meal_insulin_type.sql): any other key is ignored, as
+// 20261226231433_meal_items_weighed_as.sql): any other key is ignored, as
 // jsonb_populate_record does.
 const MEAL_PAYLOAD_COLUMNS = [
   'kind',
@@ -281,6 +282,7 @@ const ITEM_PAYLOAD_COLUMNS = [
   'unit_weight_g',
   'grams',
   'carbs_per_100g',
+  'weighed_as',
   'cooking_factor',
   'effective_carbs_per_100g',
   'carbs_g',

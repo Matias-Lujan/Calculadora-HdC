@@ -447,7 +447,7 @@ describe('mealItemErrorMessage', () => {
     ],
     [
       'MISSING_COOKING_FACTOR',
-      'Falta cuánto rinde al cocinarlo. Cargalo en “Alimentos” para usar este alimento.',
+      'Falta cuánto rinde al cocinarlo. Cargalo en “Alimentos” para anotarlo cocido.',
     ],
     [
       'INVALID_COOKING_FACTOR',
@@ -459,7 +459,7 @@ describe('mealItemErrorMessage', () => {
     ],
     [
       'UNITS_NOT_ALLOWED_FOR_RAW_COOKED',
-      'Este alimento se carga en gramos cocidos, no en unidades.',
+      'Este alimento se carga en gramos, no en unidades.',
     ],
     [
       'EFFECTIVE_CARBS_OVER_100',

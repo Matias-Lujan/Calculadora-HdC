@@ -161,6 +161,7 @@ describe('needsCookingFactor', () => {
           {
             foodState: state,
             carbsPer100g: 50,
+            weighedAs: 'cooked',
             cookingFactor: factor,
             unitWeightG: null,
             quantityMode: 'grams',
@@ -206,6 +207,7 @@ describe('needsCookingFactor: bordes', () => {
             {
               foodState: state,
               carbsPer100g: 30,
+              weighedAs: 'cooked',
               cookingFactor: factor,
               unitWeightG: null,
               quantityMode: 'grams',

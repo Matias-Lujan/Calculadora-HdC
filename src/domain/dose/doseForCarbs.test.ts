@@ -61,6 +61,7 @@ describe('calculateMeal divides with doseForCarbs (same result)', () => {
     return {
       foodState: 'as_eaten',
       carbsPer100g,
+      weighedAs: 'cooked',
       cookingFactor: null,
       unitWeightG: null,
       quantityMode: 'grams',

@@ -18,7 +18,7 @@ import type {
  * Version of the calculation rules. It is stored with every meal record.
  * Bump it whenever the calculation behavior changes.
  */
-export const CALC_VERSION = '2'
+export const CALC_VERSION = '3'
 
 function positiveOrNull(value: number | null): number | null {
   return value !== null && Number.isFinite(value) && value > 0 ? value : null
@@ -40,10 +40,12 @@ function calculateItem(
   const carbsPer100g = carbsPer100gOrNull(item.carbsPer100g)
   if (carbsPer100g === null) errors.push('INVALID_CARBS')
 
-  // An `as_eaten` value is already in the state it is eaten, so any cooking
-  // factor it carries is ignored.
+  // The carbs of an `as_eaten` food, and of a `raw_cooked` one weighed raw,
+  // are already in the state it was weighed: any cooking factor is ignored.
+  const usesCookingFactor =
+    item.foodState === 'raw_cooked' && item.weighedAs === 'cooked'
   let cookingFactor: number | null = null
-  if (item.foodState === 'raw_cooked') {
+  if (usesCookingFactor) {
     if (item.cookingFactor === null) {
       errors.push('MISSING_COOKING_FACTOR')
     } else {
@@ -52,9 +54,9 @@ function calculateItem(
     }
   }
 
-  // Units are rejected for `raw_cooked` foods: a unit weight comes from the
-  // label (raw product), but the grams of these foods are always cooked
-  // grams. Mixing both would undercount carbs by the cooking factor.
+  // Units are rejected for `raw_cooked` foods, however they were weighed: a
+  // unit weight comes from the label (raw product), and taking it as cooked
+  // grams would undercount carbs by the cooking factor.
   let unitWeightG: number | null = null
   if (item.quantityMode === 'units') {
     if (item.foodState === 'raw_cooked') {
@@ -67,7 +69,7 @@ function calculateItem(
 
   let effectiveCarbsPer100g: number | null = null
   if (carbsPer100g !== null) {
-    if (item.foodState === 'as_eaten') {
+    if (!usesCookingFactor) {
       effectiveCarbsPer100g = carbsPer100g
     } else if (cookingFactor !== null) {
       effectiveCarbsPer100g = carbsPer100g / cookingFactor

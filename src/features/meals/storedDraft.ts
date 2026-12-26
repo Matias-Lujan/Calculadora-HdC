@@ -1,5 +1,4 @@
 import { z } from 'zod'
-import { needsCookingFactor } from '../../domain/dose/index.ts'
 import { foodSchema, type Food } from '../../lib/foods.ts'
 import { isReferenceTable } from '../../lib/referenceTables.ts'
 import {
@@ -44,6 +43,8 @@ const storedItemSchema = z
     key: z.number().int().nonnegative(),
     food: mealFoodSchema,
     quantityMode: z.enum(['grams', 'units']),
+    // Missing in a draft kept before UX-255: everything was weighed cooked.
+    weighedAs: z.enum(['cooked', 'raw']).default('cooked'),
     quantityText: z.string(),
   })
   // Units only where the form offers them (spec §6.6).
@@ -162,11 +163,6 @@ export type InitialEntryForm = StoredEntryDraft & {
   nextKey: number
   /** The item added from the photo, whose quantity gets the focus. */
   focusKey: number | null
-  /**
-   * A food saved from the photo that cannot be used yet (cooked, without how
-   * much it yields): it is not added and the sheet says why.
-   */
-  notUsableFood: Pick<Food, 'id' | 'name'> | null
 }
 
 /**
@@ -183,29 +179,16 @@ export function initialEntryForm(
 /**
  * A sheet when it opens ("Anotar" or "Editar"), from what it starts with:
  * if the photo screen (or the manual one) sent a food back, that food as a
- * new item at the end, as if it had been picked in the search. A food that
- * still needs how much it yields is not added (spec §6.4).
+ * new item at the end, as if it had been picked in the search.
  */
 export function withAddedFood(
   draft: StoredEntryDraft,
   addedFood: Food | null,
 ): InitialEntryForm {
   const nextKey = nextItemKey(draft.items)
-  const base = {
-    ...draft,
-    nextKey,
-    focusKey: null,
-    notUsableFood: null,
-  }
-  if (addedFood === null) return base
-  if (needsCookingFactor(addedFood.state, addedFood.cooking_factor)) {
-    return {
-      ...base,
-      notUsableFood: { id: addedFood.id, name: addedFood.name },
-    }
-  }
+  if (addedFood === null) return { ...draft, nextKey, focusKey: null }
   return {
-    ...base,
+    ...draft,
     items: [...draft.items, newItemDraft(nextKey, addedFood)],
     // A food added is a meal with foods: the box goes off.
     uncounted: null,
@@ -256,8 +239,9 @@ export function parseStoredEditDraft(value: unknown): StoredEditDraft | null {
 /**
  * Whether "Editar" still has what it loaded (`loaded`), compared by value
  * and without calculating: the same foods in the same order, each with its
- * mode and its quantity as typed, the box with the same description (or
- * off in both), and the same texts of "Rápida" and "Lenta".
+ * mode, weighed cooked or raw as before, and its quantity as typed, the box
+ * with the same description (or off in both), and the same texts of
+ * "Rápida" and "Lenta".
  */
 export function editUnchanged(loaded: KeyedEntry, now: KeyedEntry): boolean {
   return (
@@ -268,6 +252,7 @@ export function editUnchanged(loaded: KeyedEntry, now: KeyedEntry): boolean {
         other !== undefined &&
         item.food.id === other.food.id &&
         item.quantityMode === other.quantityMode &&
+        item.weighedAs === other.weighedAs &&
         item.quantityText === other.quantityText
       )
     }) &&

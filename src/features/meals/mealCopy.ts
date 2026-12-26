@@ -30,10 +30,12 @@ export type SkippedItem = { foodName: string; reason: MealCopySkipReason }
  * The items of a saved meal as items of the meal form, in the order they
  * were entered, with keys from 0. Each one takes its food from the catalog
  * (`foods`: the active ones, by food_id) and its quantity as it was entered,
- * exact, in its mode. An item is not copied (and comes back in `skipped`,
- * with its saved name) if its food is not in the catalog (archived or
- * gone), still needs how much it yields, or was entered in units and the
- * food has no weight per unit today.
+ * exact, in its mode, weighed cooked or raw as it was saved. An item is not
+ * copied (and comes back in `skipped`, with its saved name) if its food is
+ * not in the catalog (archived or gone), was not weighed raw and the food
+ * needs how much it yields today (its grams were not raw: taking them as
+ * raw would change the dose), or was entered in units and the food has no
+ * weight per unit today.
  */
 export function copyMealItems(
   items: readonly CopyableMealItem[],
@@ -44,11 +46,12 @@ export function copyMealItems(
   const skipped: SkippedItem[] = []
   for (const item of itemsInOrder(items)) {
     const food = byId.get(item.food_id)
+    const raw = food?.state === 'raw_cooked' && item.weighed_as === 'raw'
     const skip = (reason: MealCopySkipReason) =>
       skipped.push({ foodName: item.food_name, reason })
     if (food === undefined) {
       skip('NOT_IN_CATALOG')
-    } else if (needsCookingFactor(food.state, food.cooking_factor)) {
+    } else if (!raw && needsCookingFactor(food.state, food.cooking_factor)) {
       skip('MISSING_COOKING_FACTOR')
     } else if (item.quantity_mode === 'units' && !canUseUnits(food)) {
       skip('NO_UNIT_WEIGHT')
@@ -58,6 +61,7 @@ export function copyMealItems(
         key: copied.length,
         food,
         quantityMode: item.quantity_mode,
+        weighedAs: raw ? 'raw' : 'cooked',
         quantityText: quantity === null ? '' : formatUserNumber(quantity),
       })
     }

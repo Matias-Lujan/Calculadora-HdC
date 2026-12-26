@@ -4,6 +4,8 @@ import {
   RECENT_FOODS_MAX,
   isAtThisTime,
   lastQuantityText,
+  ownFoodDetail,
+  recentFoodDetail,
   recentFoods,
   suggestedMeals,
 } from './recentMeals.ts'
@@ -42,6 +44,7 @@ function item(position: number, of: Food): CopyableMealItem {
     quantity_mode: 'grams',
     units: null,
     grams: 100,
+    weighed_as: 'cooked',
   }
 }
 
@@ -122,13 +125,13 @@ describe('recentFoods', () => {
     expect(recentFoodsOnly(meals, withoutB)).toEqual([a, c, d, e, f, g])
   })
 
-  it('leaves out a cooked food that has no yield now (it cannot be picked)', () => {
+  it('keeps a cooked food that has no yield now (it goes raw)', () => {
     const cooked = food(20, { state: 'raw_cooked', cooking_factor: null })
     const rice = food(21, { state: 'raw_cooked', cooking_factor: 2.6 })
     const meals = [
       meal('2026-11-16T12:00:00+00:00', [item(0, cooked), item(1, rice)]),
     ]
-    expect(recentFoodsOnly(meals, [cooked, rice])).toEqual([rice])
+    expect(recentFoodsOnly(meals, [cooked, rice])).toEqual([cooked, rice])
   })
 
   it('each with the quantity of its most recent item', () => {
@@ -149,8 +152,24 @@ describe('recentFoods', () => {
       meal('2026-11-15T12:00:00+00:00', [{ ...item(0, b), grams: 90 }]),
     ]
     expect(recentFoods(meals, foods)).toEqual([
-      { food: a, last: { quantity_mode: 'grams', units: null, grams: 180 } },
-      { food: b, last: { quantity_mode: 'units', units: 2, grams: 120 } },
+      {
+        food: a,
+        last: {
+          quantity_mode: 'grams',
+          units: null,
+          grams: 180,
+          weighed_as: 'cooked',
+        },
+      },
+      {
+        food: b,
+        last: {
+          quantity_mode: 'units',
+          units: 2,
+          grams: 120,
+          weighed_as: 'cooked',
+        },
+      },
     ])
   })
 
@@ -181,9 +200,36 @@ describe('lastQuantityText', () => {
     expect(
       lastQuantityText({
         food: of,
-        last: { quantity_mode: mode, units, grams },
+        last: { quantity_mode: mode, units, grams, weighed_as: 'cooked' },
       }),
     ).toBe(expected)
+  })
+})
+
+describe('weighed raw (UX-255)', () => {
+  const cooked = food(31, { state: 'raw_cooked', cooking_factor: 2.6 })
+  const noYield = { ...cooked, cooking_factor: null }
+  const last = { ...item(0, cooked), grams: 70, weighed_as: 'raw' as const }
+
+  it('the last quantity says it was raw', () => {
+    expect(recentFoodDetail({ food: cooked, last })).toBe(
+      'Propio · última vez: 70 g crudos',
+    )
+  })
+
+  it('of a food that is not cooked today, only the grams', () => {
+    expect(lastQuantityText({ food: food(30), last })).toBe('70 g')
+  })
+
+  it('without how much it yields: "solo en crudo"', () => {
+    expect(ownFoodDetail(cooked)).toBe('Propio')
+    expect(ownFoodDetail(noYield)).toBe('Propio · solo en crudo')
+    expect(
+      recentFoodDetail({
+        food: noYield,
+        last: { ...last, weighed_as: 'cooked' },
+      }),
+    ).toBe('Propio · solo en crudo')
   })
 })
 

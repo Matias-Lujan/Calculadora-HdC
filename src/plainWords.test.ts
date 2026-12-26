@@ -123,6 +123,7 @@ const inputs: MealItemInput[] = [
   {
     foodState: 'as_eaten',
     carbsPer100g: 20.2,
+    weighedAs: 'cooked',
     cookingFactor: null,
     unitWeightG: null,
     quantityMode: 'grams',
@@ -131,6 +132,7 @@ const inputs: MealItemInput[] = [
   {
     foodState: 'raw_cooked',
     carbsPer100g: 78,
+    weighedAs: 'cooked',
     cookingFactor: 2.6,
     unitWeightG: null,
     quantityMode: 'grams',
@@ -139,6 +141,7 @@ const inputs: MealItemInput[] = [
   {
     foodState: 'raw_cooked',
     carbsPer100g: 50,
+    weighedAs: 'cooked',
     cookingFactor: 1e307,
     unitWeightG: null,
     quantityMode: 'grams',
@@ -147,6 +150,7 @@ const inputs: MealItemInput[] = [
   {
     foodState: 'as_eaten',
     carbsPer100g: 58,
+    weighedAs: 'cooked',
     cookingFactor: null,
     unitWeightG: 45,
     quantityMode: 'units',
@@ -377,6 +381,7 @@ describe('plain words on the screen', () => {
             input.quantityMode === 'units' ? input.unitWeightG : null,
           grams: calc.grams,
           carbs_per_100g: input.carbsPer100g ?? 0,
+          weighed_as: input.weighedAs,
           cooking_factor: input.cookingFactor,
           effective_carbs_per_100g: calc.effectiveCarbsPer100g,
           carbs_g: calc.carbsG,
@@ -388,6 +393,7 @@ describe('plain words on the screen', () => {
           unit_weight_g:
             input.quantityMode === 'units' ? input.unitWeightG : null,
           grams: calc.grams,
+          weighed_as: input.weighedAs,
         }),
       )
     })

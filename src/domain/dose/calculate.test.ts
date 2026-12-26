@@ -26,6 +26,7 @@ function asEaten(
   return {
     foodState: 'as_eaten',
     carbsPer100g,
+    weighedAs: 'cooked',
     cookingFactor: null,
     unitWeightG: null,
     quantityMode: 'grams',
@@ -41,10 +42,23 @@ function rawCooked(
   return {
     foodState: 'raw_cooked',
     carbsPer100g,
+    weighedAs: 'cooked',
     cookingFactor,
     unitWeightG: null,
     quantityMode: 'grams',
     quantity: cookedGrams,
+  }
+}
+
+/** A `raw_cooked` food weighed raw. */
+function weighedRaw(
+  carbsPer100g: number | null,
+  cookingFactor: number | null,
+  rawGrams: number | null,
+): MealItemInput {
+  return {
+    ...rawCooked(carbsPer100g, cookingFactor, rawGrams),
+    weighedAs: 'raw',
   }
 }
 
@@ -56,6 +70,7 @@ function byUnits(
   return {
     foodState: 'as_eaten',
     carbsPer100g,
+    weighedAs: 'cooked',
     cookingFactor: null,
     unitWeightG,
     quantityMode: 'units',
@@ -274,6 +289,113 @@ describe('factor de cocción', () => {
     expect(itemErrors(calculateMeal([input], settings))).toEqual([
       'UNITS_NOT_ALLOWED_FOR_RAW_COOKED',
     ])
+  })
+})
+
+describe('pesado crudo', () => {
+  it.each([
+    ['válido', 2.6],
+    ['ausente', null],
+    ['0', 0],
+    ['negativo', -2],
+    ['NaN', NaN],
+    ['infinito', Infinity],
+    ['inusual', 5],
+    ['menor a 1, que en cocido pasaría de 100', 0.5],
+  ])('usa los HC del crudo e ignora el factor: %s', (_, factor) => {
+    expect(
+      onlyItem(calculateMeal([weighedRaw(78, factor, 80)], settings)),
+    ).toEqual({
+      ok: true,
+      grams: 80,
+      effectiveCarbsPer100g: 78,
+      carbsG: expect.closeTo(62.4, 10),
+      warnings: [],
+    })
+  })
+
+  it('el mismo plato da los mismos HC pesado crudo o cocido', () => {
+    const raw = onlyItem(calculateMeal([weighedRaw(78, 2.6, 100)], settings))
+    const cooked = onlyItem(calculateMeal([rawCooked(78, 2.6, 260)], settings))
+    expect(raw.carbsG).toBeCloseTo(cooked.carbsG, 10)
+  })
+
+  it('no permite cargar por unidades, con o sin factor', () => {
+    for (const factor of [2.5, null]) {
+      const item: MealItemInput = {
+        ...weighedRaw(75, factor, 2),
+        unitWeightG: 100,
+        quantityMode: 'units',
+      }
+      expect(itemErrors(calculateMeal([item], settings))).toEqual([
+        'UNITS_NOT_ALLOWED_FOR_RAW_COOKED',
+      ])
+    }
+  })
+
+  it.each([null, -1, 100.1, NaN, Infinity])(
+    'HC/100 g inválidos (%s) dan solo INVALID_CARBS',
+    (carbs) => {
+      expect(
+        itemErrors(calculateMeal([weighedRaw(carbs, null, 80)], settings)),
+      ).toEqual(['INVALID_CARBS'])
+    },
+  )
+
+  it('acepta los bordes 0 y 100 de HC/100 g', () => {
+    const none = onlyItem(calculateMeal([weighedRaw(0, null, 80)], settings))
+    const all = onlyItem(calculateMeal([weighedRaw(100, null, 80)], settings))
+    expect(none.carbsG).toBe(0)
+    expect(all.carbsG).toBe(80)
+  })
+
+  it.each([null, 0, -5, NaN])('cantidad inválida (%s) da error', (grams) => {
+    expect(
+      itemErrors(calculateMeal([weighedRaw(78, null, grams)], settings)),
+    ).toEqual(['INVALID_QUANTITY'])
+  })
+
+  it('el umbral de gramos se compara con los gramos crudos', () => {
+    const at = onlyItem(calculateMeal([weighedRaw(78, 2.6, 500)], settings))
+    const over = onlyItem(calculateMeal([weighedRaw(78, 2.6, 501)], settings))
+    expect(at.warnings).toEqual([])
+    expect(over.warnings).toEqual(['ITEM_GRAMS_ABOVE_THRESHOLD'])
+  })
+
+  it('en as_eaten da igual con los dos valores', () => {
+    const items = [asEaten(20.2, 120), byUnits(58, 50, 1), asEaten(null, 0)]
+    for (const item of items) {
+      expect(calculateMeal([{ ...item, weighedAs: 'raw' }], settings)).toEqual(
+        calculateMeal([item], settings),
+      )
+    }
+  })
+
+  it('una comida mezcla ítems pesados crudos y cocidos', () => {
+    const result = expectSuccess(
+      calculateMeal(
+        [rawCooked(78, 2.6, 250), weighedRaw(78, null, 50), asEaten(20, 100)],
+        settings,
+      ),
+    )
+    expect(result.items.map((item) => item.effectiveCarbsPer100g)).toEqual([
+      expect.closeTo(30, 10),
+      78,
+      20,
+    ])
+    expect(result.totalCarbsG).toBeCloseTo(75 + 39 + 20, 10)
+    expect(result.doseUnits).toBeCloseTo(134 / 15, 10)
+  })
+
+  it('sin factor, falla el pesado cocido y no el pesado crudo', () => {
+    const result = expectFailure(
+      calculateMeal(
+        [weighedRaw(78, null, 50), rawCooked(78, null, 250)],
+        settings,
+      ),
+    )
+    expect(result.items[0]?.ok).toBe(true)
+    expect(itemErrors(result, 1)).toEqual(['MISSING_COOKING_FACTOR'])
   })
 })
 
@@ -807,8 +929,8 @@ describe('desborde: bordes', () => {
 describe('CALC_VERSION', () => {
   // Detector de cambios: si cambia el comportamiento del cálculo, se sube la
   // versión y se actualiza este test (CLAUDE.md, spec §14 #45).
-  it('es "2" desde el chequeo de desborde', () => {
-    expect(CALC_VERSION).toBe('2')
+  it('es "3" desde que se puede pesar crudo', () => {
+    expect(CALC_VERSION).toBe('3')
   })
 })
 

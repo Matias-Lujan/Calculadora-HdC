@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { QuantityMode } from '../../domain/dose/index.ts'
+import type { QuantityMode, WeighedAs } from '../../domain/dose/index.ts'
 import type { Tables, TablesInsert } from '../../lib/database.types.ts'
 import type { Food } from '../../lib/foods.ts'
 import {
@@ -48,12 +48,15 @@ export type MealFood = Omit<Food, 'id'> & { id: string | null }
  * - `food`: a copy of the food row taken when it was picked. Editing or
  *   archiving the food afterwards does not change the item, so what is
  *   saved is what was shown.
+ * - `weighedAs`: whether the grams of a `raw_cooked` food are cooked or raw
+ *   (UX-255); it means nothing for the other foods.
  * - `quantityText`: the quantity field, as typed (spec §8.7).
  */
 export type MealItemDraft = {
   key: number
   food: MealFood
   quantityMode: QuantityMode
+  weighedAs: WeighedAs
   quantityText: string
 }
 
@@ -304,6 +307,7 @@ type SavedMealItemRow = Pick<
   | 'unit_weight_g'
   | 'grams'
   | 'carbs_per_100g'
+  | 'weighed_as'
   | 'cooking_factor'
   | 'effective_carbs_per_100g'
   | 'carbs_g'
@@ -326,6 +330,7 @@ export const savedMealItemSchema = z.object({
   unit_weight_g: z.number().nullable(),
   grams: z.number(),
   carbs_per_100g: z.number(),
+  weighed_as: z.enum(['cooked', 'raw']),
   cooking_factor: z.number().nullable(),
   effective_carbs_per_100g: z.number(),
   carbs_g: z.number(),
@@ -366,8 +371,8 @@ export type SavedEntry = { record: SavedMeal; records: SavedMeal[] }
 
 /**
  * What editing a meal reads of each item (spec §6.6): the
- * food it points to, its name as saved (for the notices) and the quantity
- * as it was entered.
+ * food it points to, its name as saved (for the notices), the quantity as
+ * it was entered and whether it was weighed cooked or raw.
  */
 export const copyableMealItemSchema = savedMealItemSchema.pick({
   position: true,
@@ -376,6 +381,7 @@ export const copyableMealItemSchema = savedMealItemSchema.pick({
   quantity_mode: true,
   units: true,
   grams: true,
+  weighed_as: true,
 })
 
 export type CopyableMealItem = z.infer<typeof copyableMealItemSchema>

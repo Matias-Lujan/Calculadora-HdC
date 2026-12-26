@@ -243,6 +243,7 @@ export type Database = {
           unit_weight_g: number | null
           units: number | null
           user_id: string
+          weighed_as: string
         }
         ComputedFields: never
         Insert: {
@@ -263,6 +264,7 @@ export type Database = {
           unit_weight_g?: number | null
           units?: number | null
           user_id?: string
+          weighed_as?: string
         }
         Update: {
           carbs_g?: number
@@ -282,6 +284,7 @@ export type Database = {
           unit_weight_g?: number | null
           units?: number | null
           user_id?: string
+          weighed_as?: string
         }
         Relationships: [
           {
