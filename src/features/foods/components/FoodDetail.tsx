@@ -68,7 +68,7 @@ export function FoodDetail({ food }: Props) {
 
       {needsCookingFactor(food.state, food.cooking_factor) && (
         <p className="text-sm">
-          Cargá cuánto rinde al cocinarlo para poder usarlo en una comida.
+          Hasta que cargues cuánto rinde, se puede anotar solo en crudo.
         </p>
       )}
 

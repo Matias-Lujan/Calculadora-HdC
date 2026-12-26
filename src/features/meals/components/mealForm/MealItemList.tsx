@@ -5,6 +5,7 @@ import type {
   MealResult,
   PositiveNumberError,
   QuantityMode,
+  WeighedAs,
 } from '../../../../domain/dose/index.ts'
 import {
   editSkippedMessage,
@@ -36,6 +37,7 @@ type Props = {
   onQuantityChange: (key: number, text: string) => void
   onShownError: (key: number, error: PositiveNumberError | null) => void
   onModeChange: (key: number, mode: QuantityMode) => void
+  onWeighedAsChange: (key: number, weighedAs: WeighedAs) => void
   onRemove: (key: number) => void
 }
 
@@ -57,6 +59,7 @@ export function MealItemList({
   onQuantityChange,
   onShownError,
   onModeChange,
+  onWeighedAsChange,
   onRemove,
 }: Props) {
   // "Quitaste {nombre}." with "Deshacer", for a while, in the place of the
@@ -126,6 +129,9 @@ export function MealItemList({
               )
             }
             onModeChange={(mode) => onModeChange(item.key, mode)}
+            onWeighedAsChange={(weighedAs) =>
+              onWeighedAsChange(item.key, weighedAs)
+            }
             onRemove={() => onRemove(item.key)}
           />
           {index < items.length - 1 && skippedRows(index + 1)}

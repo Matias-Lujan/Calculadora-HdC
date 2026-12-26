@@ -221,7 +221,7 @@ export async function fetchEntry(id: string): Promise<SavedEntry | null> {
   const { data, error } = await supabase
     .from('meals')
     .select(
-      'id, eaten_at, kind, insulin_type, notes, carb_ratio_g_per_unit, total_carbs_g, calculated_dose_units, applied_dose_units, meal_items(position, food_id, food_name, food_brand, food_state, quantity_mode, units, unit_weight_g, grams, carbs_per_100g, cooking_factor, effective_carbs_per_100g, carbs_g)',
+      'id, eaten_at, kind, insulin_type, notes, carb_ratio_g_per_unit, total_carbs_g, calculated_dose_units, applied_dose_units, meal_items(position, food_id, food_name, food_brand, food_state, quantity_mode, units, unit_weight_g, grams, carbs_per_100g, weighed_as, cooking_factor, effective_carbs_per_100g, carbs_g)',
     )
     .eq('eaten_at', eaten_at)
     .is('deleted_at', null)
@@ -279,7 +279,7 @@ export async function fetchRecentMeals(): Promise<RecentMeal[]> {
   const { data, error } = await supabase
     .from('meals')
     .select(
-      'id, eaten_at, total_carbs_g, meal_items!inner(position, food_id, food_name, quantity_mode, units, grams)',
+      'id, eaten_at, total_carbs_g, meal_items!inner(position, food_id, food_name, quantity_mode, units, grams, weighed_as)',
     )
     .is('deleted_at', null)
     .order('eaten_at', { ascending: false })

@@ -109,6 +109,7 @@ const record: NewMealRecord = {
       unit_weight_g: null,
       grams: 250,
       carbs_per_100g: 78,
+      weighed_as: 'cooked',
       cooking_factor: 2.6,
       effective_carbs_per_100g: 30,
       carbs_g: 75,
@@ -125,6 +126,7 @@ const record: NewMealRecord = {
       unit_weight_g: null,
       grams: 120,
       carbs_per_100g: 20.2,
+      weighed_as: 'cooked',
       cooking_factor: null,
       effective_carbs_per_100g: 20.2,
       carbs_g: 24.24,
@@ -384,6 +386,7 @@ const savedRow = {
     unit_weight_g: item.unit_weight_g,
     grams: item.grams,
     carbs_per_100g: item.carbs_per_100g,
+    weighed_as: item.weighed_as,
     cooking_factor: item.cooking_factor,
     effective_carbs_per_100g: item.effective_carbs_per_100g,
     carbs_g: item.carbs_g,
@@ -440,7 +443,7 @@ describe('fetchEntry', () => {
     const columns = argsOf(1, 'select')?.[0] as string
     expect(columns).toContain('carb_ratio_g_per_unit')
     expect(columns).toContain(
-      'meal_items(position, food_id, food_name, food_brand, food_state, quantity_mode, units, unit_weight_g, grams, carbs_per_100g, cooking_factor, effective_carbs_per_100g, carbs_g)',
+      'meal_items(position, food_id, food_name, food_brand, food_state, quantity_mode, units, unit_weight_g, grams, carbs_per_100g, weighed_as, cooking_factor, effective_carbs_per_100g, carbs_g)',
     )
     expect(columns).toContain('kind, insulin_type, notes')
     expect(columns).not.toContain('calc_version')
@@ -849,6 +852,7 @@ describe('saveEntry with foods of the reference table', () => {
     unit_weight_g: null,
     grams: 250,
     carbs_per_100g: 78,
+    weighed_as: 'cooked',
     cooking_factor: 2.6,
     effective_carbs_per_100g: 30,
     carbs_g: 75,
@@ -1214,6 +1218,7 @@ describe('fetchRecentMeals', () => {
         quantity_mode: 'grams',
         units: null,
         grams: 250,
+        weighed_as: 'raw',
       },
     ],
   }
@@ -1226,7 +1231,7 @@ describe('fetchRecentMeals', () => {
     expect(fake.state.chains[0]?.table).toBe('meals')
     expect(methods(0)).toEqual(['select', 'is', 'order', 'order', 'limit'])
     expect(argsOf(0, 'select')).toEqual([
-      'id, eaten_at, total_carbs_g, meal_items!inner(position, food_id, food_name, quantity_mode, units, grams)',
+      'id, eaten_at, total_carbs_g, meal_items!inner(position, food_id, food_name, quantity_mode, units, grams, weighed_as)',
     ])
     expect(argsOf(0, 'is')).toEqual(['deleted_at', null])
     expect(callsOf(0, 'order')).toEqual([

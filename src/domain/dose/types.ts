@@ -1,6 +1,12 @@
 /** State the carbs-per-100 g value of a food refers to (spec §3). */
 export type FoodState = 'as_eaten' | 'raw_cooked'
 
+/**
+ * How a `raw_cooked` food was weighed: once cooked, or raw, before cooking
+ * it (spec §8.2).
+ */
+export type WeighedAs = 'cooked' | 'raw'
+
 /** How the quantity of a meal item is entered (spec §6.6). */
 export type QuantityMode = 'grams' | 'units'
 
@@ -12,14 +18,22 @@ export interface MealItemInput {
    * `foodState`: raw for `raw_cooked` foods. `null` means not entered.
    */
   carbsPer100g: number | null
-  /** Cooked weight ÷ raw weight. Only used when `foodState` is `raw_cooked`. */
+  /**
+   * Which weight the grams are. Only used when `foodState` is `raw_cooked`;
+   * ignored for `as_eaten` foods.
+   */
+  weighedAs: WeighedAs
+  /**
+   * Cooked weight ÷ raw weight. Only used when `foodState` is `raw_cooked`
+   * and `weighedAs` is `cooked`.
+   */
   cookingFactor: number | null
   /** Weight of one unit, in grams. Only used when `quantityMode` is `units`. */
   unitWeightG: number | null
   quantityMode: QuantityMode
   /**
-   * Grams eaten (always as eaten: cooked for `raw_cooked` foods) or number of
-   * units, depending on `quantityMode`. `null` means not entered.
+   * Grams (for `raw_cooked` foods, cooked or raw as `weighedAs` says) or
+   * number of units, depending on `quantityMode`. `null` means not entered.
    */
   quantity: number | null
 }
@@ -58,9 +72,12 @@ export type MealWarningCode = 'DOSE_ABOVE_THRESHOLD'
 
 export interface ItemSuccess {
   ok: true
-  /** Grams eaten: the quantity in grams mode, units × unit weight in units mode. */
+  /**
+   * Grams weighed (raw grams if the item was weighed raw): the quantity in
+   * grams mode, units × unit weight in units mode.
+   */
   grams: number
-  /** Carbs per 100 g in the state the food is eaten. */
+  /** Carbs per 100 g in the state the food was weighed. */
   effectiveCarbsPer100g: number
   carbsG: number
   warnings: ItemWarningCode[]

@@ -108,7 +108,7 @@ export function CookingFactorFields({
       {savedText === null && (
         <p className="text-sm text-ink-soft">
           Si no sabés cuánto rinde, dejalo vacío y completalo después. Mientras
-          tanto, este alimento no se puede usar en una comida.
+          tanto, este alimento se puede anotar solo en crudo.
         </p>
       )}
     </section>

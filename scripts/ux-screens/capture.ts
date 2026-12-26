@@ -321,6 +321,15 @@ function buildStates(baseUrl: string, backend: FakeSupabase): State[] {
     await field.blur()
   }
 
+  // Changes the only item weighed cooked to raw, from its unit (UX-255).
+  const chooseRaw = async (page: Page) => {
+    await page
+      .getByRole('button', { name: 'Cantidad en gramos cocidos. Cambiar' })
+      .click()
+    await page.getByRole('button', { name: 'Crudo', exact: true }).click()
+    await page.locator('[popover]:popover-open').waitFor({ state: 'detached' })
+  }
+
   // A meal of three items: one in units, one cooked and one of the table.
   const buildMeal = async (page: Page, cookedGrams = '250') => {
     await emptyMeal(page)
@@ -525,7 +534,7 @@ function buildStates(baseUrl: string, backend: FakeSupabase): State[] {
     {
       name: 'inicio-falta-rinde',
       description:
-        'Inicio con el buscador en el lugar de la hoja, buscando un alimento que se cocina y no tiene cargado cuánto rinde: no se puede elegir, con «Falta cuánto rinde» y «Cargar cuánto rinde».',
+        'Inicio con el buscador en el lugar de la hoja, buscando un alimento que se cocina y no tiene cargado cuánto rinde: se elige como los demás y dice «Propio · solo en crudo» (UX-255).',
       run: async (page) => {
         const food = foods.missingYield
         await emptyMeal(page)
@@ -533,10 +542,7 @@ function buildStates(baseUrl: string, backend: FakeSupabase): State[] {
         await page
           .locator('#meal-food-search')
           .fill(firstWord(food.name).toLowerCase())
-        await page
-          .getByRole('link', { name: 'Cargar cuánto rinde' })
-          .first()
-          .waitFor()
+        await page.getByText('Propio · solo en crudo').first().waitFor()
       },
     },
     {
@@ -1991,6 +1997,65 @@ function buildStates(baseUrl: string, backend: FakeSupabase): State[] {
         await page.locator('#food-name-error').waitFor()
       },
     },
+
+    // --- Added in M31 (cooked or raw, UX-255) ---
+    {
+      name: 'anotar-crudo',
+      description:
+        'Anotar con un alimento que se cocina pesado crudo, con «1.250,5» («g crudos» con su flecha), y uno de la tabla: el número entero y los campos del mismo ancho (UX-255).',
+      run: async (page) => {
+        await emptyMeal(page)
+        await addItem(page, foods.cooked, '1250,5')
+        await chooseRaw(page)
+        await page
+          .getByRole('button', { name: 'Cantidad en gramos crudos. Cambiar' })
+          .waitFor()
+        await addItem(page, foods.table, '120')
+        await toTop(page)
+      },
+    },
+    {
+      name: 'anotar-crudo-globo',
+      description:
+        'Anotar con un alimento que se cocina y las dos opciones abiertas desde «g cocidos»: «Cocido» con su tilde y «Crudo» (UX-255).',
+      run: async (page) => {
+        await emptyMeal(page)
+        await addItem(page, foods.cooked, '70')
+        await toTop(page)
+        await page
+          .getByRole('button', { name: 'Cantidad en gramos cocidos. Cambiar' })
+          .click()
+        await page.locator('[popover]:popover-open').waitFor()
+      },
+    },
+    {
+      name: 'anotar-solo-crudo',
+      description:
+        'Anotar con un alimento que se cocina sin cuánto rinde: «g crudos» sin flecha y, debajo del campo, «Solo en crudo: falta cargar cuánto rinde.» (UX-255).',
+      run: async (page) => {
+        await emptyMeal(page)
+        await addItem(page, foods.missingYield, '70')
+        await page
+          .getByText('Solo en crudo: falta cargar cuánto rinde.')
+          .waitFor()
+        await toTop(page)
+      },
+    },
+    {
+      name: 'anotar-crudo-cuenta',
+      description:
+        'Anotar con un alimento pesado crudo y su cuenta abierta: dos líneas, sin cuánto rinde (UX-255).',
+      run: async (page) => {
+        await emptyMeal(page)
+        await addItem(page, foods.cooked, '70')
+        await chooseRaw(page)
+        await toTop(page)
+        await itemCard(page, foods.cooked)
+          .getByRole('button', { name: /Ver la cuenta de/ })
+          .click()
+        await page.locator('[popover]:popover-open').waitFor()
+      },
+    },
   ]
 }
 
@@ -2034,6 +2099,7 @@ function addInventedMeal(
   const inputs: MealItemInput[] = items.map((item) => ({
     foodState: 'as_eaten',
     carbsPer100g: item.carbsPer100g,
+    weighedAs: 'cooked',
     cookingFactor: null,
     unitWeightG: null,
     quantityMode: 'grams',
@@ -2081,6 +2147,7 @@ function addInventedMeal(
       unit_weight_g: null,
       grams: calc.grams,
       carbs_per_100g: item.carbsPer100g,
+      weighed_as: 'cooked',
       cooking_factor: null,
       effective_carbs_per_100g: calc.effectiveCarbsPer100g,
       carbs_g: calc.carbsG,

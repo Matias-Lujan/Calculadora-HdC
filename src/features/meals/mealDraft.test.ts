@@ -80,8 +80,9 @@ function draft(
   quantityText: string,
   quantityMode: MealItemDraft['quantityMode'] = 'grams',
   key = 0,
+  weighedAs: MealItemDraft['weighedAs'] = 'cooked',
 ): MealItemDraft {
-  return { key, food, quantityMode, quantityText }
+  return { key, food, quantityMode, weighedAs, quantityText }
 }
 
 /** The field error on blur, as MealForm computes it: with the item result. */
@@ -145,8 +146,16 @@ describe('newItemDraft', () => {
       key: 7,
       food: alfajor,
       quantityMode: 'units',
+      weighedAs: 'cooked',
       quantityText: '',
     })
+  })
+
+  it('starts weighed cooked, or raw if how much it yields is missing', () => {
+    expect(newItemDraft(0, rice).weighedAs).toBe('cooked')
+    const noYield = { ...rice, cooking_factor: null }
+    expect(newItemDraft(0, noYield).weighedAs).toBe('raw')
+    expect(newItemDraft(0, noYield).quantityMode).toBe('grams')
   })
 
   it('starts in grams otherwise', () => {
@@ -184,6 +193,21 @@ describe('toMealItemInput', () => {
     },
   )
 
+  it('weighed raw: only a food that is cooked', () => {
+    const raw = (food: Food) =>
+      toMealItemInput(draft(food, '70', 'grams', 0, 'raw')).weighedAs
+    expect(raw(rice)).toBe('raw')
+    expect(raw(base)).toBe('cooked')
+  })
+
+  it('the typed number is not converted between cooked and raw', () => {
+    const cooked = toMealItemInput(draft(rice, '100'))
+    const raw = toMealItemInput(draft(rice, '100', 'grams', 0, 'raw'))
+    expect(raw.quantity).toBe(cooked.quantity)
+    expect(calculateMeal([cooked], settings)).toMatchObject({ totalCarbsG: 30 })
+    expect(calculateMeal([raw], settings)).toMatchObject({ totalCarbsG: 78 })
+  })
+
   it('reads "0" as 0: the calculation reports it (INVALID_QUANTITY)', () => {
     const input = toMealItemInput(draft(base, '0'))
     expect(input.quantity).toBe(0)
@@ -195,6 +219,7 @@ describe('toMealItemInput', () => {
     expect(toMealItemInput(draft(rice, '250'))).toEqual({
       foodState: 'raw_cooked',
       carbsPer100g: 78,
+      weighedAs: 'cooked',
       cookingFactor: 2.6,
       unitWeightG: null,
       quantityMode: 'grams',
@@ -203,6 +228,7 @@ describe('toMealItemInput', () => {
     expect(toMealItemInput(draft(alfajor, '0,5', 'units'))).toEqual({
       foodState: 'as_eaten',
       carbsPer100g: 58,
+      weighedAs: 'cooked',
       cookingFactor: null,
       unitWeightG: 50,
       quantityMode: 'units',
@@ -939,6 +965,11 @@ function failedChecks(record: CheckedRecord): string[] {
     positions.add(item.position)
     check(['label', 'reference', 'manual'].includes(item.food_source), 'source')
     check(['as_eaten', 'raw_cooked'].includes(item.food_state), 'state')
+    check(['cooked', 'raw'].includes(item.weighed_as), 'weighed_as')
+    check(
+      item.weighed_as === 'cooked' || item.food_state === 'raw_cooked',
+      'meal_items_raw_only_if_cooked_food',
+    )
     check(['grams', 'units'].includes(item.quantity_mode), 'quantity_mode')
     check(item.units === null || item.units > 0, 'units')
     check(item.unit_weight_g === null || item.unit_weight_g > 0, 'unit_weight')
@@ -960,7 +991,8 @@ function failedChecks(record: CheckedRecord): string[] {
       'meal_items_units_fields',
     )
     check(
-      (item.food_state === 'raw_cooked') === (item.cooking_factor !== null),
+      (item.food_state === 'raw_cooked' && item.weighed_as === 'cooked') ===
+        (item.cooking_factor !== null),
       'meal_items_factor_matches_state',
     )
     check(
@@ -971,7 +1003,9 @@ function failedChecks(record: CheckedRecord): string[] {
       'meal_items_grams_from_units',
     )
     const expectedEffective =
-      item.food_state === 'raw_cooked' && item.cooking_factor !== null
+      item.food_state === 'raw_cooked' &&
+      item.weighed_as === 'cooked' &&
+      item.cooking_factor !== null
         ? item.carbs_per_100g / item.cooking_factor
         : item.carbs_per_100g
     check(
@@ -1075,10 +1109,36 @@ describe('toNewMealRecord', () => {
       unit_weight_g: null,
       grams: 250,
       carbs_per_100g: 78,
+      weighed_as: 'cooked',
       cooking_factor: 2.6,
       effective_carbs_per_100g: 78 / 2.6,
       carbs_g: (250 * (78 / 2.6)) / 100,
     })
+  })
+
+  it.each([
+    ['with its factor', rice],
+    ['without a factor', { ...rice, cooking_factor: null }],
+  ])('the rice weighed raw, %s: raw grams and no factor', (_, food) => {
+    const items = [draft(food, '70', 'grams', 0, 'raw')]
+    const record = toNewMealRecord(items, calcOk(items), row, 0, EATEN_AT)
+    expect(itemAt(record, 0)).toMatchObject({
+      food_state: 'raw_cooked',
+      grams: 70,
+      carbs_per_100g: 78,
+      weighed_as: 'raw',
+      cooking_factor: null,
+      effective_carbs_per_100g: 78,
+      carbs_g: (70 * 78) / 100,
+    })
+    expect(failedChecks(record)).toEqual([])
+  })
+
+  it('an as_eaten food is saved as cooked, whatever the item says', () => {
+    const items = [draft(base, '70', 'grams', 0, 'raw')]
+    const record = toNewMealRecord(items, calcOk(items), row, 0, EATEN_AT)
+    expect(itemAt(record, 0).weighed_as).toBe('cooked')
+    expect(failedChecks(record)).toEqual([])
   })
 
   it('the banana: no factor', () => {
@@ -1101,6 +1161,7 @@ describe('toNewMealRecord', () => {
       unit_weight_g: null,
       grams: 120,
       carbs_per_100g: 20.2,
+      weighed_as: 'cooked',
       cooking_factor: null,
       effective_carbs_per_100g: 20.2,
       carbs_g: (120 * 20.2) / 100,
@@ -1127,6 +1188,7 @@ describe('toNewMealRecord', () => {
       unit_weight_g: 50,
       grams: 50,
       carbs_per_100g: 58,
+      weighed_as: 'cooked',
       cooking_factor: null,
       effective_carbs_per_100g: 58,
       carbs_g: 29,
@@ -1513,6 +1575,7 @@ describe('toNewMealRecord, edge cases', () => {
         'quantity_mode',
         'unit_weight_g',
         'units',
+        'weighed_as',
       ])
     }
   })
@@ -1606,6 +1669,7 @@ describe('a food of the reference table (spec §6.2, §14 #51)', () => {
       key: 4,
       food: tableBanana,
       quantityMode: 'grams',
+      weighedAs: 'cooked',
       quantityText: '',
     })
   })
@@ -1636,6 +1700,7 @@ describe('a food of the reference table (spec §6.2, §14 #51)', () => {
       unit_weight_g: null,
       grams: 120,
       carbs_per_100g: 20.229999999999997,
+      weighed_as: 'cooked',
       cooking_factor: null,
       effective_carbs_per_100g: 20.229999999999997,
       carbs_g: (120 * 20.229999999999997) / 100,

@@ -75,9 +75,6 @@ export function MealForm({
   )
   // What was just saved: the sheet goes to Hoy with its notice (UX-59).
   const [saved, setSaved] = useState<EntrySavedNotice | null>(null)
-  // A food saved from the photo that could not be added (it still needs how
-  // much it yields), until the next change.
-  const [notUsableFood, setNotUsableFood] = useState(initial.notUsableFood)
   const saveEntry = useSaveEntry()
   // A save is in progress. isPending disables the fieldset only after the
   // next render, so a second tap in the same tick ("Guardar" or "Guardar
@@ -91,10 +88,7 @@ export function MealForm({
     // otherSaving is set below, once the key of the entry is known; this
     // runs only in handlers, after the render.
     isSaving: () => savingRef.current || otherSaving,
-    onChange: () => {
-      setSaved(null)
-      setNotUsableFood(null)
-    },
+    onChange: () => setSaved(null),
   })
   const { items, clientKey, uncounted, rapidText, basalText } = fields
 
@@ -198,7 +192,6 @@ export function MealForm({
       recentMeals={recentMeals}
       saving={saving}
       saveFailed={saveEntry.isError}
-      notUsableFood={notUsableFood}
       showLastBasal
       returnTo={MEAL_PATH}
       onSave={handleSave}

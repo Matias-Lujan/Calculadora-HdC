@@ -67,6 +67,8 @@ Desde M30, los últimos son de la foto de la etiqueta (`foto-*`), con las etique
 
 `alimento-con-foto` es el detalle de un alimento guardado con su foto.
 
+Desde M31 (UX-255), los cuatro últimos son de cocido o crudo, sin guardar nada: `anotar-crudo` (un alimento pesado crudo, con número), `anotar-crudo-globo` (las dos opciones abiertas), `anotar-solo-crudo` (un alimento sin cuánto rinde) y `anotar-crudo-cuenta` (la cuenta en crudo). `inicio-falta-rinde` pasó a mostrar que ese alimento se puede elegir. `inicio-cantidad-larga` muestra «1.250,5» en cocido, con la flecha.
+
 ## Lo que no puede imitar
 
 - **Es WebKit, no Safari de iOS**: cambian algunos detalles de dibujo y las fuentes pueden no ser las del iPhone.

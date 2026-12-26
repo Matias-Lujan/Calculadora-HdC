@@ -5,7 +5,6 @@ import type { Food } from '../../../../lib/foods.ts'
 import { appliedDoseWarning, insulinUnits } from '../../mealDraft.ts'
 import type { EditSkippedItem } from '../../mealCopy.ts'
 import { recentFoods } from '../../recentMeals.ts'
-import type { InitialEntryForm } from '../../storedDraft.ts'
 import { enabledTableFoods, tableFoodAsMealFood } from '../../tableFoods.ts'
 import type { RecentMeal, ReferenceFood } from '../../types.ts'
 import { FoodSearchSheet } from '../FoodSearchSheet.tsx'
@@ -32,8 +31,6 @@ type Props = {
   saving: boolean
   /** The last save failed: its error stays until the next one. */
   saveFailed: boolean
-  /** A food from the photo that could not be added, or null. */
-  notUsableFood: InitialEntryForm['notUsableFood']
   /** "Editar": the foods of the saved meal that could not be brought. */
   skipped?: readonly EditSkippedItem[]
   /** Whether "Lenta" shows the last one saved. */
@@ -64,7 +61,6 @@ export function EntryFields({
   recentMeals,
   saving,
   saveFailed,
-  notUsableFood,
   skipped = [],
   showLastBasal,
   returnTo,
@@ -153,7 +149,6 @@ export function EntryFields({
         >
           <MealNotices
             doseAlertMissing={settings.max_dose_warning_units === null}
-            notUsableFood={notUsableFood}
           />
 
           <section
@@ -181,6 +176,7 @@ export function EntryFields({
                     onQuantityChange={fields.changeQuantity}
                     onShownError={fields.setShownError}
                     onModeChange={fields.changeMode}
+                    onWeighedAsChange={fields.changeWeighedAs}
                     onRemove={fields.remove}
                   />
                 )}

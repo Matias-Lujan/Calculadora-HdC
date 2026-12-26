@@ -1,5 +1,5 @@
 import type { Food } from '../../../lib/foods.ts'
-import { lastQuantityText, type RecentFood } from '../recentMeals.ts'
+import { recentFoodDetail, type RecentFood } from '../recentMeals.ts'
 import { PickRow } from './PickRow.tsx'
 
 type Props = {
@@ -17,18 +17,15 @@ export function RecentFoods({ foods, onPick }: Props) {
   if (foods.length === 0) return null
   return (
     <ul aria-label="Alimentos recientes" className="flex flex-col">
-      {foods.map((recent) => {
-        const last = lastQuantityText(recent)
-        return (
-          <li key={recent.food.id}>
-            <PickRow
-              food={recent.food}
-              detail={last === null ? 'Propio' : `Propio · última vez: ${last}`}
-              onPick={() => onPick(recent.food)}
-            />
-          </li>
-        )
-      })}
+      {foods.map((recent) => (
+        <li key={recent.food.id}>
+          <PickRow
+            food={recent.food}
+            detail={recentFoodDetail(recent)}
+            onPick={() => onPick(recent.food)}
+          />
+        </li>
+      ))}
     </ul>
   )
 }

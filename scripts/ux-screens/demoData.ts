@@ -469,6 +469,7 @@ export function demoSeed(now: Date): FakeState {
         return {
           foodState: foodState(food),
           carbsPer100g: food.carbs_per_100g,
+          weighedAs: 'cooked',
           cookingFactor: food.cooking_factor,
           unitWeightG: food.unit_weight_g,
           quantityMode: mode,
@@ -526,6 +527,7 @@ export function demoSeed(now: Date): FakeState {
         unit_weight_g: inUnits ? food.unit_weight_g : null,
         grams: calc.grams,
         carbs_per_100g: food.carbs_per_100g,
+        weighed_as: 'cooked',
         cooking_factor:
           food.state === 'raw_cooked' ? food.cooking_factor : null,
         effective_carbs_per_100g: calc.effectiveCarbsPer100g,

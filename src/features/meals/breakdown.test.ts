@@ -46,6 +46,7 @@ const settings: DoseSettings = {
 const rice: MealItemInput = {
   foodState: 'raw_cooked',
   carbsPer100g: 78,
+  weighedAs: 'cooked',
   cookingFactor: 2.6,
   unitWeightG: null,
   quantityMode: 'grams',
@@ -55,6 +56,7 @@ const rice: MealItemInput = {
 const banana: MealItemInput = {
   foodState: 'as_eaten',
   carbsPer100g: 20.2,
+  weighedAs: 'cooked',
   cookingFactor: null,
   unitWeightG: null,
   quantityMode: 'grams',
@@ -64,6 +66,7 @@ const banana: MealItemInput = {
 const alfajor: MealItemInput = {
   foodState: 'as_eaten',
   carbsPer100g: 58,
+  weighedAs: 'cooked',
   cookingFactor: null,
   unitWeightG: 50,
   quantityMode: 'units',
@@ -162,6 +165,7 @@ describe('itemCalculationLines, units', () => {
         units,
         unit_weight_g: 50,
         grams: units * 50,
+        weighed_as: 'cooked',
       })
       expect(first?.startsWith(`${quantity} = `)).toBe(true)
     }
@@ -596,6 +600,7 @@ const savedRice: SavedMealItem = {
   unit_weight_g: null,
   grams: 250,
   carbs_per_100g: 78,
+  weighed_as: 'cooked',
   cooking_factor: 2.6,
   effective_carbs_per_100g: 30,
   carbs_g: 75,
@@ -612,6 +617,7 @@ const savedBanana: SavedMealItem = {
   unit_weight_g: null,
   grams: 120,
   carbs_per_100g: 20.2,
+  weighed_as: 'cooked',
   cooking_factor: null,
   effective_carbs_per_100g: 20.2,
   carbs_g: 24.24,
@@ -628,6 +634,7 @@ const savedAlfajor: SavedMealItem = {
   unit_weight_g: 50,
   grams: 50,
   carbs_per_100g: 58,
+  weighed_as: 'cooked',
   cooking_factor: null,
   effective_carbs_per_100g: 58,
   carbs_g: 29,
@@ -640,6 +647,22 @@ describe('savedItemLines: the breakdown of spec §8.3, saved', () => {
       '100 g crudos rinden 260 g cocidos',
       'Cocido: 78,0 × 100 ÷ 260 = 30,0 g de HC cada 100 g',
       '250 g cocidos × 30,0 ÷ 100 = 75,0 g de HC',
+    ])
+  })
+
+  it('rice weighed raw: two lines, without how much it yields', () => {
+    expect(
+      savedItemLines({
+        ...savedRice,
+        weighed_as: 'raw',
+        grams: 70,
+        cooking_factor: null,
+        effective_carbs_per_100g: 78,
+        carbs_g: 54.6,
+      }),
+    ).toEqual([
+      '78,0 g de HC cada 100 g crudos',
+      '70 g crudos × 78,0 ÷ 100 = 54,6 g de HC',
     ])
   })
 
@@ -792,12 +815,15 @@ describe('savedItemLines: the same lines the meal screen showed', () => {
       key,
       food,
       quantityMode: input.quantityMode,
+      weighedAs: input.weighedAs,
       quantityText: formatUserNumber(input.quantity),
     }
   }
 
   const inputs: MealItemInput[] = [
     ...cases,
+    { ...rice, weighedAs: 'raw', quantity: 70 },
+    { ...rice, weighedAs: 'raw', cookingFactor: null, quantity: 70 },
     { ...alfajor, unitWeightG: 45, quantity: 0.5 },
     // An as_eaten food that carries a factor (saved as null).
     { ...banana, cookingFactor: 2 },
@@ -831,7 +857,7 @@ describe('savedItemLines: the same lines the meal screen showed', () => {
         JSON.parse(JSON.stringify(asStoredItem(item))) as unknown,
       )
       expect(savedItemLines(saved)).toEqual([
-        ...foodLines(draft.food),
+        ...foodLines(draft.food, draft.weighedAs),
         ...itemCalculationLines(toMealItemInput(draft), calc),
       ])
     })
@@ -902,7 +928,7 @@ describe('savedItemLines: the same lines the meal screen showed', () => {
           throw new Error('missing')
         }
         expect(savedItemLines(item)).toEqual([
-          ...foodLines(draft.food),
+          ...foodLines(draft.food, draft.weighedAs),
           ...itemCalculationLines(toMealItemInput(draft), calc),
         ])
       })
@@ -963,6 +989,12 @@ describe('foodYieldLine: bounds of the usual range', () => {
 describe('savedItemQuantityText', () => {
   it('eaten cooked: the cooked grams', () => {
     expect(savedItemQuantityText(savedRice)).toBe('250 g cocidos')
+  })
+
+  it('weighed raw: the raw grams', () => {
+    expect(
+      savedItemQuantityText({ ...savedRice, weighed_as: 'raw', grams: 70 }),
+    ).toBe('70 g crudos')
   })
 
   it('in grams: the grams', () => {

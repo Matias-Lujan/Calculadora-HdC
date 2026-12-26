@@ -4,6 +4,7 @@ import {
   formatGrams,
   formatUserNumber,
   isDoseAboveThreshold,
+  needsCookingFactor,
   parsePositiveUserNumber,
   parseUserNumber,
   type DoseSettings,
@@ -39,7 +40,7 @@ import type {
 /**
  * Whether the quantity of a food can be entered in units: only `as_eaten`
  * foods with a weight per unit (spec §6.6; a `raw_cooked` food is always
- * entered in cooked grams).
+ * entered in grams, cooked or raw).
  */
 export function canUseUnits(
   food: Pick<Food, 'state' | 'unit_weight_g'>,
@@ -49,13 +50,18 @@ export function canUseUnits(
 
 /**
  * The item added when a food is picked: in units if the food allows it,
- * otherwise in grams, with the quantity empty.
+ * otherwise in grams, with the quantity empty. A food that is cooked always
+ * starts weighed cooked, whatever was chosen the last time; without how
+ * much it yields, it only goes raw (UX-255).
  */
 export function newItemDraft(key: number, food: MealFood): MealItemDraft {
   return {
     key,
     food,
     quantityMode: canUseUnits(food) ? 'units' : 'grams',
+    weighedAs: needsCookingFactor(food.state, food.cooking_factor)
+      ? 'raw'
+      : 'cooked',
     quantityText: '',
   }
 }
@@ -63,12 +69,14 @@ export function newItemDraft(key: number, food: MealFood): MealItemDraft {
 /**
  * What the calculation receives for an item. The quantity is the typed text
  * as parseUserNumber reads it (null if empty or not a number); its range
- * (> 0) is checked by calculateMeal (INVALID_QUANTITY).
+ * (> 0) is checked by calculateMeal (INVALID_QUANTITY). Only a food that is
+ * cooked can be weighed raw.
  */
 export function toMealItemInput(item: MealItemDraft): MealItemInput {
   return {
     foodState: item.food.state,
     carbsPer100g: item.food.carbs_per_100g,
+    weighedAs: item.food.state === 'raw_cooked' ? item.weighedAs : 'cooked',
     cookingFactor: item.food.cooking_factor,
     unitWeightG: item.food.unit_weight_g,
     quantityMode: item.quantityMode,
@@ -259,8 +267,9 @@ function toNewMealItem(
   position: number,
 ): NewMealItem {
   const { food } = item
+  const { quantity, weighedAs } = toMealItemInput(item)
   const inUnits = item.quantityMode === 'units'
-  const units = inUnits ? toMealItemInput(item).quantity : null
+  const units = inUnits ? quantity : null
   if (inUnits && units === null) {
     throw new Error('A calculated item in units has no quantity')
   }
@@ -278,7 +287,12 @@ function toNewMealItem(
     unit_weight_g: inUnits ? food.unit_weight_g : null,
     grams: calc.grams,
     carbs_per_100g: food.carbs_per_100g,
-    cooking_factor: food.state === 'raw_cooked' ? food.cooking_factor : null,
+    weighed_as: weighedAs,
+    // Only the one the calculation used (spec §8.2).
+    cooking_factor:
+      food.state === 'raw_cooked' && weighedAs === 'cooked'
+        ? food.cooking_factor
+        : null,
     effective_carbs_per_100g: calc.effectiveCarbsPer100g,
     carbs_g: calc.carbsG,
   }

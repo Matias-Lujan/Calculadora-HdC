@@ -6,6 +6,7 @@ import {
   calculateMeal,
   type PositiveNumberError,
   type QuantityMode,
+  type WeighedAs,
 } from '../../../../domain/dose/index.ts'
 import type { MealProblem } from '../../../../lib/errors.ts'
 import type { Settings } from '../../../../lib/settings.ts'
@@ -65,7 +66,7 @@ type Options = {
    */
   isSaving: () => boolean
   /** Any change of what was entered: the caller closes its own notices. */
-  onChange: () => void
+  onChange?: () => void
 }
 
 /**
@@ -218,7 +219,7 @@ export function useEntryFields({
   // failed save stays until the next one.
   function touch() {
     setBlockedProblem(null)
-    onChange()
+    onChange?.()
   }
 
   // Picked in the search or in "Recientes". The new field has to be in the
@@ -290,6 +291,12 @@ export function useEntryFields({
   function changeMode(key: number, mode: QuantityMode) {
     updateItem(key, { quantityMode: mode, quantityText: '' })
     setShownError(key, null)
+  }
+
+  // The number stays: it is what the scale said, and only the word was
+  // wrong (UX-255). The carbs are calculated again.
+  function changeWeighedAs(key: number, weighedAs: WeighedAs) {
+    updateItem(key, { weighedAs })
   }
 
   // No confirmation: "Quitaste {nombre}." with "Deshacer" for a while.
@@ -453,6 +460,7 @@ export function useEntryFields({
     changeQuantity,
     setShownError,
     changeMode,
+    changeWeighedAs,
     remove,
     undoRemove,
     setRowText,

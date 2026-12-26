@@ -60,6 +60,7 @@ const inGrams = (
   quantity_mode: 'grams',
   units: null,
   grams,
+  weighed_as: 'cooked',
 })
 
 const inUnits = (
@@ -73,6 +74,7 @@ const inUnits = (
   quantity_mode: 'units',
   units,
   grams: units * (food.unit_weight_g ?? 1),
+  weighed_as: 'cooked',
 })
 
 describe('copyMealItems', () => {
@@ -88,9 +90,27 @@ describe('copyMealItems', () => {
     )
     expect(copy.skipped).toEqual([])
     expect(copy.items).toEqual([
-      { key: 0, food: today, quantityMode: 'grams', quantityText: '250' },
-      { key: 1, food: banana, quantityMode: 'grams', quantityText: '120' },
-      { key: 2, food: alfajor, quantityMode: 'units', quantityText: '0,5' },
+      {
+        key: 0,
+        food: today,
+        quantityMode: 'grams',
+        weighedAs: 'cooked',
+        quantityText: '250',
+      },
+      {
+        key: 1,
+        food: banana,
+        quantityMode: 'grams',
+        weighedAs: 'cooked',
+        quantityText: '120',
+      },
+      {
+        key: 2,
+        food: alfajor,
+        quantityMode: 'units',
+        weighedAs: 'cooked',
+        quantityText: '0,5',
+      },
     ])
   })
 
@@ -137,6 +157,33 @@ describe('copyMealItems', () => {
     expect(copy.skipped).toEqual([
       { foodName: rice.name, reason: 'MISSING_COOKING_FACTOR' },
     ])
+  })
+
+  it('weighed raw: copied raw, also without how much it yields today', () => {
+    const saved = { ...inGrams(0, rice, 70), weighed_as: 'raw' as const }
+    for (const food of [rice, { ...rice, cooking_factor: null }]) {
+      const copy = copyMealItems([saved], [food])
+      expect(copy.skipped).toEqual([])
+      expect(copy.items).toEqual([
+        {
+          key: 0,
+          food,
+          quantityMode: 'grams',
+          weighedAs: 'raw',
+          quantityText: '70',
+        },
+      ])
+    }
+  })
+
+  it('weighed raw, of a food that is not cooked today: in grams', () => {
+    const saved = { ...inGrams(0, rice, 70), weighed_as: 'raw' as const }
+    const today = { ...rice, state: 'as_eaten' as const, cooking_factor: null }
+    expect(copyMealItems([saved], [today]).items[0]).toMatchObject({
+      quantityMode: 'grams',
+      weighedAs: 'cooked',
+      quantityText: '70',
+    })
   })
 
   it('does not copy an item in units if the food has no weight per unit today', () => {
@@ -347,8 +394,20 @@ describe('editForm', () => {
       [banana, alfajor],
     )
     expect(form.items).toEqual([
-      { key: 0, food: alfajor, quantityMode: 'units', quantityText: '0,5' },
-      { key: 1, food: banana, quantityMode: 'grams', quantityText: '120' },
+      {
+        key: 0,
+        food: alfajor,
+        quantityMode: 'units',
+        weighedAs: 'cooked',
+        quantityText: '0,5',
+      },
+      {
+        key: 1,
+        food: banana,
+        quantityMode: 'grams',
+        weighedAs: 'cooked',
+        quantityText: '120',
+      },
     ])
     expect(form.skipped).toEqual([])
     expect(form.uncounted).toBeNull()

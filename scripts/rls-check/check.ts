@@ -1426,6 +1426,7 @@ console.log('\ncreate_meal')
     {
       foodState: 'as_eaten',
       carbsPer100g: 20.2,
+      weighedAs: 'cooked',
       cookingFactor: null,
       unitWeightG: null,
       quantityMode: 'grams',
@@ -1434,6 +1435,7 @@ console.log('\ncreate_meal')
     {
       foodState: 'as_eaten',
       carbsPer100g: 58,
+      weighedAs: 'cooked',
       cookingFactor: null,
       unitWeightG: 45,
       quantityMode: 'units',
@@ -1442,6 +1444,7 @@ console.log('\ncreate_meal')
     {
       foodState: 'raw_cooked',
       carbsPer100g: 78,
+      weighedAs: 'cooked',
       cookingFactor: 2.6,
       unitWeightG: null,
       quantityMode: 'grams',
@@ -1469,6 +1472,7 @@ console.log('\ncreate_meal')
       unit_weight_g: input.quantityMode === 'units' ? input.unitWeightG : null,
       grams: calculated.grams,
       carbs_per_100g: input.carbsPer100g,
+      weighed_as: input.weighedAs,
       cooking_factor: input.cookingFactor,
       effective_carbs_per_100g: calculated.effectiveCarbsPer100g,
       carbs_g: calculated.carbsG,
@@ -1519,6 +1523,91 @@ console.log('\ncreate_meal')
         ),
     appMeal.error?.message ??
       JSON.stringify({ sent: result, saved: savedMeal.data, savedItems }),
+  )
+
+  // Weighed raw (UX-255): the carbs of the raw food as they are, without a
+  // factor. 100 g of rice are 78 g HC.
+  const rawItem = {
+    ...item,
+    grams: 100,
+    weighed_as: 'raw',
+    cooking_factor: null,
+    effective_carbs_per_100g: 78,
+    carbs_g: 78,
+  }
+  type WeighedItem = Omit<typeof item, 'cooking_factor'> & {
+    cooking_factor: number | null
+    weighed_as?: string | null
+  }
+  const mealWith = (row: WeighedItem) => ({
+    meal: {
+      ...valid.meal,
+      total_carbs_g: row.carbs_g,
+      calculated_dose_units: row.carbs_g / 15,
+    },
+    items: [row],
+  })
+  const savedWeighing = async (id: unknown) => {
+    const { data } = await a.supabase
+      .from('meal_items')
+      .select('weighed_as, cooking_factor, effective_carbs_per_100g')
+      .eq('meal_id', typeof id === 'string' ? id : '')
+      .maybeSingle()
+    return data
+  }
+  const rawMeal = await a.supabase.rpc('create_meal', {
+    payload: mealWith(rawItem),
+  })
+  const rawSaved = await savedWeighing(rawMeal.data)
+  check(
+    'create_meal: guarda un ítem pesado crudo, sin factor',
+    rawMeal.error === null &&
+      rawSaved?.weighed_as === 'raw' &&
+      rawSaved.cooking_factor === null &&
+      rawSaved.effective_carbs_per_100g === 78,
+    rawMeal.error?.message,
+  )
+  // `item` has no weighed_as, like the items of the version before UX-255.
+  const unsaidMeal = await a.supabase.rpc('create_meal', {
+    payload: mealWith(item),
+  })
+  const unsaidSaved = await savedWeighing(unsaidMeal.data)
+  check(
+    'create_meal: un ítem que no dice cómo se pesó se guarda como cocido',
+    unsaidMeal.error === null &&
+      unsaidSaved?.weighed_as === 'cooked' &&
+      unsaidSaved.cooking_factor === 2.6,
+    unsaidMeal.error?.message,
+  )
+  // Each one is valid but for the rule it breaks. 23514 is a CHECK violation.
+  const rejectedWeighings: [string, WeighedItem][] = [
+    ['un ítem crudo con factor', { ...rawItem, cooking_factor: 2.6 }],
+    ['un ítem cocido sin factor', { ...rawItem, weighed_as: 'cooked' }],
+    [
+      'un ítem sin factor que no dice cómo se pesó',
+      { ...rawItem, weighed_as: null },
+    ],
+    ['un ítem as_eaten pesado crudo', { ...rawItem, food_state: 'as_eaten' }],
+    [
+      'un ítem crudo con los HC del cocido',
+      { ...rawItem, effective_carbs_per_100g: 30, carbs_g: 30 },
+    ],
+    ['otra forma de pesar', { ...rawItem, weighed_as: 'frozen' }],
+  ]
+  const beforeWeighings = await countMeals(a)
+  for (const [description, row] of rejectedWeighings) {
+    const { error } = await a.supabase.rpc('create_meal', {
+      payload: mealWith(row),
+    })
+    check(
+      `create_meal: rechaza ${description}`,
+      error?.code === '23514',
+      error?.message,
+    )
+  }
+  check(
+    'create_meal: los ítems rechazados por cómo se pesaron no dejaron comidas',
+    (await countMeals(a)) === beforeWeighings,
   )
 
   const withoutApplied = mealOf(foodA.id)

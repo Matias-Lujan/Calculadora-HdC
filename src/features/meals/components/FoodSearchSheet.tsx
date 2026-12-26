@@ -1,7 +1,6 @@
 import { Plus, Search } from 'lucide-react'
 import { useId, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { MissingFactorBadge } from '../../../components/MissingFactorBadge.tsx'
 import { PhotoPickerButton } from '../../../components/PhotoPickerButton.tsx'
 import {
   button,
@@ -9,18 +8,18 @@ import {
   sheetGroupTitle,
   press,
 } from '../../../components/styles.ts'
-import { formatCarbs, needsCookingFactor } from '../../../domain/dose/index.ts'
+import { formatCarbs } from '../../../domain/dose/index.ts'
 import type { Food } from '../../../lib/foods.ts'
 import { holdLabelPhoto } from '../../../lib/labelPhotoHandoff.ts'
 import { fromMealState } from '../../../lib/mealHandoff.ts'
-import type { RecentFood } from '../recentMeals.ts'
+import { ownFoodDetail, type RecentFood } from '../recentMeals.ts'
 import { tableOf } from '../../../lib/foodText.ts'
 import { REFERENCE_TABLE_TEXTS } from '../../../lib/referenceTables.ts'
 import { pickerResults } from '../tableFoods.ts'
 import type { MealFood } from '../types.ts'
 import { tallSheetPanel } from '../../../components/Sheet.tsx'
 import { useVisualViewportFit } from '../../../components/useVisualViewportFit.ts'
-import { FoodName, PickRow } from './PickRow.tsx'
+import { PickRow } from './PickRow.tsx'
 import { RecentFoods } from './RecentFoods.tsx'
 
 /** The search field: who opens the search gives it the focus in the tap. */
@@ -46,8 +45,8 @@ type Props = {
  * right as in iOS (UX-64). While nothing is written, the foods of always,
  * with how much was eaten the last time. Written something, the results in
  * one list (the user's foods first, then the reference table, #51), with
- * the same search as the catalog (spec §6.5). A food eaten cooked without
- * how much it yields is listed but cannot be picked (spec §6.4). Under the
+ * the same search as the catalog (spec §6.5). A food that is
+ * cooked without how much it yields says "solo en crudo" (UX-255). Under the
  * results, "Nuevo alimento", "Con foto" or "A mano", as in Alimentos
  * (UX-243); saving, both go back to the sheet (`returnTo`: "Anotar" or
  * "Editar") with the food added (src/lib/mealHandoff.ts). The photo one
@@ -143,29 +142,11 @@ export function FoodSearchSheet({
                 <ul aria-label="Resultados" className="flex flex-col">
                   {results.catalog.map((food) => (
                     <li key={food.id}>
-                      {needsCookingFactor(food.state, food.cooking_factor) ? (
-                        <div className="flex flex-col items-start gap-1 border-b border-line py-2">
-                          <FoodName food={food} />
-                          <MissingFactorBadge />
-                          <span className="text-sm text-ink">
-                            Para usarlo en una comida, cargá cuánto rinde al
-                            cocinarlo.
-                          </span>
-                          <Link
-                            to={`/foods/${food.id}/edit`}
-                            replace
-                            className={button.text}
-                          >
-                            Cargar cuánto rinde
-                          </Link>
-                        </div>
-                      ) : (
-                        <PickRow
-                          food={food}
-                          detail="Propio"
-                          onPick={() => onPick(food)}
-                        />
-                      )}
+                      <PickRow
+                        food={food}
+                        detail={ownFoodDetail(food)}
+                        onPick={() => onPick(food)}
+                      />
                     </li>
                   ))}
                   {results.table.map((food) => (

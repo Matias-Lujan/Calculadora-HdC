@@ -253,13 +253,13 @@ const MEAL_ITEM_ERRORS: Record<MealItemFoodError, string> = {
   INVALID_CARBS:
     'Los HC cada 100 g de este alimento no son válidos. Revisalo en “Alimentos”.',
   MISSING_COOKING_FACTOR:
-    'Falta cuánto rinde al cocinarlo. Cargalo en “Alimentos” para usar este alimento.',
+    'Falta cuánto rinde al cocinarlo. Cargalo en “Alimentos” para anotarlo cocido.',
   INVALID_COOKING_FACTOR:
     'Lo que rinde al cocinarlo no es válido. Revisalo en “Alimentos”.',
   MISSING_UNIT_WEIGHT:
     'Este alimento no tiene peso por unidad. Cargá la cantidad en gramos.',
   UNITS_NOT_ALLOWED_FOR_RAW_COOKED:
-    'Este alimento se carga en gramos cocidos, no en unidades.',
+    'Este alimento se carga en gramos, no en unidades.',
   EFFECTIVE_CARBS_OVER_100:
     'Con lo que rinde al cocinarlo, este alimento da más de 100 g de HC cada 100 g. Revisá en “Alimentos” cuánto rinde.',
 }

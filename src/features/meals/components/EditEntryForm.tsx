@@ -87,9 +87,6 @@ export function EditEntryForm({
       foodToAddToMeal(location.state),
     )
   })
-  // A food sent back that could not be added (it still needs how much it
-  // yields), until the next change.
-  const [notUsableFood, setNotUsableFood] = useState(initial.notUsableFood)
   // The food sent back is used once: the navigation state that carried it
   // is removed, without a new entry, and its quantity gets the focus (as
   // in "Anotar").
@@ -121,7 +118,6 @@ export function EditEntryForm({
     settings,
     loaded: start.loaded,
     isSaving: () => savingRef.current,
-    onChange: () => setNotUsableFood(null),
   })
   const { items, clientKey, uncounted, rapidText, basalText } = fields
   const unchanged = editUnchanged(start, {
@@ -249,7 +245,6 @@ export function EditEntryForm({
           recentMeals={recentMeals}
           saving={saving}
           saveFailed={saveEdit.isError}
-          notUsableFood={notUsableFood}
           skipped={start.skipped}
           showLastBasal={false}
           returnTo={path}

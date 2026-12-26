@@ -4,7 +4,7 @@ Este documento lleva las **mejoras** de la app, después del MVP descrito en [sp
 
 Lo ya hecho (los criterios y las etapas del MVP, y las subsecciones de las mejoras terminadas) está en [historia.md](historia.md), que se lee solo cuando hace falta ese detalle. Este archivo se lee en cada sesión: tiene que quedar corto.
 
-**Estado: MVP terminado y publicado sobre `prod`; se trabaja por mejoras (tabla de abajo). Las mejoras hasta M29, salvo M27, están terminadas y probadas en el iPhone (2026-12-17); sus subsecciones están en `historia.md`. El diseño y la UX quedan en pausa: el foco pasa a funcionalidades (2026-12-14). Desde el 2026-12-17 no se usan `dev` ni la versión de prueba (#229). M27 en curso (`mejora-otros-sensores`): Nightscout (PR #100) y Dexcom (PR #101 y #103) hechos, revisados y en `prod`; falta probar en el iPhone, y Dexcom con una cuenta real (el usuario no tiene). M14, el rediseño de la app, terminada (2026-12-22, PR #107 a #117; decisiones #237 a #248); la sesión de alimentos y la foto de la etiqueta siguió en M30: implementada (decisiones #250), falta probarla en el iPhone.** Última actualización: 2026-12-22.
+**Estado: MVP terminado y publicado sobre `prod`; se trabaja por mejoras (tabla de abajo). Las mejoras hasta M29, salvo M27, están terminadas y probadas en el iPhone (2026-12-17); sus subsecciones están en `historia.md`. El diseño y la UX quedan en pausa: el foco pasa a funcionalidades (2026-12-14). Desde el 2026-12-17 no se usan `dev` ni la versión de prueba (#229). M27 en curso (`mejora-otros-sensores`): Nightscout (PR #100) y Dexcom (PR #101 y #103) hechos, revisados y en `prod`; falta probar en el iPhone, y Dexcom con una cuenta real (el usuario no tiene). M14, el rediseño de la app, terminada (2026-12-22, PR #107 a #117; decisiones #237 a #248); la sesión de alimentos y la foto de la etiqueta siguió en M30: implementada (decisiones #250), falta probarla en el iPhone. M31 (cocido o crudo al anotar) en curso (`mejora-crudo-o-cocido`): implementada y revisada; falta llevar la migración a `prod`, mergear y probarla en el iPhone.** Última actualización: 2026-12-26.
 
 ---
 
@@ -51,6 +51,21 @@ Desde el cierre de la etapa 7 la app está publicada sobre `prod`. Lo que sigue 
 | M28 | Más tablas para elegir: las de Alemania (BLS), Reino Unido (CoFID), Canadá (CNF) y los platos de Estados Unidos (FNDDS), cada una con su ajuste para que los HC queden sin fibra y en gramos | Pedido del usuario al cerrar M26 (2026-12-15); relevamiento en `analisis-m26.md` §11 | ✅ PR #92 |
 | M29 | Textos del sensor: la pantalla "Sensor de glucosa" con textos comunes y los datos en renglones, como Ajustes del iPhone (hora de la última lectura y email de la cuenta) | Pedido del usuario con captura del iPhone (2026-12-15); revisión 15 de UX | ✅ PR #95 |
 | M30 | Alimentos y la foto de la etiqueta: la parte del rediseño que faltaba, con foco en la pantalla donde se confirman los números que leyó la foto | La sesión 5 de M14 (`docs/ux/revision-18.md` §3), pedida por el usuario al cerrarla (2026-12-22) | En curso (`mejora-alimentos-foto-pantallas`): implementada, falta probarla en el iPhone |
+| M31 | Elegir entre cocido y crudo al anotar un alimento que se cocina | Pedido del usuario con captura del iPhone (2026-12-26); revisión 24 de UX | En curso (`mejora-crudo-o-cocido`) |
+
+### M31 — Cocido o crudo al anotar
+
+**Objetivo**: que quien pesa el arroz o los fideos antes de cocinarlos los pueda anotar así, sin hacer cuentas aparte.
+
+Incluye (UX-255, idea A de [revision-24.md](ux/revision-24.md); decisiones #253):
+1. La cuenta y la base: cada alimento de una comida guarda si se pesó cocido o crudo (hay una migración).
+2. "Anotar" y "Editar": la elección dentro del campo, y la cuenta, el buscador y el historial con la palabra que corresponde.
+
+**Terminada cuando**:
+- [ ] Se puede elegir entre cocido y crudo, y los hidratos dan bien en los dos casos.
+- [ ] Un alimento sin cuánto rinde se puede anotar, solo en crudo.
+- [ ] Las comidas ya guardadas se ven y se editan igual que antes.
+- [ ] La migración está en `prod` y el usuario lo probó en el iPhone.
 
 ### M30 — Alimentos y la foto de la etiqueta
 

@@ -1,13 +1,18 @@
 import { X } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { FieldMessage } from '../../../components/FieldMessage.tsx'
 import { InfoTip } from '../../../components/InfoTip.tsx'
 import { NumberInput } from '../../../components/NumberInput.tsx'
 import { enter } from '../../../components/styles.ts'
 import {
+  foodUnitsWord,
+  formatUserNumber,
+  needsCookingFactor,
   type ItemResult,
   type MealItemInput,
   type PositiveNumberError,
   type QuantityMode,
+  type WeighedAs,
 } from '../../../domain/dose/index.ts'
 import {
   mealItemErrorMessage,
@@ -15,11 +20,16 @@ import {
 } from '../../../lib/errors.ts'
 import { tableOf } from '../../../lib/foodText.ts'
 import { REFERENCE_TABLE_TEXTS } from '../../../lib/referenceTables.ts'
-import { foodLines, itemCalculationLines, itemCarbsText } from '../breakdown.ts'
+import {
+  foodLines,
+  gramsUnitText,
+  itemCalculationLines,
+  itemCarbsText,
+} from '../breakdown.ts'
 import { canUseUnits, foodErrors } from '../mealDraft.ts'
 import type { MealItemDraft } from '../types.ts'
 import { CalculationButton } from './CalculationDetails.tsx'
-import { UnitPicker } from './UnitPicker.tsx'
+import { UnitPicker, type UnitOption } from './UnitPicker.tsx'
 
 type Props = {
   item: MealItemDraft
@@ -35,31 +45,42 @@ type Props = {
   warnings: readonly string[]
   onQuantityChange: (text: string) => void
   onQuantityBlur: () => void
+  /** The other mode was chosen: it empties the field. */
   onModeChange: (mode: QuantityMode) => void
+  /** The other weight was chosen: the number stays (UX-255). */
+  onWeighedAsChange: (weighedAs: WeighedAs) => void
   onRemove: () => void
 }
+
+const WEIGHED_AS_OPTIONS: readonly UnitOption<WeighedAs>[] = [
+  { value: 'cooked', label: 'Cocido' },
+  { value: 'raw', label: 'Crudo' },
+]
 
 /** The label of the quantity, for screen readers: "Gramos cocidos". */
 function quantityLabel(item: MealItemDraft): string {
   if (item.quantityMode === 'units') return 'Unidades'
-  return item.food.state === 'raw_cooked' ? 'Gramos cocidos' : 'Gramos'
+  if (item.food.state === 'as_eaten') return 'Gramos'
+  return item.weighedAs === 'raw' ? 'Gramos crudos' : 'Gramos cocidos'
 }
 
 /**
- * The unit written inside the field of a food that only goes in grams:
- * "g" or "g cocidos" ("unidades" only for an item in units whose food has
- * no weight per unit, which cannot change its mode).
+ * The unit written inside the field: "g", "g cocidos", "g crudos" or the
+ * units, which agree with the typed number ("1 unidad", "2 unidades"; empty
+ * or not readable yet, "unidades").
  */
-function quantitySuffix(item: MealItemDraft): string {
-  if (item.quantityMode === 'units') return 'unidades'
-  return item.food.state === 'raw_cooked' ? 'g cocidos' : 'g'
+function quantityWord(item: MealItemDraft, quantity: number | null): string {
+  if (item.quantityMode === 'units') {
+    return quantity === null ? 'unidades' : foodUnitsWord(quantity)
+  }
+  return gramsUnitText(item.food.state, item.weighedAs)
 }
 
 /**
  * An item of the meal (spec §6.6; M14, UX-233 and UX-236), in two rows:
  * the name with its brand and the ✕ to remove it; under them, the quantity
  * field with its unit inside (a button that changes it, if the food can go
- * in units) and, at the other end, the carbs it gives, which open its
+ * in units or be weighed cooked or raw) and, at the other end, the carbs it gives, which open its
  * calculation in a bubble (UX-60). The carbs of all the items make a
  * column on the right, as in a written sum.
  */
@@ -72,6 +93,7 @@ export function MealItemCard({
   onQuantityChange,
   onQuantityBlur,
   onModeChange,
+  onWeighedAsChange,
   onRemove,
 }: Props) {
   const { food } = item
@@ -80,7 +102,13 @@ export function MealItemCard({
   const errorId = `${inputId}-error`
   const warningId = (index: number) => `${inputId}-warning-${index}`
   const showError = shownError !== null
+  // Without how much it yields, the food only goes raw: the unit cannot be
+  // changed and a line under the field says why (UX-255).
+  const needsYield = needsCookingFactor(food.state, food.cooking_factor)
+  const onlyRaw = needsYield && item.weighedAs === 'raw'
+  const onlyRawId = `${inputId}-only-raw`
   const describedBy = [
+    ...(onlyRaw ? [onlyRawId] : []),
     ...(showError ? [errorId] : []),
     ...warnings.map((_, index) => warningId(index)),
   ].join(' ')
@@ -88,22 +116,45 @@ export function MealItemCard({
   const valid = result !== undefined && result.ok ? result : null
   const carbsText = valid === null ? null : itemCarbsText(valid.carbsG)
   const lines = [
-    ...foodLines(food),
+    ...foodLines(food, item.weighedAs),
     ...(valid === null ? [] : itemCalculationLines(input, valid)),
   ]
 
   // The unit inside the field: a button that changes it if the food can go
-  // in units (UX-236), plain text otherwise.
-  const unitPicker =
-    canUseUnits(food) && food.unit_weight_g !== null ? (
-      <UnitPicker
-        mode={item.quantityMode}
-        quantity={input.quantity}
-        unitLabel={food.unit_label}
-        unitWeightG={food.unit_weight_g}
-        onModeChange={onModeChange}
+  // in units (UX-236) or be weighed cooked or raw (UX-255), plain text
+  // otherwise.
+  const word = quantityWord(item, input.quantity)
+  const spokenUnit = quantityLabel(item).toLowerCase()
+  let unitPicker: ReactNode
+  if (canUseUnits(food) && food.unit_weight_g !== null) {
+    unitPicker = (
+      <UnitPicker<QuantityMode>
+        value={item.quantityMode}
+        // Units first, as the item starts.
+        options={[
+          {
+            value: 'units',
+            label: 'Unidades',
+            hint: `1 ${food.unit_label ?? 'unidad'} = ${formatUserNumber(food.unit_weight_g)} g`,
+          },
+          { value: 'grams', label: 'Gramos' },
+        ]}
+        word={word}
+        spokenUnit={spokenUnit}
+        onChange={onModeChange}
       />
-    ) : undefined
+    )
+  } else if (food.state === 'raw_cooked' && !needsYield) {
+    unitPicker = (
+      <UnitPicker
+        value={item.weighedAs}
+        options={WEIGHED_AS_OPTIONS}
+        word={word}
+        spokenUnit={spokenUnit}
+        onChange={onWeighedAsChange}
+      />
+    )
+  }
 
   return (
     // A row of the list (M17). tabIndex -1: "Guardar" brings the focus here
@@ -154,8 +205,8 @@ export function MealItemCard({
             {`${quantityLabel(item)} de ${food.name}`}
           </label>
           {/* Under the field, the notice of NumberInput. Wide enough for
-              "1.250,5 g cocidos" in the letter of the field. */}
-          <div className="flex w-46 shrink-0 flex-col gap-1">
+              "1.250,5 g cocidos ⌄" in the letter of the field. */}
+          <div className="flex w-52 shrink-0 flex-col gap-1">
             <NumberInput
               id={inputId}
               name={inputId}
@@ -164,9 +215,7 @@ export function MealItemCard({
               onBlur={onQuantityBlur}
               invalid={showError}
               describedBy={describedBy === '' ? undefined : describedBy}
-              suffix={
-                unitPicker === undefined ? quantitySuffix(item) : undefined
-              }
+              suffix={unitPicker === undefined ? word : undefined}
               suffixButton={unitPicker}
               className="font-display text-xl font-semibold"
             />
@@ -188,6 +237,11 @@ export function MealItemCard({
 
       {/* -mt-1: 4 px under the field, as before. */}
       <div className="-mt-1 flex flex-col gap-1">
+        {onlyRaw && (
+          <p id={onlyRawId} className="text-sm text-ink-soft">
+            Solo en crudo: falta cargar cuánto rinde.
+          </p>
+        )}
         {shownError !== null && (
           <FieldMessage id={errorId}>
             {quantityErrorMessage(shownError, item.quantityMode)}

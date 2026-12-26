@@ -7,8 +7,10 @@ import {
   formatGrams,
   formatUserNumber,
   withUnitsWord,
+  type FoodState,
   type ItemSuccess,
   type MealItemInput,
+  type WeighedAs,
 } from '../../domain/dose/index.ts'
 import type { Food } from '../../lib/foods.ts'
 import { cookedPer100gText } from '../../lib/foodText.ts'
@@ -62,11 +64,24 @@ export function foodYieldLine(
   return cookedPer100gText(food.cooking_factor)
 }
 
-/** The lines of the food: its carbs and, if there is one, its yield. */
+/**
+ * The unit of the grams of a food: "g cocidos" or "g crudos" for one that is
+ * cooked, as it was weighed (UX-255); "g" for the others.
+ */
+export function gramsUnitText(state: FoodState, weighedAs: WeighedAs): string {
+  if (state === 'as_eaten') return 'g'
+  return weighedAs === 'raw' ? 'g crudos' : 'g cocidos'
+}
+
+/**
+ * The lines of the food: its carbs and, if there is one, its yield. Weighed
+ * raw, the yield is not used and is not said.
+ */
 export function foodLines(
   food: Pick<Food, 'state' | 'carbs_per_100g' | 'cooking_factor'>,
+  weighedAs: WeighedAs = 'cooked',
 ): string[] {
-  const yieldText = foodYieldLine(food)
+  const yieldText = weighedAs === 'raw' ? null : foodYieldLine(food)
   return yieldText === null
     ? [foodCarbsLine(food)]
     : [foodCarbsLine(food), yieldText]
@@ -77,6 +92,7 @@ export function foodLines(
  * - eaten cooked: "Cocido: 78,0 × 100 ÷ 260 = 30,0 g de HC cada 100 g" and
  *   "250 g cocidos × 30,0 ÷ 100 = 75,0 g de HC" (if the yield cannot be shown,
  *   "Cocido: 30,0 g de HC cada 100 g", without the calculation);
+ * - weighed raw: "70 g crudos × 78,0 ÷ 100 = 54,6 g de HC";
  * - in units: "0,5 unidad de 45 g = 22,5 g" ("unidad" up to 1, "2 unidades
  *   de 50 g" from there on, as the quantity of a saved item says; the name
  *   of the unit is in the hint under the field) and "22,5 g × 58,0 ÷ 100 =
@@ -91,10 +107,11 @@ export function itemCalculationLines(
   const carbs = `${formatCarbs(result.carbsG)} g de HC`
   const grams = formatGrams(result.grams)
 
-  // In a valid raw_cooked item the raw carbs and the factor are loaded; the
-  // null checks only narrow the types.
+  // In a valid item weighed cooked the raw carbs and the factor are loaded;
+  // the null checks only narrow the types.
   if (
     input.foodState === 'raw_cooked' &&
+    input.weighedAs === 'cooked' &&
     input.carbsPer100g !== null &&
     input.cookingFactor !== null
   ) {
@@ -116,7 +133,8 @@ export function itemCalculationLines(
       `${unitsQuantityText(input.quantity, input.unitWeightG)} = ${grams} g`,
     )
   }
-  lines.push(`${grams} g × ${effective} ÷ 100 = ${carbs}`)
+  const unit = gramsUnitText(input.foodState, input.weighedAs)
+  lines.push(`${grams} ${unit} × ${effective} ÷ 100 = ${carbs}`)
   return lines
 }
 
@@ -163,17 +181,21 @@ export function savedItemLines(item: SavedMealItem): string[] {
   const input: MealItemInput = {
     foodState: item.food_state,
     carbsPer100g: item.carbs_per_100g,
+    weighedAs: item.weighed_as,
     cookingFactor: item.cooking_factor,
     unitWeightG: item.unit_weight_g,
     quantityMode: item.quantity_mode,
     quantity: item.quantity_mode === 'units' ? item.units : item.grams,
   }
   return [
-    ...foodLines({
-      state: item.food_state,
-      carbs_per_100g: item.carbs_per_100g,
-      cooking_factor: item.cooking_factor,
-    }),
+    ...foodLines(
+      {
+        state: item.food_state,
+        carbs_per_100g: item.carbs_per_100g,
+        cooking_factor: item.cooking_factor,
+      },
+      item.weighed_as,
+    ),
     ...itemCalculationLines(input, {
       grams: item.grams,
       effectiveCarbsPer100g: item.effective_carbs_per_100g,
@@ -184,7 +206,8 @@ export function savedItemLines(item: SavedMealItem): string[] {
 
 /**
  * How much of a saved item was eaten, in sight in the history detail
- * (UX-12), from the saved values: "250 g cocidos" (a food eaten cooked),
+ * (UX-12), from the saved values: "250 g cocidos" or "70 g crudos" (a food
+ * that is cooked, as it was weighed),
  * "1 unidad de 50 g", "0,5 unidad de 50 g", "2 unidades de 50 g" (in units,
  * with the units exact, UX-66; the record does not keep the name of the
  * unit) or "120 g".
@@ -192,7 +215,12 @@ export function savedItemLines(item: SavedMealItem): string[] {
 export function savedItemQuantityText(
   item: Pick<
     SavedMealItem,
-    'food_state' | 'quantity_mode' | 'units' | 'unit_weight_g' | 'grams'
+    | 'food_state'
+    | 'quantity_mode'
+    | 'units'
+    | 'unit_weight_g'
+    | 'grams'
+    | 'weighed_as'
   >,
 ): string {
   if (
@@ -202,8 +230,7 @@ export function savedItemQuantityText(
   ) {
     return unitsQuantityText(item.units, item.unit_weight_g)
   }
-  const grams = `${formatGrams(item.grams)} g`
-  return item.food_state === 'raw_cooked' ? `${grams} cocidos` : grams
+  return `${formatGrams(item.grams)} ${gramsUnitText(item.food_state, item.weighed_as)}`
 }
 
 /**

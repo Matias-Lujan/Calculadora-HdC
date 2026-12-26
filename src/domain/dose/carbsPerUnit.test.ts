@@ -57,6 +57,7 @@ describe('carbsPerUnit', () => {
             quantityMode: 'units',
             foodState: 'as_eaten',
             carbsPer100g,
+            weighedAs: 'cooked',
             cookingFactor: null,
             unitWeightG,
           },

@@ -37,6 +37,7 @@ const itemRow = {
   unit_weight_g: null,
   grams: 250,
   carbs_per_100g: 78,
+  weighed_as: 'cooked',
   cooking_factor: 2.6,
   effective_carbs_per_100g: 30,
   carbs_g: 75,
@@ -146,6 +147,8 @@ describe('savedMealItemSchema', () => {
     ['food_state', null],
     ['quantity_mode', 'kilos'],
     ['quantity_mode', null],
+    ['weighed_as', 'hervido'],
+    ['weighed_as', undefined],
     ['grams', '250'],
     ['grams', Number.NaN],
     ['carbs_g', Number.POSITIVE_INFINITY],
@@ -242,6 +245,7 @@ describe('the schemas read the JSON that PostgREST sends', () => {
       "unit_weight_g": null,
       "grams": 250,
       "carbs_per_100g": 78.0,
+      "weighed_as": "cooked",
       "cooking_factor": 2.6,
       "effective_carbs_per_100g": 30.000000000000000000,
       "carbs_g": 75
@@ -466,9 +470,27 @@ describe('savedMealSchema', () => {
       reference_tables: ['usda_fdc', 'ciqual'],
     }
     const drafts: MealItemDraft[] = [
-      { key: 0, food: rice, quantityMode: 'grams', quantityText: '250' },
-      { key: 1, food: base, quantityMode: 'grams', quantityText: '120' },
-      { key: 2, food: alfajor, quantityMode: 'units', quantityText: '1' },
+      {
+        key: 0,
+        food: rice,
+        quantityMode: 'grams',
+        weighedAs: 'cooked',
+        quantityText: '250',
+      },
+      {
+        key: 1,
+        food: base,
+        quantityMode: 'grams',
+        weighedAs: 'cooked',
+        quantityText: '120',
+      },
+      {
+        key: 2,
+        food: alfajor,
+        quantityMode: 'units',
+        weighedAs: 'cooked',
+        quantityText: '1',
+      },
     ]
     const result = calculateMeal(
       drafts.map(toMealItemInput),
