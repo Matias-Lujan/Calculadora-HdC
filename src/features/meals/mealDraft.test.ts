@@ -27,7 +27,7 @@ import {
   calculatedDoseWarning,
   uncountedNotes,
 } from './mealDraft.ts'
-import { tableFoodAsMealFood } from './tableFoods.ts'
+import { tableFoodAsMealFood } from '../../lib/tableFoods.ts'
 import type { MealItemDraft, NewMealItem, NewMealRecord } from './types.ts'
 
 // Invented data, not real foods (the values of spec §8.3).
@@ -277,7 +277,6 @@ describe('toDoseSettings', () => {
     low_line_mgdl: 70,
     rapid_insulin_name: null,
     basal_insulin_name: null,
-    reference_tables: ['usda_fdc', 'ciqual'],
   }
 
   it('maps the three values', () => {
@@ -690,7 +689,6 @@ describe('a meal with one item still empty', () => {
         low_line_mgdl: 70,
         rapid_insulin_name: null,
         basal_insulin_name: null,
-        reference_tables: ['usda_fdc', 'ciqual'],
       }),
     )
     expect(result.ok).toBe(false)
@@ -715,7 +713,6 @@ const row: Settings = {
   low_line_mgdl: 70,
   rapid_insulin_name: null,
   basal_insulin_name: null,
-  reference_tables: ['usda_fdc', 'ciqual'],
 }
 
 /** The same settings without the dose threshold, to look only at items. */

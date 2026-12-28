@@ -231,22 +231,33 @@ export type SeedSource = {
   header: string
 }
 
-/** The SQL of the seed migration: replaces every row of the source's table. */
+/**
+ * The SQL of the seed migration: replaces every row of the source's table,
+ * also the ones added later (buildBasics.ts), which have to be added again.
+ */
 export function toSeedSql(
   rows: readonly SeedRow[],
   source: SeedSource,
 ): string {
+  return `${source.header}
+delete from public.reference_foods where reference_db = ${sqlText(source.referenceDb)};
+${toInsertSql(rows, source.referenceDb)}`
+}
+
+/** The SQL that adds the rows to a table, without touching the others. */
+export function toInsertSql(
+  rows: readonly SeedRow[],
+  referenceDb: SeedSource['referenceDb'],
+): string {
   if (rows.length === 0) throw new Error('No hay filas para el seed')
-  const db = sqlText(source.referenceDb)
+  const db = sqlText(referenceDb)
   const values = rows.map(
     (row) =>
       `  (${db}, ${sqlText(row.referenceCode)}, ${sqlText(row.descriptionOriginal)}, ` +
       `${sqlText(row.nameEs)}, ${sqlText(row.state)}, ${sqlNumber(row.carbsPer100g)}, ` +
       `${sqlNumber(row.totalCarbsPer100g)}, ${sqlNumber(row.fiberPer100g)})`,
   )
-  return `${source.header}
-delete from public.reference_foods where reference_db = ${db};
-insert into public.reference_foods
+  return `insert into public.reference_foods
   (reference_db, reference_code, description_original, name_es, state,
    carbs_per_100g, total_carbs_per_100g, fiber_per_100g)
 values

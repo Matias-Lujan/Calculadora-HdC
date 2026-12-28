@@ -2,8 +2,15 @@ import { FunctionsHttpError } from '@supabase/supabase-js'
 import { z } from 'zod'
 import type { TablesInsert } from '../../lib/database.types.ts'
 import { UnauthorizedError, VisionError } from '../../lib/errors.ts'
-import { FOOD_COLUMNS, foodSchema, type Food } from '../../lib/foods.ts'
+import {
+  FOOD_COLUMNS,
+  foodSchema,
+  type Food,
+  type MealFood,
+} from '../../lib/foods.ts'
+import { findTableFoodCopy } from '../../lib/referenceFoods.ts'
 import { supabase } from '../../lib/supabase.ts'
+import { tableFoodCopy } from '../../lib/tableFoods.ts'
 import { orphanPhotoPaths } from './photoCleanup.ts'
 import {
   transcribeErrorSchema,
@@ -86,8 +93,28 @@ export async function updateFood({
 }
 
 /**
- * Archives a food (spec §6.5): it leaves the catalog and cannot be used
- * again; past meals keep pointing to it. The client sets the date because
+ * Saves the edit of a food of the tables that is not in the catalog yet
+ * (spec §6.5, UX-257): it creates the copy, with what was typed and the
+ * table and code, so saving a meal finds it (spec §6.2). If there is already
+ * a copy in the server (another screen created it), that one is edited.
+ */
+export async function saveTableFood({
+  food,
+  values,
+}: {
+  food: MealFood
+  values: FoodFormValues
+}): Promise<Food> {
+  const copy = tableFoodCopy(food)
+  const id = await findTableFoodCopy(copy)
+  return id === null
+    ? createFood({ ...copy, ...values })
+    : updateFood({ id, values })
+}
+
+/**
+ * Archives a food (spec §6.5): it leaves the catalog and that row cannot be
+ * used again; past meals keep pointing to it. The client sets the date because
  * the column has no default or trigger. Not filtered by archived_at is null:
  * archiving again only overwrites the date, instead of failing for nothing.
  */

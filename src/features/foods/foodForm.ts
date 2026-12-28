@@ -12,7 +12,7 @@ import {
   cookingFactorUnusualMessage,
   type FoodFieldError,
 } from '../../lib/errors.ts'
-import type { Food } from '../../lib/foods.ts'
+import type { Food, MealFood } from '../../lib/foods.ts'
 import { cookedPer100gText } from '../../lib/foodText.ts'
 import type { FoodFormValues, NewFood } from './types.ts'
 
@@ -72,7 +72,7 @@ function numberText(value: number | null): string {
  * always start empty: empty means "the saved cooking factor does not
  * change" (§6.4).
  */
-export function initialFoodFormTexts(food?: Food): FoodFormTexts {
+export function initialFoodFormTexts(food?: MealFood): FoodFormTexts {
   if (food === undefined) {
     return {
       name: '',
@@ -156,7 +156,7 @@ export function carbsLabel(state: Food['state'] | null): string {
  * open if something inside it is loaded (brand, unit or note). How much a
  * cooked food yields is outside, always at sight (UX-69).
  */
-export function startsWithMoreOptionsOpen(food?: Food): boolean {
+export function startsWithMoreOptionsOpen(food?: MealFood): boolean {
   if (food === undefined) return false
   return (
     food.brand !== null ||

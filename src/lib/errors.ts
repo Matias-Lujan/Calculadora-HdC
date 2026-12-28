@@ -467,6 +467,9 @@ export const MEAL_OUT_OF_RANGE_MESSAGE =
 // and the user retries.
 export const LOAD_ERROR_MESSAGE =
   'No se pudo cargar. Revisá la conexión y reintentá.'
+// Not everything the food search looks in could be loaded (UX-257).
+export const FOOD_SEARCH_ERROR_MESSAGE =
+  'No se pudieron buscar todos los alimentos. Revisá la conexión y reintentá.'
 export const SAVE_ERROR_MESSAGE =
   'No se pudo guardar. Revisá la conexión y reintentá.'
 export const ARCHIVE_ERROR_MESSAGE =

@@ -18,6 +18,7 @@ import {
   parseCsvLine,
   parseSelection,
   parseUsdaAmount,
+  toInsertSql,
   toSeedSql,
   type NutrientAmount,
   type SeedRow,
@@ -665,6 +666,75 @@ describe('the latest USDA seed migration', () => {
   it('stores carbs as total minus fiber, with domain/dose', () => {
     for (const row of rows) {
       expect(row.carbs).toBe(carbsWithoutFiber(row.total, row.fiber))
+    }
+  })
+})
+
+// --- the basics added by buildBasics.ts (M32) --------------------------------
+
+describe('the latest basics migration', () => {
+  const file = readdirSync(migrationsDir)
+    .filter((name) => name.endsWith('_reference_foods_basics_seed.sql'))
+    .toSorted()
+    .at(-1)
+  const sql = file ? readFileSync(path.join(migrationsDir, file), 'utf8') : ''
+  const readList = (folder: string, list: string) =>
+    parseSelection(
+      JSON.parse(readFileSync(path.join(seedDir, '..', folder, list), 'utf8')),
+    )
+  const sources = [
+    { db: 'usda_fdc' as const, folder: 'usda-seed' },
+    { db: 'usda_fndds' as const, folder: 'fndds-seed' },
+  ].map(({ db, folder }) => ({
+    db,
+    basics: readList(folder, 'basics.json'),
+    seed: readList(folder, 'selection.json'),
+  }))
+  // Everything but the numbers: they are read back from the migration.
+  const amounts = new Map(
+    [
+      ...sql.matchAll(
+        /^ {2}\('(\w+)', '(\d+)', .*, ([^,]+), ([^,]+), ([^,)]+)\)[,;]$/gm,
+      ),
+    ].map((m) => [
+      `${m[1]}:${m[2]}`,
+      { carbs: Number(m[3]), total: Number(m[4]), fiber: Number(m[5]) },
+    ]),
+  )
+
+  it('only inserts, with exactly the foods of the lists', () => {
+    const inserts = sources.map(({ db, basics }) =>
+      toInsertSql(
+        basics.map((entry) => {
+          const amount = amounts.get(`${db}:${entry.fdc_id}`)
+          if (!amount) throw new Error(`${entry.fdc_id} is not there`)
+          return {
+            referenceCode: String(entry.fdc_id),
+            descriptionOriginal: entry.usda_description,
+            nameEs: entry.name_es,
+            state: 'as_eaten',
+            carbsPer100g: amount.carbs,
+            totalCarbsPer100g: amount.total,
+            fiberPer100g: amount.fiber,
+          }
+        }),
+        db,
+      ),
+    )
+    expect(sql.replaceAll(/^--.*\n/gm, '')).toBe(inserts.join(''))
+  })
+
+  it('stores carbs as total minus fiber, with domain/dose', () => {
+    expect(amounts.size).toBeGreaterThan(0)
+    for (const { carbs, total, fiber } of amounts.values()) {
+      expect(carbs).toBe(carbsWithoutFiber(total, fiber))
+    }
+  })
+
+  it('repeats no code or name of the seed of its table', () => {
+    for (const { basics, seed } of sources) {
+      // parseSelection fails with a repeated code or name.
+      expect(() => parseSelection([...seed, ...basics])).not.toThrow()
     }
   })
 })

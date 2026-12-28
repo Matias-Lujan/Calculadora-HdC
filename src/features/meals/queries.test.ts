@@ -12,7 +12,6 @@ import { nextMealsOffset } from './history.ts'
 import { foodsKeys } from '../../lib/foods.ts'
 import { glucoseKeys } from '../../lib/glucose.ts'
 import { clearMealDraftOf } from '../../lib/mealDraftStorage.ts'
-import { useSettings } from '../../lib/settings.ts'
 import {
   deleteEntry,
   fetchDayMealMarks,
@@ -23,16 +22,13 @@ import {
 } from './api.ts'
 import {
   CATCH_UP_DELAYS_MS,
-  enabledReferenceTables,
   GLUCOSE_DAY_REFETCH_MS,
   mealGlucoseRefetchInterval,
   mealListOptions,
   mealsKeys,
   otherMealSave,
-  referenceFoodsKey,
   saveMealKey,
   workoutsKeys,
-  referenceFoodsOptions,
   scheduleCatchUp,
   useDeleteEntry,
   useDayWorkouts,
@@ -41,13 +37,11 @@ import {
   useMealMarks,
   useMealList,
   useRecentMeals,
-  useReferenceFoods,
   useSaveEntry,
 } from './queries.ts'
 import type { EntryToSave, MealsPage } from './types.ts'
 
 vi.mock('../../lib/supabase.ts', () => ({ supabase: {} }))
-vi.mock('../../lib/settings.ts', () => ({ useSettings: vi.fn() }))
 vi.mock('../../lib/mealDraftStorage.ts', () => ({
   clearMealDraftOf: vi.fn(),
 }))
@@ -116,51 +110,6 @@ describe('useMealList', () => {
     useMealList()
     expect(useInfiniteQuery).toHaveBeenCalledTimes(1)
     expect(vi.mocked(useInfiniteQuery).mock.calls[0]?.[0]).toBe(mealListOptions)
-  })
-})
-
-describe('useReferenceFoods', () => {
-  it('reads the tables on once, with their own key, never stale', async () => {
-    const options = referenceFoodsOptions(['usda_fdc', 'cofid'])
-    expect(options.queryKey).toEqual(['reference-foods', ['usda_fdc', 'cofid']])
-    expect(options.staleTime).toBe(Infinity)
-    // With no tables on, it asks nothing (the client is a stub here).
-    const none = referenceFoodsOptions([]).queryFn as () => Promise<unknown>
-    await expect(none()).resolves.toEqual([])
-  })
-
-  it('asks for the known tables on, in a fixed order (M28)', () => {
-    vi.mocked(useSettings).mockReturnValueOnce({
-      data: { reference_tables: ['cofid', 'x', 'usda_fdc', 'cofid'] },
-    } as unknown as ReturnType<typeof useSettings>)
-    vi.mocked(useQuery).mockClear()
-    useReferenceFoods()
-    const options = vi.mocked(useQuery).mock.calls[0]?.[0]
-    expect(options?.queryKey).toEqual([
-      'reference-foods',
-      ['usda_fdc', 'cofid'],
-    ])
-    expect(options?.enabled).toBe(true)
-  })
-
-  it('asks nothing until the settings load', () => {
-    vi.mocked(useSettings).mockReturnValueOnce({
-      data: undefined,
-    } as unknown as ReturnType<typeof useSettings>)
-    vi.mocked(useQuery).mockClear()
-    useReferenceFoods()
-    expect(vi.mocked(useQuery).mock.calls[0]?.[0]?.enabled).toBe(false)
-  })
-
-  it('the known tables among the saved ones', () => {
-    expect(enabledReferenceTables([])).toEqual([])
-    expect(
-      enabledReferenceTables(['ciqual', 'usda_fndds', 'otra', 'usda_fdc']),
-    ).toEqual(['usda_fdc', 'usda_fndds', 'ciqual'])
-  })
-
-  it('its key is outside the meals prefix, so saving a meal does not read it again', () => {
-    expect(referenceFoodsKey[0]).not.toBe(mealsKeys.all[0])
   })
 })
 

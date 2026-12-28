@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { normalizeForSearch, searchFoods } from './search.ts'
+import { isExactName, normalizeForSearch, searchFoods } from './search.ts'
 
 type Item = { name: string; brand: string | null }
 
@@ -270,5 +270,142 @@ describe('searchFoods: empates', () => {
       'Arroz / gallo',
       'Arroz / Gallo',
     ])
+  })
+})
+
+describe('searchFoods: singular y plural (M32)', () => {
+  it.each([
+    ['papas', 'Papa hervida'],
+    ['papa', 'Puré de papas'],
+    ['panes', 'Pan árabe'],
+    ['pan', 'Panes surtidos'],
+    ['nueces', 'Nuez'],
+    ['nuez', 'Nueces'],
+    ['limones', 'Limón'],
+    ['tés', 'Té negro'],
+  ])('%j encuentra "%s"', (query, name) => {
+    expect(names(searchFoods([food(name)], query))).toEqual([name])
+  })
+
+  it('sin el plural, la palabra tiene que ser entera', () => {
+    const foods = [food('Lechuga'), food('Leche'), food('Mamón (papaya)')]
+    expect(names(searchFoods(foods, 'leches'))).toEqual(['Leche'])
+    expect(searchFoods(foods, 'papas')).toEqual([])
+  })
+})
+
+describe('searchFoods: palabras vacías (M32)', () => {
+  const foods = [
+    food('Papa al horno'),
+    food('Papa hervida'),
+    food('Puré de papas'),
+    food('Alfajor'),
+  ]
+
+  it('no hace falta que estén en el nombre', () => {
+    expect(names(searchFoods(foods, 'la papa con horno'))).toEqual([
+      'Papa al horno',
+    ])
+    expect(names(searchFoods(foods, 'pure papa'))).toEqual(['Puré de papas'])
+  })
+
+  it('mientras se escriben, no cambian los resultados', () => {
+    const potatoes = names(searchFoods(foods, 'papa'))
+    expect(potatoes).toHaveLength(3)
+    for (const query of ['papa ', 'papa a', 'papa al', 'papa al ', 'papa c']) {
+      expect(names(searchFoods(foods, query))).toEqual(potatoes)
+    }
+    expect(names(searchFoods(foods, 'papa al h'))).toEqual([
+      'Papa hervida',
+      'Papa al horno',
+    ])
+    expect(names(searchFoods(foods, 'papa al ho'))).toEqual(['Papa al horno'])
+  })
+
+  it('solas, se buscan', () => {
+    expect(names(searchFoods(foods, 'al'))).toEqual(['Alfajor'])
+    expect(names(searchFoods([food('La')], 'la'))).toEqual(['La'])
+  })
+
+  it('"sin" cuenta', () => {
+    const milks = [food('Leche sin lactosa'), food('Leche entera')]
+    expect(names(searchFoods(milks, 'leche sin'))).toEqual([
+      'Leche sin lactosa',
+    ])
+  })
+})
+
+describe('searchFoods: orden por parecido (M32)', () => {
+  it('nombre igual, empieza igual, palabras enteras, comienzo de palabra', () => {
+    const foods = [
+      food('Mamón (papaya)'),
+      food('Papayón'),
+      food('Guiso de papas'),
+      food('Papa al horno'),
+      food('Papas'),
+    ]
+    expect(names(searchFoods(foods, 'papa'))).toEqual([
+      'Papas',
+      'Papa al horno',
+      'Guiso de papas',
+      'Papayón',
+      'Mamón (papaya)',
+    ])
+  })
+
+  it('a igualdad, la tabla de alimentos simples, el nombre más corto y el alfabeto', () => {
+    const foods = [
+      { ...food('Arroz amarillo'), reference_db: 'usda_fndds' },
+      { ...food('Arroz blanco muy hervido'), reference_db: 'usda_fdc' },
+      { ...food('Arroz integral'), reference_db: 'usda_fdc' },
+      { ...food('Arroz blanco'), reference_db: 'usda_fdc' },
+    ]
+    expect(names(searchFoods(foods, 'arroz'))).toEqual([
+      'Arroz blanco',
+      'Arroz integral',
+      'Arroz blanco muy hervido',
+      'Arroz amarillo',
+    ])
+    // Without a query, only the alphabet.
+    expect(names(searchFoods(foods, ''))[0]).toBe('Arroz amarillo')
+  })
+
+  it('el medio de una palabra, solo si no hay nada mejor', () => {
+    const foods = [food('Empanada'), food('Pan')]
+    expect(names(searchFoods(foods, 'pan'))).toEqual(['Pan'])
+    expect(names(searchFoods([food('Empanada')], 'pan'))).toEqual(['Empanada'])
+  })
+})
+
+describe('isExactName (UX-258)', () => {
+  it.each(['banana', ' BANANAS ', 'plátano', 'la banana'])(
+    '%j es el nombre de "Banana", con marca o sin ella',
+    (query) => {
+      expect(isExactName(food('Banana'), query)).toBe(true)
+      expect(isExactName(food('Banana', 'Marca'), query)).toBe(true)
+    },
+  )
+
+  it('no lo es a medio escribir, con palabras de más o de menos', () => {
+    expect(isExactName(food('Banana'), 'banan')).toBe(false)
+    expect(isExactName(food('Banana'), 'banana frita')).toBe(false)
+    expect(isExactName(food('Torta de banana'), 'banana')).toBe(false)
+  })
+})
+
+describe('searchFoods: otros nombres (M32)', () => {
+  it('encuentra el alimento con su otro nombre, y también con el escrito', () => {
+    const foods = [food('Plátano macho'), food('Banana'), food('Pera')]
+    expect(names(searchFoods(foods, 'plátanos'))).toEqual([
+      'Banana',
+      'Plátano macho',
+    ])
+    expect(names(searchFoods(foods, 'banana'))).toEqual(['Banana'])
+  })
+
+  it('"coca cola" es la gaseosa cola', () => {
+    const foods = [food('Gaseosa cola'), food('Gaseosa de naranja')]
+    expect(names(searchFoods(foods, 'coca'))).toEqual(['Gaseosa cola'])
+    expect(names(searchFoods(foods, 'coca cola'))).toEqual(['Gaseosa cola'])
   })
 })

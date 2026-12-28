@@ -1,38 +1,30 @@
+import { FoodRow } from '../../../components/FoodRow.tsx'
 import { press } from '../../../components/styles.ts'
-import type { MealFood } from '../types.ts'
+import type { MealFood } from '../../../lib/foods.ts'
+import type { FoodKeyFigure } from '../../../lib/foodText.ts'
 
 type Props = {
   food: Pick<MealFood, 'name' | 'brand'>
-  /** The line under the name: "Propio · última vez: 180 g", "De la tabla · …". */
-  detail: string
+  /** The line under the name: "Última vez: 180 g", "Solo en crudo". */
+  detail: string | null
+  /** The carbs on the right; null, nothing. */
+  carbs: FoodKeyFigure | null
   onPick: () => void
 }
 
 /**
- * A food in the lists of the search (M17): 56 px with a line under it, the
- * name (and the brand, if it has one) and, under it, where it comes from.
+ * A food in the lists of the search (M17), as it looks in Alimentos
+ * (UX-256): tapping it adds it to the meal.
  */
-export function PickRow({ food, detail, onPick }: Props) {
+export function PickRow({ food, detail, carbs, onPick }: Props) {
   return (
-    <button
-      type="button"
-      className={`flex min-h-14 w-full flex-col items-start justify-center border-b border-line py-2 text-left ${press}`}
-      onClick={onPick}
-    >
-      <FoodName food={food} />
-      <span className="text-xs text-ink-soft">{detail}</span>
+    <button type="button" className={`block w-full ${press}`} onClick={onPick}>
+      <FoodRow
+        name={food.name}
+        brand={food.brand}
+        detail={detail}
+        carbs={carbs}
+      />
     </button>
-  )
-}
-
-/** The name of a food, with its brand after it if it has one. */
-function FoodName({ food }: { food: Pick<MealFood, 'name' | 'brand'> }) {
-  return (
-    <span className="font-medium text-ink">
-      {food.name}
-      {food.brand !== null && (
-        <span className="font-normal text-ink-soft">{` · ${food.brand}`}</span>
-      )}
-    </span>
   )
 }

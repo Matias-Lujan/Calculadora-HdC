@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import type { Food } from './foods.ts'
+import type { Food, MealFood } from './foods.ts'
 import {
   FROM_MEAL_STATE,
   addToMealState,
@@ -70,6 +70,39 @@ describe('foodToAddToMeal', () => {
   it('survives a JSON round trip (history.state after a reload)', () => {
     const state: unknown = JSON.parse(JSON.stringify(addToMealState(food)))
     expect(foodToAddToMeal(state)).toEqual(food)
+  })
+
+  // Invented code and values.
+  const tableFood: MealFood = {
+    ...food,
+    id: null,
+    name: 'Banana',
+    brand: null,
+    source: 'reference',
+    unit_weight_g: null,
+    unit_label: null,
+    reference_db: 'usda_fdc',
+    reference_code: '900001',
+    reference_description: 'Invented banana, raw',
+    photo_path: null,
+  }
+
+  it('gives back a food of the tables not saved yet (UX-257)', () => {
+    const state: unknown = JSON.parse(JSON.stringify(addToMealState(tableFood)))
+    expect(foodToAddToMeal(state)).toEqual(tableFood)
+  })
+
+  it('not saved yet and that saving the meal could not copy: null', () => {
+    for (const change of [
+      { reference_code: null },
+      { reference_db: 'argenfoods' },
+      { source: 'manual' },
+      { state: 'raw_cooked' },
+    ]) {
+      expect(
+        foodToAddToMeal({ addToMeal: { ...tableFood, ...change } }),
+      ).toBeNull()
+    }
   })
 
   it('gives null without a valid food', () => {

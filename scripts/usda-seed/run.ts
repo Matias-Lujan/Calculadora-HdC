@@ -1,7 +1,9 @@
 // The file side of a USDA seed (spec §5.2, §14 #50), shared by the SR Legacy
-// seed (scripts/usda-seed/build.ts) and the FNDDS one
-// (scripts/fndds-seed/build.ts): reads the command line, the curated list
-// and the CSV files of FoodData Central, and writes the SQL of the migration.
+// seed (scripts/usda-seed/build.ts), the FNDDS one
+// (scripts/fndds-seed/build.ts) and the one that adds the basics to both
+// (scripts/usda-seed/buildBasics.ts): reads the command line, the curated
+// list and the CSV files of FoodData Central, and writes the SQL of the
+// migration.
 //
 // The output has to be a new, empty migration (`npx supabase migration new
 // <name>`) or a preview file. It never overwrites a file with content: an
@@ -17,6 +19,7 @@ import {
   parseSelection,
   toSeedSql,
   type NutrientAmount,
+  type SeedRow,
   type SeedSource,
 } from './seed.ts'
 
@@ -25,34 +28,55 @@ function fail(message: string): never {
   process.exit(1)
 }
 
-export function runUsdaSeed({
-  selectionFile,
-  referenceDb,
-  header,
-  nutrientKey,
-}: SeedSource & {
+type CsvSource = {
+  /** The curated list. */
   selectionFile: string
   /**
    * The column of nutrient.csv that `nutrient_id` of food_nutrient.csv
    * refers to: `id` (1005) in SR Legacy, `nutrient_nbr` (205) in FNDDS.
    */
   nutrientKey: 'id' | 'nutrient_nbr'
-}) {
-  const [csvDirArg, outputFileArg] = process.argv.slice(2)
-  if (!csvDirArg || !outputFileArg) {
+}
+
+export function runUsdaSeed({
+  selectionFile,
+  referenceDb,
+  header,
+  nutrientKey,
+}: SeedSource & CsvSource) {
+  const [csvDir = '', outputFile = ''] = readArguments(['carpeta con los CSV'])
+  const rows = readSeedRows(csvDir, { selectionFile, nutrientKey })
+  writeSeed(outputFile, toSeedSql(rows, { referenceDb, header }), rows)
+}
+
+/**
+ * The arguments of the command line: one for each input, and the output
+ * file, which has to be new or empty.
+ */
+export function readArguments(inputs: readonly string[]): string[] {
+  const args = process.argv.slice(2)
+  const outputFile = args[inputs.length]
+  if (!outputFile || args.includes('')) {
     const script = path
       .relative(process.cwd(), process.argv[1] ?? 'build.ts')
       .replaceAll('\\', '/')
-    fail(`Uso: node ${script} <carpeta con los CSV> <archivo .sql de salida>`)
+    fail(
+      `Uso: node ${script} ${inputs.map((input) => `<${input}>`).join(' ')} <archivo .sql de salida>`,
+    )
   }
-  const csvDir: string = csvDirArg
-  const outputFile: string = outputFileArg
   if (existsSync(outputFile) && statSync(outputFile).size > 0) {
     fail(
       `${outputFile} ya existe y no está vacío. Una migración aplicada no se pisa: creá una nueva con npx supabase migration new.`,
     )
   }
+  return args
+}
 
+/** The rows of a curated list, with the amounts of the CSV files. */
+export function readSeedRows(
+  csvDir: string,
+  { selectionFile, nutrientKey }: CsvSource,
+): SeedRow[] {
   /**
    * Reads a CSV file and calls `onRow` with each data row, as a function from
    * column name to value. Fails if a column is missing or a line is malformed.
@@ -149,15 +173,20 @@ export function runUsdaSeed({
     nutrients.push({ fdcId, nutrientId, amount: get('amount') })
   })
 
-  const rows = (() => {
-    try {
-      return buildRows(selection, foods, nutrients)
-    } catch (error) {
-      return fail(error instanceof Error ? error.message : String(error))
-    }
-  })()
+  try {
+    return buildRows(selection, foods, nutrients)
+  } catch (error) {
+    return fail(error instanceof Error ? error.message : String(error))
+  }
+}
 
-  writeFileSync(outputFile, toSeedSql(rows, { referenceDb, header }), 'utf8')
+/** Writes the migration and prints its foods. */
+export function writeSeed(
+  outputFile: string,
+  sql: string,
+  rows: readonly SeedRow[],
+) {
+  writeFileSync(outputFile, sql, 'utf8')
 
   // Public USDA values, not user data: printing them is fine.
   const width = Math.max(...rows.map((row) => row.nameEs.length))

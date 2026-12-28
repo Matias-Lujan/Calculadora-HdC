@@ -4,6 +4,7 @@ import { ConfirmSheet } from '../../../components/ConfirmSheet.tsx'
 import { group, groupRowDanger } from '../../../components/styles.ts'
 import { ARCHIVE_ERROR_MESSAGE } from '../../../lib/errors.ts'
 import type { Food } from '../../../lib/foods.ts'
+import { isFromTable } from '../../../lib/foodText.ts'
 import { useArchiveFood } from '../queries.ts'
 
 type Props = {
@@ -11,7 +12,8 @@ type Props = {
 }
 
 // "Archivar alimento" in the food detail (spec §6.5, §14 #40),
-// confirmed in ConfirmSheet (UX-241); there is no way to unarchive.
+// confirmed in ConfirmSheet (UX-241); there is no way to unarchive,
+// but a food of the tables can be found again with the search (UX-257).
 export function ArchiveFoodSection({ food }: Props) {
   const archive = useArchiveFood()
   const navigate = useNavigate()
@@ -52,7 +54,11 @@ export function ArchiveFoodSection({ food }: Props) {
       {confirming && (
         <ConfirmSheet
           title={`¿Archivar ${food.name}?`}
-          message="Deja de aparecer en “Alimentos” y no vas a poder volver a usarlo. Las comidas ya registradas no cambian."
+          message={
+            isFromTable(food)
+              ? 'Deja de aparecer en la lista de Alimentos. Lo podés volver a encontrar con el buscador. Las comidas ya registradas no cambian.'
+              : 'Deja de aparecer en “Alimentos” y no vas a poder volver a usarlo. Las comidas ya registradas no cambian.'
+          }
           actionText="Archivar alimento"
           pendingText="Archivando…"
           error={archive.isError ? ARCHIVE_ERROR_MESSAGE : undefined}

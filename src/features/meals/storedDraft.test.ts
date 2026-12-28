@@ -13,7 +13,8 @@ import {
   type StoredEditDraft,
   type StoredEntryDraft,
 } from './storedDraft.ts'
-import { tableFoodAsMealFood } from './tableFoods.ts'
+import { tableFoodAsMealFood } from '../../lib/tableFoods.ts'
+import { newItemDraft } from './mealDraft.ts'
 
 vi.mock('../../lib/supabase.ts', () => ({ supabase: {} }))
 
@@ -186,6 +187,15 @@ describe('initialEntryForm', () => {
 
   // "Usar en una comida" in the food detail (UX-17) sends the food with the
   // same navigation state as the photo, which survives a reload.
+  it('"Usar en una comida" of a food not saved yet: as picked in the search (UX-257)', () => {
+    const state: unknown = JSON.parse(
+      JSON.stringify(addToMealState(tableApple)),
+    )
+    const form = initialEntryForm(null, foodToAddToMeal(state))
+    expect(form.items).toEqual([newItemDraft(0, tableApple)])
+    expect(form.focusKey).toBe(0)
+  })
+
   it('"Usar en una comida": the food at the end, with the focus on it', () => {
     const state: unknown = JSON.parse(JSON.stringify(addToMealState(alfajor)))
     const form = initialEntryForm(draft, foodToAddToMeal(state))

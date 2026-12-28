@@ -4,7 +4,7 @@ Este documento lleva las **mejoras** de la app, después del MVP descrito en [sp
 
 Lo ya hecho (los criterios y las etapas del MVP, y las subsecciones de las mejoras terminadas) está en [historia.md](historia.md), que se lee solo cuando hace falta ese detalle. Este archivo se lee en cada sesión: tiene que quedar corto.
 
-**Estado: MVP terminado y publicado sobre `prod`; se trabaja por mejoras (tabla de abajo). Las mejoras hasta M29, salvo M27, están terminadas y probadas en el iPhone (2026-12-17); sus subsecciones están en `historia.md`. El diseño y la UX quedan en pausa: el foco pasa a funcionalidades (2026-12-14). Desde el 2026-12-17 no se usan `dev` ni la versión de prueba (#229). M27 en curso (`mejora-otros-sensores`): Nightscout (PR #100) y Dexcom (PR #101 y #103) hechos, revisados y en `prod`; falta probar en el iPhone, y Dexcom con una cuenta real (el usuario no tiene). M14, el rediseño de la app, terminada (2026-12-22, PR #107 a #117; decisiones #237 a #248); la sesión de alimentos y la foto de la etiqueta siguió en M30: implementada (decisiones #250), falta probarla en el iPhone. M31 (cocido o crudo al anotar) en curso (`mejora-crudo-o-cocido`): implementada y revisada; falta llevar la migración a `prod`, mergear y probarla en el iPhone.** Última actualización: 2026-12-26.
+**Estado: MVP terminado y publicado sobre `prod`; se trabaja por mejoras (tabla de abajo). Las mejoras hasta M29, salvo M27, están terminadas y probadas en el iPhone (2026-12-17); sus subsecciones están en `historia.md`. El diseño y la UX quedan en pausa: el foco pasa a funcionalidades (2026-12-14). Desde el 2026-12-17 no se usan `dev` ni la versión de prueba (#229). M27 en curso (`mejora-otros-sensores`): Nightscout (PR #100) y Dexcom (PR #101 y #103) hechos, revisados y en `prod`; falta probar en el iPhone, y Dexcom con una cuenta real (el usuario no tiene). M14, el rediseño de la app, terminada (2026-12-22, PR #107 a #117; decisiones #237 a #248); la sesión de alimentos y la foto de la etiqueta siguió en M30: implementada (decisiones #250), falta probarla en el iPhone. M31 (cocido o crudo al anotar) mergeada (PR #123); su migración está en `prod`; falta probarla en el iPhone. M32 (un solo buscador de alimentos) implementada (PR #124), con su migración en `prod`; falta probarla en el iPhone.** Última actualización: 2026-12-28.
 
 ---
 
@@ -51,7 +51,28 @@ Desde el cierre de la etapa 7 la app está publicada sobre `prod`. Lo que sigue 
 | M28 | Más tablas para elegir: las de Alemania (BLS), Reino Unido (CoFID), Canadá (CNF) y los platos de Estados Unidos (FNDDS), cada una con su ajuste para que los HC queden sin fibra y en gramos | Pedido del usuario al cerrar M26 (2026-12-15); relevamiento en `analisis-m26.md` §11 | ✅ PR #92 |
 | M29 | Textos del sensor: la pantalla "Sensor de glucosa" con textos comunes y los datos en renglones, como Ajustes del iPhone (hora de la última lectura y email de la cuenta) | Pedido del usuario con captura del iPhone (2026-12-15); revisión 15 de UX | ✅ PR #95 |
 | M30 | Alimentos y la foto de la etiqueta: la parte del rediseño que faltaba, con foco en la pantalla donde se confirman los números que leyó la foto | La sesión 5 de M14 (`docs/ux/revision-18.md` §3), pedida por el usuario al cerrarla (2026-12-22) | En curso (`mejora-alimentos-foto-pantallas`): implementada, falta probarla en el iPhone |
-| M31 | Elegir entre cocido y crudo al anotar un alimento que se cocina | Pedido del usuario con captura del iPhone (2026-12-26); revisión 24 de UX | En curso (`mejora-crudo-o-cocido`) |
+| M31 | Elegir entre cocido y crudo al anotar un alimento que se cocina | Pedido del usuario con captura del iPhone (2026-12-26); revisión 24 de UX | PR #123 mergeado; falta probarla en el iPhone |
+| M32 | Un solo buscador de alimentos: lo básico (banana, manzana, papa hervida) se encuentra siempre y aparece primero, sin elegir tablas | Pedido del usuario (2026-12-28) | PR #124; migración en `prod` (2026-12-28); falta probarla en el iPhone |
+
+### M32 — Un solo buscador de alimentos
+
+**Objetivo**: que cualquier comida de todos los días se encuentre a la primera, escrita como la escribe la gente.
+
+**Diagnóstico (2026-12-28)**: los alimentos básicos ya están en `reference_foods`; falla cómo se buscan. Con la tabla de Estados Unidos apagada, "banana" y "papa hervida" no dan nada; Alimentos busca solo en los guardados por el usuario; "papas hervidas" no encuentra "Papa hervida"; y el orden alfabético pone compotas y tartas antes que la manzana. De unas 200 comidas comunes probadas, faltan pocas.
+
+Incluye:
+1. **Buscador**: busca siempre en todas las tablas (se va "Tablas de alimentos" de Configuración), entiende singular y plural, ignora palabras como "de" y "al", y ordena por parecido, con lo simple primero y sin repetidos.
+2. **Lo que falta**: sumar los alimentos comunes que no están (leche, queso crema, jamón, cerveza y otros), desde las fuentes que ya se usan, con una migración.
+3. **Alimentos**: el mismo buscador que en "Anotar". Cómo se ve lo define el `ux-designer`: idea A de [revision-25.md](ux/revision-25.md) (UX-256 a UX-259, decisiones #256).
+
+No incluye: tablas nuevas ni cambios en el cálculo. La columna `user_settings.reference_tables` queda sin uso; se borra en otro PR, cuando la versión publicada ya no la lea.
+
+**Terminada cuando**:
+- [x] El usuario acordó el alcance (2026-12-28).
+- [x] Una lista de comidas de todos los días, en un test, encuentra lo esperado entre los primeros resultados, en singular y en plural.
+- [x] Alimentos y "Anotar" encuentran lo mismo.
+- [x] La migración está en `prod` (2026-12-28).
+- [ ] El usuario lo probó en el iPhone.
 
 ### M31 — Cocido o crudo al anotar
 
@@ -65,7 +86,8 @@ Incluye (UX-255, idea A de [revision-24.md](ux/revision-24.md); decisiones #253)
 - [ ] Se puede elegir entre cocido y crudo, y los hidratos dan bien en los dos casos.
 - [ ] Un alimento sin cuánto rinde se puede anotar, solo en crudo.
 - [ ] Las comidas ya guardadas se ven y se editan igual que antes.
-- [ ] La migración está en `prod` y el usuario lo probó en el iPhone.
+- [x] La migración está en `prod`.
+- [ ] El usuario lo probó en el iPhone.
 
 ### M30 — Alimentos y la foto de la etiqueta
 

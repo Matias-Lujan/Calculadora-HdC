@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { foodsKeys, type Food } from '../../lib/foods.ts'
+import { foodsKeys, useFoods, type Food } from '../../lib/foods.ts'
+import { useReferenceFoods } from '../../lib/referenceFoods.ts'
 import {
   archiveFood,
   cleanUpOrphanLabelPhotos,
@@ -7,10 +8,12 @@ import {
   createLabelPhotoUrl,
   deleteLabelPhoto,
   fetchFood,
+  saveTableFood,
   transcribeLabel,
   updateFood,
   uploadLabelPhoto,
 } from './api.ts'
+import { tableFoodAt } from './tableFood.ts'
 
 // foodsKeys and useFoods (the list) live in lib/foods.ts, shared with the
 // meal screen.
@@ -20,6 +23,26 @@ export function useFood(id: string) {
     queryKey: foodsKeys.detail(id),
     queryFn: () => fetchFood(id),
   })
+}
+
+/**
+ * The food of a table by its code (spec §6.5, UX-257): the user's copy, or
+ * the one of the table, not saved (`id` null). null if it does not exist.
+ * It comes from the two lists the search reads, without another request.
+ */
+export function useTableFood(db: string, code: string) {
+  const foods = useFoods()
+  const tables = useReferenceFoods()
+  const pending = [foods, tables].filter((query) => query.data === undefined)
+  return {
+    data:
+      foods.data !== undefined && tables.data !== undefined
+        ? tableFoodAt(foods.data, tables.data, db, code)
+        : undefined,
+    isError: pending.some((query) => query.isError),
+    isFetching: pending.some((query) => query.isFetching),
+    refetch: () => Promise.all(pending.map((query) => query.refetch())),
+  }
 }
 
 // No optimistic updates (CLAUDE.md): the detail gets the row the server
@@ -40,6 +63,12 @@ export function useCreateFood() {
 export function useUpdateFood() {
   const onSuccess = useSaveFoodSuccess()
   return useMutation({ mutationFn: updateFood, onSuccess })
+}
+
+/** Saves the edit of a food of the tables not saved yet (saveTableFood). */
+export function useSaveTableFood() {
+  const onSuccess = useSaveFoodSuccess()
+  return useMutation({ mutationFn: saveTableFood, onSuccess })
 }
 
 // Runs after the server confirmed (not optimistic). The list is inactive

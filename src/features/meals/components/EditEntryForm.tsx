@@ -19,7 +19,7 @@ import {
   type StoredEditDraft,
   withAddedFood,
 } from '../storedDraft.ts'
-import type { EntryToSave, RecentMeal, ReferenceFood } from '../types.ts'
+import type { EntryToSave, RecentMeal } from '../types.ts'
 import { MealSheet } from './MealSheet.tsx'
 import { EntryFields } from './mealForm/EntryFields.tsx'
 import { useEntryFields } from './mealForm/useEntryFields.ts'
@@ -38,7 +38,6 @@ type Props = {
   /** Opened from the detail now: starts from the saved entry, not the draft. */
   editStart: boolean
   foods: Food[]
-  referenceFoods: ReferenceFood[]
   settings: Settings
   recentMeals: RecentMeal[] | undefined
   /** Leaves the sheet, back to the detail it was opened from. */
@@ -59,7 +58,6 @@ export function EditEntryForm({
   editable,
   editStart,
   foods,
-  referenceFoods,
   settings,
   recentMeals,
   onLeave,
@@ -241,7 +239,6 @@ export function EditEntryForm({
         <EntryFields
           fields={fields}
           foods={foods}
-          referenceFoods={referenceFoods}
           recentMeals={recentMeals}
           saving={saving}
           saveFailed={saveEdit.isError}

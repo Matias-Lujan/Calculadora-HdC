@@ -40,8 +40,8 @@ export const groupTitle =
   'px-4 text-xs font-semibold tracking-wide text-ink-soft uppercase'
 
 /**
- * The same title in the sheets "Anotar" and "Editar" and their search: on
- * the edge of the boxes, in line with the title of the sheet and the fields.
+ * The same title in the sheets "Anotar" and "Editar": on the edge of the
+ * boxes, in line with the title of the sheet and the fields.
  */
 export const sheetGroupTitle =
   'text-xs font-semibold tracking-wide text-ink-soft uppercase'
@@ -49,6 +49,13 @@ export const sheetGroupTitle =
 /** The white list of a group, with its rows (`groupRow`). */
 export const group =
   'flex flex-col divide-y divide-line overflow-hidden rounded-card border border-line bg-surface'
+
+/**
+ * The white list of foods, in Alimentos and in the search of "Anotar"
+ * (UX-256): its lines go from text to text, not from edge to edge.
+ */
+export const foodList =
+  'flex flex-col divide-y divide-line rounded-card border border-line bg-surface px-4'
 
 /** A row of a group that is a button: 52 px, text in accent. */
 const groupRowBase = `flex min-h-13 w-full items-center px-4 text-left text-base disabled:opacity-60 ${press}`

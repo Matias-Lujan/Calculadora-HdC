@@ -213,7 +213,7 @@ describe('weighed raw (UX-255)', () => {
 
   it('the last quantity says it was raw', () => {
     expect(recentFoodDetail({ food: cooked, last })).toBe(
-      'Propio · última vez: 70 g crudos',
+      'Última vez: 70 g crudos',
     )
   })
 
@@ -221,15 +221,24 @@ describe('weighed raw (UX-255)', () => {
     expect(lastQuantityText({ food: food(30), last })).toBe('70 g')
   })
 
-  it('without how much it yields: "solo en crudo"', () => {
-    expect(ownFoodDetail(cooked)).toBe('Propio')
-    expect(ownFoodDetail(noYield)).toBe('Propio · solo en crudo')
+  it('without how much it yields: "Solo en crudo"', () => {
+    expect(ownFoodDetail(cooked)).toBeNull()
+    expect(ownFoodDetail(noYield)).toBe('Solo en crudo')
     expect(
       recentFoodDetail({
         food: noYield,
         last: { ...last, weighed_as: 'cooked' },
       }),
-    ).toBe('Propio · solo en crudo')
+    ).toBe('Solo en crudo')
+  })
+
+  it('without a last quantity nor a warning: only the name', () => {
+    expect(
+      recentFoodDetail({
+        food: cooked,
+        last: { ...last, quantity_mode: 'units', units: null },
+      }),
+    ).toBeNull()
   })
 })
 

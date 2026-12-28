@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { foodSchema, type Food } from './foods.ts'
+import { mealFoodSchema, type MealFood } from './foods.ts'
 
 // "Con foto" and "Agregar a mano" from Comida (spec §6.1, §6.3, §6.6, §14
 // #61). The two features talk through the router's navigation state, so
@@ -7,7 +7,9 @@ import { foodSchema, type Food } from './foods.ts'
 // - Comida opens /foods/label or /foods/new with fromMealState() (the
 //   manual one, with what was searched as the name to start with);
 // - the screen, opened that way, goes back to Comida after saving with
-//   addToMealState(food), and Comida adds that food to the meal.
+//   addToMealState(food), and Comida adds that food to the meal. The
+//   detail of a food does the same ("Usar en una comida"), also with one of
+//   the tables not saved yet (`id` null, spec §6.5).
 // The sheet "Editar" (M24) opens them the same way, with its own path as
 // `returnTo`: they go back to it instead, and it adds the food to the
 // edit. Only "/meal" and "/history/<guid>/edit" are paths to go back to;
@@ -73,15 +75,15 @@ export function nameFromMeal(state: unknown): string {
   return parsed.success ? (parsed.data.name ?? '') : ''
 }
 
-const addToMealSchema = z.object({ addToMeal: foodSchema })
+const addToMealSchema = z.object({ addToMeal: mealFoodSchema })
 
-/** The navigation state that asks Inicio to add a just saved food. */
-export function addToMealState(food: Food): { addToMeal: Food } {
+/** The navigation state that asks Inicio to add a food. */
+export function addToMealState(food: MealFood): { addToMeal: MealFood } {
   return { addToMeal: food }
 }
 
 /** The food Inicio has to add, or null if the state does not carry one. */
-export function foodToAddToMeal(state: unknown): Food | null {
+export function foodToAddToMeal(state: unknown): MealFood | null {
   const parsed = addToMealSchema.safeParse(state)
   return parsed.success ? parsed.data.addToMeal : null
 }

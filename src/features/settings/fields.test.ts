@@ -5,7 +5,6 @@ import {
   GRAMS_WARNING_INFO,
   doseRowValues,
   rangeRowValue,
-  toggledTables,
 } from './fields.ts'
 import type { SettingsValues } from './types.ts'
 
@@ -97,50 +96,5 @@ describe('rangeRowValue', () => {
     expect(rangeRowValue({ range_low_mgdl: 80, range_high_mgdl: 170 })).toBe(
       '80–170 mg/dL',
     )
-  })
-})
-
-describe('toggledTables', () => {
-  it('turns a table on, in the order of the tables', () => {
-    expect(toggledTables(['ciqual'], 'usda_fdc')).toEqual([
-      'usda_fdc',
-      'ciqual',
-    ])
-  })
-
-  it('turns a table off', () => {
-    expect(toggledTables(['usda_fdc', 'ciqual'], 'usda_fdc')).toEqual([
-      'ciqual',
-    ])
-  })
-
-  it('turning off the last one gives none', () => {
-    expect(toggledTables(['ciqual'], 'ciqual')).toEqual([])
-  })
-
-  it('with the four tables, keeps their order (M28)', () => {
-    expect(toggledTables(['cofid', 'usda_fdc'], 'ciqual')).toEqual([
-      'usda_fdc',
-      'ciqual',
-      'cofid',
-    ])
-    expect(
-      toggledTables(['cofid', 'ciqual', 'usda_fdc'], 'usda_fndds'),
-    ).toEqual(['usda_fdc', 'usda_fndds', 'ciqual', 'cofid'])
-    expect(
-      toggledTables(
-        ['usda_fdc', 'usda_fndds', 'ciqual', 'cofid'],
-        'usda_fndds',
-      ),
-    ).toEqual(['usda_fdc', 'ciqual', 'cofid'])
-  })
-
-  it('drops repeats and keeps the tables it does not know', () => {
-    expect(
-      toggledTables(['ciqual', 'other_table', 'ciqual'], 'usda_fdc'),
-    ).toEqual(['usda_fdc', 'ciqual', 'other_table'])
-    expect(
-      toggledTables(['usda_fdc', 'usda_fdc', 'x', 'x'], 'usda_fdc'),
-    ).toEqual(['x'])
   })
 })

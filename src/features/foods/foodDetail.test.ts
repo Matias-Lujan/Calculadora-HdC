@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Food } from '../../lib/foods.ts'
-import {
-  foodDetailMainAction,
-  foodDetailRows,
-  foodKeyFigure,
-} from './foodDetail.ts'
+import { foodDetailMainAction, foodDetailRows } from './foodDetail.ts'
 
 // Invented data.
 const food: Food = {
@@ -32,29 +28,6 @@ const rice: Food = {
   carbs_per_100g: 78,
   cooking_factor: 2.6,
 }
-
-describe('foodKeyFigure', () => {
-  it('eaten as it is', () => {
-    expect(foodKeyFigure(food)).toEqual({
-      amount: '58,0 g',
-      rest: 'cada 100 g',
-    })
-  })
-
-  it('eaten cooked: in raw', () => {
-    expect(foodKeyFigure(rice)).toEqual({
-      amount: '78,0 g',
-      rest: 'cada 100 g crudos',
-    })
-  })
-
-  it('the carbs with 1 decimal, rounded half up', () => {
-    expect(foodKeyFigure({ ...food, carbs_per_100g: 27.75 }).amount).toBe(
-      '27,8 g',
-    )
-    expect(foodKeyFigure({ ...food, carbs_per_100g: 0 }).amount).toBe('0,0 g')
-  })
-})
 
 describe('foodDetailRows', () => {
   const texts = (rows: ReturnType<typeof foodDetailRows>) =>

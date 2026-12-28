@@ -12,6 +12,7 @@ import {
   useLatestGlucose,
 } from '../../../lib/glucose.ts'
 import { useFoods } from '../../../lib/foods.ts'
+import { useReferenceFoods } from '../../../lib/referenceFoods.ts'
 import { hasMealDraft } from '../../../lib/mealDraftStorage.ts'
 import { rememberSheetOpener } from '../../../lib/mealSheetHistory.ts'
 import {
@@ -43,7 +44,6 @@ import {
   useDayWorkouts,
   useMealMarks,
   useRecentMeals,
-  useReferenceFoods,
   useSavedCatchUp,
 } from '../queries.ts'
 import {
@@ -88,8 +88,9 @@ export function GlucoseChartPage() {
   const location = useLocation()
   const navigate = useNavigate()
   // What the sheet needs, loaded before it opens: its "Buscar alimento"
-  // opens the search with the keyboard in the same tap, and the search is
-  // there only once they are (#44).
+  // opens the search with the keyboard in the same tap, and the sheet is
+  // there only once the foods are (#44). The tables, so the search does not
+  // have to wait for them.
   useFoods()
   useReferenceFoods()
   const settings = useSettings()

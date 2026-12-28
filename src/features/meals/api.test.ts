@@ -13,15 +13,14 @@ import {
   fetchEntry,
   fetchMealsPage,
   fetchRecentMeals,
-  fetchReferenceFoods,
   saveEntry,
 } from './api.ts'
+import type { NewTableFood } from '../../lib/tableFoods.ts'
 import type {
   CreateEntryPayload,
   EntryToSave,
   NewMealItem,
   NewMealRecord,
-  NewTableFood,
 } from './types.ts'
 
 // A fake Supabase client. Each from() starts a chain that records its table
@@ -671,143 +670,6 @@ describe('deleteEntry', () => {
 })
 
 // --- Reference table (spec §6.2, §14 #51) ---
-
-// Invented code and values.
-const refRow = {
-  reference_db: 'usda_fdc',
-  reference_code: '900001',
-  description_original: 'Invented banana, raw',
-  name_es: 'Banana',
-  state: 'as_eaten',
-  carbs_per_100g: 20.229999999999997,
-}
-
-// The same code, in the table of France.
-const ciqualRow = {
-  ...refRow,
-  reference_db: 'ciqual',
-  description_original: 'Banane, inventée',
-  carbs_per_100g: 19.7,
-}
-
-describe('fetchReferenceFoods', () => {
-  it('reads each table in its own request, with its columns, and joins them', async () => {
-    fake.state.results = [
-      { data: [refRow], error: null },
-      { data: [ciqualRow], error: null },
-    ]
-    await expect(fetchReferenceFoods(['usda_fdc', 'ciqual'])).resolves.toEqual([
-      refRow,
-      ciqualRow,
-    ])
-    expect(fake.state.chains.map((chain) => chain.table)).toEqual([
-      'reference_foods',
-      'reference_foods',
-    ])
-    for (const [index, db] of ['usda_fdc', 'ciqual'].entries()) {
-      expect(methods(index)).toEqual(['select', 'eq', 'eq'])
-      expect(argsOf(index, 'select')).toEqual([
-        'reference_db, reference_code, description_original, name_es, state, carbs_per_100g',
-      ])
-      const eqCalls = fake.state.chains[index]?.calls
-        .filter((c) => c.method === 'eq')
-        .map((c) => c.args)
-      expect(eqCalls).toEqual([
-        ['reference_db', db],
-        ['state', 'as_eaten'],
-      ])
-    }
-  })
-
-  it('if one table fails, rejects', async () => {
-    const error = { message: 'x', code: '500' }
-    fake.state.results = [
-      { data: [refRow], error: null },
-      { data: null, error },
-    ]
-    await expect(fetchReferenceFoods(['usda_fdc', 'ciqual'])).rejects.toBe(
-      error,
-    )
-  })
-
-  it('if one request rejects, rejects', async () => {
-    const network = new Error('network')
-    fake.state.results = [network, { data: [ciqualRow], error: null }]
-    await expect(fetchReferenceFoods(['usda_fdc', 'ciqual'])).rejects.toBe(
-      network,
-    )
-  })
-
-  it('keeps the binary noise of the HC exactly (tester)', async () => {
-    fake.state.results = [
-      {
-        data: [{ ...refRow, carbs_per_100g: 11.459999999999999 }],
-        error: null,
-      },
-      { data: [], error: null },
-    ]
-    const [row] = await fetchReferenceFoods(['usda_fdc', 'ciqual'])
-    expect(row?.carbs_per_100g).toBe(11.459999999999999)
-    expect(row?.carbs_per_100g).not.toBe(11.46)
-  })
-
-  it('empty tables are an empty list', async () => {
-    fake.state.results = [
-      { data: [], error: null },
-      { data: [], error: null },
-    ]
-    await expect(fetchReferenceFoods(['usda_fdc', 'ciqual'])).resolves.toEqual(
-      [],
-    )
-  })
-
-  it('a raw_cooked row (the query filters them out) throws', async () => {
-    fake.state.results = [
-      { data: [refRow, { ...refRow, state: 'raw_cooked' }], error: null },
-      { data: [], error: null },
-    ]
-    await expect(fetchReferenceFoods(['usda_fdc', 'ciqual'])).rejects.toThrow()
-  })
-
-  it('an invalid row throws', async () => {
-    fake.state.results = [
-      { data: [refRow, { ...refRow, carbs_per_100g: 'x' }], error: null },
-      { data: [], error: null },
-    ]
-    await expect(fetchReferenceFoods(['usda_fdc', 'ciqual'])).rejects.toThrow()
-  })
-
-  it('a Supabase error is thrown as is', async () => {
-    const error = { message: 'JWT expired', code: 'PGRST301' }
-    fake.state.results = [
-      { data: null, error },
-      { data: [], error: null },
-    ]
-    await expect(fetchReferenceFoods(['usda_fdc', 'ciqual'])).rejects.toBe(
-      error,
-    )
-  })
-
-  it('asks only for the tables it gets (M28): one request each', async () => {
-    const cofidRow = { ...ciqualRow, reference_db: 'cofid' }
-    fake.state.results = [
-      { data: [refRow], error: null },
-      { data: [cofidRow], error: null },
-    ]
-    await expect(fetchReferenceFoods(['usda_fdc', 'cofid'])).resolves.toEqual([
-      refRow,
-      cofidRow,
-    ])
-    expect(fake.state.chains).toHaveLength(2)
-    expect(argsOf(0, 'eq')).toEqual(['reference_db', 'usda_fdc'])
-    expect(argsOf(1, 'eq')).toEqual(['reference_db', 'cofid'])
-  })
-
-  it('with no tables on, asks nothing and gives an empty list', async () => {
-    await expect(fetchReferenceFoods([])).resolves.toEqual([])
-    expect(fake.state.chains).toHaveLength(0)
-  })
-})
 
 describe('saveEntry with foods of the reference table', () => {
   // One counted meal saved with saveEntry: the id it gets.

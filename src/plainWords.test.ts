@@ -25,7 +25,7 @@ import {
   savedItemLines,
   savedItemQuantityText,
 } from './features/meals/breakdown.ts'
-import { foodDetailRows, foodKeyFigure } from './features/foods/foodDetail.ts'
+import { foodDetailRows } from './features/foods/foodDetail.ts'
 import {
   columnOptions,
   ENERGY_CONFIRMATION_TEXT,
@@ -92,8 +92,7 @@ import {
   ratioSavedText,
 } from './features/settings/ratio.ts'
 import * as errors from './lib/errors.ts'
-import { cookedPer100gText } from './lib/foodText.ts'
-import { REFERENCE_TABLE_TEXTS } from './lib/referenceTables.ts'
+import { cookedPer100gText, foodKeyFigure } from './lib/foodText.ts'
 
 // Plain words on the screen (CLAUDE.md rule 4, spec §14 #48 and #52): no
 // text the app shows says "factor", "estado", "asimilables", where a food
@@ -263,10 +262,9 @@ describe('plain words on the screen', () => {
 
   it('the texts of a food', () => {
     expectPlain([
-      // The name, the detail and the ⓘ of each table name its country (which
+      // Not REFERENCE_TABLE_TEXTS: they name the country of each table (which
       // "estado" would catch in "Estados Unidos") and its database on
-      // purpose, like the USDA attribution (M26): only the picks are checked.
-      ...Object.values(REFERENCE_TABLE_TEXTS).map((texts) => texts.pick),
+      // purpose, like the USDA attribution (M26).
       ...[2.6, 0.9, 4.5, 8 / 3, 1e307].map(cookedPer100gText),
       carbsLabel(null),
       carbsLabel('as_eaten'),

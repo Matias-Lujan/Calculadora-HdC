@@ -92,27 +92,27 @@ export function lastQuantityText({ food, last }: RecentFood): string | null {
 }
 
 /**
- * The line under a food of the user in the search: "Propio", or "Propio ·
- * solo en crudo" if it is cooked and how much it yields is missing (UX-255).
+ * The line under a food in the search: "Solo en crudo" if it is cooked and
+ * how much it yields is missing (UX-255); null, no line, for the others.
  */
 export function ownFoodDetail(
   food: Pick<Food, 'state' | 'cooking_factor'>,
-): string {
+): string | null {
   return needsCookingFactor(food.state, food.cooking_factor)
-    ? 'Propio · solo en crudo'
-    : 'Propio'
+    ? 'Solo en crudo'
+    : null
 }
 
 /**
- * The line under a recent food: "Propio · última vez: 180 g cocidos". One
- * that only goes raw says that instead: its last quantity may be cooked.
+ * The line under a recent food: "Última vez: 180 g cocidos". One that only
+ * goes raw says that instead: its last quantity may be cooked. null if there
+ * is nothing to say.
  */
-export function recentFoodDetail(recent: RecentFood): string {
-  const { food } = recent
+export function recentFoodDetail(recent: RecentFood): string | null {
+  const warning = ownFoodDetail(recent.food)
+  if (warning !== null) return warning
   const last = lastQuantityText(recent)
-  return last === null || needsCookingFactor(food.state, food.cooking_factor)
-    ? ownFoodDetail(food)
-    : `Propio · última vez: ${last}`
+  return last === null ? null : `Última vez: ${last}`
 }
 
 /** The meals Inicio suggests, and the title they go under. */

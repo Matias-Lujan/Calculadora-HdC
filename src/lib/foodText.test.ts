@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { cookedPer100gText, isFromTable, tableOf } from './foodText.ts'
+import {
+  cookedPer100gText,
+  foodKeyFigure,
+  isFromTable,
+  tableOf,
+} from './foodText.ts'
 
 describe('cookedPer100gText', () => {
   it.each([
@@ -66,5 +71,30 @@ describe('cookedPer100gText: more edges', () => {
   it('never says "factor"', () => {
     for (const factor of [0.5, 1, 2.6, 4, 10])
       expect(cookedPer100gText(factor)).not.toMatch(/factor/i)
+  })
+})
+
+describe('foodKeyFigure', () => {
+  it('eaten as it is', () => {
+    expect(foodKeyFigure({ state: 'as_eaten', carbs_per_100g: 58 })).toEqual({
+      amount: '58,0 g',
+      rest: 'cada 100 g',
+    })
+  })
+
+  it('eaten cooked: in raw', () => {
+    expect(foodKeyFigure({ state: 'raw_cooked', carbs_per_100g: 78 })).toEqual({
+      amount: '78,0 g',
+      rest: 'cada 100 g crudos',
+    })
+  })
+
+  it('the carbs with 1 decimal, rounded half up', () => {
+    expect(
+      foodKeyFigure({ state: 'as_eaten', carbs_per_100g: 27.75 }).amount,
+    ).toBe('27,8 g')
+    expect(foodKeyFigure({ state: 'as_eaten', carbs_per_100g: 0 }).amount).toBe(
+      '0,0 g',
+    )
   })
 })
