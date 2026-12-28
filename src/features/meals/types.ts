@@ -1,45 +1,8 @@
 import { z } from 'zod'
 import type { QuantityMode, WeighedAs } from '../../domain/dose/index.ts'
 import type { Tables, TablesInsert } from '../../lib/database.types.ts'
-import type { Food } from '../../lib/foods.ts'
-import {
-  REFERENCE_TABLES,
-  type ReferenceTable,
-} from '../../lib/referenceTables.ts'
-
-type ReferenceFoodRow = Pick<
-  Tables<'reference_foods'>,
-  | 'reference_db'
-  | 'reference_code'
-  | 'description_original'
-  | 'name_es'
-  | 'state'
-  | 'carbs_per_100g'
->
-
-/**
- * A food of the reference tables (spec §5.2), as the meal screen reads it.
- * Only the rows of the tables the app brings (M26) of foods eaten as they
- * are (`as_eaten`) are read: a
- * `raw_cooked` one would need a cooking factor the table does not have
- * (spec §6.2, §14 #51).
- */
-export const referenceFoodSchema = z.object({
-  reference_db: z.enum(REFERENCE_TABLES),
-  reference_code: z.string(),
-  description_original: z.string(),
-  name_es: z.string(),
-  state: z.literal('as_eaten'),
-  carbs_per_100g: z.number(),
-}) satisfies z.ZodType<ReferenceFoodRow>
-
-export type ReferenceFood = z.infer<typeof referenceFoodSchema>
-
-/**
- * A food that can go in a meal: a food of the catalog, or a food of the
- * reference table not copied to the catalog yet (`id === null`, spec §6.2).
- */
-export type MealFood = Omit<Food, 'id'> & { id: string | null }
+import type { MealFood } from '../../lib/foods.ts'
+import type { NewTableFood } from '../../lib/tableFoods.ts'
 
 /**
  * One item of the meal being entered, as the form holds it.
@@ -58,29 +21,6 @@ export type MealItemDraft = {
   quantityMode: QuantityMode
   weighedAs: WeighedAs
   quantityText: string
-}
-
-/**
- * The copy of a reference table food that saveEntry looks for in the
- * catalog, or inserts if there is none (spec §6.2). Without user_id (column
- * default, auth.uid()).
- */
-export type NewTableFood = Required<
-  Pick<
-    TablesInsert<'foods'>,
-    | 'name'
-    | 'brand'
-    | 'source'
-    | 'state'
-    | 'carbs_per_100g'
-    | 'reference_db'
-    | 'reference_code'
-    | 'reference_description'
-  >
-> & {
-  source: 'reference'
-  reference_db: ReferenceTable
-  reference_code: string
 }
 
 /**

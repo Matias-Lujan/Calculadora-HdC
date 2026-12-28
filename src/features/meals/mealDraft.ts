@@ -20,14 +20,13 @@ import type {
   MealProblem,
   MealSaveWarning,
 } from '../../lib/errors.ts'
-import type { Food } from '../../lib/foods.ts'
+import type { Food, MealFood } from '../../lib/foods.ts'
 import type { Settings } from '../../lib/settings.ts'
-import { tableFoodCopy } from './tableFoods.ts'
+import { tableFoodCopy } from '../../lib/tableFoods.ts'
 import type {
   EntryCountedRecord,
   EntryRecord,
   EntryToSave,
-  MealFood,
   InsulinType,
   MealItemDraft,
   NewMealItem,

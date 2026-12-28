@@ -12,7 +12,7 @@ import { MealSheet } from '../components/MealSheet.tsx'
 import { LoadingOrFailed } from '../components/mealForm/LoadingOrFailed.tsx'
 import { detailBackFromState } from '../history.ts'
 import { editableEntry } from '../mealCopy.ts'
-import { useEntry, useRecentMeals, useReferenceFoods } from '../queries.ts'
+import { useEntry, useRecentMeals } from '../queries.ts'
 import { MealDetailPage } from './MealDetailPage.tsx'
 
 /** Whether the detail opened the sheet now (its "Editar"), not a reload. */
@@ -93,7 +93,6 @@ type ContentProps = {
 function EditContent({ mealId, editStart, onLeave }: ContentProps) {
   const entry = useEntry(mealId)
   const foods = useFoods()
-  const referenceFoods = useReferenceFoods()
   const settings = useSettings()
   // Only for the recent foods of the search, as in "Anotar".
   const recentMeals = useRecentMeals()
@@ -101,7 +100,6 @@ function EditContent({ mealId, editStart, onLeave }: ContentProps) {
   if (
     entry.data !== undefined &&
     foods.data !== undefined &&
-    referenceFoods.data !== undefined &&
     settings.data !== undefined
   ) {
     const editable =
@@ -123,7 +121,6 @@ function EditContent({ mealId, editStart, onLeave }: ContentProps) {
         editable={editable}
         editStart={editStart}
         foods={foods.data}
-        referenceFoods={referenceFoods.data}
         settings={settings.data}
         recentMeals={recentMeals.data}
         onLeave={onLeave}
@@ -139,7 +136,7 @@ function EditContent({ mealId, editStart, onLeave }: ContentProps) {
       closeText={EDIT_CANCEL_TEXT}
     >
       <LoadingOrFailed
-        queries={[entry, foods, referenceFoods, settings]}
+        queries={[entry, foods, settings]}
         // In the place of the time under the title, and the search field.
         shapes={['h-5 w-1/2', 'h-12']}
       />

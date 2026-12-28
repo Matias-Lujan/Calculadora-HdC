@@ -4,16 +4,18 @@ import { InfoTip } from '../../../components/InfoTip.tsx'
 import { MissingFactorBadge } from '../../../components/MissingFactorBadge.tsx'
 import { button, pageTitle } from '../../../components/styles.ts'
 import { needsCookingFactor } from '../../../domain/dose/index.ts'
-import type { Food } from '../../../lib/foods.ts'
+import type { MealFood } from '../../../lib/foods.ts'
 import { tableOf } from '../../../lib/foodText.ts'
 import { REFERENCE_TABLE_TEXTS } from '../../../lib/referenceTables.ts'
 import { addToMealState } from '../../../lib/mealHandoff.ts'
 import { foodDetailMainAction, foodDetailRows } from '../foodDetail.ts'
+import { foodPath } from '../tableFood.ts'
 import { ArchiveFoodSection } from './ArchiveFoodSection.tsx'
 import { FoodPhoto } from './FoodPhoto.tsx'
 
 type Props = {
-  food: Food
+  /** Saved, or of the tables and not saved yet (`id` null, UX-257). */
+  food: MealFood
 }
 
 /**
@@ -23,7 +25,8 @@ type Props = {
  * cuánto rinde" mark when it is missing), "Usar en una comida" and, at the
  * end, "Archivar alimento". "Editar" is at the top, in FoodDetailPage. It
  * does not show the source, the reference code or the original description.
- * Only a copy from the reference table says where it came from.
+ * Only a food from the reference tables says where it came from. One not
+ * saved yet has no "Archivar alimento", and looking at it saves nothing.
  */
 export function FoodDetail({ food }: Props) {
   const navigate = useNavigate()
@@ -87,14 +90,16 @@ export function FoodDetail({ food }: Props) {
         </button>
       )}
       {action === 'load-yield' && (
-        <Link to={`/foods/${food.id}/edit`} className={button.primary}>
+        <Link to={`${foodPath(food)}/edit`} className={button.primary}>
           Cargar cuánto rinde
         </Link>
       )}
 
       {food.photo_path !== null && <FoodPhoto path={food.photo_path} />}
 
-      {food.archived_at === null && <ArchiveFoodSection food={food} />}
+      {food.id !== null && food.archived_at === null && (
+        <ArchiveFoodSection food={{ ...food, id: food.id }} />
+      )}
     </article>
   )
 }

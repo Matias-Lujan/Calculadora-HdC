@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { LoadingShapes } from '../../../components/LoadingShapes.tsx'
 import { Notice } from '../../../components/Notice.tsx'
 import { backLink, button, press } from '../../../components/styles.ts'
+import { isPlainLeftClick } from '../../../lib/linkClick.ts'
 import { LOAD_ERROR_MESSAGE } from '../../../lib/errors.ts'
 import { rememberSheetOpener } from '../../../lib/mealSheetHistory.ts'
 import { MealDetail } from '../components/MealDetail.tsx'
@@ -17,7 +18,6 @@ import {
 import {
   detailBackFromState,
   isFromHistoryList,
-  isPlainLeftClick,
   recordName,
   type DetailBack,
 } from '../history.ts'

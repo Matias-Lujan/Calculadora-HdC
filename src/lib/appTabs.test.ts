@@ -64,6 +64,8 @@ describe('markedTab (UX-53)', () => {
     expect(markedTab('/foods/new', FROM_MEAL_STATE)).toBe('/foods')
     expect(markedTab('/foods/label', null)).toBe('/foods')
     expect(markedTab('/foods/abc/edit', null)).toBe('/foods')
+    expect(markedTab('/foods/table/ciqual/1000', null)).toBe('/foods')
+    expect(markedTab('/foods/table/ciqual/1000/edit', null)).toBe('/foods')
   })
 
   it('a path that is not of a tab marks none', () => {

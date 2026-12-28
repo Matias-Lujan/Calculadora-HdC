@@ -11,20 +11,6 @@ import type { Food } from '../../lib/foods.ts'
 // The texts and the main action of the food detail (spec §6.5, UX-17, UX-68). They
 // only format: the numbers go through src/domain/dose.
 
-/**
- * The carbs of a food, in the list of foods (UX-67): "78,0 g" and, under it,
- * "cada 100 g", or "cada 100 g crudos" for a food eaten cooked.
- */
-export function foodKeyFigure(food: Pick<Food, 'state' | 'carbs_per_100g'>): {
-  amount: string
-  rest: string
-} {
-  return {
-    amount: `${formatCarbs(food.carbs_per_100g)} g`,
-    rest: food.state === 'raw_cooked' ? 'cada 100 g crudos' : 'cada 100 g',
-  }
-}
-
 /** A row of the card of the detail: its label and its value. */
 export type FoodDetailRow = {
   label: string

@@ -7,9 +7,11 @@ import { RequireAuth } from './features/auth/components/RequireAuth.tsx'
 import { LoginPage } from './features/auth/pages/LoginPage.tsx'
 import { FoodDetailPage } from './features/foods/pages/FoodDetailPage.tsx'
 import { EditFoodPage } from './features/foods/pages/EditFoodPage.tsx'
+import { EditTableFoodPage } from './features/foods/pages/EditTableFoodPage.tsx'
 import { FoodsPage } from './features/foods/pages/FoodsPage.tsx'
 import { NewFoodPage } from './features/foods/pages/NewFoodPage.tsx'
 import { NewLabelFoodPage } from './features/foods/pages/NewLabelFoodPage.tsx'
+import { TableFoodPage } from './features/foods/pages/TableFoodPage.tsx'
 import { RangeSampleChart } from './features/meals/components/RangeSampleChart.tsx'
 import { DayPage } from './features/meals/pages/DayPage.tsx'
 import { GlucoseChartPage } from './features/meals/pages/GlucoseChartPage.tsx'
@@ -59,6 +61,16 @@ export const router = createBrowserRouter([
       {
         path: 'foods/label',
         Component: NewLabelFoodPage,
+        ErrorBoundary: RouteErrorBoundary,
+      },
+      {
+        path: 'foods/table/:db/:code',
+        Component: TableFoodPage,
+        ErrorBoundary: RouteErrorBoundary,
+      },
+      {
+        path: 'foods/table/:db/:code/edit',
+        Component: EditTableFoodPage,
         ErrorBoundary: RouteErrorBoundary,
       },
       {

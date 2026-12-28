@@ -62,7 +62,13 @@ export type FakeLabel = {
   reading: Transcription | VisionErrorCode | 'waiting'
 } | null
 
-export type FakeState = { db: FakeDb; sensor: FakeSensor; label: FakeLabel }
+export type FakeState = {
+  db: FakeDb
+  sensor: FakeSensor
+  label: FakeLabel
+  /** The reference tables cannot be read (UX-257). */
+  tablesFail?: boolean
+}
 
 export type FakeUser = { id: string; email: string }
 
@@ -972,6 +978,9 @@ export function createFakeSupabase({
         decodeURIComponent(path.slice('/rest/v1/rpc/'.length)),
         body,
       )
+    }
+    if (state.tablesFail === true && path === '/rest/v1/reference_foods') {
+      return json(500, { code: 'XX000', message: 'Falla inventada.' })
     }
     if (path.startsWith('/rest/v1/')) {
       return rest(

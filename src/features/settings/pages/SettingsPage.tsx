@@ -21,7 +21,6 @@ import { ChartSettings } from '../components/ChartSettings.tsx'
 import { DoseSettings } from '../components/DoseSettings.tsx'
 import { InsulinSettings } from '../components/InsulinSettings.tsx'
 import { SensorRow } from '../components/SensorRow.tsx'
-import { TableSettings } from '../components/TableSettings.tsx'
 import { WorkoutKeyCard } from '../components/WorkoutKeyCard.tsx'
 import { useSignOut } from '../queries.ts'
 import type { RangeSample } from '../types.ts'
@@ -30,7 +29,7 @@ import type { RangeSample } from '../types.ts'
  * Configuración (`/settings`, spec §6.8): opens from Hoy (UX-53, UX-71).
  * A list of groups of rows, as the settings of the iPhone (UX-173), each a
  * `section` with its `h2`, 24 px apart: "Dosis", "Insulinas",
- * "Conexiones", "Gráfico", "Tablas de alimentos" and "Cuenta"; and the foot.
+ * "Conexiones", "Gráfico" and "Cuenta"; and the foot.
  * `RangeSample` is the chart of example of the range (UX-164): the chart
  * is of features/meals, so the router gives it.
  */
@@ -74,7 +73,7 @@ export function SettingsPage({ RangeSample }: { RangeSample: RangeSample }) {
       ) : (
         // One shape for each group that needs the settings, on each side of
         // "Conexiones", which does not: "Dosis" and "Insulinas" here,
-        // "Gráfico" and "Tablas de alimentos" after it.
+        // "Gráfico" after it.
         <LoadingShapes shapes={['h-48', 'h-32']} />
       )}
 
@@ -96,12 +95,9 @@ export function SettingsPage({ RangeSample }: { RangeSample: RangeSample }) {
       </section>
 
       {settings.data !== undefined ? (
-        <>
-          <ChartSettings saved={settings.data} RangeSample={RangeSample} />
-          <TableSettings saved={settings.data} />
-        </>
+        <ChartSettings saved={settings.data} RangeSample={RangeSample} />
       ) : (
-        !settings.isError && <LoadingShapes shapes={['h-60', 'h-40']} />
+        !settings.isError && <LoadingShapes shapes={['h-60']} />
       )}
 
       {/* SIGNED_OUT reaches RequireAuth, which goes to the login. */}

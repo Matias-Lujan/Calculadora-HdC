@@ -1,7 +1,6 @@
 import {
   hashKey,
   infiniteQueryOptions,
-  queryOptions,
   useInfiniteQuery,
   useMutation,
   useMutationState,
@@ -14,11 +13,6 @@ import {
 import { useEffect, useRef } from 'react'
 import { foodsKeys } from '../../lib/foods.ts'
 import { glucoseKeys } from '../../lib/glucose.ts'
-import {
-  REFERENCE_TABLES,
-  type ReferenceTable,
-} from '../../lib/referenceTables.ts'
-import { useSettings } from '../../lib/settings.ts'
 import {
   clearEditDraftOf,
   clearMealDraftOf,
@@ -36,7 +30,6 @@ import {
   fetchMealMarksAround,
   fetchMealsPage,
   fetchRecentMeals,
-  fetchReferenceFoods,
   saveEntry,
 } from './api.ts'
 import {
@@ -80,47 +73,6 @@ export const mealsKeys = {
   // The last basal insulin, for the sheet of only insulin (UX-109): saving
   // any insulin reads it again.
   lastBasal: ['meals', 'last-basal'] as const,
-}
-
-// Outside mealsKeys.all on purpose: saving a meal invalidates that prefix,
-// and the table does not change with a meal.
-export const referenceFoodsKey = ['reference-foods'] as const
-
-/**
- * The foods of the tables that are on, read once per set of tables: they
- * only change with a migration, so they are never stale while the app is
- * open. `tables` goes in the order of REFERENCE_TABLES, so the same set is
- * the same key.
- */
-export function referenceFoodsOptions(tables: readonly ReferenceTable[]) {
-  return queryOptions({
-    queryKey: [...referenceFoodsKey, tables],
-    queryFn: () => fetchReferenceFoods(tables),
-    staleTime: Infinity,
-  })
-}
-
-/**
- * The known tables among those on, without repeats and in the order of
- * REFERENCE_TABLES (decisiones #217: an unknown one is not asked for).
- */
-export function enabledReferenceTables(
-  saved: readonly string[],
-): ReferenceTable[] {
-  return REFERENCE_TABLES.filter((table) => saved.includes(table))
-}
-
-/**
- * The foods of the tables the user has on (spec §6.2, §6.8), after the
- * settings load. Turning a table on or off reads them again.
- */
-export function useReferenceFoods() {
-  const settings = useSettings()
-  const tables = enabledReferenceTables(settings.data?.reference_tables ?? [])
-  return useQuery({
-    ...referenceFoodsOptions(tables),
-    enabled: settings.data !== undefined,
-  })
 }
 
 // No optimistic updates (CLAUDE.md): "Guardado" is shown only when

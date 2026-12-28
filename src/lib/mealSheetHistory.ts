@@ -11,7 +11,7 @@
 let openerIndex: number | null = null
 
 /** The position of the current entry in the browser history (react-router keeps it in `idx`). */
-function currentIndex(): number | null {
+export function currentIndex(): number | null {
   const state: unknown = window.history.state
   if (typeof state !== 'object' || state === null || !('idx' in state))
     return null

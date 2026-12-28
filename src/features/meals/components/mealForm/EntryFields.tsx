@@ -2,11 +2,11 @@ import { useEffect, useMemo, useRef } from 'react'
 import { sheetGroupTitle } from '../../../../components/styles.ts'
 import { mealLiveWarningMessage } from '../../../../lib/errors.ts'
 import type { Food } from '../../../../lib/foods.ts'
+import { useReferenceFoods } from '../../../../lib/referenceFoods.ts'
 import { appliedDoseWarning, insulinUnits } from '../../mealDraft.ts'
 import type { EditSkippedItem } from '../../mealCopy.ts'
 import { recentFoods } from '../../recentMeals.ts'
-import { enabledTableFoods, tableFoodAsMealFood } from '../../tableFoods.ts'
-import type { RecentMeal, ReferenceFood } from '../../types.ts'
+import type { RecentMeal } from '../../types.ts'
 import { FoodSearchSheet } from '../FoodSearchSheet.tsx'
 import { AddFoodSection } from './AddFoodSection.tsx'
 import { InsulinRows } from './InsulinRows.tsx'
@@ -20,8 +20,6 @@ import type { EntryFieldsState } from './useEntryFields.ts'
 type Props = {
   fields: EntryFieldsState
   foods: Food[]
-  /** The reference table (spec §5.2), picked directly (spec §6.2). */
-  referenceFoods: ReferenceFood[]
   /**
    * The last meals, for the recent foods of the search; undefined while
    * they load (or if they could not be read): then they are not shown.
@@ -57,7 +55,6 @@ const SCROLL_MARGIN_VAR = '--entry-scroll-margin'
 export function EntryFields({
   fields,
   foods,
-  referenceFoods,
   recentMeals,
   saving,
   saveFailed,
@@ -67,15 +64,9 @@ export function EntryFields({
   onSave,
 }: Props) {
   const { items, inputs, result, settings, uncounted, removed } = fields
-  // Only the tables the user has on (M26); turning one off does not take
-  // out what is already in the meal.
-  const tableFoods = useMemo(
-    () =>
-      enabledTableFoods(referenceFoods, settings.reference_tables).map(
-        tableFoodAsMealFood,
-      ),
-    [referenceFoods, settings.reference_tables],
-  )
+  // Read before the search opens, so it finds them loaded. The sheet does
+  // not wait for them: the search says if they load or failed (UX-257).
+  useReferenceFoods()
   // The foods of always of the search (M17), from the last meals and today's
   // catalog.
   const recents = useMemo(
@@ -240,8 +231,6 @@ export function EntryFields({
       {/* Outside the fieldset, which is inert while it is open. */}
       {fields.searchOpen && (
         <FoodSearchSheet
-          foods={foods}
-          tableFoods={tableFoods}
           recents={recents}
           onPick={fields.pick}
           onClose={fields.closeSearch}

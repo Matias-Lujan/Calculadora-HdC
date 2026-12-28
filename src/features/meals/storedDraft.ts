@@ -1,13 +1,12 @@
 import { z } from 'zod'
-import { foodSchema, type Food } from '../../lib/foods.ts'
-import { isReferenceTable } from '../../lib/referenceTables.ts'
+import { mealFoodSchema, type MealFood } from '../../lib/foods.ts'
 import {
   UNCOUNTED_NOTES_MAX,
   canUseUnits,
   newItemDraft,
   type UncountedEntryDraft,
 } from './mealDraft.ts'
-import type { MealFood, MealItemDraft } from './types.ts'
+import type { MealItemDraft } from './types.ts'
 
 // What is being entered in "Anotar" (and in "Editar"), kept while the app
 // is open (spec §6.6, §14 #61): what is stored, how it is read back and the
@@ -20,24 +19,6 @@ export function newClientKey(): string {
   return crypto.randomUUID()
 }
 
-const mealFoodSchema = foodSchema.extend({
-  id: z.string().nullable(),
-}) satisfies z.ZodType<MealFood>
-
-/**
- * A food not copied yet can only be one of the reference table, which
- * saving copies by its code (spec §6.2).
- */
-function isSavableFood(food: MealFood): boolean {
-  return (
-    food.id !== null ||
-    (food.source === 'reference' &&
-      isReferenceTable(food.reference_db) &&
-      food.reference_code !== null &&
-      food.state === 'as_eaten')
-  )
-}
-
 const storedItemSchema = z
   .object({
     key: z.number().int().nonnegative(),
@@ -48,8 +29,9 @@ const storedItemSchema = z
     quantityText: z.string(),
   })
   // Units only where the form offers them (spec §6.6).
-  .refine((item) => item.quantityMode === 'grams' || canUseUnits(item.food))
-  .refine(({ food }) => isSavableFood(food)) satisfies z.ZodType<MealItemDraft>
+  .refine(
+    (item) => item.quantityMode === 'grams' || canUseUnits(item.food),
+  ) satisfies z.ZodType<MealItemDraft>
 
 // The draft of "Anotar" (M18, UX-125): what was eaten and the insulin, in
 // one sheet.
@@ -171,7 +153,7 @@ export type InitialEntryForm = StoredEntryDraft & {
  */
 export function initialEntryForm(
   stored: StoredEntryDraft | null,
-  addedFood: Food | null,
+  addedFood: MealFood | null,
 ): InitialEntryForm {
   return withAddedFood(stored ?? emptyEntryDraft(), addedFood)
 }
@@ -183,7 +165,7 @@ export function initialEntryForm(
  */
 export function withAddedFood(
   draft: StoredEntryDraft,
-  addedFood: Food | null,
+  addedFood: MealFood | null,
 ): InitialEntryForm {
   const nextKey = nextItemKey(draft.items)
   if (addedFood === null) return { ...draft, nextKey, focusKey: null }

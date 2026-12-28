@@ -1,0 +1,17 @@
+[
+  {
+    "fdc_id": 2705879,
+    "usda_description": "Ham, prosciutto",
+    "name_es": "Jamón crudo"
+  },
+  {
+    "fdc_id": 2705391,
+    "usda_description": "Milk, lactose free, reduced fat (2%)",
+    "name_es": "Leche sin lactosa, parcialmente descremada"
+  },
+  {
+    "fdc_id": 2710542,
+    "usda_description": "Soft drink, cola, diet",
+    "name_es": "Gaseosa cola sin azúcar (light o cero)"
+  }
+]

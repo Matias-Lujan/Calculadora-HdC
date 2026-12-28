@@ -1,4 +1,5 @@
 import type { Food } from '../../lib/foods.ts'
+import type { NewTableFood } from '../../lib/tableFoods.ts'
 import type { Transcription } from './transcription.ts'
 
 /**
@@ -20,11 +21,12 @@ export type FoodFormValues = Pick<
 >
 
 /**
- * A food to insert: manual from the form (spec §6.3), or from the photo of
- * a label (§6.1), with the photo and the original transcription (null when
- * it was loaded by hand). user_id comes from the column default
- * (auth.uid()); reference_db, reference_code and reference_description stay
- * null by default.
+ * A food to insert: manual from the form (spec §6.3), from the photo of a
+ * label (§6.1), with the photo and the original transcription (null when it
+ * was loaded by hand), or the copy of a food of the tables made by editing
+ * it (§6.5). user_id comes from the column default (auth.uid());
+ * reference_db, reference_code and reference_description stay null by
+ * default.
  */
 export type NewFood = FoodFormValues &
   (
@@ -34,4 +36,5 @@ export type NewFood = FoodFormValues &
         photo_path: string
         label_transcription: Transcription | null
       }
+    | NewTableFood
   )

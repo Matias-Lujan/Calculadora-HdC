@@ -255,6 +255,9 @@ function firstWord(text: string): string {
   return text.split(/\s+/)[0] ?? text
 }
 
+/** A food of the demo tables without a copy among the demo foods: «Pera». */
+const UNSAVED_FOOD_PATH = '/foods/table/usda_fdc/169118'
+
 // Each state starts from the seed (backend.reset() before its run): what a
 // state needs beyond it, it loads in backend.state before opening its
 // screen.
@@ -523,18 +526,18 @@ function buildStates(baseUrl: string, backend: FakeSupabase): State[] {
     },
     {
       name: 'inicio-buscador',
-      description: `Inicio con el buscador en el lugar de la hoja, escribiendo «${breadQuery}»: los resultados en una sola lista (propios y de la tabla) y, debajo, «Nuevo alimento».`,
+      description: `Inicio con el buscador en el lugar de la hoja, escribiendo «${breadQuery}»: arriba, «Con foto» y «A mano» (UX-259) y, debajo, los resultados en una sola lista, con sus hidratos a la derecha como en Alimentos (UX-256).`,
       run: async (page) => {
         await emptyMeal(page)
         await openSearch(page)
         await page.locator('#meal-food-search').fill(breadQuery)
-        await page.getByRole('heading', { name: 'Nuevo alimento' }).waitFor()
+        await page.getByRole('list', { name: 'Resultados' }).waitFor()
       },
     },
     {
       name: 'inicio-falta-rinde',
       description:
-        'Inicio con el buscador en el lugar de la hoja, buscando un alimento que se cocina y no tiene cargado cuánto rinde: se elige como los demás y dice «Propio · solo en crudo» (UX-255).',
+        'Inicio con el buscador en el lugar de la hoja, buscando un alimento que se cocina y no tiene cargado cuánto rinde: se elige como los demás y dice «Solo en crudo» (UX-255).',
       run: async (page) => {
         const food = foods.missingYield
         await emptyMeal(page)
@@ -542,7 +545,7 @@ function buildStates(baseUrl: string, backend: FakeSupabase): State[] {
         await page
           .locator('#meal-food-search')
           .fill(firstWord(food.name).toLowerCase())
-        await page.getByText('Propio · solo en crudo').first().waitFor()
+        await page.getByText('Solo en crudo').first().waitFor()
       },
     },
     {
@@ -672,19 +675,21 @@ function buildStates(baseUrl: string, backend: FakeSupabase): State[] {
     },
     {
       name: 'alimentos-busqueda',
-      description: `Alimentos buscando «${breadQuery}», con resultados.`,
+      description: `Alimentos buscando «${breadQuery}»: los mismos resultados que en «Anotar», guardados o no (UX-257).`,
       run: async (page) => {
         await go(page, '/foods')
         await page.locator('#food-search').fill(breadQuery)
+        await page.getByRole('list', { name: 'Resultados' }).waitFor()
       },
     },
     {
       name: 'alimentos-sin-resultados',
-      description: 'Alimentos buscando «milanesa», sin resultados.',
+      description:
+        'Alimentos buscando «locro», sin resultados: el mismo texto que en «Anotar» (UX-257).',
       run: async (page) => {
         await go(page, '/foods')
-        await page.locator('#food-search').fill('milanesa')
-        await page.getByText('No hay alimentos que coincidan').waitFor()
+        await page.locator('#food-search').fill('locro')
+        await page.getByText('Sin resultados para “locro”.').waitFor()
       },
     },
     {
@@ -692,6 +697,26 @@ function buildStates(baseUrl: string, backend: FakeSupabase): State[] {
       description:
         'Detalle de un alimento copiado de la tabla de alimentos: «De la tabla de alimentos» con su ⓘ.',
       run: (page) => foodDetail(page, foods.table),
+    },
+    {
+      name: 'alimento-sin-guardar',
+      description:
+        'Detalle de un alimento de las tablas que todavía no está en Alimentos: sin «Archivar alimento» (UX-257).',
+      run: async (page) => {
+        await go(page, UNSAVED_FOOD_PATH)
+        await page.getByRole('link', { name: 'Editar' }).waitFor()
+      },
+    },
+    {
+      name: 'alimento-sin-guardar-editar',
+      description:
+        'Editar un alimento de las tablas que todavía no está en Alimentos, con los datos puestos (UX-257).',
+      run: async (page) => {
+        await go(page, `${UNSAVED_FOOD_PATH}/edit`)
+        await page
+          .getByRole('button', { name: 'Guardar', exact: true })
+          .waitFor()
+      },
     },
     {
       name: 'alimento-cocido',
@@ -2056,8 +2081,58 @@ function buildStates(baseUrl: string, backend: FakeSupabase): State[] {
         await page.locator('[popover]:popover-open').waitFor()
       },
     },
+
+    // --- Added in M32 (one food search, UX-257) ---
+    {
+      name: 'alimentos-busqueda-sin-guardar',
+      description:
+        'Alimentos buscando «papa»: solo hay de las tablas, sin guardar, y se ven igual que los guardados (UX-257).',
+      run: async (page) => {
+        await go(page, '/foods')
+        await page.locator('#food-search').fill('papa')
+        await page.locator('li a[href^="/foods/table/"]').first().waitFor()
+      },
+    },
+    {
+      name: 'alimentos-vacio',
+      description:
+        'Alimentos sin nada guardado: el buscador también está y, debajo, «Todavía no guardaste alimentos.» (UX-257).',
+      run: async (page) => {
+        backend.state.db.foods = []
+        await go(page, '/foods')
+        await page.getByText('Todavía no guardaste alimentos.').waitFor()
+      },
+    },
+    {
+      name: 'alimentos-busqueda-error',
+      description: `Alimentos buscando «${breadQuery}» sin haber podido cargar las tablas: los guardados que coinciden y, debajo, el error con «Reintentar» (UX-257).`,
+      run: async (page) => {
+        backend.state.tablesFail = true
+        await go(page, '/foods')
+        await page.locator('#food-search').fill(breadQuery)
+        await searchError(page).waitFor(AFTER_RETRIES)
+      },
+    },
+    {
+      name: 'inicio-buscador-error',
+      description: `El buscador de «Anotar» con «${breadQuery}» sin haber podido cargar las tablas: lo mismo que en Alimentos (UX-257).`,
+      run: async (page) => {
+        backend.state.tablesFail = true
+        await emptyMeal(page)
+        await openSearch(page)
+        await page.locator('#meal-food-search').fill(breadQuery)
+        await searchError(page).waitFor(AFTER_RETRIES)
+      },
+    },
   ]
 }
+
+/** The food search could not look in everything. */
+const searchError = (page: Page) =>
+  page.getByText('No se pudieron buscar todos los alimentos.')
+
+/** The app asks again, up to three times, before it shows an error. */
+const AFTER_RETRIES = { timeout: 40_000 }
 
 // Opens the first ⓘ of the screen and waits for its bubble.
 async function openInfo(page: Page): Promise<void> {

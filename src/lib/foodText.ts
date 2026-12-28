@@ -1,4 +1,8 @@
-import { cookedGramsPer100gRaw, formatGrams } from '../domain/dose/index.ts'
+import {
+  cookedGramsPer100gRaw,
+  formatCarbs,
+  formatGrams,
+} from '../domain/dose/index.ts'
 import type { Food } from './foods.ts'
 import { isReferenceTable, type ReferenceTable } from './referenceTables.ts'
 
@@ -16,6 +20,22 @@ export function cookedPer100gText(factor: number): string | null {
   const grams = cookedGramsPer100gRaw(factor)
   if (grams === null) return null
   return `100 g crudos rinden ${formatGrams(grams)} g cocidos`
+}
+
+/** The carbs of a food in a list: "78,0 g" and "cada 100 g". */
+export type FoodKeyFigure = { amount: string; rest: string }
+
+/**
+ * The carbs of a food, in the lists of foods (UX-67, UX-256): "78,0 g" and,
+ * under it, "cada 100 g", or "cada 100 g crudos" for a food eaten cooked.
+ */
+export function foodKeyFigure(
+  food: Pick<Food, 'state' | 'carbs_per_100g'>,
+): FoodKeyFigure {
+  return {
+    amount: `${formatCarbs(food.carbs_per_100g)} g`,
+    rest: food.state === 'raw_cooked' ? 'cada 100 g crudos' : 'cada 100 g',
+  }
 }
 
 /**

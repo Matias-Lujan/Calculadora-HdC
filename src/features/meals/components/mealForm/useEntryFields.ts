@@ -9,6 +9,7 @@ import {
   type WeighedAs,
 } from '../../../../domain/dose/index.ts'
 import type { MealProblem } from '../../../../lib/errors.ts'
+import type { MealFood } from '../../../../lib/foods.ts'
 import type { Settings } from '../../../../lib/settings.ts'
 import { FOOD_SEARCH_STATE, isFoodSearchState } from '../../foodSearchState.ts'
 import {
@@ -32,12 +33,7 @@ import {
   type KeyedEntry,
   type StoredEntryDraft,
 } from '../../storedDraft.ts'
-import type {
-  EntryToSave,
-  InsulinType,
-  MealFood,
-  MealItemDraft,
-} from '../../types.ts'
+import type { EntryToSave, InsulinType, MealItemDraft } from '../../types.ts'
 import { FOOD_SEARCH_INPUT_ID } from '../FoodSearchSheet.tsx'
 import {
   ADD_FOOD_BUTTON_ID,

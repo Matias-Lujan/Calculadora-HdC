@@ -2,9 +2,10 @@ import { ChevronLeft } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { backLink, pageTitle } from '../../../components/styles.ts'
+import { isPlainLeftClick } from '../../../lib/linkClick.ts'
 import { DayEntries } from '../components/DayEntries.tsx'
 import { dayRange, dayTitleParts } from '../eatenAt.ts'
-import { isFromHistoryList, isPlainLeftClick } from '../history.ts'
+import { isFromHistoryList } from '../history.ts'
 
 /**
  * A day of the history (`/history/day/:day`, spec §6.7, UX-190): its title

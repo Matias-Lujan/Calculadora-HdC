@@ -18,8 +18,8 @@ import {
   unusualYieldText,
   validateFoodForm,
 } from '../foodForm.ts'
-import type { Food } from '../../../lib/foods.ts'
-import { useCreateFood, useUpdateFood } from '../queries.ts'
+import type { Food, MealFood } from '../../../lib/foods.ts'
+import { useCreateFood, useSaveTableFood, useUpdateFood } from '../queries.ts'
 import type { FoodFormValues } from '../types.ts'
 import { useDiscardChanges } from '../useDiscardChanges.ts'
 import { useFoodFormState } from '../useFoodFormState.ts'
@@ -35,7 +35,8 @@ type Props =
       /** What happens after saving; by default, the food's detail. */
       onSaved?: (food: Food) => void
     }
-  | { mode: 'edit'; food: Food }
+  // A food of the tables not saved yet (`id` null) is saved with "Guardar".
+  | { mode: 'edit'; food: MealFood }
 
 const CARBS_INFO =
   'Gramos de hidratos de carbono cada 100 g, sin contar la fibra. En las etiquetas argentinas ya vienen sin fibra.'
@@ -49,8 +50,10 @@ export function FoodForm(props: Props) {
   const navigate = useNavigate()
   const createFood = useCreateFood()
   const updateFood = useUpdateFood()
-  const mutation = props.mode === 'create' ? createFood : updateFood
+  const saveTableFood = useSaveTableFood()
   const food = props.mode === 'edit' ? props.food : null
+  const mutation =
+    food === null ? createFood : food.id === null ? saveTableFood : updateFood
   const savedCookingFactor = food?.cooking_factor ?? null
   const createOptions = props.mode === 'create' ? props : null
 
@@ -84,6 +87,8 @@ export function FoodForm(props: Props) {
     }
     if (food === null) {
       createFood.mutate(toNewFood(values), { onSuccess })
+    } else if (food.id === null) {
+      saveTableFood.mutate({ food, values }, { onSuccess })
     } else {
       updateFood.mutate({ id: food.id, values }, { onSuccess })
     }

@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { z } from 'zod'
 import type { Tables } from './database.types.ts'
+import { isReferenceTable } from './referenceTables.ts'
 import { supabase } from './supabase.ts'
 
 // The food row and the list of active foods, shared by the catalog
@@ -67,6 +68,29 @@ export const foodSchema = z.object({
 }) satisfies z.ZodType<FoodRow>
 
 export type Food = z.infer<typeof foodSchema>
+
+/**
+ * A food that can be looked at and go in a meal: a food of the catalog, or a
+ * food of the reference tables not copied to the catalog yet (`id === null`,
+ * spec §6.2).
+ */
+export type MealFood = Omit<Food, 'id'> & { id: string | null }
+
+/**
+ * Validates a food kept in the browser (the draft of a meal, the navigation
+ * state). One not copied yet can only be of the reference tables, which
+ * saving copies by its code.
+ */
+export const mealFoodSchema = foodSchema
+  .extend({ id: z.string().nullable() })
+  .refine(
+    (food) =>
+      food.id !== null ||
+      (food.source === 'reference' &&
+        isReferenceTable(food.reference_db) &&
+        food.reference_code !== null &&
+        food.state === 'as_eaten'),
+  ) satisfies z.ZodType<MealFood>
 
 // RLS returns only the user's own foods (spec §7.3).
 

@@ -123,6 +123,7 @@ node --env-file=.env.local scripts/gemini-probe/probe.ts <corrida> gemini-3.5-fl
 node scripts/gemini-probe/summarize.ts <corrida>
 node scripts/pwa/generate-icons.ts                                    # regenera los íconos desde public/icon.svg
 node scripts/usda-seed/build.ts <carpeta con los CSV> <migración nueva y vacía>   # seed USDA; nunca pisa una migración con contenido
+node scripts/usda-seed/buildBasics.ts <CSV de SR Legacy> <CSV de FNDDS> <migración nueva y vacía>  # solo agrega los básicos de basics.json (M32)
 node scripts/ciqual-seed/build.ts <carpeta con los XML> <migración nueva y vacía>  # seed Ciqual; igual que el de USDA
 node scripts/fndds-seed/build.ts <carpeta con los CSV> <migración nueva y vacía>  # seed FNDDS; igual que el de USDA
 node scripts/cofid-seed/build.ts <planilla .xlsx> <migración nueva y vacía>       # seed CoFID; igual que el de USDA
@@ -154,6 +155,8 @@ src/
   lib/               # supabase.ts, database.types.ts, queryClient.ts, errors.ts,
                      # y lo que comparten varios features: foods.ts, settings.ts, search.ts,
                      # foodText.ts (textos de un alimento sin Supabase, para que los tests no lo carguen),
+                     # referenceFoods.ts (la lectura de las tablas de alimentos y la búsqueda de su copia guardada) y tableFoods.ts (qué se hace con esos alimentos, sin Supabase),
+                     # useFoodSearch.ts (la búsqueda de alimentos, igual en "Anotar" y en Alimentos),
                      # mealDraftStorage.ts (lo que se está anotando en la hoja "Anotar", en sessionStorage; la borra también el cierre de sesión)
                      # mealHandoff.ts (el alimento que vuelve de la foto o del alta manual a la hoja "Anotar", por el estado de navegación)
                      # glucose.ts (la última lectura del sensor, que usan Hoy, Comida y Configuración)

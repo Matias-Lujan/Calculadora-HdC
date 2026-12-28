@@ -20,14 +20,12 @@ import {
   parseStoredEntryDraft,
   type StoredEntryDraft,
 } from '../storedDraft.ts'
-import type { EntryToSave, RecentMeal, ReferenceFood } from '../types.ts'
+import type { EntryToSave, RecentMeal } from '../types.ts'
 import { EntryFields } from './mealForm/EntryFields.tsx'
 import { useEntryFields } from './mealForm/useEntryFields.ts'
 
 type Props = {
   foods: Food[]
-  /** The reference table (spec §5.2), picked directly (spec §6.2). */
-  referenceFoods: ReferenceFood[]
   settings: Settings
   /**
    * The last meals, for the recent foods of the search; undefined while
@@ -56,12 +54,7 @@ const NOTHING_LOADED: EntryInput['loaded'] = { rapid: null, basal: null }
  * back. "Guardar" saves each part as its own record, at the moment it is
  * tapped, all or nothing, and goes to Hoy.
  */
-export function MealForm({
-  foods,
-  referenceFoods,
-  settings,
-  recentMeals,
-}: Props) {
+export function MealForm({ foods, settings, recentMeals }: Props) {
   const location = useLocation()
   const navigate = useNavigate()
   // What is kept while the app is open, and the food the photo (or the
@@ -188,7 +181,6 @@ export function MealForm({
     <EntryFields
       fields={fields}
       foods={foods}
-      referenceFoods={referenceFoods}
       recentMeals={recentMeals}
       saving={saving}
       saveFailed={saveEntry.isError}

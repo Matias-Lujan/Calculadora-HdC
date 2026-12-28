@@ -1,13 +1,14 @@
 import { FunctionsFetchError, FunctionsHttpError } from '@supabase/supabase-js'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { UnauthorizedError, VisionError } from '../../lib/errors.ts'
-import type { Food } from '../../lib/foods.ts'
+import type { Food, MealFood } from '../../lib/foods.ts'
 import {
   archiveFood,
   cleanUpOrphanLabelPhotos,
   createFood,
   createLabelPhotoUrl,
   deleteLabelPhoto,
+  saveTableFood,
   transcribeLabel,
   updateFood,
   uploadLabelPhoto,
@@ -31,6 +32,8 @@ const fake = vi.hoisted(() => {
       error: unknown
       count?: number | null
     },
+    // The answers of the first requests, before `result`.
+    firstResults: [] as { data: unknown; error: unknown }[],
     // Storage, functions and auth: what each call got and what it answers.
     bucket: '',
     storageCalls: [] as Call[],
@@ -49,13 +52,17 @@ const fake = vi.hoisted(() => {
       'update',
       'insert',
       'single',
+      'order',
+      'limit',
+      'maybeSingle',
     ]) {
       b[method] = (...args: unknown[]) => {
         state.calls.push({ method, args })
         return b
       }
     }
-    b.then = (resolve: (value: unknown) => unknown) => resolve(state.result)
+    b.then = (resolve: (value: unknown) => unknown) =>
+      resolve(state.firstResults.shift() ?? state.result)
     return b
   }
   const storageBucket = Object.fromEntries(
@@ -116,6 +123,7 @@ beforeEach(() => {
   fake.state.table = ''
   fake.state.calls = []
   fake.state.result = { data: null, error: null }
+  fake.state.firstResults = []
   fake.state.bucket = ''
   fake.state.storageCalls = []
   fake.state.storageResult = { data: null, error: null }
@@ -315,6 +323,79 @@ describe('createFood', () => {
     const error = new Error('boom')
     fake.state.result = { data: null, error }
     await expect(createFood(toNewFood(values))).rejects.toBe(error)
+  })
+})
+
+describe('saveTableFood', () => {
+  // Invented code and values.
+  const tableFood: MealFood = {
+    ...food,
+    id: null,
+    name: 'Banana',
+    source: 'reference',
+    state: 'as_eaten',
+    carbs_per_100g: 20.229999999999997,
+    cooking_factor: null,
+    reference_db: 'usda_fdc',
+    reference_code: '900001',
+    reference_description: 'Invented banana, raw',
+    notes: null,
+  }
+  // What the user saved: with a weight per unit.
+  const values: FoodFormValues = {
+    name: 'Banana chica',
+    brand: null,
+    state: 'as_eaten',
+    carbs_per_100g: 20.229999999999997,
+    cooking_factor: null,
+    unit_weight_g: 90,
+    unit_label: null,
+    notes: null,
+  }
+  const saved: Food = { ...tableFood, ...values, id: food.id }
+  const callsOf = (method: string) =>
+    fake.state.calls.filter((c) => c.method === method)
+
+  it('without a copy, creates it with what was typed, its table and its code', async () => {
+    fake.state.firstResults = [{ data: null, error: null }]
+    fake.state.result = { data: saved, error: null }
+    await expect(saveTableFood({ food: tableFood, values })).resolves.toEqual(
+      saved,
+    )
+    expect(callsOf('insert').map((c) => c.args)).toEqual([
+      [
+        {
+          ...values,
+          source: 'reference',
+          reference_db: 'usda_fdc',
+          reference_code: '900001',
+          reference_description: 'Invented banana, raw',
+        },
+      ],
+    ])
+    expect(callsOf('update')).toEqual([])
+  })
+
+  it('with a copy in the server, edits that one', async () => {
+    fake.state.firstResults = [{ data: { id: food.id }, error: null }]
+    fake.state.result = { data: saved, error: null }
+    await expect(saveTableFood({ food: tableFood, values })).resolves.toEqual(
+      saved,
+    )
+    expect(callsOf('insert')).toEqual([])
+    expect(callsOf('update').map((c) => c.args)).toEqual([[values]])
+    expect(callsOf('eq')).toContainEqual({
+      method: 'eq',
+      args: ['id', food.id],
+    })
+  })
+
+  it('if looking for the copy fails, throws and saves nothing', async () => {
+    const error = new Error('boom')
+    fake.state.firstResults = [{ data: null, error }]
+    await expect(saveTableFood({ food: tableFood, values })).rejects.toBe(error)
+    expect(callsOf('insert')).toEqual([])
+    expect(callsOf('update')).toEqual([])
   })
 })
 
