@@ -44,8 +44,11 @@ export const MARK_R = 14
 // side than one alone.
 export const WIDE_MARK_EXTRA = 10
 // A guide closer than this to a number of the band keeps its line, not its number
-// (UX-44): 11 px of air with 13 px text, so they read as two.
-export const LABEL_CLEARANCE = 24
+// (UX-44). 14 px, so 100 and 150 are seen next to 80 and 170 also on a short
+// screen with a workout (UX-262).
+export const LABEL_CLEARANCE = 14
+// The same in the example of "Rango objetivo", with more air.
+export const COMPACT_LABEL_CLEARANCE = 24
 // The bubble keeps this far from the sides of the drawing.
 export const BUBBLE_EDGE = 8
 // About half the width of the time of the picked reading ("16:40" in 13 px

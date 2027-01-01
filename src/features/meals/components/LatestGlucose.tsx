@@ -3,7 +3,6 @@ import { Link } from 'react-router'
 import { button, pageTitle, segmented } from '../../../components/styles.ts'
 import {
   GLUCOSE_READ_ERROR_MESSAGE,
-  GLUCOSE_UPDATE_ERROR_MESSAGE,
   GlucoseError,
   glucoseErrorMessage,
 } from '../../../lib/errors.ts'
@@ -59,16 +58,16 @@ const LEVEL_BACKGROUNDS: Record<GlucoseLevel, string> = {
 /**
  * The header of Hoy and /glucose (spec §6.10, UX-79): a band from the top
  * of the screen, behind the status bar, in the color of the level of the
- * last reading, with the value, Configuración and the period of the
- * chart. Neutral (sunken) while loading, with an old reading or without
- * one (UX-81); then, the title "Hoy" (UX-178) and, if the sensor fails, its
+ * last reading, with the value and Configuración; under it, joined to the
+ * chart, the period (UX-261). Neutral (sunken) while loading, with an old
+ * reading or without one (UX-81); then, the title "Hoy" (UX-178) and, if the sensor fails, its
  * message, with a link to "Sensor de glucosa" when that is where it gets
  * fixed (UX-203). Over the list of the day (UX-238), without the band, the
  * value nor the period: the title as in Historial, and the message or
- * that there are no readings in the 24 hours (UX-249). With a reading,
- * "No se pudo actualizar." under it when the sensor fails, and when it
- * tries again; not while an old one is being updated (M20), which says
- * "Actualizando…". Only a reference: it never goes into the calculation.
+ * that there are no readings in the 24 hours (UX-249). With a reading, the
+ * line under it says when the sensor fails, and when it tries again; not
+ * while an old one is being updated (M20), which says "actualizando…". Only
+ * a reference: it never goes into the calculation.
  */
 export function LatestGlucose({
   reading,
@@ -88,7 +87,7 @@ export function LatestGlucose({
     withList || notConfigured || reading === undefined ? null : reading
   const loading = !withList && reading === undefined && error === null
   const level = value === null ? null : headerLevel(value, now, range)
-  // An old reading while a new one is asked for (M20): "Actualizando…",
+  // An old reading while a new one is asked for (M20): "actualizando…",
   // without the error of the last try.
   const updatingOld =
     updating &&
@@ -116,23 +115,26 @@ export function LatestGlucose({
       </Link>
     </div>
   )
-  const corner = <div className="absolute top-0 right-0">{icons}</div>
+  const corner = <div className="absolute -top-1 right-0">{icons}</div>
 
   let content
   if (loading) {
     content = (
       <>
         <h1 className="sr-only">{GLUCOSE_CHART_TITLE}</h1>
-        <div className="relative min-h-18">
+        {/* As high as the value and its line, so nothing moves when the
+            number arrives. */}
+        <div className="relative pt-1">
           <div role="status" data-loading="">
             <span className="sr-only">Cargando</span>
             <div
               aria-hidden="true"
-              className="mt-2 h-14 w-34 rounded-control bg-line"
+              className="mx-auto h-[calc(var(--text-hero)*0.8)] w-[calc(var(--text-hero)*1.8)] rounded-control bg-line"
             />
           </div>
           {corner}
         </div>
+        <div className="mt-3 h-6" />
       </>
     )
   } else if (value === null) {
@@ -184,62 +186,57 @@ export function LatestGlucose({
           reading={value}
           now={now}
           updating={updatingOld}
+          failed={error !== null && !updatingOld}
+          retryText={retryText}
           range={range}
           soft={soft}
           corner={corner}
         />
-        {error !== null && !updatingOld ? (
-          <p className={`mt-2 text-sm ${soft}`}>
-            {retryText !== null
-              ? `${GLUCOSE_UPDATE_ERROR_MESSAGE} · ${retryText}`
-              : GLUCOSE_UPDATE_ERROR_MESSAGE}
-          </p>
-        ) : null}
       </>
     )
   }
 
   return (
-    // Out of the padding of <main>, up to the top of the screen, and the
-    // padding back inside: the text starts 24 px under the safe area
-    // (#141). The color changes with a fade; the digits do not move.
-    <header
-      id={focusId}
-      tabIndex={focusId === undefined ? undefined : -1}
-      className={
-        withList
-          ? 'outline-none'
-          : `-mx-4 -mt-[calc(24px+env(safe-area-inset-top))] px-4 pt-[calc(24px+env(safe-area-inset-top))] pb-3 outline-none motion-safe:transition-colors motion-safe:duration-[600ms] ease-out ${level === null ? 'bg-sunken' : LEVEL_BACKGROUNDS[level]} ${text}`
-      }
-    >
-      {content}
+    <>
+      {/* Out of the padding of <main>, up to the top of the screen, and the
+          padding back inside: the text starts 24 px under the safe area
+          (#141). The color changes with a fade; the digits do not move. */}
+      <header
+        id={focusId}
+        tabIndex={focusId === undefined ? undefined : -1}
+        className={
+          withList
+            ? 'outline-none'
+            : `-mx-4 -mt-[calc(24px+env(safe-area-inset-top))] px-4 pt-[calc(24px+env(safe-area-inset-top))] pb-3 outline-none motion-safe:transition-colors motion-safe:duration-[600ms] ease-out ${level === null ? 'bg-sunken' : LEVEL_BACKGROUNDS[level]} ${text}`
+        }
+      >
+        {content}
+      </header>
       {!withList ? (
-        <div
-          role="group"
-          aria-label={GLUCOSE_CHART_PERIODS_LABEL}
-          className={`mt-4 ${segmented.bare}`}
-        >
-          {CHART_PERIODS.map((option) => {
-            const periodText = chartPeriodText(option)
-            return (
-              <button
-                key={option}
-                type="button"
-                aria-pressed={option === period}
-                className={`${segmented.bareOption} tabular-nums ${soft} ${
-                  low
-                    ? 'aria-pressed:bg-on-glucose-level-low aria-pressed:font-semibold aria-pressed:text-glucose-level-low'
-                    : segmented.filled
-                }`}
-                onClick={() => onPeriodChange(option)}
-              >
-                <span aria-hidden="true">{periodText.short}</span>
-                <span className="sr-only">{periodText.spoken}</span>
-              </button>
-            )
-          })}
+        <div className="-mx-4 bg-surface px-4 pt-2">
+          <div
+            role="group"
+            aria-label={GLUCOSE_CHART_PERIODS_LABEL}
+            className={segmented.group}
+          >
+            {CHART_PERIODS.map((option) => {
+              const periodText = chartPeriodText(option)
+              return (
+                <button
+                  key={option}
+                  type="button"
+                  aria-pressed={option === period}
+                  className={`${segmented.option} px-1 text-ink-soft tabular-nums ${segmented.pressed}`}
+                  onClick={() => onPeriodChange(option)}
+                >
+                  <span aria-hidden="true">{periodText.short}</span>
+                  <span className="sr-only">{periodText.spoken}</span>
+                </button>
+              )
+            })}
+          </div>
         </div>
       ) : null}
-    </header>
+    </>
   )
 }

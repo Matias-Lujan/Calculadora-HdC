@@ -55,7 +55,7 @@ import {
   glucoseFixText,
   glucoseLevel,
   glucoseLevelText,
-  glucoseStaleLine,
+  glucoseHeaderParts,
   MEAL_GLUCOSE_EMPTY_TEXT,
   MEAL_GLUCOSE_FUTURE_TEXT,
   MEAL_GLUCOSE_INFO,
@@ -547,8 +547,16 @@ describe('plain words: every code, exhaustively', () => {
       errors.glucoseErrorMessage('GLUCOSE_ACTION_NEEDED'),
       errors.glucoseErrorMessage('GLUCOSE_NOT_SHARED'),
       errors.glucoseErrorMessage('GLUCOSE_UNAVAILABLE'),
-      glucoseStaleLine(22),
-      glucoseStaleLine(22, true),
+      ...glucoseHeaderParts(22, {
+        updating: false,
+        failed: true,
+        retryText: null,
+      }),
+      ...glucoseHeaderParts(22, {
+        updating: true,
+        failed: false,
+        retryText: null,
+      }),
       GLUCOSE_STALE_TEXT,
       ...[0, 5, 90].map(glucoseAgoText),
       ...[60, 75, 120, 200, 300].map((mgdl) =>

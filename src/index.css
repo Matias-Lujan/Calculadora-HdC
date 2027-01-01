@@ -91,9 +91,10 @@
      charts, do not grow with the letter (UX-27). */
   --text-2xs: 11px;
   --text-2xs--line-height: calc(13 / 11);
-  /* 72 px fixed: the number of the glucose on the header of Hoy (UX-80);
-     it does not grow with the letter. */
-  --text-hero: 72px;
+  /* The number of the glucose on the header of Hoy (UX-262): a third of the
+     width of the screen, less on a short one, to leave room for the chart
+     (129 px on 402 x 874). It does not grow with the letter. */
+  --text-hero: clamp(88px, min(32vw, 16svh), 140px);
   --text-hero--line-height: 1;
   --text-xs: calc(13rem / 17);
   --text-xs--line-height: calc(18 / 13);
