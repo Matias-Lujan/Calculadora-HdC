@@ -253,7 +253,8 @@ export function GlucoseChartPage() {
       data-fixed-screen={withList ? undefined : ''}
       className={`-mb-8 flex min-h-[calc(100svh-88px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex-col ${withList ? 'gap-4' : ''}`}
     >
-      {/* The value, Configuración and the period, in the band on top (UX-79). The current value never
+      {/* The value and Configuración, in the band on top (UX-79), and the
+          period, joined to the chart (UX-261). The current value never
           changes while a reading is picked. */}
       <LatestGlucose
         reading={latest.data}
@@ -318,11 +319,11 @@ export function GlucoseChartPage() {
 /**
  * The block of the chart (UX-38): from edge to edge of the screen, without
  * the sides of a card, on surface (the contrasts of the band were measured
- * on it), joined to the band of the header, without a gap or a border
- * between them (#143); it grows down to the tab bar (UX-37, UX-49),
+ * on it), joined to the period and the band of the header, without a gap or
+ * a border between them (#143); it grows down to the tab bar (UX-37, UX-49),
  * without a border at the bottom: the bar already has one on top.
  */
-const panel = '-mx-4 flex flex-1 flex-col bg-surface pt-3 pb-2'
+const panel = '-mx-4 flex flex-1 flex-col bg-surface pt-2 pb-2'
 
 type EmptyChartProps = { text: string; hint: string }
 

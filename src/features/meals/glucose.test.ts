@@ -6,9 +6,9 @@ import {
   glucoseLevel,
   glucoseLevelText,
   glucoseHeaderLabel,
+  glucoseHeaderParts,
   headerLevel,
   glucoseRetryText,
-  glucoseStaleLine,
   isStaleReading,
   mealGlucoseCompletesText,
   mealGroupLabel,
@@ -275,7 +275,39 @@ describe('the header of the glucose on Hoy', () => {
     ).toBe(
       'Glucosa del sensor: 135 mg/dL, hace 20 minutos, puede no ser la actual. No cambia la dosis.',
     )
-    expect(glucoseStaleLine(22)).toBe('Hace 22 min · puede no ser la actual')
+  })
+
+  it('the line under the value: one for every case (UX-262)', () => {
+    const line = (
+      minutes: number,
+      status: Partial<Parameters<typeof glucoseHeaderParts>[1]> = {},
+    ) =>
+      glucoseHeaderParts(minutes, {
+        updating: false,
+        failed: false,
+        retryText: null,
+        ...status,
+      }).join(' · ')
+    const retryText = 'Se vuelve a probar a las 15:20:05'
+
+    expect(line(3)).toBe('mg/dL · hace 3 min')
+    expect(line(GLUCOSE_STALE_MINUTES)).toBe('mg/dL · hace 15 min')
+    expect(line(22)).toBe('mg/dL · hace 22 min · puede no ser la actual')
+    expect(line(22, { updating: true })).toBe('mg/dL · actualizando…')
+    // A recent one says the same while updating.
+    expect(line(3, { updating: true })).toBe('mg/dL · hace 3 min')
+    expect(line(3, { failed: true })).toBe(
+      'mg/dL · hace 3 min · no se pudo actualizar',
+    )
+    expect(line(3, { failed: true, retryText })).toBe(
+      'mg/dL · hace 3 min · no se pudo actualizar · se vuelve a probar a las 15:20:05',
+    )
+    // An old one keeps its warning when the sensor fails.
+    expect(line(22, { failed: true })).toBe(
+      'mg/dL · hace 22 min · puede no ser la actual · no se pudo actualizar',
+    )
+    // The time of the next try goes only with the failure.
+    expect(line(3, { retryText })).toBe('mg/dL · hace 3 min')
   })
 
   it("the header says the numbers of the user's range", () => {
@@ -303,7 +335,6 @@ describe('the header of the glucose on Hoy', () => {
     expect(glucoseHeaderLabel(reading, old, RANGE, true)).toBe(
       'Glucosa del sensor: 135 mg/dL, hace 20 minutos, actualizando. No cambia la dosis.',
     )
-    expect(glucoseStaleLine(22, true)).toBe('Actualizando…')
     // A recent one says the same while updating: there is nothing to warn.
     expect(glucoseHeaderLabel(reading, AT + 60_000, RANGE, true)).toBe(
       glucoseHeaderLabel(reading, AT + 60_000, RANGE),

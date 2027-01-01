@@ -4,7 +4,7 @@ Este documento lleva las **mejoras** de la app, después del MVP descrito en [sp
 
 Lo ya hecho (los criterios y las etapas del MVP, y las subsecciones de las mejoras terminadas) está en [historia.md](historia.md), que se lee solo cuando hace falta ese detalle. Este archivo se lee en cada sesión: tiene que quedar corto.
 
-**Estado: MVP terminado y publicado sobre `prod`; se trabaja por mejoras (tabla de abajo). Las mejoras hasta M29, salvo M27, están terminadas y probadas en el iPhone (2026-12-17); sus subsecciones están en `historia.md`. El diseño y la UX quedan en pausa: el foco pasa a funcionalidades (2026-12-14). Desde el 2026-12-17 no se usan `dev` ni la versión de prueba (#229). M27 en curso (`mejora-otros-sensores`): Nightscout (PR #100) y Dexcom (PR #101 y #103) hechos, revisados y en `prod`; falta probar en el iPhone, y Dexcom con una cuenta real (el usuario no tiene). M14, el rediseño de la app, terminada (2026-12-22, PR #107 a #117; decisiones #237 a #248); la sesión de alimentos y la foto de la etiqueta siguió en M30: implementada (decisiones #250), falta probarla en el iPhone. M31 (cocido o crudo al anotar) mergeada (PR #123); su migración está en `prod`; falta probarla en el iPhone. M32 (un solo buscador de alimentos) implementada (PR #124), con su migración en `prod`; falta probarla en el iPhone.** Última actualización: 2026-12-28.
+**Estado: MVP terminado y publicado sobre `prod`; se trabaja por mejoras (tabla de abajo). Las mejoras hasta M29, salvo M27, están terminadas y probadas en el iPhone (2026-12-17); sus subsecciones están en `historia.md`. El diseño y la UX quedan en pausa: el foco pasa a funcionalidades (2026-12-14). Desde el 2026-12-17 no se usan `dev` ni la versión de prueba (#229). M27 en curso (`mejora-otros-sensores`): Nightscout (PR #100) y Dexcom (PR #101 y #103) hechos, revisados y en `prod`; falta probar en el iPhone, y Dexcom con una cuenta real (el usuario no tiene). M14, el rediseño de la app, terminada (2026-12-22, PR #107 a #117; decisiones #237 a #248); la sesión de alimentos y la foto de la etiqueta siguió en M30: implementada (decisiones #250), falta probarla en el iPhone. M31 (cocido o crudo al anotar) mergeada (PR #123); su migración está en `prod`; falta probarla en el iPhone. M32 (un solo buscador de alimentos) implementada (PR #124), con su migración en `prod`; falta probarla en el iPhone. M33 (la glucosa, protagonista de Hoy) en curso (`mejora-glucosa-protagonista`): implementada y revisada con capturas; falta probarla en el iPhone.** Última actualización: 2027-01-01.
 
 ---
 
@@ -53,6 +53,23 @@ Desde el cierre de la etapa 7 la app está publicada sobre `prod`. Lo que sigue 
 | M30 | Alimentos y la foto de la etiqueta: la parte del rediseño que faltaba, con foco en la pantalla donde se confirman los números que leyó la foto | La sesión 5 de M14 (`docs/ux/revision-18.md` §3), pedida por el usuario al cerrarla (2026-12-22) | En curso (`mejora-alimentos-foto-pantallas`): implementada, falta probarla en el iPhone |
 | M31 | Elegir entre cocido y crudo al anotar un alimento que se cocina | Pedido del usuario con captura del iPhone (2026-12-26); revisión 24 de UX | PR #123 mergeado; falta probarla en el iPhone |
 | M32 | Un solo buscador de alimentos: lo básico (banana, manzana, papa hervida) se encuentra siempre y aparece primero, sin elegir tablas | Pedido del usuario (2026-12-28) | PR #124; migración en `prod` (2026-12-28); falta probarla en el iPhone |
+| M33 | La glucosa, protagonista de Hoy: el número al centro y mucho más grande, y el período junto al gráfico | Pedido del usuario con captura del iPhone (2027-01-01); revisión 26 de UX | En curso (`mejora-glucosa-protagonista`) |
+
+### M33 — La glucosa, protagonista de Hoy
+
+**Objetivo**: que al abrir la app lo primero que se vea sea la glucosa, sin que el gráfico pierda información.
+
+Incluye (idea C ajustada de [revision-26.md](ux/revision-26.md); decisiones #257):
+1. **El número** (UX-262): al centro de la franja de color y mucho más grande, con un solo renglón debajo para la flecha, la unidad, la hora y los avisos.
+2. **El período** (UX-261): pasa de la franja al gráfico, con el aspecto de los otros selectores de la app.
+3. **El eje del gráfico**: la misma escala y los mismos números de siempre, que se siguen leyendo todos aunque el gráfico sea un poco más bajo.
+
+No incluye: cambios en los colores de nivel, en la escala ni en lo que dice VoiceOver.
+
+**Terminada cuando**:
+- [x] El usuario eligió la idea (2027-01-01).
+- [x] Todos los casos (baja, muy alta, vieja, actualizando, con error, sin lectura, letra agrandada y pantalla chica) se ven como en los bocetos, con capturas.
+- [ ] El usuario lo probó en el iPhone.
 
 ### M32 — Un solo buscador de alimentos
 

@@ -168,26 +168,15 @@ export const cardTitle = 'text-base font-semibold'
 export const pageTitle = 'font-display text-title font-bold tracking-tight'
 
 /**
- * Two options side by side (Gramos/Unidades, Sí/No): a sunken pill with the
- * chosen one in white. The chosen one also has a thin gray border (3.8:1 on
+ * A few options side by side (Gramos/Unidades, Sí/No, the period of the
+ * chart): a sunken pill with the chosen one in white. The chosen one also has a thin gray border (3.8:1 on
  * surface, UX-127): white on the pill alone does not reach the 3:1 contrast a state needs, and Gramos or
  * Unidades has to be seen at a glance.
  */
 export const segmented = {
   group: 'flex gap-1 rounded-control bg-sunken p-1',
-  option: `flex min-h-11 flex-1 items-center justify-center rounded-lg border border-transparent px-3 text-center text-base text-ink ${press}`,
-  /**
-   * The selector inside the header of Hoy (UX-79): no tray, four options
-   * of 44 px; the color of the ones not chosen goes with each use.
-   */
-  bare: 'grid grid-cols-4 gap-1',
-  bareOption: `flex min-h-11 items-center justify-center rounded-lg border-2 border-transparent px-1 text-center text-base font-medium ${press}`,
-  /**
-   * The chosen option of the header of Hoy, filled with the ink blue
-   * (UX-131); over the red of a low, the colors go with the use.
-   */
-  filled:
-    'aria-pressed:bg-accent aria-pressed:font-semibold aria-pressed:text-on-accent',
+  /** The sides (px-*) and the color of the ones not chosen go with each use. */
+  option: `flex min-h-11 flex-1 items-center justify-center rounded-lg border border-transparent text-center text-base ${press}`,
   /** The chosen option, in a group of buttons with aria-pressed. */
   pressed:
     'aria-pressed:border-line-strong aria-pressed:bg-surface aria-pressed:font-semibold aria-pressed:text-ink',

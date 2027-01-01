@@ -22,10 +22,13 @@ export const GLUCOSE_STALE_MINUTES = 15
 export const GLUCOSE_STALE_TEXT = 'puede no ser la actual'
 
 /**
- * Under an old reading on top of Hoy while a new one is asked for (M20),
+ * With an old reading on top of Hoy while a new one is asked for (M20),
  * instead of the time and GLUCOSE_STALE_TEXT.
  */
-export const GLUCOSE_UPDATING_TEXT = 'Actualizando…'
+export const GLUCOSE_UPDATING_TEXT = 'actualizando…'
+
+/** With the reading on top of Hoy, when the sensor fails (UX-262). */
+export const GLUCOSE_UPDATE_FAILED_TEXT = 'no se pudo actualizar'
 
 /**
  * Whole minutes since the reading was measured, rounded down. Never
@@ -76,13 +79,29 @@ export function glucoseLevelText(
 }
 
 /**
- * Under an old reading on top of Hoy (UX-81): "Hace 22 min · puede no ser
- * la actual", or "Actualizando…" while a new one is asked for (M20).
+ * The line under the value on top of Hoy (UX-262), in parts that go joined
+ * by " · ": the unit, when it was measured, that an old one may not be the
+ * current one (UX-81) and, if the sensor fails, that it could not be updated
+ * and when it tries again. While a new one is asked for over an old one
+ * (M20), only the unit and "actualizando…".
  */
-export function glucoseStaleLine(minutes: number, updating = false): string {
-  if (updating) return GLUCOSE_UPDATING_TEXT
-  const ago = glucoseAgoText(minutes)
-  return `${ago.charAt(0).toUpperCase()}${ago.slice(1)} · ${GLUCOSE_STALE_TEXT}`
+export function glucoseHeaderParts(
+  minutes: number,
+  status: { updating: boolean; failed: boolean; retryText: string | null },
+): string[] {
+  const stale = isStaleReading(minutes)
+  if (stale && status.updating) return ['mg/dL', GLUCOSE_UPDATING_TEXT]
+  const parts = ['mg/dL', glucoseAgoText(minutes)]
+  if (stale) parts.push(GLUCOSE_STALE_TEXT)
+  if (status.failed) {
+    parts.push(GLUCOSE_UPDATE_FAILED_TEXT)
+    if (status.retryText !== null) {
+      parts.push(
+        `${status.retryText.charAt(0).toLowerCase()}${status.retryText.slice(1)}`,
+      )
+    }
+  }
+  return parts
 }
 
 /**

@@ -167,7 +167,7 @@ export function RadioGroup<T extends string>({
             key={option.value}
             className={
               segmented
-                ? `${segmentedStyles.option} ${segmentedStyles.checked}`
+                ? `${segmentedStyles.option} px-3 text-ink ${segmentedStyles.checked}`
                 : optionRows.option
             }
           >

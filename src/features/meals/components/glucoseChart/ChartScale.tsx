@@ -1,7 +1,11 @@
 import type { ReactNode } from 'react'
 import { chartGuides, type GlucoseRange } from '../../glucoseChart.ts'
 import { AxisLabel } from './AxisLabel.tsx'
-import { LABEL_CLEARANCE, LEFT } from './chartLayout.ts'
+import {
+  COMPACT_LABEL_CLEARANCE,
+  LABEL_CLEARANCE,
+  LEFT,
+} from './chartLayout.ts'
 
 type ChartScaleProps = {
   plotW: number
@@ -36,6 +40,7 @@ export function ChartScale({
     { at: bandTop, mgdl: range.high },
     { at: bandBottom, mgdl: range.low },
   ]
+  const clearance = compact ? COMPACT_LABEL_CLEARANCE : LABEL_CLEARANCE
   return (
     <>
       <rect
@@ -63,7 +68,7 @@ export function ChartScale({
         // A guide too close to a number of the band keeps its line, not its label
         // (in the compact one, neither: no line without its number).
         const labeled = labels.every(
-          (label) => Math.abs(at - label.at) >= LABEL_CLEARANCE,
+          (label) => Math.abs(at - label.at) >= clearance,
         )
         if (compact && !labeled) return null
         return (
